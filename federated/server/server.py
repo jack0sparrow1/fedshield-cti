@@ -8,6 +8,10 @@ import logging
 import json
 from datetime import datetime
 
+# Suppress deprecation warnings
+import warnings
+warnings.filterwarnings("ignore")
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -75,11 +79,23 @@ def start_server(server_address: str = "127.0.0.1:8080",
     
     strategy = get_fedprox_strategy(proximal_mu)
     
-    fl.server.start_server(
-        server_address=server_address,
-        config=fl.server.ServerConfig(num_rounds=num_rounds),
-        strategy=strategy
-    )
+    # New API to avoid deprecation (if flower version >= 1.8)
+    try:
+        # Try new API first
+        from flwr.server import ServerConfig, start_server
+        config = ServerConfig(num_rounds=num_rounds)
+        start_server(
+            server_address=server_address,
+            config=config,
+            strategy=strategy
+        )
+    except:
+        # Fallback to old API
+        fl.server.start_server(
+            server_address=server_address,
+            config=fl.server.ServerConfig(num_rounds=num_rounds),
+            strategy=strategy
+        )
     
     return logger.get_history()
 
@@ -90,5 +106,8 @@ if __name__ == "__main__":
     print("FedProx µ = 0.01")
     print("Waiting for 3 clients to connect...")
     print("=" * 50)
+    print("\n💡 TIP: Open new terminals and run python test_client.py")
+    print("   Start 3 clients to simulate 3 organizations\n")
+    
     history = start_server()
     print(f"Training complete. Results saved to training_log.json")
