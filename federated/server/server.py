@@ -1,0 +1,94 @@
+"""FedShield-CTI Federated Server with FedProx Strategy"""
+
+import flwr as fl
+from flwr.server.strategy import FedProx
+from flwr.common import Parameters, Scalar
+from typing import Dict
+import logging
+import json
+from datetime import datetime
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(message)s',
+    handlers=[
+        logging.FileHandler('federated_training.log'),
+        logging.StreamHandler()
+    ]
+)
+
+class FedShieldLogger:
+    """Logs per-round metrics to file and console"""
+    def __init__(self, log_file="training_log.json"):
+        self.log_file = log_file
+        self.history = []
+    
+    def log_round(self, round_num: int, metrics: Dict):
+        entry = {
+            "round": round_num,
+            "timestamp": datetime.now().isoformat(),
+            **metrics
+        }
+        self.history.append(entry)
+        with open(self.log_file, 'w') as f:
+            json.dump(self.history, f, indent=2)
+        
+        logging.info(f"Round {round_num} complete: {metrics}")
+    
+    def get_history(self):
+        return self.history
+
+logger = FedShieldLogger()
+
+def get_fedprox_strategy(proximal_mu: float = 0.01) -> FedProx:
+    """Create FedProx strategy with specified proximal mu"""
+    
+    def fit_metrics_aggregation_fn(metrics):
+        """Aggregate per-client metrics for logging"""
+        f1_scores = [m.get("f1", 0) for _, m in metrics]
+        losses = [m.get("loss", 0) for _, m in metrics]
+        
+        return {
+            "global_f1": sum(f1_scores) / len(f1_scores),
+            "avg_loss": sum(losses) / len(losses),
+            "num_clients": len(metrics)
+        }
+    
+    strategy = FedProx(
+        fraction_fit=1.0,
+        fraction_evaluate=1.0,
+        min_fit_clients=2,
+        min_evaluate_clients=2,
+        min_available_clients=3,
+        proximal_mu=proximal_mu,
+        on_fit_config_fn=lambda r: {"proximal_mu": proximal_mu},
+        fit_metrics_aggregation_fn=fit_metrics_aggregation_fn,
+    )
+    
+    return strategy
+
+def start_server(server_address: str = "127.0.0.1:8080", 
+                 num_rounds: int = 20,
+                 proximal_mu: float = 0.01):
+    """Start the Flower server with FedProx"""
+    
+    strategy = get_fedprox_strategy(proximal_mu)
+    
+    fl.server.start_server(
+        server_address=server_address,
+        config=fl.server.ServerConfig(num_rounds=num_rounds),
+        strategy=strategy
+    )
+    
+    return logger.get_history()
+
+if __name__ == "__main__":
+    print("=" * 50)
+    print("FedShield-CTI Server Starting...")
+    print("Server Address: 127.0.0.1:8080")
+    print("FedProx µ = 0.01")
+    print("Waiting for 3 clients to connect...")
+    print("=" * 50)
+    history = start_server()
+    print(f"Training complete. Results saved to training_log.json")
