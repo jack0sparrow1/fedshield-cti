@@ -23,7 +23,6 @@ Dataset: **NF-ToN-IoT-v3** (27.5M flows, 55 columns)
 | `generates` | `ip` → `flow_session` | Source IP of each flow row |
 | `uses` | `flow_session` → `service` | `(L4_DST_PORT, PROTOCOL, L7_PROTO)` of each flow |
 | `maps_to` | `flow_session` → `mitre_technique` | `Attack` column → MITRE technique ID |
-| `triggers` | `mitre_technique` → `ip` | Destination IP of flows carrying that attack type |
 
 ---
 

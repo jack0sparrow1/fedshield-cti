@@ -2,7 +2,7 @@
 NF-ToN-IoT-v3 column mapping to the FedShield-CTI heterogeneous graph schema.
 
 Node types:   ip | flow_session | service | mitre_technique
-Edge types:   communicates_with | generates | uses | maps_to | triggers
+Edge types:   communicates_with | generates | uses | maps_to
 """
 
 from typing import Dict, List, Tuple
@@ -104,11 +104,10 @@ MITRE_TECHNIQUE_INDEX: Dict[str, int] = {
 
 # Each tuple: (src_node_type, relation, dst_node_type)
 EDGE_TYPES: List[Tuple[str, str, str]] = [
-    ("ip",              "communicates_with", "ip"),
-    ("ip",              "generates",         "flow_session"),
-    ("flow_session",    "uses",              "service"),
-    ("flow_session",    "maps_to",           "mitre_technique"),
-    ("mitre_technique", "triggers",          "ip"),
+    ("ip",           "communicates_with", "ip"),
+    ("ip",           "generates",         "flow_session"),
+    ("flow_session", "uses",              "service"),
+    ("flow_session", "maps_to",           "mitre_technique"),
 ]
 
 NODE_TYPES: Tuple[str, ...] = ("ip", "flow_session", "service", "mitre_technique")
