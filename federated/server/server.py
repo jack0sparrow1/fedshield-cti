@@ -49,16 +49,15 @@ def get_fedprox_strategy(proximal_mu: float = 0.01) -> FedProx:
     """Create FedProx strategy with specified proximal mu"""
     
     def fit_metrics_aggregation_fn(metrics):
-        """Aggregate per-client metrics for logging"""
-        f1_scores = [m.get("f1", 0) for _, m in metrics]
-        losses = [m.get("loss", 0) for _, m in metrics]
+        per_org = {}
+        for i, (_, m) in enumerate(metrics):
+            per_org[f"org_{i}_f1"] = m.get("f1", 0)
+            per_org[f"org_{i}_loss"] = m.get("loss", 0)
         
-        return {
-            "global_f1": sum(f1_scores) / len(f1_scores),
-            "avg_loss": sum(losses) / len(losses),
-            "num_clients": len(metrics)
-        }
-    
+        per_org["global_f1"] = sum(per_org[f"org_{i}_f1"] for i in range(len(metrics))) / len(metrics)
+        per_org["avg_loss"] = sum(per_org[f"org_{i}_loss"] for i in range(len(metrics))) / len(metrics)
+        return per_org
+        
     strategy = FedProx(
         fraction_fit=1.0,
         fraction_evaluate=1.0,
