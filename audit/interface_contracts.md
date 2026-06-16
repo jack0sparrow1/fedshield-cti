@@ -1,4 +1,4 @@
-# Contract: server.py → audit/contract_wrapper.py
+# Contract: server.py (FedProx Aggregation Server file) → audit/contract_wrapper.py
 
 ## Purpose
 
