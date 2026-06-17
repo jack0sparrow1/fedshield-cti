@@ -1,0 +1,142 @@
+# Contract: psi.py ↔ graph_builder.py + flower_client.py (PSI Pipeline)
+
+## Purpose
+Defines how node IDs flow from the org graphs into the PSI pipeline, how Bloom filters are exchanged between orgs, and how the expanded subgraph is handed back to the Flower client before each federated round.
+
+---
+
+## graph_builder.py → psi.py
+
+### Org Graph Files
+M1 saves three PyG `HeteroData` objects, one per org:
+
+```
+data/
+  org_a.pt
+  org_b.pt
+  org_c.pt
+```
+
+Loaded via:
+
+```python
+import torch
+graph = torch.load("data/org_a.pt")
+```
+
+### Node ID Convention
+Node IDs passed into `hash_nodes()` are **strings** scoped by node type:
+
+```python
+node_ids: List[str] = [
+    f"{node_type}:{i}"
+    for node_type in graph.node_types
+    for i in range(graph[node_type].num_nodes)
+]
+# e.g. "ip:0", "flow_session:142", "service:7", "mitre_technique:3"
+```
+
+### Adjacency List (for `extend_subgraph`)
+Built from `graph.edge_index_dict`:
+
+```python
+adjacency: Dict[str, List[str]] = {}
+for (src_type, rel, dst_type), edge_index in graph.edge_index_dict.items():
+    for src_idx, dst_idx in edge_index.T.tolist():
+        src_key = f"{src_type}:{src_idx}"
+        dst_key = f"{dst_type}:{dst_idx}"
+        adjacency.setdefault(src_key, []).append(dst_key)
+```
+
+> **M1 must guarantee:** all `.pt` files are loadable and contain valid `node_types` and `edge_index_dict` before **Day 4**.
+
+---
+
+## psi.py Outputs
+
+### `hash_nodes()` → Bloom Filter
+```python
+bloom_filter: bytearray   # Length = ceil(params.m / 8) bytes
+                          # Shared with remote orgs — no raw node IDs exposed
+```
+
+### `compute_intersection()` → Candidate Nodes
+```python
+intersection: Set[str]   # Node IDs in format "{node_type}:{index}"
+                         # False positives acceptable — add context without leaking topology
+```
+
+### `extend_subgraph()` → Expanded Subgraph
+```python
+expanded_nodes: Set[str]   # BFS-expanded superset of intersection up to max_hops
+```
+
+---
+
+### Agreed Defaults (hard-code in `config.py`)
+
+```python
+BLOOM_PARAMS = BloomParams(m=1 << 17, k=5)      # ~128 KB filter, 5 hash functions
+ROUND_SALT   = b"fedshield-psi-v1"              # Must be identical across all orgs
+```
+
+> **Important:** `ROUND_SALT` must be identical across all org clients or intersection results will be empty.
+
+---
+
+## psi.py → org_client.py (Augmented Graph)
+
+After PSI expansion, `flower_client.py` passes an augmented graph to the trainer. The augmented graph is the same PyG `HeteroData` schema — with additional shared nodes merged into the relevant node type tensors.
+
+```python
+augmented_graph: HeteroData   # Same type as org_a.pt / org_b.pt / org_c.pt
+                              # Node feature tensors are expanded, not replaced
+```
+
+> **M4 must guarantee:** `org_client.py` reads node counts dynamically and does **not** hardcode tensor shapes:
+> ```python
+> num_nodes = data[node_type].num_nodes   # Always dynamic
+> ```
+
+---
+
+## Responsibilities
+
+| Module | Responsibilities |
+|--------|------------------|
+| **`graph_builder.py`** (M1) | Save `org_a.pt`, `org_b.pt`, `org_c.pt` with valid `node_types` and `edge_index_dict` by Day 4. |
+| **`psi.py`** (M5) | Hash nodes, compute intersection, expand subgraph. No raw node IDs leave the local process. |
+| **`flower_client.py`** (M5) | Run PSI before each `fit()`, merge expanded nodes into local graph, pass augmented graph to trainer. |
+| **`org_client.py`** (M4) | Accept any valid `HeteroData` object; never hardcode node counts or tensor shapes. |
+
+---
+
+## PSI Results Schema
+
+Written to `eval/results/psi_results.json` on **Day 6**:
+
+```json
+{
+  "intersection_sizes": {
+    "org_a_b": 0,
+    "org_a_c": 0,
+    "org_b_c": 0
+  },
+  "f1_with_psi":    0.0,
+  "f1_without_psi": 0.0,
+  "psi_uplift":     0.0
+}
+```
+
+---
+
+## Node Type Quick-Reference
+
+| Node Type | Format | Feature Dim | Notes |
+|-----------|--------|-------------|-------|
+| `ip` | `"ip:{i}"` | 2 | `in_degree`, `out_degree` |
+| `flow_session` | `"flow_session:{i}"` | 46 | see `graph_schema.FLOW_FEATURE_COLS` |
+| `service` | `"service:{i}"` | 3 | `L4_DST_PORT`, `PROTOCOL`, `L7_PROTO` |
+| `mitre_technique` | `"mitre_technique:{i}"` | 1 | integer technique index (embedded by model) |
+
+> **Important:** If `FLOW_FEATURE_COLS` length changes, update this table immediately and notify **M2** (model owner) and **M4** (Flower client owner) to avoid dimension mismatch errors.
