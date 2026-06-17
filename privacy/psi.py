@@ -145,9 +145,17 @@ def extend_subgraph(
     if not seeds:
         return set()
  
-    visited: Set[str] = set(seeds)
-    # BFS queue entries: (node_id, current_depth)
-    queue: List[tuple] = [(node, 0) for node in seeds]
+    visited: Set[str] = set()
+    queue: List[tuple] = []
+ 
+    for node in seeds:
+        if node not in visited:
+            visited.add(node)
+            queue.append((node, 0))
+            # Cap can be hit by seeds alone (e.g. max_nodes=1)
+            if max_nodes is not None and len(visited) >= max_nodes:
+                return visited
+            
     head = 0  # pointer — avoids repeated list.pop(0) which is O(n)
  
     while head < len(queue):
