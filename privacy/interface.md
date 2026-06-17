@@ -73,6 +73,22 @@ expanded_nodes: Set[str]   # BFS-expanded superset of intersection up to max_hop
 
 ---
 
+## psi.py → flower_client.py
+
+### Usage Before Each Federated Round
+Called inside `fit()` **before** local training begins:
+
+```python
+bloom = hash_nodes(local_node_ids, params=BLOOM_PARAMS, salt=ROUND_SALT)
+
+# Exchange blooms with other orgs (simulated in-process for now)
+shared_nodes = compute_intersection(local_node_ids, remote_bloom, params=BLOOM_PARAMS, salt=ROUND_SALT)
+
+expanded = extend_subgraph(shared_nodes, adjacency, max_hops=1)
+
+# Rebuild local graph to include expanded nodes, then train
+```
+
 ### Agreed Defaults (hard-code in `config.py`)
 
 ```python
