@@ -138,13 +138,35 @@ def extend_subgraph(
 
     Returns:
         Expanded set of nodes forming the local subgraph.
-
-    TODO:
-        - Perform BFS-based neighborhood expansion.
-        - Respect hop constraints.
-        - Respect maximum node constraints if specified.
+        Includes seed nodes themselves plus all BFS-reachable neighbours
+        within max_hops. Edges are never disclosed — only node IDs are returned.
     """
-    raise NotImplementedError("extend_subgraph not implemented.")
+    seeds = list(seed_nodes)
+    if not seeds:
+        return set()
+ 
+    visited: Set[str] = set(seeds)
+    # BFS queue entries: (node_id, current_depth)
+    queue: List[tuple] = [(node, 0) for node in seeds]
+    head = 0  # pointer — avoids repeated list.pop(0) which is O(n)
+ 
+    while head < len(queue):
+        node, depth = queue[head]
+        head += 1
+ 
+        if depth >= max_hops:
+            continue
+ 
+        for neighbour in adjacency.get(node, []):
+            if neighbour not in visited:
+                visited.add(neighbour)
+                queue.append((neighbour, depth + 1))
+ 
+                # Honour max_nodes cap
+                if max_nodes is not None and len(visited) >= max_nodes:
+                    return visited
+ 
+    return visited
 
 
 # ---------------------------------------------------------------------------
@@ -200,3 +222,31 @@ if __name__ == "__main__":
     print(f"Org B nodes     : {org_b_nodes}")
     print(f"Intersection    : {sorted(intersection)}")
     print(f"(false positives possible but rare with these params)")
+
+    # --- extend_subgraph sanity check ---
+    adjacency = {
+        "ip:0":            ["flow_session:10", "service:7"],
+        "flow_session:10": ["service:3"],
+        "service:3":       ["mitre_technique:1"],
+    }
+ 
+    expanded_1 = extend_subgraph(["ip:0"], adjacency, max_hops=1)
+    assert "ip:0"              in expanded_1
+    assert "flow_session:10"   in expanded_1
+    assert "service:7"         in expanded_1
+    assert "service:3"         not in expanded_1, "service:3 is 2 hops away"
+    assert "mitre_technique:1" not in expanded_1, "mitre_technique:1 is 3 hops away"
+
+    expanded_2 = extend_subgraph(["ip:0"], adjacency, max_hops=2)
+    assert "service:3"         in expanded_2
+    assert "mitre_technique:1" not in expanded_2, "mitre_technique:1 is 3 hops away"
+ 
+    expanded_cap = extend_subgraph(["ip:0"], adjacency, max_hops=2, max_nodes=2)
+    assert len(expanded_cap) <= 2, f"max_nodes=2 exceeded: got {len(expanded_cap)}"
+ 
+    assert extend_subgraph([], adjacency) == set()
+ 
+    print(f"\nextend_subgraph OK")
+    print(f"max_hops=1 from ip:0 : {sorted(expanded_1)}")
+    print(f"max_hops=2 from ip:0 : {sorted(expanded_2)}")
+    print(f"max_nodes=2 cap      : {sorted(expanded_cap)}")
