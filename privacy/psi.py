@@ -94,13 +94,31 @@ def compute_intersection(
         Bloom filters may produce false positives (a node appears to be in the
         remote set but is not). This is acceptable — it adds extra context nodes
         without leaking private topology.
-
-    TODO:
-        - Hash each local node.
-        - Check corresponding Bloom filter positions.
-        - Return candidate intersection nodes.
     """
-    raise NotImplementedError("compute_intersection not implemented.")
+    candidates: Set[str] = set()
+ 
+    for node_id in local_nodes:
+        node_bytes = node_id.encode("utf-8")
+        in_filter = True
+ 
+        for seed in range(params.k):
+            # Reproduce the exact same hashing used in hash_nodes()
+            seed_bytes = seed.to_bytes(4, byteorder="big")
+            digest = hashlib.sha256(seed_bytes + salt + node_bytes).digest()
+ 
+            bit_position = int.from_bytes(digest[:8], byteorder="big") % params.m
+            byte_index   = bit_position // 8
+            bit_offset   = bit_position % 8
+ 
+            # If any of the k bits is 0, node is definitely NOT in remote set
+            if not (remote_bloom[byte_index] & (1 << bit_offset)):
+                in_filter = False
+                break
+ 
+        if in_filter:
+            candidates.add(node_id)
+ 
+    return candidates
 
 
 def extend_subgraph(
@@ -159,3 +177,26 @@ if __name__ == "__main__":
     print(f"hash_nodes OK — filter size: {len(bloom)} bytes")
     print(f"Nodes inserted : {nodes}")
     print(f"Non-zero bytes : {sum(1 for b in bloom if b != 0)} / {len(bloom)}")
+
+    # --- compute_intersection sanity check ---
+    # Org B has a partial overlap with org A's nodes
+    org_b_nodes = ["ip:0", "ip:99", "flow_session:999", "service:3"]  # ip:0 and service:3 overlap
+ 
+    bloom_a = hash_nodes(nodes, params=BLOOM_PARAMS, salt=ROUND_SALT)
+    intersection = compute_intersection(org_b_nodes, bloom_a, params=BLOOM_PARAMS, salt=ROUND_SALT)
+ 
+    # ip:0 and service:3 must be in the intersection (they are in both sets)
+    assert "ip:0"     in intersection, "ip:0 should be in intersection"
+    assert "service:3" in intersection, "service:3 should be in intersection"
+ 
+    # ip:1 is in org A but NOT in org B's local_nodes — so it won't appear
+    # ip:99 and flow_session:999 are only in org B — they must NOT be in intersection
+    # (they can't be candidates since bloom_a doesn't contain them)
+    assert "ip:99"           not in intersection, "ip:99 should not be in intersection"
+    assert "flow_session:999" not in intersection, "flow_session:999 should not be in intersection"
+ 
+    print(f"\ncompute_intersection OK")
+    print(f"Org A nodes     : {nodes}")
+    print(f"Org B nodes     : {org_b_nodes}")
+    print(f"Intersection    : {sorted(intersection)}")
+    print(f"(false positives possible but rare with these params)")
