@@ -1,127 +1,151 @@
-# FedShield-CTI — Interface Contracts
+# FedShield-CTI Interface Contracts
 
-Defines the exact inputs and outputs at every handoff point between components.
-All members must respect these contracts so parallel development integrates cleanly.
+This file defines handoff points between graph construction, model code, and
+federated clients. Dataset-specific constants live in `graph_schema.py`.
 
----
+## Contract 1: org_partition.py -> graph_builder.py
 
-## Contract 1: graph_builder.py → model.py
+**Input:** one supported raw CSV:
 
-**Output type:** `torch_geometric.data.HeteroData`
+| Dataset | Raw CSV |
+| --- | --- |
+| `NF-ToN-IoT-v2` | `data/NF-ToN-IoT-v2/NF-ToN-IoT-v2.csv` |
+| `NF-ToN-IoT-v3` | `data/NF-ToN-IoT-v3/NF-ToN-IoT-v3.csv` |
+| `NF-CICIDS2018-v2` | `data/NF-CICIDS2018-v2/NF-CSE-CIC-IDS2018-v2.csv` |
+| `NF-CICIDS2018-v3` | `data/NF-CICIDS2018-v3/NF-CICIDS2018-v3.csv` |
 
+**Output:** non-IID org CSV partitions:
+
+```text
+data/partitions/<dataset>/org_a.csv
+data/partitions/<dataset>/org_b.csv
+data/partitions/<dataset>/org_c.csv
+graph/partition_stats-<dataset>.json
 ```
+
+Attack rows are assigned by dataset-specific attack group. Benign rows are split
+across orgs using `ORG_BENIGN_SPLIT`.
+
+## Contract 2: graph_builder.py -> model.py
+
+`graph_builder.py` supports two graph representations:
+
+| Format | CLI | Dependency | Intended use |
+| --- | --- | --- | --- |
+| NetworkX | `--format networkx` | `networkx` | Current runnable graph inspection/export |
+| PyG HeteroData | `--format pyg` | `torch`, `torch_geometric` | Model training handoff |
+
+Saved graph paths, when `--save` is used:
+
+```text
+data/graphs/<dataset>/org_a.gpickle   # networkx
+data/graphs/<dataset>/org_a.pt        # pyg
+```
+
+### PyG HeteroData Shape
+
+```python
 HeteroData {
   ip: {
-    x: Tensor[N_ip, 2]           # [in_degree, out_degree] — computed at build time
-                                  # N_ip = unique IPs in this org partition
+    x: Tensor[N_ip, 2]              # [in_degree, out_degree]
   }
   flow_session: {
-    x: Tensor[N_flow, 46]        # 46 NetFlow feature columns (see graph_schema.FLOW_FEATURE_COLS)
-                                  # float32, log1p-scaled
-    y: Tensor[N_flow]            # int64, binary label (0=benign, 1=attack)
+    x: Tensor[N_flow, F_flow]       # v2 F_flow=38, v3 F_flow=46
+    y: Tensor[N_flow]               # int64, 0=benign, 1=attack
   }
   service: {
-    x: Tensor[N_svc, 3]          # [L4_DST_PORT, PROTOCOL, L7_PROTO] as float32
+    x: Tensor[N_svc, 3]             # [L4_DST_PORT, PROTOCOL, mode(L7_PROTO)]
   }
   mitre_technique: {
-    x: Tensor[N_mitre, 1]        # technique index int64 (see graph_schema.MITRE_TECHNIQUE_INDEX)
-                                  # N_mitre ≤ 9 (one per non-benign attack type)
+    x: Tensor[N_technique, 1]       # technique/category index
+    technique_id: list[str]
+    technique_name: list[str]
   }
 
   (ip, communicates_with, ip): {
-    edge_index: Tensor[2, E1]    # [src_ip_idx, dst_ip_idx]
+    edge_index: Tensor[2, E1]
   }
   (ip, generates, flow_session): {
-    edge_index: Tensor[2, E2]    # [src_ip_idx, flow_idx]  — one edge per flow
+    edge_index: Tensor[2, E2]
   }
   (flow_session, uses, service): {
-    edge_index: Tensor[2, E3]    # [flow_idx, svc_idx]     — one edge per flow
+    edge_index: Tensor[2, E3]
   }
   (flow_session, maps_to, mitre_technique): {
-    edge_index: Tensor[2, E4]    # [flow_idx, mitre_idx]   — benign flows excluded
+    edge_index: Tensor[2, E4]       # benign flows excluded
   }
 }
 ```
 
-**Notes:**
-- Saved as `data/partitions/org_{a,b,c}.pt` via `torch.save(hetero_data, path)`
-- Load with `torch.load(path, weights_only=False)` — HeteroData requires full unpickling; only load files from trusted local sources
-- Node indices are local to the org (reset from 0 per partition)
-- Benign flows have no `maps_to` edge (no MITRE technique assigned)
+### NetworkX MultiDiGraph Shape
 
----
+Node keys are namespaced tuples:
 
-## Contract 2: model.py → org_client.py / local_train.py
+| Node type | Key shape | Required attributes |
+| --- | --- | --- |
+| `ip` | `("ip", ip_addr)` | `node_type`, `in_degree`, `out_degree` |
+| `flow_session` | `("flow", row_idx)` | `node_type`, `features`, `label`, `attack` |
+| `service` | `("svc", (port, protocol))` | `node_type`, `port`, `protocol`, `l7_proto` |
+| `mitre_technique` | `("mitre", technique_id)` | `node_type`, `technique_id`, `technique_name`, `index` |
 
-**Forward pass input:** `HeteroData` (as above)
+Edges have `edge_type` set to one of:
 
-**Forward pass output:**
-```python
-logits: Tensor[N_flow, 2]   # raw class scores (benign, malicious) — NOT softmax
-                             # apply F.softmax(logits, dim=1) for probabilities
+```text
+communicates_with | generates | uses | maps_to
 ```
 
-**Weight serialisation (for Flower):**
-```python
-# Serialise (in org_client.py)
-params = [val.cpu().numpy() for val in model.state_dict().values()]
-# → passed to flwr.common.ndarrays_to_parameters(params)
+## Contract 3: model.py -> org_client.py / local_train.py
 
-# Deserialise (in org_client.py after receiving global weights)
+The model handoff should use PyG `HeteroData`.
+
+**Forward pass input:** `HeteroData` as above.
+
+**Forward pass output:**
+
+```python
+logits: Tensor[N_flow, 2]   # raw class scores: benign, malicious
+```
+
+**Weight serialization for Flower:**
+
+```python
+params = [val.cpu().numpy() for val in model.state_dict().values()]
 state_dict = dict(zip(model.state_dict().keys(), [torch.tensor(p) for p in params]))
 model.load_state_dict(state_dict, strict=True)
 ```
 
-**Training contract (local_train.py → org_client.py):**
+**Training contract:**
+
 ```python
 def train_one_round(model, data, optimizer, epochs, mu) -> dict:
-    """Returns {"loss": float, "f1": float, "num_examples": int}"""
+    """Returns {'loss': float, 'f1': float, 'num_examples': int}."""
 ```
 
----
+## Contract 4: org_client.py -> server.py (Flower)
 
-## Contract 3: org_client.py → server.py (Flower)
+**FitRes metrics:**
 
-**`FitRes` (client → server after local training):**
 ```python
-FitRes(
-    parameters=ndarrays_to_parameters(params),   # serialised model weights
-    num_examples=len(org_data["flow_session"].y),
-    metrics={
-        "f1":   float,   # F1 score on local training set (malicious class)
-        "loss": float,   # focal loss value after final local epoch
-    }
-)
+{
+    "f1": float,
+    "loss": float,
+}
 ```
 
-**`EvaluateRes` (client → server after local evaluation):**
+**EvaluateRes metrics:**
+
 ```python
-EvaluateRes(
-    loss=float,          # focal loss on local val set
-    num_examples=int,
-    metrics={
-        "f1":  float,    # F1 score on local val set
-        "auc": float,    # AUC-ROC on local val set
-    }
-)
+{
+    "f1": float,
+    "auc": float,
+}
 ```
 
-**Server aggregation output (server.py → org_client.py):**
-```python
-# Flower sends updated parameters after FedProx aggregation
-# org_client.py calls set_parameters() to load them before the next round
-parameters: Parameters   # same format as FitRes.parameters above
-```
-
----
-
-## Feature dimension quick-reference
+## Feature Dimension Quick Reference
 
 | Node | Feature dim | Notes |
-|------|-------------|-------|
-| `ip` | 2 | in_degree, out_degree |
-| `flow_session` | 46 | see `graph_schema.FLOW_FEATURE_COLS` |
-| `service` | 3 | L4_DST_PORT, PROTOCOL, L7_PROTO |
-| `mitre_technique` | 1 | integer technique index (embedded by model) |
-
-> If `FLOW_FEATURE_COLS` length ever changes, update this table and notify M2.
+| --- | ---: | --- |
+| `ip` | 2 | `in_degree`, `out_degree` |
+| `flow_session` | 38 or 46 | 38 for NetFlow v2, 46 for NetFlow v3 |
+| `service` | 3 | `L4_DST_PORT`, `PROTOCOL`, `L7_PROTO` mode |
+| `mitre_technique` | 1 | technique/category index |

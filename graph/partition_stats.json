@@ -1,8 +1,14 @@
 {
+  "dataset": "NF-ToN-IoT-v3",
+  "random_seed": 42,
   "total_sampled": 759984,
   "orgs": {
     "A": {
       "rows": 218000,
+      "label_distribution": {
+        "0": 68000,
+        "1": 150000
+      },
       "attack_distribution": {
         "scanning": 100000,
         "Benign": 68000,
@@ -13,6 +19,10 @@
     },
     "B": {
       "rows": 222013,
+      "label_distribution": {
+        "0": 66000,
+        "1": 156013
+      },
       "attack_distribution": {
         "ddos": 100000,
         "Benign": 66000,
@@ -24,6 +34,10 @@
     },
     "C": {
       "rows": 319971,
+      "label_distribution": {
+        "0": 66000,
+        "1": 253971
+      },
       "attack_distribution": {
         "xss": 100000,
         "password": 100000,
