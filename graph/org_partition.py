@@ -1,15 +1,15 @@
 """
-Stratified sampling and non-IID org partitioning for supported NetFlow datasets.
+Stratified sampling and non-IID org partitioning for NF-ToN-IoT-v2.
 
-Examples:
-  python graph/org_partition.py --dataset NF-ToN-IoT-v3
-  python graph/org_partition.py --dataset NF-CICIDS2018-v2 --seed 7
+The current primary dataset is NF-ToN-IoT-v2. We sample 3% from each Attack
+class, preserving the natural class imbalance while keeping enough rare-class
+examples for focal loss to learn from.
 
 Outputs:
-  data/partitions/<dataset>/org_a.csv
-  data/partitions/<dataset>/org_b.csv
-  data/partitions/<dataset>/org_c.csv
-  graph/partition_stats-<dataset>.json
+  data/partitions/NF-ToN-IoT-v2/org_a.csv
+  data/partitions/NF-ToN-IoT-v2/org_b.csv
+  data/partitions/NF-ToN-IoT-v2/org_c.csv
+  graph/partition_stats-NF-ToN-IoT-v2.json
 """
 
 from __future__ import annotations
@@ -25,133 +25,115 @@ import pandas as pd
 try:
     from graph_schema import (
         ATTACK_COL,
-        DEFAULT_DATASET,
+        DATASET_NAME,
         LABEL_COL,
-        ORG_BENIGN_SPLIT,
+        ORG_IDS,
+        RANDOM_SEED,
+        STRATIFIED_SAMPLE_FRAC,
+        csv_path,
         default_data_dir,
-        get_dataset_spec,
         is_benign_attack,
-        list_datasets,
         org_for_attack,
-        sample_size_for_attack,
+        partition_dir,
     )
 except ImportError:  # pragma: no cover - package-style imports
     from .graph_schema import (
         ATTACK_COL,
-        DEFAULT_DATASET,
+        DATASET_NAME,
         LABEL_COL,
-        ORG_BENIGN_SPLIT,
+        ORG_IDS,
+        RANDOM_SEED,
+        STRATIFIED_SAMPLE_FRAC,
+        csv_path,
         default_data_dir,
-        get_dataset_spec,
         is_benign_attack,
-        list_datasets,
         org_for_attack,
-        sample_size_for_attack,
+        partition_dir,
     )
-
-
-ORG_IDS = ("A", "B", "C")
-DEFAULT_RANDOM_SEED = 42
-
-
-def count_attacks(csv_path: Path, chunksize: int = 1_000_000) -> Dict[str, int]:
-    """Count Attack labels without loading the full CSV into memory."""
-    counts: Dict[str, int] = {}
-    for chunk in pd.read_csv(csv_path, usecols=[ATTACK_COL], chunksize=chunksize):
-        for attack, count in chunk[ATTACK_COL].value_counts(dropna=False).items():
-            attack_key = str(attack)
-            counts[attack_key] = counts.get(attack_key, 0) + int(count)
-    return counts
 
 
 def load_and_sample(
-    csv_path: Path,
-    dataset_name: str,
-    seed: int,
-    chunksize: int = 250_000,
+    input_csv: Path,
+    frac: float = STRATIFIED_SAMPLE_FRAC,
+    seed: int = RANDOM_SEED,
 ) -> pd.DataFrame:
-    """Stream a dataset CSV and stratified-sample each Attack class."""
-    print(f"Loading {dataset_name} from {csv_path} ...")
+    """Load NF-ToN-IoT-v2 and take a stratified sample by Attack label."""
+    print(f"Loading {DATASET_NAME} from {input_csv} ...")
+    df = pd.read_csv(input_csv)
+    print(f"  Loaded {len(df):,} rows")
+    print(f"  Stratified sample fraction: {frac:.2%}")
 
-    present_attacks = count_attacks(csv_path)
-    print(f"  Found {sum(present_attacks.values()):,} rows")
+    sampled = (
+        df.groupby(ATTACK_COL, group_keys=False)[df.columns.tolist()]
+        .apply(lambda group: group.sample(frac=frac, random_state=seed))
+        .reset_index(drop=True)
+    )
+    sampled = sampled.sample(frac=1.0, random_state=seed).reset_index(drop=True)
 
-    keep_targets: Dict[str, int] = {}
-    for attack, total in present_attacks.items():
-        target_n = sample_size_for_attack(attack, dataset_name)
-        keep_targets[attack] = total if target_n is None else min(total, target_n)
-        print(f"  {attack:<28} keep {keep_targets[attack]:>9,} / {total:>9,}")
+    print(f"  Sampled {len(sampled):,} rows")
+    print("  Sample distribution:")
+    for attack, count in sampled[ATTACK_COL].value_counts().items():
+        print(f"    {attack:<12} {count:>8,}")
 
-    rng = np.random.default_rng(seed)
-    reservoirs: Dict[str, pd.DataFrame] = {
-        attack: pd.DataFrame()
-        for attack in present_attacks
+    return sampled
+
+
+def _target_org_sizes(total_rows: int) -> Dict[str, int]:
+    base = total_rows // len(ORG_IDS)
+    remainder = total_rows % len(ORG_IDS)
+    return {
+        org: base + (1 if idx < remainder else 0)
+        for idx, org in enumerate(ORG_IDS)
     }
 
-    for chunk_num, chunk in enumerate(pd.read_csv(csv_path, chunksize=chunksize), start=1):
-        chunk = chunk.copy()
-        chunk["_sample_key"] = rng.random(len(chunk))
 
-        for attack, target_n in keep_targets.items():
-            if target_n == 0:
-                continue
+def assign_org(df: pd.DataFrame, seed: int = RANDOM_SEED) -> pd.DataFrame:
+    """Assign attack rows by traffic category, then use benign rows to balance orgs.
 
-            subset = chunk[chunk[ATTACK_COL].astype(str) == attack]
-            if subset.empty:
-                continue
+    Attack categories stay non-IID:
+      Org A: dos, scanning
+      Org B: ddos, backdoor, mitm
+      Org C: xss, injection, password, ransomware
 
-            combined = pd.concat([reservoirs[attack], subset], ignore_index=True)
-            if len(combined) > target_n:
-                combined = combined.nsmallest(target_n, "_sample_key")
-            reservoirs[attack] = combined.reset_index(drop=True)
-
-        if chunk_num % 10 == 0:
-            kept_so_far = sum(len(data) for data in reservoirs.values())
-            print(f"  Scanned {chunk_num * chunksize:,} rows, retained {kept_so_far:,}")
-
-    sampled_parts = [
-        data.drop(columns=["_sample_key"])
-        for data in reservoirs.values()
-        if not data.empty
-    ]
-    result = pd.concat(sampled_parts, ignore_index=True)
-    result = result.sample(frac=1.0, random_state=seed).reset_index(drop=True)
-    print(f"  Sampled {len(result):,} rows")
-    return result
-
-
-def assign_org(df: pd.DataFrame, dataset_name: str, seed: int) -> pd.DataFrame:
-    """Add an org column.
-
-    Attack rows use dataset-specific non-IID attack grouping. Benign rows are
-    split across all orgs using ORG_BENIGN_SPLIT.
+    Benign rows are allocated after attack assignment to bring each org close to
+    one third of the sampled rows.
     """
     df = df.copy()
-    df["org"] = df[ATTACK_COL].map(lambda attack: org_for_attack(attack, dataset_name))
+    df["org"] = df[ATTACK_COL].map(lambda attack: org_for_attack(attack))
 
-    unresolved = sorted(
-        {
-            str(attack)
-            for attack, org in zip(df[ATTACK_COL], df["org"])
-            if org is None and not is_benign_attack(attack)
-        }
-    )
+    attack_mask = ~df[ATTACK_COL].map(is_benign_attack)
+    unresolved = sorted(df.loc[attack_mask & df["org"].isna(), ATTACK_COL].unique())
     if unresolved:
         raise ValueError(f"Could not assign org for attack labels: {unresolved}")
 
-    benign_mask = df[ATTACK_COL].map(is_benign_attack)
-    benign_idx = df.index[benign_mask].to_numpy()
+    target_sizes = _target_org_sizes(len(df))
+    attack_counts_by_org = (
+        df.loc[attack_mask, "org"].value_counts().reindex(ORG_IDS, fill_value=0).to_dict()
+    )
 
+    benign_idx = df.index[df[ATTACK_COL].map(is_benign_attack)].to_numpy()
     rng = np.random.default_rng(seed)
     rng.shuffle(benign_idx)
 
-    n_benign = len(benign_idx)
-    cut_a = int(n_benign * ORG_BENIGN_SPLIT["A"])
-    cut_b = cut_a + int(n_benign * ORG_BENIGN_SPLIT["B"])
+    benign_needs = {
+        org: max(0, target_sizes[org] - int(attack_counts_by_org.get(org, 0)))
+        for org in ORG_IDS
+    }
 
-    df.loc[benign_idx[:cut_a], "org"] = "A"
-    df.loc[benign_idx[cut_a:cut_b], "org"] = "B"
-    df.loc[benign_idx[cut_b:], "org"] = "C"
+    cursor = 0
+    for org in ORG_IDS:
+        take = min(benign_needs[org], len(benign_idx) - cursor)
+        selected = benign_idx[cursor : cursor + take]
+        df.loc[selected, "org"] = org
+        cursor += take
+
+    # If attack-heavy orgs made exact thirds impossible, distribute any remaining
+    # benign rows to the smallest orgs.
+    remaining = benign_idx[cursor:]
+    for idx in remaining:
+        current_sizes = df["org"].value_counts().reindex(ORG_IDS, fill_value=0)
+        smallest_org = str(current_sizes.idxmin())
+        df.loc[idx, "org"] = smallest_org
 
     missing_org = df["org"].isna()
     if missing_org.any():
@@ -183,7 +165,7 @@ def _jensen_shannon_distance(p: np.ndarray, q: np.ndarray) -> float:
     return float(np.sqrt(0.5 * kl_divergence(p, m) + 0.5 * kl_divergence(q, m)))
 
 
-def compute_stats(orgs: Dict[str, pd.DataFrame], dataset_name: str, seed: int) -> dict:
+def compute_stats(orgs: Dict[str, pd.DataFrame], seed: int, frac: float) -> dict:
     """Compute per-org distribution and Jensen-Shannon distances."""
     all_attacks = sorted(
         {
@@ -208,8 +190,9 @@ def compute_stats(orgs: Dict[str, pd.DataFrame], dataset_name: str, seed: int) -
         return round(_jensen_shannon_distance(p, q), 4)
 
     stats = {
-        "dataset": dataset_name,
+        "dataset": DATASET_NAME,
         "random_seed": seed,
+        "stratified_sample_frac": frac,
         "total_sampled": sum(len(data) for data in orgs.values()),
         "orgs": {
             org: {
@@ -248,6 +231,7 @@ def print_summary(stats: dict) -> None:
     print("\nPartition summary")
     print("-" * 72)
     print(f"  Dataset: {stats['dataset']}")
+    print(f"  Stratified sample fraction: {stats['stratified_sample_frac']:.2%}")
     print(f"  Total sampled: {stats['total_sampled']:,}")
     for org, info in stats["orgs"].items():
         print(f"\n  Org {org} ({info['rows']:,} rows)")
@@ -256,7 +240,8 @@ def print_summary(stats: dict) -> None:
             key=lambda item: (-item[1], item[0]),
         ):
             pct = count / info["rows"] * 100 if info["rows"] else 0.0
-            print(f"    {attack:<28} {count:>9,} ({pct:5.1f}%)")
+            print(f"    {attack:<12} {count:>8,} ({pct:5.1f}%)")
+
     jsd = stats["jensen_shannon_divergence"]
     print("\n  Jensen-Shannon distance (higher = more non-IID):")
     print(f"    A vs B: {jsd['A_vs_B']:.4f}")
@@ -266,35 +251,36 @@ def print_summary(stats: dict) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Create non-IID org CSV partitions")
-    parser.add_argument("--dataset", choices=list_datasets(), default=DEFAULT_DATASET)
+    parser = argparse.ArgumentParser(description="Create NF-ToN-IoT-v2 org CSV partitions")
     parser.add_argument("--data-dir", type=Path, default=default_data_dir())
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--stats-path", type=Path)
-    parser.add_argument("--seed", type=int, default=DEFAULT_RANDOM_SEED)
+    parser.add_argument("--seed", type=int, default=RANDOM_SEED)
+    parser.add_argument("--frac", type=float, default=STRATIFIED_SAMPLE_FRAC)
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    spec = get_dataset_spec(args.dataset)
-    csv_path = spec.csv_path(args.data_dir)
-    output_dir = args.output_dir or args.data_dir / "partitions" / args.dataset
+    input_csv = csv_path(args.data_dir)
+    output_dir = args.output_dir or partition_dir(args.data_dir)
     stats_path = args.stats_path or Path(__file__).with_name(
-        f"partition_stats-{args.dataset}.json"
+        f"partition_stats-{DATASET_NAME}.json"
     )
 
-    if not csv_path.exists():
-        raise FileNotFoundError(f"Dataset CSV not found: {csv_path}")
+    if not input_csv.exists():
+        raise FileNotFoundError(f"Dataset CSV not found: {input_csv}")
+    if not (0 < args.frac <= 1):
+        raise ValueError("--frac must be in the range (0, 1]")
 
-    df = load_and_sample(csv_path, args.dataset, args.seed)
-    df = assign_org(df, args.dataset, args.seed)
+    df = load_and_sample(input_csv, frac=args.frac, seed=args.seed)
+    df = assign_org(df, seed=args.seed)
     orgs = split_orgs(df)
 
     print("\nSaving partitions ...")
     save_partitions(orgs, output_dir)
 
-    stats = compute_stats(orgs, args.dataset, args.seed)
+    stats = compute_stats(orgs, seed=args.seed, frac=args.frac)
     save_stats(stats, stats_path)
     print_summary(stats)
     print("\nDone.")

@@ -1,0 +1,58 @@
+{
+  "dataset": "NF-ToN-IoT-v2",
+  "random_seed": 42,
+  "stratified_sample_frac": 0.03,
+  "total_sampled": 508216,
+  "orgs": {
+    "A": {
+      "rows": 169406,
+      "label_distribution": {
+        "1": 134821,
+        "0": 34585
+      },
+      "attack_distribution": {
+        "scanning": 113443,
+        "Benign": 34585,
+        "dos": 21378
+      },
+      "unique_src_ips": 165,
+      "unique_dst_ips": 639
+    },
+    "B": {
+      "rows": 169405,
+      "label_distribution": {
+        "0": 107882,
+        "1": 61523
+      },
+      "attack_distribution": {
+        "Benign": 107882,
+        "ddos": 60787,
+        "backdoor": 504,
+        "mitm": 232
+      },
+      "unique_src_ips": 471,
+      "unique_dst_ips": 1055
+    },
+    "C": {
+      "rows": 169405,
+      "label_distribution": {
+        "1": 128888,
+        "0": 40517
+      },
+      "attack_distribution": {
+        "xss": 73651,
+        "Benign": 40517,
+        "password": 34600,
+        "injection": 20534,
+        "ransomware": 103
+      },
+      "unique_src_ips": 212,
+      "unique_dst_ips": 530
+    }
+  },
+  "jensen_shannon_divergence": {
+    "A_vs_B": 0.8147,
+    "A_vs_C": 0.8828,
+    "B_vs_C": 0.7934
+  }
+}

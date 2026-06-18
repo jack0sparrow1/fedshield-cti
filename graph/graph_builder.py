@@ -1,10 +1,10 @@
 """
-Build heterogeneous CTI graphs from org partition CSVs.
+Build heterogeneous CTI graphs from NF-ToN-IoT-v2 org partition CSVs.
 
 Examples:
-  python graph/graph_builder.py --dataset NF-ToN-IoT-v3 --org A
-  python graph/graph_builder.py --dataset NF-CICIDS2018-v2 --format networkx
-  python graph/graph_builder.py --dataset NF-ToN-IoT-v3 --format pyg --save
+  python graph/graph_builder.py --org A
+  python graph/graph_builder.py --format networkx
+  python graph/graph_builder.py --format pyg --save
 
 The default output is a NetworkX MultiDiGraph because it matches the current
 requirements.txt. Use --format pyg when torch_geometric is installed and the
@@ -26,42 +26,41 @@ import pandas as pd
 try:
     from graph_schema import (
         ATTACK_COL,
-        DEFAULT_DATASET,
+        DATASET_NAME,
         IP_DST_COL,
         IP_SRC_COL,
         LABEL_COL,
         MITRE_TECHNIQUE_INDEX,
+        ORG_IDS,
         SERVICE_FEATURE_COLS,
         SERVICE_KEY_COLS,
         default_data_dir,
-        get_dataset_spec,
-        get_flow_feature_cols,
+        graph_dir,
+        partition_dir,
+        FLOW_FEATURE_COLS,
         is_benign_attack,
-        list_datasets,
         technique_for_attack,
         validate_columns,
     )
 except ImportError:  # pragma: no cover - package-style imports
     from .graph_schema import (
         ATTACK_COL,
-        DEFAULT_DATASET,
+        DATASET_NAME,
         IP_DST_COL,
         IP_SRC_COL,
         LABEL_COL,
         MITRE_TECHNIQUE_INDEX,
+        ORG_IDS,
         SERVICE_FEATURE_COLS,
         SERVICE_KEY_COLS,
         default_data_dir,
-        get_dataset_spec,
-        get_flow_feature_cols,
+        graph_dir,
+        partition_dir,
+        FLOW_FEATURE_COLS,
         is_benign_attack,
-        list_datasets,
         technique_for_attack,
         validate_columns,
     )
-
-
-ORG_IDS = ("A", "B", "C")
 
 
 def _clean_int(value: object, default: int = -1) -> int:
@@ -83,9 +82,9 @@ def mode_numeric(values: pd.Series) -> int:
     return int(mode.iloc[0] if not mode.empty else values.iloc[0])
 
 
-def load_partition_csv(csv_path: Path, dataset_name: str) -> pd.DataFrame:
+def load_partition_csv(csv_path: Path) -> pd.DataFrame:
     df = pd.read_csv(csv_path)
-    validate_columns(df.columns, dataset_name)
+    validate_columns(df.columns)
     return df
 
 
@@ -104,13 +103,12 @@ def add_ip_nodes(G: nx.MultiDiGraph, df: pd.DataFrame) -> None:
         )
 
 
-def add_flow_nodes(G: nx.MultiDiGraph, df: pd.DataFrame, dataset_name: str) -> None:
-    flow_feature_cols = get_flow_feature_cols(dataset_name)
+def add_flow_nodes(G: nx.MultiDiGraph, df: pd.DataFrame) -> None:
     for idx, row in df.iterrows():
         G.add_node(
             ("flow", idx),
             node_type="flow_session",
-            features={col: row[col] for col in flow_feature_cols},
+            features={col: row[col] for col in FLOW_FEATURE_COLS},
             label=int(row[LABEL_COL]),
             attack=str(row[ATTACK_COL]),
         )
@@ -133,12 +131,12 @@ def add_service_nodes(G: nx.MultiDiGraph, df: pd.DataFrame) -> None:
         )
 
 
-def add_mitre_nodes(G: nx.MultiDiGraph, df: pd.DataFrame, dataset_name: str) -> None:
+def add_mitre_nodes(G: nx.MultiDiGraph, df: pd.DataFrame) -> None:
     technique_ids = {}
     for attack in df[ATTACK_COL].unique():
         if is_benign_attack(attack):
             continue
-        technique_id, technique_name = technique_for_attack(attack, dataset_name)
+        technique_id, technique_name = technique_for_attack(attack)
         technique_ids[technique_id] = technique_name
 
     for technique_id, technique_name in technique_ids.items():
@@ -151,7 +149,7 @@ def add_mitre_nodes(G: nx.MultiDiGraph, df: pd.DataFrame, dataset_name: str) -> 
         )
 
 
-def add_edges(G: nx.MultiDiGraph, df: pd.DataFrame, dataset_name: str) -> None:
+def add_edges(G: nx.MultiDiGraph, df: pd.DataFrame) -> None:
     pair_durations: Dict[Tuple[object, object], List[float]] = defaultdict(list)
     for _, row in df.iterrows():
         pair_durations[(row[IP_SRC_COL], row[IP_DST_COL])].append(
@@ -176,7 +174,7 @@ def add_edges(G: nx.MultiDiGraph, df: pd.DataFrame, dataset_name: str) -> None:
         G.add_edge(("flow", idx), ("svc", svc_key), edge_type="uses")
 
         if not is_benign_attack(attack):
-            technique_id, _ = technique_for_attack(attack, dataset_name)
+            technique_id, _ = technique_for_attack(attack)
             G.add_edge(
                 ("flow", idx),
                 ("mitre", technique_id),
@@ -184,20 +182,20 @@ def add_edges(G: nx.MultiDiGraph, df: pd.DataFrame, dataset_name: str) -> None:
             )
 
 
-def build_networkx_graph(csv_path: Path, dataset_name: str) -> nx.MultiDiGraph:
-    df = load_partition_csv(csv_path, dataset_name)
+def build_networkx_graph(csv_path: Path) -> nx.MultiDiGraph:
+    df = load_partition_csv(csv_path)
 
-    G = nx.MultiDiGraph(dataset=dataset_name, source_csv=str(csv_path))
+    G = nx.MultiDiGraph(dataset=DATASET_NAME, source_csv=str(csv_path))
     print("  Adding IP nodes ...")
     add_ip_nodes(G, df)
     print("  Adding flow_session nodes ...")
-    add_flow_nodes(G, df, dataset_name)
+    add_flow_nodes(G, df)
     print("  Adding service nodes ...")
     add_service_nodes(G, df)
     print("  Adding mitre_technique nodes ...")
-    add_mitre_nodes(G, df, dataset_name)
+    add_mitre_nodes(G, df)
     print("  Adding edges ...")
-    add_edges(G, df, dataset_name)
+    add_edges(G, df)
     return G
 
 
@@ -211,8 +209,8 @@ def _edge_index_from_pairs(pairs: List[Tuple[int, int]]):
     return torch.tensor(pairs, dtype=torch.long).t().contiguous()
 
 
-def build_pyg_heterodata(csv_path: Path, dataset_name: str):
-    """Build torch_geometric.data.HeteroData for the selected partition CSV."""
+def build_pyg_heterodata(csv_path: Path):
+    """Build torch_geometric.data.HeteroData from an NF-ToN-IoT-v2 partition CSV."""
     try:
         import torch
         from torch_geometric.data import HeteroData
@@ -222,11 +220,10 @@ def build_pyg_heterodata(csv_path: Path, dataset_name: str):
             "or run with --format networkx."
         ) from exc
 
-    df = load_partition_csv(csv_path, dataset_name)
-    flow_feature_cols = get_flow_feature_cols(dataset_name)
+    df = load_partition_csv(csv_path)
 
     data = HeteroData()
-    data.dataset_name = dataset_name
+    data.dataset_name = DATASET_NAME
     data.source_csv = str(csv_path)
 
     ip_values = pd.Index(
@@ -242,7 +239,7 @@ def build_pyg_heterodata(csv_path: Path, dataset_name: str):
     data["ip"].x = torch.tensor(ip_features, dtype=torch.float32)
 
     flow_x = (
-        df[flow_feature_cols]
+        df[FLOW_FEATURE_COLS]
         .apply(pd.to_numeric, errors="coerce")
         .fillna(0)
         .to_numpy(dtype=np.float32)
@@ -272,7 +269,7 @@ def build_pyg_heterodata(csv_path: Path, dataset_name: str):
     for attack in df[ATTACK_COL].unique():
         if is_benign_attack(attack):
             continue
-        technique_id, technique_name = technique_for_attack(attack, dataset_name)
+        technique_id, technique_name = technique_for_attack(attack)
         if technique_id not in technique_names:
             technique_ids.append(technique_id)
             technique_names[technique_id] = technique_name
@@ -293,11 +290,12 @@ def build_pyg_heterodata(csv_path: Path, dataset_name: str):
 
     ip_pairs = [
         (ip_to_idx[src], ip_to_idx[dst])
-        for src, dst in df[[IP_SRC_COL, IP_DST_COL]].drop_duplicates().itertuples(index=False, name=None)
+        for src, dst in df[[IP_SRC_COL, IP_DST_COL]]
+        .drop_duplicates()
+        .itertuples(index=False, name=None)
     ]
     data["ip", "communicates_with", "ip"].edge_index = _edge_index_from_pairs(ip_pairs)
 
-    flow_indices = list(range(len(df)))
     generates_pairs = [
         (ip_to_idx[src], idx)
         for idx, src in enumerate(df[IP_SRC_COL])
@@ -317,10 +315,10 @@ def build_pyg_heterodata(csv_path: Path, dataset_name: str):
     )
 
     maps_to_pairs = []
-    for idx, attack in zip(flow_indices, df[ATTACK_COL]):
+    for idx, attack in enumerate(df[ATTACK_COL]):
         if is_benign_attack(attack):
             continue
-        technique_id, _ = technique_for_attack(attack, dataset_name)
+        technique_id, _ = technique_for_attack(attack)
         maps_to_pairs.append((idx, technique_to_idx[technique_id]))
     data["flow_session", "maps_to", "mitre_technique"].edge_index = _edge_index_from_pairs(
         maps_to_pairs
@@ -331,7 +329,7 @@ def build_pyg_heterodata(csv_path: Path, dataset_name: str):
 
 # Validation and CLI -----------------------------------------------------------
 
-def validate_and_print_networkx(G: nx.MultiDiGraph, org_id: str, dataset_name: str) -> None:
+def validate_and_print_networkx(G: nx.MultiDiGraph, org_id: str) -> None:
     node_type_counts: Counter = Counter()
     label_counts: Counter = Counter()
     mitre_nodes: List[str] = []
@@ -348,7 +346,7 @@ def validate_and_print_networkx(G: nx.MultiDiGraph, org_id: str, dataset_name: s
     for _, _, attrs in G.edges(data=True):
         edge_type_counts[attrs.get("edge_type", "unknown")] += 1
 
-    print(f"\n{dataset_name} Org {org_id} - nx.MultiDiGraph")
+    print(f"\n{DATASET_NAME} Org {org_id} - nx.MultiDiGraph")
     print("  Nodes")
     print(f"    ip              : {node_type_counts['ip']:,}")
     print(
@@ -367,8 +365,8 @@ def validate_and_print_networkx(G: nx.MultiDiGraph, org_id: str, dataset_name: s
     print(f"  Total edges : {G.number_of_edges():,}")
 
 
-def validate_and_print_pyg(data, org_id: str, dataset_name: str) -> None:
-    print(f"\n{dataset_name} Org {org_id} - HeteroData")
+def validate_and_print_pyg(data, org_id: str) -> None:
+    print(f"\n{DATASET_NAME} Org {org_id} - HeteroData")
     for node_type in data.node_types:
         node_data = data[node_type]
         x_shape = tuple(node_data.x.shape) if "x" in node_data else None
@@ -381,8 +379,8 @@ def validate_and_print_pyg(data, org_id: str, dataset_name: str) -> None:
         print(f"  {edge_type}: {edge_index.shape[1]:,} edges")
 
 
-def partition_csv_path(data_dir: Path, dataset_name: str, org_id: str) -> Path:
-    return data_dir / "partitions" / dataset_name / f"org_{org_id.lower()}.csv"
+def partition_csv_path(data_dir: Path, org_id: str) -> Path:
+    return partition_dir(data_dir) / f"org_{org_id.lower()}.csv"
 
 
 def save_graph(graph, output_path: Path, output_format: str) -> None:
@@ -400,8 +398,7 @@ def save_graph(graph, output_path: Path, output_format: str) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Build heterogeneous CTI graphs")
-    parser.add_argument("--dataset", choices=list_datasets(), default=DEFAULT_DATASET)
+    parser = argparse.ArgumentParser(description="Build NF-ToN-IoT-v2 heterogeneous CTI graphs")
     parser.add_argument("--data-dir", type=Path, default=default_data_dir())
     parser.add_argument("--org", choices=ORG_IDS, help="Build a single org; default builds all")
     parser.add_argument("--csv", type=Path, help="Build one graph from an explicit CSV path")
@@ -416,44 +413,40 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def build_one(csv_path: Path, dataset_name: str, output_format: str):
+def build_one(csv_path: Path, output_format: str):
     if output_format == "networkx":
-        return build_networkx_graph(csv_path, dataset_name)
+        return build_networkx_graph(csv_path)
     if output_format == "pyg":
-        return build_pyg_heterodata(csv_path, dataset_name)
+        return build_pyg_heterodata(csv_path)
     raise ValueError(f"Unsupported output format: {output_format}")
 
 
 def main() -> None:
     args = parse_args()
-    get_dataset_spec(args.dataset)
 
     if args.csv:
         targets = [("custom", args.csv)]
     else:
         orgs = [args.org] if args.org else list(ORG_IDS)
-        targets = [
-            (org, partition_csv_path(args.data_dir, args.dataset, org))
-            for org in orgs
-        ]
+        targets = [(org, partition_csv_path(args.data_dir, org)) for org in orgs]
 
-    output_dir = args.output_dir or args.data_dir / "graphs" / args.dataset
+    output_dir = args.output_dir or graph_dir(args.data_dir)
     extension = "gpickle" if args.format == "networkx" else "pt"
 
     for org_id, csv_path in targets:
         if not csv_path.exists():
             raise FileNotFoundError(
                 f"Partition CSV not found: {csv_path}. "
-                f"Run org_partition.py --dataset {args.dataset} first."
+                "Run graph/org_partition.py first."
             )
 
-        print(f"\nBuilding {args.dataset} Org {org_id} from {csv_path.name} ...")
-        graph = build_one(csv_path, args.dataset, args.format)
+        print(f"\nBuilding {DATASET_NAME} Org {org_id} from {csv_path.name} ...")
+        graph = build_one(csv_path, args.format)
 
         if args.format == "networkx":
-            validate_and_print_networkx(graph, org_id, args.dataset)
+            validate_and_print_networkx(graph, org_id)
         else:
-            validate_and_print_pyg(graph, org_id, args.dataset)
+            validate_and_print_pyg(graph, org_id)
 
         if args.save:
             output_path = output_dir / f"org_{org_id.lower()}.{extension}"
