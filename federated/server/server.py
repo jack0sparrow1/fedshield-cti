@@ -68,7 +68,7 @@ class FedShieldStrategy(FedProx):
 
             # Hook for M3 — dormant until contract_wrapper.py exists
             try:
-                import audit.contract_wrapper as audit
+                from audit.backend import contract_wrapper as audit
                 audit.commit_round(
                     round_id=server_round,
                     aggregated_model=parameters
