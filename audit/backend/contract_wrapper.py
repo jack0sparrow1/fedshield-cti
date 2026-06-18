@@ -1,59 +1,56 @@
 from web3 import Web3
 import json
+import hashlib
 from pathlib import Path
+
+from signed_log import log_round
+from config import (
+    RPC_URL,
+    CONTRACT_ADDRESS,
+    PRIVATE_KEY,
+    SENDER_ADDRESS,
+)
+
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+ABI_PATH = (
+    BASE_DIR
+    / "out"
+    / "AuditChain.sol"
+    / "AuditChain.json"
+)
 
 
 class AuditChainWrapper:
-    def __init__(
-        self,
-        rpc_url: str,
-        contract_address: str,
-        abi_path: str,
-        private_key: str | None = None,
-    ):
-        self.w3 = Web3(Web3.HTTPProvider(rpc_url))
 
-        if not self.w3.is_connected():
-            raise ConnectionError("Failed to connect to blockchain")
+    def __init__(self):
 
-        self.private_key = private_key
+        self.w3 = Web3(
+            Web3.HTTPProvider(RPC_URL)
+        )
 
-        with open(abi_path, "r") as f:
-            abi = json.load(f)
+        with open(ABI_PATH) as f:
+
+            artifact = json.load(f)
+
+        abi = artifact["abi"]
 
         self.contract = self.w3.eth.contract(
-            address=Web3.to_checksum_address(contract_address),
+            address=Web3.to_checksum_address(
+                CONTRACT_ADDRESS
+            ),
             abi=abi,
         )
 
-    def generate_commitment_hash(self, data: str) -> str:
-        """
-        Generates a keccak256 hash matching Solidity's:
-        keccak256(abi.encodePacked(data))
-        """
-        return self.w3.keccak(text=data).hex()
-
-    def commit_round(
+    def commit_round_onchain(
         self,
-        round_id: int,
-        commitment_hash: str,
-        sender_address: str,
-    ) -> str:
-        """
-        Sends commitRound transaction.
-
-        Returns:
-            Transaction hash
-        """
-        if self.private_key is None:
-            raise ValueError("Private key required")
-
-        sender_address = Web3.to_checksum_address(
-            sender_address
-        )
+        round_id,
+        commitment_hash,
+    ):
 
         nonce = self.w3.eth.get_transaction_count(
-            sender_address
+            SENDER_ADDRESS
         )
 
         tx = self.contract.functions.commitRound(
@@ -61,49 +58,76 @@ class AuditChainWrapper:
             commitment_hash,
         ).build_transaction(
             {
-                "from": sender_address,
+                "from": SENDER_ADDRESS,
                 "nonce": nonce,
                 "gas": 200000,
                 "gasPrice": self.w3.eth.gas_price,
             }
         )
 
-        signed_tx = self.w3.eth.account.sign_transaction(
+        signed = self.w3.eth.account.sign_transaction(
             tx,
-            private_key=self.private_key,
+            PRIVATE_KEY,
         )
 
         tx_hash = self.w3.eth.send_raw_transaction(
-            signed_tx.raw_transaction
+            signed.raw_transaction
         )
 
-        receipt = self.w3.eth.wait_for_transaction_receipt(
-            tx_hash
-        )
-
-        return receipt.transactionHash.hex()
+        return tx_hash.hex()
 
     def verify_round(
         self,
-        round_id: int,
-        commitment_hash: str,
-    ) -> bool:
-        """
-        Calls verifyRound().
-        """
+        round_id,
+        commitment_hash,
+    ):
+
         return self.contract.functions.verifyRound(
             round_id,
             commitment_hash,
         ).call()
 
-    def get_round(
-        self,
-        round_id: int,
-    ):
-        """
-        Returns:
-        (stored_round_id, commitment_hash, timestamp)
-        """
-        return self.contract.functions.getRound(
-            round_id
-        ).call()
+
+audit_chain = AuditChainWrapper()
+
+
+def _hash_model(parameters):
+
+    raw = str(parameters).encode()
+
+    return hashlib.sha256(
+        raw
+    ).hexdigest()
+
+
+def commit_round(
+    round_id,
+    aggregated_model,
+):
+
+    model_hash = _hash_model(
+        aggregated_model
+    )
+
+    gradient_hash = model_hash
+
+    commitment_hash = (
+        audit_chain.w3.keccak(
+            text=model_hash
+        ).hex()
+    )
+
+    tx_hash = (
+        audit_chain.commit_round_onchain(
+            round_id,
+            commitment_hash,
+        )
+    )
+
+    log_round(
+        round_id,
+        gradient_hash,
+        model_hash,
+    )
+
+    return tx_hash
