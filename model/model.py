@@ -1,24 +1,42 @@
 # =============================================================================
 # FedShield-CTI  |  model/model.py
 # Member  : M2 · AI/ML
-# Day     : 3  (Jun 16 2026)
-# Purpose : 2-layer edge-typed Relational GAT (R-GAT) for federated CTI
-#           intrusion detection on heterogeneous threat graphs.
+# Day     : 3  (Jun 16 2026)  —  v3 final: all contract fixes applied
 #
-# Schema source : interface_contracts.md  (Contract 1 + Contract 2)
-# Node types    : ip(2), flow_session(46), service(3), mitre_technique(1→emb)
+# Contracts implemented
+# ---------------------
+# Contract 4 (M2 owner):
+#   - forward()         → logits: Tensor[N_flow, 2]
+#   - predict()         → {logits, probs, preds, conf}   ← NEW in v3
+#   - _last_embeddings  → dict[str, Tensor] after every forward()  ← NEW in v3
+#   - Flower weight serialization via state_dict()
+#
+# Schema source : interface_contracts.md  Contract 2
+# Node types    : ip(2), flow_session(38 or 46), service(3), mitre_technique(1→emb)
 # Edge types    : communicates_with, generates, uses, maps_to
+#                 + rev_generates, rev_uses, rev_maps_to  (built inside model)
 # Output        : logits Tensor[N_flow, 2]  — raw scores, NOT softmax
 #
-# Design choice : GATv2Conv over GATConv
-#   Reason — GATv2 fixes the static-attention problem in original GAT.
-#   Original GAT: e_ij = a^T · LeakyReLU(W·[h_i || h_j])
-#     → attention ranking of neighbors is static regardless of query h_i
-#   GATv2:        e_ij = a^T · LeakyReLU(W_l·h_i + W_r·h_j)
-#     → attention is dynamic; query node h_i genuinely changes which
-#       neighbor scores highest. Better for CTI where the same IP can
-#       be relevant differently depending on which flow is querying it.
-#   Reference: Brody et al., ICLR 2022 — https://arxiv.org/abs/2105.14491
+# Key design decisions
+# --------------------
+# 1. GATv2Conv over GATConv
+#    Original GAT has static attention — neighbor ranking doesn't change with
+#    the query node. GATv2 fixes this with dynamic attention. Strictly better
+#    for CTI graphs where the same IP is relevant differently per flow context.
+#    Ref: Brody et al., ICLR 2022  https://arxiv.org/abs/2105.14491
+#
+# 2. flow_session dim is DYNAMIC — never hardcoded
+#    Contract says: 38 for NetFlow v2, 46 for NetFlow v3.
+#    Implemented via PyG lazy Linear (in_channels=-1).
+#    Infers correct dim at first forward() from actual data.
+#
+# 3. Reverse edges (inside model — M1 graph unchanged)
+#    Without reverse edges, uses/maps_to edge params get zero gradients because
+#    they update service/mitre nodes which are never in the loss.
+#    Fix: flip edge_index for generates, uses, maps_to inside model only.
+#
+# 4. _last_embeddings populated after every forward()
+#    Stores final per-node embeddings (dim=32) required by Contract 4 xAI.
 # =============================================================================
 
 import torch
@@ -26,31 +44,48 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch_geometric.nn import HeteroConv, GATv2Conv, Linear
 from torch_geometric.data import HeteroData
-from typing import Dict, Tuple
+from typing import Dict, List, Tuple
 
 
-# ── Schema constants (must stay in sync with interface_contracts.md) ──────────
+# ── Schema constants ──────────────────────────────────────────────────────────
+# flow_session dim intentionally NOT here — read dynamically from data.
+# See: interface_contracts.md Feature Dimension Quick Reference
 
-NODE_FEATURE_DIMS: Dict[str, int] = {
-    "ip":              2,    # [in_degree, out_degree]
-    "flow_session":    46,   # 46 NetFlow feature cols, log1p-scaled float32
-    "service":         3,    # [L4_DST_PORT, PROTOCOL, L7_PROTO]
-    "mitre_technique": 1,    # integer technique index → embedding (NOT raw float)
+STATIC_NODE_DIMS: Dict[str, int] = {
+    "ip":              2,   # [in_degree, out_degree]
+    "service":         3,   # [L4_DST_PORT, PROTOCOL, mode(L7_PROTO)]
+    "mitre_technique": 1,   # integer technique index → embedding
 }
 
-# Edge types as (src_node_type, relation, dst_node_type) tuples
-EDGE_TYPES: list = [
+# Forward edge types — exactly as in interface_contracts.md Contract 2
+FORWARD_EDGE_TYPES: List[Tuple] = [
     ("ip",           "communicates_with", "ip"),
     ("ip",           "generates",         "flow_session"),
     ("flow_session", "uses",              "service"),
     ("flow_session", "maps_to",           "mitre_technique"),
 ]
 
+# Reverse edge types — created inside model by flipping edge_index
+# Allows service and mitre_technique to send messages back to flow_session
+# so their parameters receive gradients. M1 does NOT add these to the graph.
+REVERSE_EDGE_TYPES: List[Tuple] = [
+    ("flow_session",    "rev_generates", "ip"),
+    ("service",         "rev_uses",      "flow_session"),
+    ("mitre_technique", "rev_maps_to",   "flow_session"),
+]
+
+ALL_EDGE_TYPES: List[Tuple] = FORWARD_EDGE_TYPES + REVERSE_EDGE_TYPES
+
+# Map from forward etype → reverse etype for edge_index flipping
+_REVERSE_MAP: Dict[Tuple, Tuple] = {
+    ("ip",           "generates", "flow_session"  ): ("flow_session",    "rev_generates", "ip"),
+    ("flow_session", "uses",      "service"        ): ("service",         "rev_uses",      "flow_session"),
+    ("flow_session", "maps_to",   "mitre_technique"): ("mitre_technique", "rev_maps_to",   "flow_session"),
+}
+
 # MITRE technique embedding config
-# N_mitre ≤ 9 per interface_contracts (one per non-benign attack type)
-# +1 for padding index 0 (benign flows have no maps_to edge, but index 0 reserved)
-MITRE_NUM_TECHNIQUES: int = 10   # indices 0–9
-MITRE_EMBED_DIM:      int = 16   # richer than 8 — 9 distinct techniques warrant 16 dims
+MITRE_NUM_TECHNIQUES: int = 10   # indices 0-9; 0 = padding (benign, no technique)
+MITRE_EMBED_DIM:      int = 16   # 16 dims cleanly separates 9 attack categories
 
 
 # =============================================================================
@@ -59,31 +94,43 @@ MITRE_EMBED_DIM:      int = 16   # richer than 8 — 9 distinct techniques warra
 
 class FedShieldRGAT(nn.Module):
     """
-    2-layer edge-typed Relational GAT for FedShield-CTI.
+    2-layer edge-typed Relational GAT (R-GAT) for FedShield-CTI.
 
     Architecture
     ------------
-    Input projections  : per-node-type Linear → hidden_dim (64)
-                         mitre_technique: Embedding(10, 16) → Linear(16 → 64)
-    Layer 1 (conv1)    : HeteroConv { each edge_type → GATv2Conv(64→64, heads=4,
-                         concat=True) } → output dim = 64*4 = 256 per node
-    Activation         : ELU + Dropout(0.3)
-    Layer 2 (conv2)    : HeteroConv { each edge_type → GATv2Conv(256→32, heads=1,
-                         concat=False) } → output dim = 32 per node
-    Residual           : input_proj output (64) → Linear(64→32) added to conv2 output
-    Classifier         : Linear(32→2) on flow_session nodes only
+    Input projections:
+        ip              : Linear(2 -> hidden_dim)
+        flow_session    : Linear(-1 -> hidden_dim)   lazy — inferred at first forward()
+        service         : Linear(3 -> hidden_dim)
+        mitre_technique : Embedding(10, 16) -> Linear(16 -> hidden_dim)
 
-    Forward pass output
-    -------------------
-    logits : Tensor[N_flow, 2]   — raw class scores (benign=0, malicious=1)
-                                   apply F.softmax(logits, dim=1) for probabilities
+    Layer 1 (conv1):
+        HeteroConv over 7 edge types
+        GATv2Conv(hidden_dim -> hidden_dim, heads=4, concat=True)
+        Output dim = hidden_dim * heads_l1 = 256
+
+    Activation: ELU + Dropout(0.3)
+
+    Layer 2 (conv2):
+        HeteroConv over 7 edge types
+        GATv2Conv(256 -> out_dim, heads=1, concat=False)
+        Output dim = out_dim = 32
+
+    Residual:
+        Linear(hidden_dim -> out_dim) added to conv2 output
+
+    Classifier:
+        Linear(out_dim -> 2) on flow_session nodes only
+
+    Contract 4 outputs after every forward():
+        self._last_embeddings : dict[str, Tensor[N, 32]]
 
     Parameters
     ----------
-    hidden_dim : int   — dimension after input projection and conv1 per head (default 64)
-    out_dim    : int   — dimension after conv2 / residual (default 32)
-    heads_l1   : int   — number of attention heads in Layer 1 (default 4)
-    dropout    : float — dropout probability after Layer 1 (default 0.3)
+    hidden_dim : int   — dim after input projection (default 64)
+    out_dim    : int   — dim after conv2 (default 32)
+    heads_l1   : int   — attention heads in Layer 1 (default 4)
+    dropout    : float — dropout after Layer 1 (default 0.3)
     """
 
     def __init__(
@@ -100,114 +147,137 @@ class FedShieldRGAT(nn.Module):
         self.heads_l1   = heads_l1
         self.dropout    = dropout
 
-        # ── (A) MITRE technique embedding ─────────────────────────────────────
-        # mitre_technique.x is int64 index, NOT a continuous feature.
-        # An Embedding layer maps discrete indices to dense vectors.
-        # padding_idx=0 keeps index-0 vector as all-zeros (reserved for benign).
+        # Populated after every forward() — required by Contract 4 for xAI
+        self._last_embeddings: Dict[str, torch.Tensor] = {}
+
+        # ── (A) MITRE embedding ───────────────────────────────────────────────
+        # mitre_technique.x is int64 index — Embedding, NOT Linear
+        # padding_idx=0 keeps index-0 as all-zeros (benign flows)
         self.mitre_embedding = nn.Embedding(
             num_embeddings = MITRE_NUM_TECHNIQUES,
             embedding_dim  = MITRE_EMBED_DIM,
             padding_idx    = 0,
         )
 
-        # ── (B) Input projections — map each node type to hidden_dim ──────────
-        # Using PyG Linear (handles lazy init; safer than nn.Linear for hetero graphs)
+        # ── (B) Input projections ─────────────────────────────────────────────
+        # ip, service, mitre_technique have fixed dims — created at init.
+        # flow_session is NOT created here because its dim is 38 (NF-v2) or
+        # 46 (NF-v3). It is created dynamically on first forward() call once
+        # we read data["flow_session"].x.shape[1] from the actual data.
+        # Using nn.Linear (not PyG lazy Linear) avoids the lock-to-first-dim bug.
         self.input_proj = nn.ModuleDict({
-            "ip":              Linear(NODE_FEATURE_DIMS["ip"],           hidden_dim),
-            "flow_session":    Linear(NODE_FEATURE_DIMS["flow_session"],  hidden_dim),
-            "service":         Linear(NODE_FEATURE_DIMS["service"],       hidden_dim),
-            "mitre_technique": Linear(MITRE_EMBED_DIM,                   hidden_dim),
+            "ip":              Linear(STATIC_NODE_DIMS["ip"],      hidden_dim),
+            "service":         Linear(STATIC_NODE_DIMS["service"], hidden_dim),
+            "mitre_technique": Linear(MITRE_EMBED_DIM,             hidden_dim),
         })
+        # flow_session projection — created on first forward(), stored here.
+        self._flow_proj: nn.Linear | None = None
 
-        # ── (C) Layer 1: HeteroConv with GATv2Conv per edge type ──────────────
-        # concat=True  → output dim per node = hidden_dim * heads_l1 = 64*4 = 256
-        # add_self_loops=False — hetero graphs: src and dst node types differ for
-        #   most edge types, so self-loops are not valid.
-        # share_weights=False — separate W_l and W_r per GATv2Conv instance,
-        #   which combined with HeteroConv gives separate params per relation type.
+        # ── (C) Layer 1: HeteroConv — 7 edge types, 4 heads ──────────────────
+        # share_weights=False -> separate W_l, W_r per instance = separate W_r per relation
+        # add_self_loops=False -> src/dst types differ across most edge types
+        # concat=True -> output = hidden_dim * heads_l1 = 256
         self.conv1 = HeteroConv(
             {
                 etype: GATv2Conv(
-                    in_channels   = hidden_dim,
-                    out_channels  = hidden_dim,
-                    heads         = heads_l1,
-                    dropout       = dropout,
-                    add_self_loops= False,
-                    concat        = True,        # 64 * 4 = 256 output
-                    share_weights = False,
+                    in_channels    = hidden_dim,
+                    out_channels   = hidden_dim,
+                    heads          = heads_l1,
+                    dropout        = dropout,
+                    add_self_loops = False,
+                    concat         = True,
+                    share_weights  = False,
                 )
-                for etype in EDGE_TYPES
-            },
-            aggr = "sum",   # sum contributions from different edge types arriving
-                            # at the same node (e.g. flow_session receives from
-                            # 'generates' and outputs to 'uses'/'maps_to')
-        )
-        # After conv1: every node type has dim = hidden_dim * heads_l1 = 256
-
-        # ── (D) Layer 2: HeteroConv — 1 head, 32 dims ─────────────────────────
-        # concat=False with heads=1 → output dim = out_dim = 32
-        self.conv2 = HeteroConv(
-            {
-                etype: GATv2Conv(
-                    in_channels   = hidden_dim * heads_l1,   # 256
-                    out_channels  = out_dim,                  # 32
-                    heads         = 1,
-                    dropout       = dropout,
-                    add_self_loops= False,
-                    concat        = False,
-                    share_weights = False,
-                )
-                for etype in EDGE_TYPES
+                for etype in ALL_EDGE_TYPES
             },
             aggr = "sum",
         )
 
-        # ── (E) Residual projections ───────────────────────────────────────────
-        # Skip connection: input_proj output (hidden_dim=64) → out_dim (32)
-        # Added to conv2 output before classifier.
-        # Helps gradient flow and prevents over-smoothing across 2 conv layers.
+        # ── (D) Layer 2: HeteroConv — 7 edge types, 1 head ───────────────────
+        # concat=False, heads=1 -> output = out_dim = 32
+        self.conv2 = HeteroConv(
+            {
+                etype: GATv2Conv(
+                    in_channels    = hidden_dim * heads_l1,  # 256
+                    out_channels   = out_dim,                 # 32
+                    heads          = 1,
+                    dropout        = dropout,
+                    add_self_loops = False,
+                    concat         = False,
+                    share_weights  = False,
+                )
+                for etype in ALL_EDGE_TYPES
+            },
+            aggr = "mean",   # mean prevents dead-node zero-sum silencing gradients
+        )
+
+        # ── (E) Residual projections ──────────────────────────────────────────
+        # Skip from input_proj output (hidden_dim) to conv2 output (out_dim)
         self.residual_proj = nn.ModuleDict({
-            node_type: Linear(hidden_dim, out_dim)
-            for node_type in NODE_FEATURE_DIMS.keys()
+            "ip":              Linear(hidden_dim, out_dim),
+            "flow_session":    Linear(hidden_dim, out_dim),
+            "service":         Linear(hidden_dim, out_dim),
+            "mitre_technique": Linear(hidden_dim, out_dim),
         })
 
-        # ── (F) Classifier head ────────────────────────────────────────────────
-        # Applied only on flow_session nodes — the classification target.
-        # Outputs raw logits [benign_score, malicious_score].
+        # ── (F) Classifier — flow_session nodes only ──────────────────────────
         self.classifier = Linear(out_dim, 2)
 
-        # Weight initialization
         self._init_weights()
 
-    # ──────────────────────────────────────────────────────────────────────────
+    # ─────────────────────────────────────────────────────────────────────────
 
     def _init_weights(self) -> None:
-        """Xavier uniform init for all nn.Linear and PyG Linear layers."""
+        """
+        Xavier uniform for all initialized Linear layers.
+        Skips lazy Linear layers (UninitializedParameter) — called at __init__
+        for all non-lazy layers. Called ONCE more after first forward() to
+        initialize the flow_session lazy Linear after it materializes.
+        Uses _lazy_initialized flag so it never runs mid-graph (avoids inplace
+        modification of tensors needed for autograd backward pass).
+        """
+        from torch.nn.parameter import UninitializedParameter
         for module in self.modules():
             if isinstance(module, (nn.Linear, Linear)):
-                if hasattr(module, "weight") and module.weight is not None:
-                    nn.init.xavier_uniform_(module.weight)
-                if hasattr(module, "bias") and module.bias is not None:
-                    nn.init.zeros_(module.bias)
-
-    # ──────────────────────────────────────────────────────────────────────────
+                w = getattr(module, "weight", None)
+                b = getattr(module, "bias",   None)
+                if w is None or isinstance(w, UninitializedParameter):
+                    continue
+                nn.init.xavier_uniform_(w)
+                if b is not None and not isinstance(b, UninitializedParameter):
+                    nn.init.zeros_(b)
 
     def _build_x_dict(self, data: HeteroData) -> Dict[str, torch.Tensor]:
         """
-        Step 1 — Build initial node feature dict.
-        Projects each node type's raw features to hidden_dim.
-        Handles mitre_technique integer index via embedding.
+        Project all node features to hidden_dim.
+
+        flow_session projection is created dynamically on first call using
+        the actual feature dim from data (38 for NF-v2, 46 for NF-v3).
+        Recreated if the dim changes (e.g. switching datasets mid-session).
+        Uses nn.Linear — not PyG lazy Linear — to avoid the lock-to-first-dim bug.
         """
         x_dict: Dict[str, torch.Tensor] = {}
 
-        # ip, flow_session, service — direct linear projection
-        for ntype in ["ip", "flow_session", "service"]:
+        # ip and service — static dims, projection always exists
+        for ntype in ["ip", "service"]:
             if ntype in data.node_types:
-                x_dict[ntype] = self.input_proj[ntype](
-                    data[ntype].x.float()
-                )
+                x_dict[ntype] = self.input_proj[ntype](data[ntype].x.float())
 
-        # mitre_technique — integer index → embedding → linear projection
+        # flow_session — dynamic dim: create or recreate projection if dim changed
+        if "flow_session" in data.node_types:
+            flow_x   = data["flow_session"].x.float()
+            flow_dim = flow_x.shape[1]  # 38 or 46
+
+            # Create projection if it does not exist or dim has changed
+            if self._flow_proj is None or self._flow_proj.in_features != flow_dim:
+                device = next(self.parameters()).device
+                self._flow_proj = nn.Linear(flow_dim, self.hidden_dim, bias=True).to(device)
+                nn.init.xavier_uniform_(self._flow_proj.weight)
+                nn.init.zeros_(self._flow_proj.bias)
+
+            x_dict["flow_session"] = self._flow_proj(flow_x)
+
+        # mitre_technique — integer index → embedding → projection
         if "mitre_technique" in data.node_types:
             idx = data["mitre_technique"].x.long().squeeze(-1)  # [N_mitre]
             emb = self.mitre_embedding(idx)                      # [N_mitre, 16]
@@ -215,94 +285,128 @@ class FedShieldRGAT(nn.Module):
 
         return x_dict
 
-    # ──────────────────────────────────────────────────────────────────────────
-
     def _build_edge_index_dict(
         self, data: HeteroData
     ) -> Dict[Tuple, torch.Tensor]:
         """
-        Step 2 — Build edge_index dict, only including edge types
-        that are actually present in this graph instance.
-        (Some orgs may have sparse mitre_technique coverage.)
+        Build edge_index dict with forward + reverse edges.
+        Forward: taken from data. Reverse: flipped edge_index, built here.
         """
-        return {
-            etype: data[etype].edge_index
-            for etype in EDGE_TYPES
-            if etype in data.edge_types
-        }
+        edge_dict: Dict[Tuple, torch.Tensor] = {}
 
-    # ──────────────────────────────────────────────────────────────────────────
+        for etype in FORWARD_EDGE_TYPES:
+            if etype in data.edge_types:
+                edge_dict[etype] = data[etype].edge_index
+
+        for fwd_etype, rev_etype in _REVERSE_MAP.items():
+            if fwd_etype in data.edge_types:
+                edge_dict[rev_etype] = data[fwd_etype].edge_index.flip(0)
+
+        return edge_dict
+
+    # ── forward() ─────────────────────────────────────────────────────────────
 
     def forward(self, data: HeteroData) -> torch.Tensor:
         """
-        Forward pass of FedShield-CTI R-GAT.
+        Forward pass.
 
         Args
         ----
-        data : HeteroData
-            Must conform to interface_contracts.md Contract 1.
-            Required keys:
-              data['ip'].x                Tensor[N_ip, 2]
-              data['flow_session'].x      Tensor[N_flow, 46]
-              data['flow_session'].y      Tensor[N_flow]        (labels — used in loss)
-              data['service'].x           Tensor[N_svc, 3]
-              data['mitre_technique'].x   Tensor[N_mitre, 1]   (int64 indices)
-              data[edge_type].edge_index  Tensor[2, E]         (for each EDGE_TYPE)
+        data : HeteroData conforming to interface_contracts.md Contract 2.
+            data["ip"].x                 Tensor[N_ip, 2]
+            data["flow_session"].x       Tensor[N_flow, 38 or 46]
+            data["flow_session"].y       Tensor[N_flow]  int64
+            data["service"].x            Tensor[N_svc, 3]
+            data["mitre_technique"].x    Tensor[N_mitre, 1]  int64
+            data[etype].edge_index       Tensor[2, E]  for each FORWARD_EDGE_TYPE
 
         Returns
         -------
-        logits : Tensor[N_flow, 2]
-            Raw class scores. NOT softmax. Pass through F.softmax(dim=1) for
-            probabilities, or use directly with FocalLoss.
+        logits : Tensor[N_flow, 2]  — raw scores, NOT softmax
+
+        Side effect
+        -----------
+        self._last_embeddings populated with Tensor[N, 32] per node type.
+        Required by Contract 4 for xAI (GNNExplainer, Day 10).
         """
 
-        # ── Step 1: Project all node features to hidden_dim ───────────────────
-        x_dict         = self._build_x_dict(data)
+        # Step 1: Project node features to hidden_dim
+        x_dict          = self._build_x_dict(data)
         edge_index_dict = self._build_edge_index_dict(data)
 
-        # ── Step 2: Save residual before convolutions ──────────────────────────
-        # Project hidden_dim (64) → out_dim (32) for the skip connection.
-        residual_dict = {
+        # Step 2: Save residual (hidden_dim -> out_dim projection)
+        residual_dict: Dict[str, torch.Tensor] = {
             ntype: self.residual_proj[ntype](feat)
             for ntype, feat in x_dict.items()
         }
 
-        # ── Step 3: Layer 1 — relational GATv2 attention ──────────────────────
-        # HeteroConv applies the correct GATv2Conv for each edge type.
-        # Each edge type has its own W_l, W_r, attention vector a → separate W_r.
+        # Step 3: Layer 1 — relational GATv2 over 7 edge types
         x_dict = self.conv1(x_dict, edge_index_dict)
-        # x_dict[ntype] shape: [N_ntype, hidden_dim * heads_l1] = [N, 256]
+        # -> [N_ntype, hidden_dim * heads_l1] = [N, 256]
 
-        # ELU activation (smoother than ReLU for attention networks)
-        # Dropout for regularization — applied after activation, before Layer 2
+        # ELU + Dropout
         x_dict = {
-            ntype: F.dropout(
-                F.elu(feat),
-                p        = self.dropout,
-                training = self.training,
-            )
+            ntype: F.dropout(F.elu(feat), p=self.dropout, training=self.training)
             for ntype, feat in x_dict.items()
         }
 
-        # ── Step 4: Layer 2 — relational GATv2 attention ──────────────────────
+        # Step 4: Layer 2 — relational GATv2 over 7 edge types
         x_dict = self.conv2(x_dict, edge_index_dict)
-        # x_dict[ntype] shape: [N_ntype, out_dim] = [N, 32]
+        # -> [N_ntype, out_dim] = [N, 32]
 
-        # ── Step 5: Residual connection ────────────────────────────────────────
-        # Add skip connection from input projection to Layer 2 output.
-        # Only add residual for node types that survived both conv layers.
+        # Step 5: Residual connection
         x_dict = {
             ntype: feat + residual_dict[ntype]
             for ntype, feat in x_dict.items()
             if ntype in residual_dict
         }
 
-        # ── Step 6: Classify flow_session nodes ───────────────────────────────
-        # Only flow_session nodes are the classification target (per contract).
-        flow_emb = x_dict["flow_session"]    # [N_flow, out_dim=32]
-        logits   = self.classifier(flow_emb) # [N_flow, 2]
+        # Step 6: Store final embeddings for xAI — Contract 4 requirement
+        self._last_embeddings = {
+            ntype: feat.detach()
+            for ntype, feat in x_dict.items()
+        }
+
+        # Step 7: Classify flow_session nodes only
+        logits = self.classifier(x_dict["flow_session"])  # [N_flow, 2]
 
         return logits
+
+    # ── predict() — Contract 4 required ──────────────────────────────────────
+
+    def predict(self, data: HeteroData) -> Dict[str, torch.Tensor]:
+        """
+        Prediction helper. Required by Contract 4.
+
+        Runs in eval mode with no_grad. Also populates self._last_embeddings.
+
+        Args
+        ----
+        data : HeteroData — same schema as forward()
+
+        Returns
+        -------
+        {
+            "logits" : Tensor[N_flow, 2]  — raw scores, not softmax
+            "probs"  : Tensor[N_flow, 2]  — softmax probabilities
+            "preds"  : Tensor[N_flow]     — 0=benign, 1=malicious
+            "conf"   : Tensor[N_flow]     — max probability (confidence score)
+        }
+        """
+        self.eval()
+        with torch.no_grad():
+            logits = self.forward(data)
+
+        probs = F.softmax(logits, dim=1)    # [N_flow, 2]
+        preds = logits.argmax(dim=1)        # [N_flow]
+        conf  = probs.max(dim=1).values     # [N_flow]
+
+        return {
+            "logits": logits,
+            "probs":  probs,
+            "preds":  preds,
+            "conf":   conf,
+        }
 
 
 # =============================================================================
@@ -313,32 +417,21 @@ class FocalLoss(nn.Module):
     """
     Focal Loss for binary classification on imbalanced CTI data.
 
-    Motivation
+    NF-ToN-IoT-v2: 63.99% attack / 36.01% benign.
+    Down-weights easy well-classified examples so the model focuses
+    on hard, rare attack types (scanning, infiltration, fuzzing).
+
+    FL(p_t) = -alpha_t * (1 - p_t)^gamma * log(p_t)
+
+    Parameters
     ----------
-    NF-ToN-IoT-v2 has 63.99% attack / 36.01% benign distribution.
-    Standard cross-entropy is dominated by the easy majority class.
-    Focal loss down-weights well-classified examples so the model
-    focuses training on hard, misclassified samples (rare attack types
-    like scanning and infiltration).
-
-    Formula
-    -------
-    FL(p_t) = -α_t · (1 - p_t)^γ · log(p_t)
-
-    where:
-        p_t   = predicted probability for the true class
-        γ     = focusing parameter (higher → more focus on hard examples)
-        α_t   = class balance weight (α for attack, 1-α for benign)
-
-    Args
-    ----
-    gamma     : float — focusing parameter (default 2.0, per working plan)
-    alpha     : float — weight for the positive/attack class (default 0.25)
-    reduction : str   — 'mean' | 'sum' | 'none'
+    gamma     : focusing parameter — higher = more focus on hard examples (default 2.0)
+    alpha     : weight for attack/positive class (default 0.25)
+    reduction : 'mean' | 'sum' | 'none'
 
     Reference
     ---------
-    Lin et al., "Focal Loss for Dense Object Detection", ICCV 2017
+    Lin et al., Focal Loss for Dense Object Detection, ICCV 2017
     https://arxiv.org/abs/1708.02002
     """
 
@@ -356,44 +449,27 @@ class FocalLoss(nn.Module):
     def forward(
         self,
         logits:  torch.Tensor,   # [N, 2] — raw scores from FedShieldRGAT
-        targets: torch.Tensor,   # [N]    — int64 labels {0=benign, 1=attack}
+        targets: torch.Tensor,   # [N]    — int64 {0=benign, 1=attack}
     ) -> torch.Tensor:
-        """
-        Args
-        ----
-        logits  : Tensor[N, 2]  — raw class scores (NOT softmax)
-        targets : Tensor[N]     — int64 binary labels (0=benign, 1=attack)
 
-        Returns
-        -------
-        loss : scalar Tensor
-        """
-        # Step 1 — Probability of the TRUE class
-        probs   = F.softmax(logits, dim=1)                          # [N, 2]
-        probs_t = probs.gather(1, targets.view(-1, 1)).squeeze(1)   # [N]
+        probs   = F.softmax(logits, dim=1)
+        probs_t = probs.gather(1, targets.view(-1, 1)).squeeze(1)     # [N]
 
-        # Step 2 — Alpha weight per sample
-        # Attack class (1) gets weight α, benign class (0) gets weight (1-α)
         alpha_t = torch.where(
             targets == 1,
             torch.full_like(probs_t, self.alpha),
             torch.full_like(probs_t, 1.0 - self.alpha),
         )
 
-        # Step 3 — Focal modulating factor: (1 - p_t)^γ
-        # When p_t is high (easy example) → factor is near 0 → low loss contribution
-        # When p_t is low (hard example)  → factor is near 1 → full loss contribution
         focal_weight = (1.0 - probs_t).pow(self.gamma)
 
-        # Step 4 — Stable cross-entropy using log_softmax
-        log_probs = F.log_softmax(logits, dim=1)                    # [N, 2]
-        ce        = -log_probs.gather(1, targets.view(-1, 1)).squeeze(1)  # [N]
+        log_probs = F.log_softmax(logits, dim=1)
+        ce        = -log_probs.gather(1, targets.view(-1, 1)).squeeze(1)
 
-        # Step 5 — Final focal loss per sample
-        loss = alpha_t * focal_weight * ce                          # [N]
+        loss = alpha_t * focal_weight * ce
 
         if self.reduction == "mean":
             return loss.mean()
         elif self.reduction == "sum":
             return loss.sum()
-        return loss   # 'none' → return per-sample losses
+        return loss

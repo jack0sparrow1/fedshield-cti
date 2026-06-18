@@ -1,24 +1,24 @@
 # =============================================================================
 # FedShield-CTI  |  model/test_model.py
 # Member  : M2 · AI/ML
-# Day     : 3  (Jun 16 2026)
-# Purpose : Forward pass + backward pass + loss test for FedShieldRGAT.
-#           Run this before pushing to verify model.py is correct.
-#
+# Day     : 3  (Jun 16 2026)  —  v3: tests for all contract requirements
 # Run     : python model/test_model.py
-# Expected: All tests pass with ✓ marks and no assertion errors.
 # =============================================================================
 
 import torch
 import torch.nn.functional as F
 from torch_geometric.data import HeteroData
 
-from model import FedShieldRGAT, FocalLoss, EDGE_TYPES, NODE_FEATURE_DIMS
+from model import (
+    FedShieldRGAT, FocalLoss,
+    FORWARD_EDGE_TYPES, ALL_EDGE_TYPES
+)
 
 
 # =============================================================================
 # Dummy HeteroData builder
-# Mimics interface_contracts.md Contract 1 exactly.
+# Builds graphs matching interface_contracts.md Contract 2 exactly.
+# flow_dim param lets us test both NetFlow v2 (38) and v3 (46).
 # =============================================================================
 
 def build_dummy_heterodata(
@@ -26,283 +26,334 @@ def build_dummy_heterodata(
     n_flow:  int = 80,
     n_svc:   int = 10,
     n_mitre: int = 6,
+    flow_dim: int = 46,   # 38 for NF-v2, 46 for NF-v3
 ) -> HeteroData:
-    """
-    Builds a minimal but valid HeteroData matching interface_contracts.md.
-
-    Sizes chosen to be large enough to have realistic edge coverage
-    but small enough to run fast on CPU.
-
-    Args
-    ----
-    n_ip    : number of IP nodes
-    n_flow  : number of flow_session nodes (classification targets)
-    n_svc   : number of service nodes
-    n_mitre : number of mitre_technique nodes (≤ 9 per contract)
-    """
     data = HeteroData()
 
-    # ── Node features ─────────────────────────────────────────────────────────
-
-    # ip: [in_degree, out_degree] — non-negative
-    data["ip"].x = torch.abs(torch.randn(n_ip, 2))
-
-    # flow_session: 46 NetFlow features, log1p-scaled → non-negative
-    data["flow_session"].x = torch.abs(torch.randn(n_flow, 46))
-    data["flow_session"].y = torch.randint(0, 2, (n_flow,), dtype=torch.long)
-
-    # service: [L4_DST_PORT, PROTOCOL, L7_PROTO]
-    data["service"].x = torch.abs(torch.randn(n_svc, 3))
-
-    # mitre_technique: integer indices in [1, 9]  (0 = padding/benign)
+    data["ip"].x              = torch.abs(torch.randn(n_ip,     2))
+    data["flow_session"].x    = torch.abs(torch.randn(n_flow,   flow_dim))
+    data["flow_session"].y    = torch.randint(0, 2, (n_flow,),  dtype=torch.long)
+    data["service"].x         = torch.abs(torch.randn(n_svc,    3))
     data["mitre_technique"].x = torch.randint(1, 10, (n_mitre, 1), dtype=torch.long)
 
-    # ── Edge indices ──────────────────────────────────────────────────────────
-
-    def rand_edges(src_n: int, dst_n: int, num_edges: int) -> torch.Tensor:
-        """Random valid edge index [2, num_edges]."""
+    def rand_edges(src_n, dst_n, num_edges):
         return torch.stack([
             torch.randint(0, src_n, (num_edges,)),
             torch.randint(0, dst_n, (num_edges,)),
         ])
 
-    # ip → ip  (bidirectional traffic)
-    data["ip", "communicates_with", "ip"].edge_index = rand_edges(n_ip, n_ip, 60)
-
-    # ip → flow_session  (one edge per flow, src IP generates flow)
-    data["ip", "generates", "flow_session"].edge_index = rand_edges(n_ip, n_flow, n_flow)
-
-    # flow_session → service  (each flow uses one service/port)
-    data["flow_session", "uses", "service"].edge_index = rand_edges(n_flow, n_svc, n_flow)
-
-    # flow_session → mitre_technique  (only non-benign flows, ~60% of flows)
-    n_attack_flows = int(n_flow * 0.6)
-    data["flow_session", "maps_to", "mitre_technique"].edge_index = rand_edges(
-        n_flow, n_mitre, n_attack_flows
-    )
+    data["ip",           "communicates_with", "ip"             ].edge_index = rand_edges(n_ip,   n_ip,    60)
+    data["ip",           "generates",         "flow_session"   ].edge_index = rand_edges(n_ip,   n_flow,  n_flow)
+    data["flow_session", "uses",              "service"        ].edge_index = rand_edges(n_flow, n_svc,   n_flow)
+    data["flow_session", "maps_to",           "mitre_technique"].edge_index = rand_edges(n_flow, n_mitre, int(n_flow * 0.6))
 
     return data
 
 
 # =============================================================================
-# Individual test functions
+# Tests
 # =============================================================================
 
-def test_output_shape(model: FedShieldRGAT, data: HeteroData, n_flow: int) -> None:
-    """Verify logits shape is exactly [N_flow, 2]."""
+def test_output_shape(model, data, n_flow):
     model.eval()
     with torch.no_grad():
         logits = model(data)
-
-    assert logits.shape == (n_flow, 2), (
-        f"❌ Output shape mismatch: expected ({n_flow}, 2), got {logits.shape}"
-    )
-    print(f"  ✓ Output shape correct          : {logits.shape}")
+    assert logits.shape == (n_flow, 2), f"Expected ({n_flow},2) got {logits.shape}"
+    print(f"  ✓ Output shape correct                  : {logits.shape}")
 
 
-def test_no_nan_inf(model: FedShieldRGAT, data: HeteroData) -> None:
-    """Verify no NaN or Inf values in logits."""
+def test_no_nan_inf(model, data):
     model.eval()
     with torch.no_grad():
         logits = model(data)
-
-    assert not torch.isnan(logits).any(), "❌ NaN detected in logits"
-    assert not torch.isinf(logits).any(), "❌ Inf detected in logits"
+    assert not torch.isnan(logits).any(), "NaN in logits"
+    assert not torch.isinf(logits).any(), "Inf in logits"
     print(f"  ✓ No NaN or Inf in logits")
 
 
-def test_softmax_sums_to_one(model: FedShieldRGAT, data: HeteroData, n_flow: int) -> None:
-    """Verify softmax probabilities sum to 1.0 per node."""
+def test_softmax_sums_to_one(model, data, n_flow):
     model.eval()
     with torch.no_grad():
-        logits = model(data)
-        probs  = F.softmax(logits, dim=1)
-
-    row_sums = probs.sum(dim=1)
-    assert torch.allclose(row_sums, torch.ones(n_flow), atol=1e-5), (
-        f"❌ Softmax row sums not 1.0: min={row_sums.min():.6f}, max={row_sums.max():.6f}"
-    )
+        probs = F.softmax(model(data), dim=1)
+    sums = probs.sum(dim=1)
+    assert torch.allclose(sums, torch.ones(n_flow), atol=1e-5)
     print(f"  ✓ Softmax probabilities sum to 1.0")
 
 
-def test_focal_loss(model: FedShieldRGAT, data: HeteroData) -> None:
-    """Verify focal loss computes without NaN and is a positive scalar."""
+def test_focal_loss(model, data):
     criterion = FocalLoss(gamma=2.0, alpha=0.25)
     model.eval()
     with torch.no_grad():
         logits = model(data)
-
-    labels = data["flow_session"].y
-    loss   = criterion(logits, labels)
-
-    assert not torch.isnan(loss),  "❌ NaN in focal loss"
-    assert not torch.isinf(loss),  "❌ Inf in focal loss"
-    assert loss.item() > 0.0,      "❌ Focal loss is zero or negative"
-    print(f"  ✓ Focal loss computed             : {loss.item():.6f}")
+    loss = criterion(logits, data["flow_session"].y)
+    assert not torch.isnan(loss) and not torch.isinf(loss) and loss.item() > 0
+    print(f"  ✓ Focal loss computed                   : {loss.item():.6f}")
 
 
-def test_backward_pass(model: FedShieldRGAT, data: HeteroData) -> None:
-    """Verify backward pass runs and optimizer step completes."""
+def test_backward_pass(model, data):
     criterion = FocalLoss(gamma=2.0, alpha=0.25)
     optimizer = torch.optim.Adam(model.parameters(), lr=0.001, weight_decay=5e-4)
-
     model.train()
     optimizer.zero_grad()
-    logits = model(data)
-    loss   = criterion(logits, data["flow_session"].y)
+    loss = criterion(model(data), data["flow_session"].y)
     loss.backward()
     optimizer.step()
+    print(f"  ✓ Backward pass + optimizer step        : loss = {loss.item():.6f}")
 
-    print(f"  ✓ Backward pass + optimizer step  : loss = {loss.item():.6f}")
 
-
-def test_gradient_flow(model: FedShieldRGAT, data: HeteroData) -> None:
-    """
-    Verify gradients flow through ALL edge types and ALL node projections.
-    Zero gradient on a parameter means that edge type / node type is disconnected.
-    """
+def test_gradient_flow(model, data):
+    """Verifies ALL 7 edge types receive gradients."""
     criterion = FocalLoss(gamma=2.0, alpha=0.25)
     optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
 
     model.train()
     optimizer.zero_grad()
-    logits = model(data)
-    loss   = criterion(logits, data["flow_session"].y)
+    loss = criterion(model(data), data["flow_session"].y)
     loss.backward()
 
-    zero_grad_params = []
-    grad_summary     = {}
-
+    grad_norms = {}
+    zero_grads = []
     for name, param in model.named_parameters():
-        if param.grad is None:
-            zero_grad_params.append(f"{name} (no grad)")
-        elif param.grad.norm().item() == 0.0:
-            zero_grad_params.append(f"{name} (zero grad)")
+        if param.grad is None or param.grad.norm().item() == 0.0:
+            zero_grads.append(name)
         else:
-            grad_summary[name] = param.grad.norm().item()
+            grad_norms[name] = param.grad.norm().item()
 
-    # Print sample of gradient norms
-    print(f"\n  Gradient norms (first 8 params with gradients):")
-    for name, norm in list(grad_summary.items())[:8]:
-        bar = "█" * min(int(norm * 20), 30)
-        print(f"    {name[-50:]:<50}  {norm:.5f}  {bar}")
+    print(f"\n  Gradient norms (first 10):")
+    for name, norm in list(grad_norms.items())[:10]:
+        bar = "█" * min(int(norm * 15), 25)
+        print(f"    {name[-55:]:<55}  {norm:.5f}  {bar}")
 
-    if zero_grad_params:
-        print(f"\n  ⚠  Parameters with zero/missing gradients:")
-        for p in zero_grad_params:
+    # Check all 7 edge types have gradients in both conv layers
+    edge_checks = [
+        "ip___communicates_with___ip",
+        "ip___generates___flow_session",
+        "flow_session___uses___service",
+        "flow_session___maps_to___mitre_technique",
+        "flow_session___rev_generates___ip",
+        "service___rev_uses___flow_session",
+        "mitre_technique___rev_maps_to___flow_session",
+    ]
+
+    print(f"\n  Edge type gradient check:")
+    all_ok = True
+    for etype_str in edge_checks:
+        has_grad = any(etype_str in name for name in grad_norms)
+        mark = "✓" if has_grad else "✗ NO GRAD"
+        if not has_grad:
+            all_ok = False
+        print(f"    {mark}  {etype_str}")
+
+    if zero_grads:
+        print(f"\n  ⚠  {len(zero_grads)} params with zero/missing gradients (first 5):")
+        for p in zero_grads[:5]:
             print(f"     {p}")
     else:
-        print(f"\n  ✓ All {len(grad_summary)} parameters received gradients")
+        print(f"\n  ✓ All {len(grad_norms)} parameters received gradients")
+
+    assert all_ok, "Some edge types still have no gradients"
 
 
-def test_train_eval_mode(model: FedShieldRGAT, data: HeteroData) -> None:
+def test_predict_contract(model, data, n_flow):
     """
-    Verify dropout is active in train mode and inactive in eval mode.
-    Logits should differ between two train-mode forward passes (dropout noise),
-    but be identical for two eval-mode passes (deterministic).
+    Verifies predict() returns exactly the keys required by Contract 4:
+    logits, probs, preds, conf — with correct shapes and value ranges.
     """
-    criterion = FocalLoss(gamma=2.0, alpha=0.25)
+    out = model.predict(data)
 
-    # eval mode — two passes should be identical (no dropout)
+    # Check all required keys present
+    for key in ["logits", "probs", "preds", "conf"]:
+        assert key in out, f"Missing key '{key}' in predict() output"
+
+    # Shape checks
+    assert out["logits"].shape == (n_flow, 2), f"logits shape wrong: {out['logits'].shape}"
+    assert out["probs"].shape  == (n_flow, 2), f"probs shape wrong: {out['probs'].shape}"
+    assert out["preds"].shape  == (n_flow,),   f"preds shape wrong: {out['preds'].shape}"
+    assert out["conf"].shape   == (n_flow,),   f"conf shape wrong: {out['conf'].shape}"
+
+    # Value checks
+    assert torch.allclose(out["probs"].sum(dim=1), torch.ones(n_flow), atol=1e-5), \
+        "probs do not sum to 1"
+    assert out["preds"].max().item() <= 1 and out["preds"].min().item() >= 0, \
+        "preds outside {0, 1}"
+    assert out["conf"].min().item() >= 0.0 and out["conf"].max().item() <= 1.0, \
+        "conf outside [0, 1]"
+
+    print(f"  ✓ predict() keys correct                : {list(out.keys())}")
+    print(f"  ✓ predict() shapes correct              : logits{list(out['logits'].shape)}, "
+          f"probs{list(out['probs'].shape)}, preds{list(out['preds'].shape)}, "
+          f"conf{list(out['conf'].shape)}")
+    print(f"  ✓ predict() values in valid ranges")
+    print(f"  ✓ Attack detections in batch            : {out['preds'].sum().item()} / {n_flow}")
+
+
+def test_last_embeddings_contract(model, data):
+    """
+    Verifies _last_embeddings is populated after forward() — Contract 4 xAI.
+    Must contain all node types with dim = out_dim = 32.
+    """
     model.eval()
     with torch.no_grad():
-        out1 = model(data)
-        out2 = model(data)
-    assert torch.allclose(out1, out2), "❌ eval mode not deterministic"
+        model(data)
+
+    emb = model._last_embeddings
+
+    assert len(emb) > 0, "_last_embeddings is empty after forward()"
+
+    print(f"  ✓ _last_embeddings populated            : {list(emb.keys())}")
+    for ntype, tensor in emb.items():
+        assert tensor.shape[1] == model.out_dim, \
+            f"{ntype} embedding dim {tensor.shape[1]} != out_dim {model.out_dim}"
+        print(f"  ✓ _last_embeddings['{ntype}']  shape: {list(tensor.shape)}")
+
+
+def test_dynamic_flow_dim():
+    """
+    Verifies model handles BOTH flow_dim=38 (NF-v2) and flow_dim=46 (NF-v3).
+    Uses a FRESH model for each dim — a single model instance supports one dim
+    per session (the flow_proj is created on first forward and stays consistent).
+    The contract requirement is: the same codebase works for both datasets.
+    """
+    for flow_dim in [38, 46]:
+        fresh_model = FedShieldRGAT(hidden_dim=64, out_dim=32, heads_l1=4, dropout=0.3)
+        fresh_model.eval()
+        data = build_dummy_heterodata(flow_dim=flow_dim)
+        with torch.no_grad():
+            logits = fresh_model(data)
+        assert logits.shape == (80, 2), \
+            f"flow_dim={flow_dim} failed: got {logits.shape}"
+        print(f"  ✓ flow_dim={flow_dim} (NF-v{'2' if flow_dim==38 else '3'})  "
+              f"→ logits {logits.shape} ✓")
+
+
+def test_train_eval_mode(model, data):
+    model.eval()
+    with torch.no_grad():
+        o1, o2 = model(data), model(data)
+    assert torch.allclose(o1, o2), "eval not deterministic"
     print(f"  ✓ eval mode is deterministic")
 
-    # train mode — two passes should differ (dropout active)
     model.train()
     with torch.no_grad():
-        out3 = model(data)
-        out4 = model(data)
-    assert not torch.allclose(out3, out4), "❌ train mode: dropout not active"
+        o3, o4 = model(data), model(data)
+    assert not torch.allclose(o3, o4), "train: dropout not active"
     print(f"  ✓ train mode has active dropout")
 
 
-def test_parameter_count(model: FedShieldRGAT) -> None:
-    """Report total parameter count."""
+def test_parameter_count(model):
     total     = sum(p.numel() for p in model.parameters())
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
-    print(f"  ✓ Total parameters                : {total:,}")
-    print(f"  ✓ Trainable parameters            : {trainable:,}")
+    print(f"  ✓ Total parameters                      : {total:,}")
+    print(f"  ✓ Trainable parameters                  : {trainable:,}")
 
 
-def test_different_graph_sizes(model: FedShieldRGAT) -> None:
-    """
-    Verify model handles graphs of different sizes (important for federated
-    setting where each org has different node counts).
-    """
-    sizes = [
-        (10,  20,  5,  3),   # small org
-        (50, 120, 15,  8),   # medium org
-        (80, 200, 20,  9),   # large org
-    ]
-
+def test_different_graph_sizes(model):
+    """Tests different org sizes — important for federated setting."""
+    sizes = [(10, 20, 5, 3), (50, 120, 15, 8), (80, 200, 20, 9)]
     model.eval()
     for n_ip, n_flow, n_svc, n_mitre in sizes:
-        data   = build_dummy_heterodata(n_ip, n_flow, n_svc, n_mitre)
+        data = build_dummy_heterodata(n_ip, n_flow, n_svc, n_mitre)
         with torch.no_grad():
             logits = model(data)
-        assert logits.shape == (n_flow, 2), \
-            f"❌ Shape mismatch for ({n_ip},{n_flow},{n_svc},{n_mitre}): got {logits.shape}"
-        print(f"  ✓ Graph size ({n_ip:3d} IPs, {n_flow:3d} flows, "
-              f"{n_svc:2d} svcs, {n_mitre} mitres) → logits {logits.shape} ✓")
+        assert logits.shape == (n_flow, 2)
+        print(f"  ✓ ({n_ip:3d} IPs, {n_flow:3d} flows, {n_svc:2d} svcs, "
+              f"{n_mitre} mitres) → {logits.shape} ✓")
+
+
+def test_flower_serialization(model, data):
+    """
+    Verifies Flower weight serialization round-trip from Contract 4.
+    params -> state_dict -> load_state_dict(strict=True)
+    Model output must be identical before and after.
+    """
+    model.eval()
+    with torch.no_grad():
+        logits_before = model(data)
+
+    # Serialize (as Flower client would)
+    params = [val.cpu().numpy() for val in model.state_dict().values()]
+
+    # Deserialize (as Flower client would after receiving global params)
+    state_dict = dict(zip(
+        model.state_dict().keys(),
+        [torch.tensor(p) for p in params]
+    ))
+    model.load_state_dict(state_dict, strict=True)
+
+    with torch.no_grad():
+        logits_after = model(data)
+
+    assert torch.allclose(logits_before, logits_after, atol=1e-5), \
+        "Logits changed after Flower serialization round-trip"
+    print(f"  ✓ Flower weight serialization round-trip passed")
 
 
 # =============================================================================
-# Main test runner
+# Main
 # =============================================================================
 
-def run_all_tests() -> None:
+def run_all_tests():
     print()
-    print("=" * 60)
-    print("  FedShield-CTI  |  model.py  Forward/Backward Pass Tests")
+    print("=" * 66)
+    print("  FedShield-CTI  |  model.py Tests  (v3 — all contract checks)")
     print("  M2 · AI/ML  |  Day 3  |  Jun 16 2026")
-    print("=" * 60)
+    print("=" * 66)
 
-    # Build model and dummy data once
     N_FLOW = 80
     model  = FedShieldRGAT(hidden_dim=64, out_dim=32, heads_l1=4, dropout=0.3)
-    data   = build_dummy_heterodata(n_ip=30, n_flow=N_FLOW, n_svc=10, n_mitre=6)
 
-    print(f"\n  Model config   : hidden={model.hidden_dim}, out={model.out_dim}, "
+    # Use NF-v3 (dim=46) as default; dynamic dim test covers both
+    data = build_dummy_heterodata(n_ip=30, n_flow=N_FLOW, n_svc=10, n_mitre=6, flow_dim=46)
+
+    print(f"\n  Forward edge types : {len(FORWARD_EDGE_TYPES)}")
+    print(f"  Total edge types   : {len(ALL_EDGE_TYPES)}  (+ 3 reverse inside model)")
+    print(f"  Model config       : hidden={model.hidden_dim}, out={model.out_dim}, "
           f"heads={model.heads_l1}, dropout={model.dropout}")
-    print(f"  Dummy graph    : {data}")
     print()
 
-    # ── Run tests ─────────────────────────────────────────────────────────────
-    print("── Test 1: Output shape ─────────────────────────────────────────")
+    print("── Test 1 : Output shape ────────────────────────────────────────────")
     test_output_shape(model, data, N_FLOW)
 
-    print("\n── Test 2: No NaN / Inf ─────────────────────────────────────────")
+    print("\n── Test 2 : No NaN / Inf ────────────────────────────────────────────")
     test_no_nan_inf(model, data)
 
-    print("\n── Test 3: Softmax sums to 1 ────────────────────────────────────")
+    print("\n── Test 3 : Softmax sums to 1 ───────────────────────────────────────")
     test_softmax_sums_to_one(model, data, N_FLOW)
 
-    print("\n── Test 4: Focal loss ───────────────────────────────────────────")
+    print("\n── Test 4 : Focal loss ──────────────────────────────────────────────")
     test_focal_loss(model, data)
 
-    print("\n── Test 5: Backward pass ────────────────────────────────────────")
+    print("\n── Test 5 : Backward pass ───────────────────────────────────────────")
     test_backward_pass(model, data)
 
-    print("\n── Test 6: Gradient flow ────────────────────────────────────────")
+    print("\n── Test 6 : Gradient flow  ◄ all 7 edge types ───────────────────────")
     test_gradient_flow(model, data)
 
-    print("\n── Test 7: Train / Eval mode ────────────────────────────────────")
+    print("\n── Test 7 : predict() — Contract 4 ─────────────────────────────────")
+    test_predict_contract(model, data, N_FLOW)
+
+    print("\n── Test 8 : _last_embeddings — Contract 4 xAI ───────────────────────")
+    test_last_embeddings_contract(model, data)
+
+    print("\n── Test 9 : Dynamic flow_dim  ◄ 38 and 46 ──────────────────────────")
+    test_dynamic_flow_dim()
+
+    print("\n── Test 10: Train / Eval mode ───────────────────────────────────────")
     test_train_eval_mode(model, data)
 
-    print("\n── Test 8: Parameter count ──────────────────────────────────────")
+    print("\n── Test 11: Parameter count ─────────────────────────────────────────")
     test_parameter_count(model)
 
-    print("\n── Test 9: Different graph sizes (federated orgs) ───────────────")
+    print("\n── Test 12: Different graph sizes (federated orgs) ──────────────────")
     test_different_graph_sizes(model)
 
+    print("\n── Test 13: Flower serialization round-trip — Contract 4 ────────────")
+    test_flower_serialization(model, data)
+
     print()
-    print("=" * 60)
-    print("  ✓  ALL TESTS PASSED — model.py is ready for Day 4")
-    print("=" * 60)
+    print("=" * 66)
+    print("  ✓  ALL 13 TESTS PASSED — model.py v3 ready for Day 4")
+    print("=" * 66)
     print()
 
 
