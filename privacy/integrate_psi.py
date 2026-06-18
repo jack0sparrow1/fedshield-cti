@@ -298,13 +298,18 @@ def run_psi_pipeline(
     extended_graphs: Dict[str, Set[str]] = {}
 
     for org in org_names:
-        seeds    = seed_nodes_per_org[org]
-        before   = len(node_ids[org])
-        expanded = extend_subgraph(seeds, adjacency[org], max_hops=max_hops)
-        after    = len(expanded)
-
-        extended_graphs[org] = expanded
-        added = after - len(seeds)
+        seeds        = seed_nodes_per_org[org]
+        original_set = set(node_ids[org])
+        before       = len(original_set)
+ 
+        # BFS expands from seeds, then union with original — an org always
+        # keeps all its own nodes and gains shared-context nodes on top.
+        bfs_expanded  = extend_subgraph(seeds, adjacency[org], max_hops=max_hops)
+        full_extended = original_set | bfs_expanded
+        after         = len(full_extended)
+ 
+        extended_graphs[org] = full_extended
+        added = after - before
 
         print(f"  {org}:")
         print(f"    original nodes : {before}")
