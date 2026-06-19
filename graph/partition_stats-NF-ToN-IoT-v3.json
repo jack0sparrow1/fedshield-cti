@@ -1,0 +1,97 @@
+{
+  "dataset": "NF-ToN-IoT-v3",
+  "partition_mode": "attack_family",
+  "dirichlet_alpha": null,
+  "random_seed": 42,
+  "stratified_sample_frac": 0.03,
+  "split_ratios": {
+    "train": 0.7,
+    "val": 0.1,
+    "test": 0.2
+  },
+  "total_sampled": 825608,
+  "orgs": {
+    "A": {
+      "rows": 275203,
+      "label_distribution": {
+        "0": 228330,
+        "1": 46873
+      },
+      "attack_distribution": {
+        "Benign": 228330,
+        "scanning": 40769,
+        "dos": 6104
+      },
+      "split_counts": {
+        "train": 192641,
+        "test": 55043,
+        "val": 27519
+      },
+      "binary_class_weights": {
+        "0": 0.6026,
+        "1": 2.9356
+      },
+      "unique_src_ips": 322,
+      "unique_dst_ips": 1001
+    },
+    "B": {
+      "rows": 275203,
+      "label_distribution": {
+        "0": 144684,
+        "1": 130519
+      },
+      "attack_distribution": {
+        "Benign": 144684,
+        "ddos": 124237,
+        "Backdoor": 6102,
+        "mitm": 180
+      },
+      "split_counts": {
+        "train": 192639,
+        "test": 55045,
+        "val": 27519
+      },
+      "binary_class_weights": {
+        "0": 0.951,
+        "1": 1.0543
+      },
+      "unique_src_ips": 218,
+      "unique_dst_ips": 788
+    },
+    "C": {
+      "rows": 275202,
+      "label_distribution": {
+        "1": 144449,
+        "0": 130753
+      },
+      "attack_distribution": {
+        "Benign": 130753,
+        "xss": 85033,
+        "password": 47844,
+        "injection": 11453,
+        "ransomware": 119
+      },
+      "split_counts": {
+        "train": 192640,
+        "test": 55044,
+        "val": 27518
+      },
+      "binary_class_weights": {
+        "0": 1.0524,
+        "1": 0.9526
+      },
+      "unique_src_ips": 208,
+      "unique_dst_ips": 777
+    }
+  },
+  "attack_class_jsd": {
+    "A_vs_B": 0.5891,
+    "A_vs_C": 0.6187,
+    "B_vs_C": 0.7075
+  },
+  "binary_label_jsd": {
+    "A_vs_B": 0.2803,
+    "A_vs_C": 0.3218,
+    "B_vs_C": 0.043
+  }
+}

@@ -24,12 +24,21 @@ metrics.
 
 ## Edge Types
 
+Model-input edges (the GNN message-passes over these). The PyG builder also emits a
+reverse relation for each (`rev_communicates_with`, `rev_generates`, `rev_uses`) so
+`flow_session` nodes actually receive messages.
+
 | Edge | Source -> target | Derived from |
 | --- | --- | --- |
 | `communicates_with` | `ip` -> `ip` | Unique `IPV4_SRC_ADDR` -> `IPV4_DST_ADDR` pairs |
 | `generates` | `ip` -> `flow_session` | Source IP of each flow row |
 | `uses` | `flow_session` -> `service` | `(L4_DST_PORT, PROTOCOL)` of each flow |
-| `maps_to` | `flow_session` -> `mitre_technique` | Non-benign `Attack` label mapped to a technique/category |
+
+`maps_to` (`flow_session` -> `mitre_technique`) is **excluded from the model graph**: only
+attack flows would carry it, so it leaks the label. MITRE nodes are kept feature-only (no
+edges) for schema completeness, and the attack category is supplied as the
+`flow_session.attack_type` target tensor instead. Rare destination ports are bucketed into a
+single `("other"=-1, protocol)` service node so service counts stay comparable across orgs.
 
 ## Flow Session Features
 

@@ -1,177 +1,79 @@
-# NF-ToN-IoT-v2 Graph Handoff
+# NF-ToN-IoT-v2 Graph Handoff (robustness run)
 
-Generated on 2026-06-18 for the current FedShield-CTI graph pipeline.
+Regenerated 2026-06-19 with the current pipeline. **NF-ToN-IoT-v2 is the
+robustness / confirmation dataset; `NF-ToN-IoT-v3` is primary** — see
+`NF-ToN-IoT-v3_graph_handoff.md` for the full schema, the `maps_to` leakage rule,
+reverse edges, loss guidance, and inductive-eval convention. They all apply here
+identically; this doc only records the v2-specific differences and numbers.
 
-## Scope
+> Supersedes the earlier v2 handoff. The old version described a pre-fix build
+> (~46k service nodes on Org A, a `maps_to` model edge, no train/test split). Those
+> are gone: service ports are bucketed, `maps_to` is excluded, and split masks exist.
 
-The current primary dataset is `NF-ToN-IoT-v2`. The graph pipeline uses a 3% stratified sample by `Attack`, then splits the sampled rows into three organization partitions.
+## v2-specific differences vs v3
 
-Sampling configuration:
+| Aspect | v2 | v3 (primary) |
+| --- | --- | --- |
+| Flow features | **38** (no inter-arrival-time cols) | 46 |
+| Timestamps | none | `FLOW_START/END_MILLISECONDS` |
+| Train/val/test split | **stratified-random** by `Attack` (no timestamps) | per-class temporal |
+| Attack label casing | `backdoor` (lowercase) | `Backdoor` |
+
+Everything else is identical: `maps_to` removed (attack type in `flow_session.attack_type`),
+rare ports bucketed into `("other"=-1, protocol)`, reverse `rev_*` edges, features are
+log1p + train-mask z-score standardized, `flow_session.{train,val,test}_mask` present.
+
+## Sampling and partition
 
 | Field | Value |
 | --- | --- |
-| Dataset | `NF-ToN-IoT-v2` |
-| Source CSV | `data/NF-ToN-IoT-v2/NF-ToN-IoT-v2.csv` |
-| Sampling method | Stratified by `Attack` |
-| Sample fraction | `0.03` |
+| Source CSV | `data/NF-ToN-IoT-v2/NF-ToN-IoT-v2.csv` (16,940,496 rows) |
+| Sampling | stratified by `Attack`, 1M-row chunks, frac `0.03` → 508,220 rows |
 | Random seed | `42` |
-| Total sampled rows | `508,216` |
+| Partition mode | `attack_family` |
+| Split | stratified-random 70/10/20 per org |
 
-The stratified sample preserves the natural imbalance while keeping rare classes present:
+## Partition CSVs and saved graphs
 
-| Rare class | Sampled rows | Org |
-| --- | ---: | --- |
-| `mitm` | `232` | B |
-| `ransomware` | `103` | C |
+`data/partitions/NF-ToN-IoT-v2/org_{a,b,c}.csv` (with `split` column) →
+`data/graphs/NF-ToN-IoT-v2/org_{a,b,c}.pt`. Load with `torch.load(..., weights_only=False)`
+(trusted local files only).
 
-## Partition CSVs
+| Org | Rows | Benign | Attack | Attack classes | IP | service | MITRE | comm_with |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| A | 169,407 | 34,585 | 134,822 | scanning, dos | 816 | 996 | 2 | 1,488 |
+| B | 169,407 | 107,883 | 61,524 | ddos, backdoor, mitm | 1,419 | 366 | 3 | 1,793 |
+| C | 169,406 | 40,517 | 128,889 | xss, password, injection, ransomware | 719 | 259 | 4 | 975 |
 
-Partition files:
+`generates` / `uses` edge counts equal each org's row count; reverse edges mirror their
+forward counts. Service nodes are now 259–996 across orgs (was ~5k–47k before bucketing).
 
-| Org | Role | CSV path |
-| --- | --- | --- |
-| A | IoT sensors | `data/partitions/NF-ToN-IoT-v2/org_a.csv` |
-| B | Network devices | `data/partitions/NF-ToN-IoT-v2/org_b.csv` |
-| C | General hosts | `data/partitions/NF-ToN-IoT-v2/org_c.csv` |
+## Non-IID (from `partition_stats-NF-ToN-IoT-v2.json`)
 
-Partition details:
-
-| Org | Rows | Benign | Attack | Unique src IPs | Unique dst IPs | Attack classes |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| A | `169,406` | `34,585` (20.4%) | `134,821` (79.6%) | `165` | `639` | `scanning=113,443`, `dos=21,378` |
-| B | `169,405` | `107,882` (63.7%) | `61,523` (36.3%) | `471` | `1,055` | `ddos=60,787`, `backdoor=504`, `mitm=232` |
-| C | `169,405` | `40,517` (23.9%) | `128,888` (76.1%) | `212` | `530` | `xss=73,651`, `password=34,600`, `injection=20,534`, `ransomware=103` |
-
-## Saved PyG Graph Files
-
-The deliverables are saved as PyG `HeteroData` objects:
-
-| Org | PyG file | Size |
-| --- | --- | ---: |
-| A | `data/graphs/NF-ToN-IoT-v2/org_a.pt` | `35,278,178` bytes |
-| B | `data/graphs/NF-ToN-IoT-v2/org_b.pt` | `33,676,578` bytes |
-| C | `data/graphs/NF-ToN-IoT-v2/org_c.pt` | `34,671,202` bytes |
-
-Runtime used to create and validate the files:
-
-| Package | Version |
-| --- | --- |
-| `torch` | `2.6.0+cpu` |
-| `torch_geometric` | `2.8.0` |
-
-When loading these files with PyTorch 2.6+, use:
-
-```python
-import torch
-
-data = torch.load("data/graphs/NF-ToN-IoT-v2/org_a.pt", weights_only=False)
-```
-
-## Graph Schema
-
-Node types:
-
-| Node type | Feature shape | Meaning |
-| --- | --- | --- |
-| `ip` | `(num_ip_nodes, 2)` | `in_degree`, `out_degree` |
-| `flow_session` | `(num_flows, 38)` | NetFlow feature vector |
-| `service` | `(num_services, 3)` | `L4_DST_PORT`, `PROTOCOL`, `L7_PROTO` |
-| `mitre_technique` | `(num_techniques, 1)` | MITRE technique index |
-
-Edge types:
-
-| Edge type | Meaning |
-| --- | --- |
-| `("ip", "communicates_with", "ip")` | Source IP to destination IP traffic relation |
-| `("ip", "generates", "flow_session")` | Source IP generated a flow |
-| `("flow_session", "uses", "service")` | Flow uses destination service |
-| `("flow_session", "maps_to", "mitre_technique")` | Attack flow maps to MITRE technique |
-
-## Validated Graph Details
-
-All three saved graphs were loaded successfully and passed integrity checks:
-
-- Expected node types are present exactly.
-- Expected edge types are present exactly.
-- `flow_session.x` row count matches `flow_session.y`.
-- Feature dimensions match the schema: `ip=2`, `flow_session=38`, `service=3`, `mitre_technique=1`.
-- Every `edge_index` has shape `[2, num_edges]`.
-- Every `edge_index` is within source and destination node bounds.
-
-Graph-level counts:
-
-| Org | IP nodes | Flow nodes | Service nodes | MITRE nodes | `communicates_with` edges | `generates` edges | `uses` edges | `maps_to` edges |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| A | `770` | `169,406` | `46,818` | `2` | `1,438` | `169,406` | `169,406` | `134,821` |
-| B | `1,478` | `169,405` | `10,114` | `3` | `1,823` | `169,405` | `169,405` | `61,523` |
-| C | `708` | `169,405` | `4,846` | `4` | `955` | `169,405` | `169,405` | `128,888` |
-
-Flow label counts:
-
-| Org | Benign flows | Attack flows |
+| Pair | Attack-class JSD | Binary-label JSD |
 | --- | ---: | ---: |
-| A | `34,585` | `134,821` |
-| B | `107,882` | `61,523` |
-| C | `40,517` | `128,888` |
+| A vs B | 0.8147 | 0.3794 |
+| A vs C | 0.8828 | 0.0358 |
+| B vs C | 0.7934 | 0.3456 |
 
-## Jensen-Shannon Divergence
+Note A-vs-C binary JSD is ~0.036 (near-IID at the benign/attack level) — both are
+attack-heavy. Lead non-IID claims with attack-class JSD or the Dirichlet ablation.
 
-Binary label distributions use `[benign_ratio, attack_ratio]`.
+## Per-org class weights (for the loss)
 
-| Org | Label distribution |
-| --- | --- |
-| A | `[0.2042, 0.7958]` |
-| B | `[0.6368, 0.3632]` |
-| C | `[0.2392, 0.7608]` |
-
-Pairwise Jensen-Shannon divergence over binary `Label` distributions, base 2:
-
-| Pair | JS divergence | JS distance |
+| Org | benign (0) | attack (1) |
 | --- | ---: | ---: |
-| A vs B | `0.143960` | `0.379421` |
-| A vs C | `0.001283` | `0.035816` |
-| B vs C | `0.119408` | `0.345554` |
+| A | 2.4491 | 0.6283 |
+| B | 0.7851 | 1.3768 |
+| C | 2.0906 | 0.6572 |
 
-Interpretation:
+Use these (per client, computed from local data) for weighted cross-entropy — not a
+single global focal α.
 
-- Org B is the most different at the binary benign-vs-attack level because it has many more benign flows.
-- Org A and Org C are similar at the binary label level.
-- Org A and Org C are still non-IID by attack class because A contains `scanning` and `dos`, while C contains `xss`, `password`, `injection`, and `ransomware`.
-
-The partition stats file also records attack-class Jensen-Shannon distances:
-
-| Pair | Attack-distribution JS distance |
-| --- | ---: |
-| A vs B | `0.8147` |
-| A vs C | `0.8828` |
-| B vs C | `0.7934` |
-
-Those values are much higher because the orgs intentionally contain different attack families.
-
-## Reproduction Commands
-
-Create or refresh the sampled org partitions:
+## Reproduction
 
 ```bash
-python graph/org_partition.py --frac 0.03 --seed 42
+python graph/org_partition.py --dataset NF-ToN-IoT-v2 --partition attack_family
+python graph/graph_builder.py  --dataset NF-ToN-IoT-v2 --format pyg --save
+python eval/m1_cyber/baseline_eval.py --dataset NF-ToN-IoT-v2   # local-only lower bound
 ```
-
-Build and save the PyG `HeteroData` graphs:
-
-```bash
-python graph/graph_builder.py --format pyg --save
-```
-
-The default output directory is:
-
-```text
-data/graphs/NF-ToN-IoT-v2/
-```
-
-## Notes For Future Work
-
-- Regenerate the `.pt` files whenever the source CSV, sampling fraction, partition logic, feature list, or graph schema changes.
-- The current graph files are CPU-created PyG objects and can still be loaded for GPU training after moving tensors to the target device.
-- The rare classes are intentionally not undersampled away. Keep at least the current 3% stratified sample if the model needs to learn `mitm` and `ransomware`.
-- For binary classification experiments, use the binary label JSD values.
-- For federated non-IID severity by attack family, use the attack-distribution JS distance values.
