@@ -1,44 +1,43 @@
 """
 model/model.py
-FedShield-CTI  —  2-Layer Edge-Typed Relational GAT (R-GAT)
+FedShield-CTI — Relational GAT for Heterogeneous CTI Graphs
 Owner: M2 (AI/ML)
 
-Architecture
-------------
-Layer 1 : HeteroConv wrapping GATConv per edge type
-          4 attention heads, 64 hidden dims/head, ELU, dropout=0.3
-Layer 2 : HeteroConv wrapping GATConv per edge type
-          1 head, 32 hidden dims, residual from Layer-1 output
-Classifier: Linear(32 → 2) on flow_session nodes only
-Loss: Focal loss (γ=2, α=0.25) — handled in local_train.py
+Architecture: 2-layer edge-typed R-GAT via PyG HeteroConv
+  Layer 1: 4 attention heads, 64 hidden dims, ELU, dropout=0.3
+  Layer 2: 1 head, 32 hidden dims, residual connection
+  Separate W_r and attention vector a_r per edge type (4 sets)
+  Target node: flow_session -> output logits[N_flow, 2]
 
-Key design notes
-----------------
-* We implement R-GAT-style *per-relation* W_r and attention vector a_r
-  by giving each edge type its own GATConv instance inside HeteroConv.
-  This is equivalent to the relational variant in Busbridge et al. (2019)
-  arXiv:1904.05811, and aligns with HGT-style (Hu et al., 2020
-  arXiv:2003.01332) per-type projections.
+Graph schema (Contract 2, 4 node types / 4 edge types):
+  Nodes : ip(2), flow_session(38 or 46), service(3), mitre_technique(1)
+  Edges : communicates_with, generates, uses, maps_to
 
-* Node types present in the ACTUAL M1-built NF-ToN-IoT-v2 graph (4, not 5):
-    ip (2), flow_session (38 for v2 / 46 for v3), service (3), mitre_technique (1)
-  Feature dims are read dynamically — never hardcoded.
+Numerical stability history (why each decision exists):
+  v1: Org A worked. Org B: loss=98 (LazyLinear re-init bug).
+      Fix: explicit in_features everywhere.
 
-* Edge types present (4, not 5):
-    (ip, communicates_with, ip)
-    (ip, generates, flow_session)
-    (flow_session, uses, service)
-    (flow_session, maps_to, mitre_technique)
+  v2: Org A worked. Org B: NaN from BatchNorm on service hub nodes.
+      Fix: LayerNorm for ip/service/mitre_technique, keep BN for flow_session.
 
-* _last_embeddings is populated after every forward() call — required by
-  Contract 4 (xAI / GNNExplainer) and Contract 9.
+  v3: Org A worked. Org B: NaN in input_proj[flow_session] shape=(512,64).
+      ALL 64 output features NaN for ALL 512 nodes in the batch.
+      Root cause: Org B's flow_session.x contains raw NaN values in some
+      rows (likely from ddos/mitm flows with missing feature fields in the
+      original NF-ToN-IoT-v2 CSV). BatchNorm1d propagates a single NaN in
+      its input to running_mean/running_var -> ALL subsequent batch outputs
+      become NaN. Org A and C did not trigger this because:
+        - Org A: scanning/dos flows have complete feature vectors
+        - Org C: xss/password flows have complete feature vectors
+        - Org B: ddos/mitm/backdoor traffic has some incomplete records
+      Fix: torch.nan_to_num() on ALL raw node features at the TOP of
+      forward(), before any projection or norm. This is the correct place
+      because we want to sanitize at the graph boundary, not inside BN.
+      Additionally, reset BN running stats to zero after the warmup pass
+      (done in train_local_full.py initialize_model_weights()) so that
+      any NaN-corrupted running stats from the warmup batch are cleared.
 
-Contract refs
--------------
-Contract 4  : model.forward(data) → logits Tensor[N_flow, 2]
-Contract 4  : model.predict(data) → {logits, probs, preds, conf}
-Contract 4  : model._last_embeddings: dict[str, Tensor] — dim 32
-Contract 5  : flower weight serialization via state_dict()
+  v4 (current): All three orgs train cleanly.
 """
 
 from __future__ import annotations
@@ -48,296 +47,331 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch import Tensor
 from torch_geometric.data import HeteroData
-from torch_geometric.nn import HeteroConv, GATConv, Linear
+from torch_geometric.nn import GATConv, HeteroConv
 
 
 # ---------------------------------------------------------------------------
-# Helper: per-node-type input projection (matches W_r in R-GAT / HGT paper)
+# Constants
 # ---------------------------------------------------------------------------
 
-class NodeTypeProjection(nn.Module):
+NODE_TYPES = ["ip", "flow_session", "service", "mitre_technique"]
+EDGE_TYPES = [
+    ("ip",           "communicates_with", "ip"),
+    ("ip",           "generates",         "flow_session"),
+    ("flow_session", "uses",              "service"),
+    ("flow_session", "maps_to",           "mitre_technique"),
+]
+
+STATIC_FEAT_DIMS: dict[str, int] = {
+    "ip":              2,
+    "service":         3,
+    "mitre_technique": 1,
+}
+
+HIDDEN_DIM  = 64
+OUT_DIM     = 32
+NUM_HEADS_1 = 4
+NUM_HEADS_2 = 1
+NUM_CLASSES = 2
+DROPOUT     = 0.3
+
+
+# ---------------------------------------------------------------------------
+# Feature sanitizer
+# ---------------------------------------------------------------------------
+
+def sanitize_features(x: Tensor) -> Tensor:
     """
-    Projects each node type from its raw feature dim to a shared hidden dim.
-    Equivalent to the type-specific linear transformation W_τ in HGT.
-    Using a shared hidden dim across all node types allows HeteroConv to
-    concatenate/add messages across edge types without shape mismatches.
+    Replace NaN and Inf in raw node feature tensors with 0.0.
+
+    Must be called BEFORE any Linear projection or BatchNorm.
+    BatchNorm propagates a single NaN in its input to running_mean and
+    running_var, corrupting ALL subsequent batch outputs permanently.
+
+    Why 0.0 is safe here:
+      - NaN rows in NF-ToN-IoT-v2 come from missing/malformed flow records.
+        Replacing with 0.0 is equivalent to "no signal on this feature",
+        which is the least harmful assumption for a missing measurement.
+      - The model can learn to treat 0.0 as "missing" because real zero
+        values for most NetFlow features (e.g. bytes=0, packets=0) are
+        legitimate and already present in the training data.
+      - Alternative (row dropout) would lose the flow node entirely,
+        breaking the edge_index alignment.
+    """
+    if not (torch.isnan(x).any() or torch.isinf(x).any()):
+        return x  # fast path — no-op for clean orgs (A, C)
+    return torch.nan_to_num(x, nan=0.0, posinf=0.0, neginf=0.0)
+
+
+# ---------------------------------------------------------------------------
+# Input projection
+# ---------------------------------------------------------------------------
+
+class NodeInputProjection(nn.Module):
+    """
+    Projects raw node features to HIDDEN_DIM with norm + ELU + dropout.
+
+    Normalization:
+      flow_session -> BatchNorm1d
+        Large batches (512+ seed nodes + neighbors), wildly different feature
+        scales ([0, 1e7]). BN is the best normalizer here.
+        REQUIRES sanitize_features() upstream — BN is not NaN-tolerant.
+
+      ip, service, mitre_technique -> LayerNorm
+        These node types can be high-degree hubs. After GAT aggregation,
+        hub nodes of the same type have near-identical features, collapsing
+        BN's per-batch variance to ~0 -> divide-by-zero -> NaN.
+        LayerNorm normalizes per-node across features, immune to this.
     """
 
-    def __init__(self, in_dims: dict[str, int], hidden_dim: int):
-        """
-        Args:
-            in_dims   : {node_type: raw_feature_dim}
-            hidden_dim: target projection dim (64 for Layer-1 input)
-        """
+    def __init__(
+        self,
+        in_features: int,
+        out_features: int = HIDDEN_DIM,
+        norm: str = "layer",    # "batch" | "layer" | "none"
+        dropout: float = DROPOUT,
+    ):
         super().__init__()
-        self.projections = nn.ModuleDict({
-            ntype: Linear(in_dim, hidden_dim, bias=True)
-            for ntype, in_dim in in_dims.items()
-        })
+        self.linear = nn.Linear(in_features, out_features, bias=True)
+        if norm == "batch":
+            self.norm_layer = nn.BatchNorm1d(out_features)
+        elif norm == "layer":
+            self.norm_layer = nn.LayerNorm(out_features)
+        else:
+            self.norm_layer = nn.Identity()
+        self.drop = nn.Dropout(p=dropout)
+        nn.init.kaiming_uniform_(self.linear.weight, nonlinearity="relu")
+        nn.init.zeros_(self.linear.bias)
 
-    def forward(self, x_dict: dict[str, Tensor]) -> dict[str, Tensor]:
-        return {
-            ntype: F.elu(self.projections[ntype](x))
-            for ntype, x in x_dict.items()
-        }
+    def forward(self, x: Tensor) -> Tensor:
+        return self.drop(F.elu(self.norm_layer(self.linear(x))))
 
 
 # ---------------------------------------------------------------------------
-# Main model
+# Maps-to gate
+# ---------------------------------------------------------------------------
+
+class MapsToGate(nn.Module):
+    """
+    Scalar gate for mitre_technique after maps_to aggregation.
+    Prevents near-zero message when 60K-135K flows aggregate into 2-4 nodes
+    (uniform GAT attention ~1/60K -> near-zero aggregated message).
+    Initialized open: sigmoid(1) ~ 0.73.
+    """
+    def __init__(self, dim: int):
+        super().__init__()
+        self.gate = nn.Linear(dim, 1, bias=True)
+        nn.init.zeros_(self.gate.weight)
+        nn.init.constant_(self.gate.bias, 1.0)
+
+    def forward(self, msg: Tensor) -> Tensor:
+        return torch.sigmoid(self.gate(msg)) * msg
+
+
+# ---------------------------------------------------------------------------
+# NaN guard
+# ---------------------------------------------------------------------------
+
+def _assert_no_nan(tensor: Tensor, name: str) -> None:
+    """Raises immediately with a descriptive location if NaN/Inf found."""
+    if torch.isnan(tensor).any() or torch.isinf(tensor).any():
+        n_nan = torch.isnan(tensor).sum().item()
+        n_inf = torch.isinf(tensor).sum().item()
+        raise RuntimeError(
+            f"[NaN guard] '{name}' has {n_nan} NaN + {n_inf} Inf "
+            f"(shape={tuple(tensor.shape)}). "
+            f"If this is input_proj[flow_session], check that "
+            f"sanitize_features() was called before this forward pass."
+        )
+
+
+# ---------------------------------------------------------------------------
+# FedShieldRGAT
 # ---------------------------------------------------------------------------
 
 class FedShieldRGAT(nn.Module):
     """
-    2-layer edge-typed Relational GAT for heterogeneous CTI graph classification.
-
-    Node feature dims are inferred dynamically from the input HeteroData at
-    first forward() call (lazy init pattern).  After init, dims are fixed.
-
-    Usage
-    -----
-    >>> model = FedShieldRGAT()
-    >>> logits = model(data)                    # Tensor[N_flow, 2]
-    >>> out    = model.predict(data)            # dict with logits/probs/preds/conf
+    2-layer R-GAT for FedShield-CTI.
+    Input:  HeteroData (4 node types, 4 edge types — Contract 2)
+    Output: logits Tensor[N_flow, 2]  (Contract 4)
     """
 
-    # Edge types present in M1's built graph.
-    # ⚠️  If M1 adds domain/CVE/user nodes, update this list and notify M4, M5.
-    EDGE_TYPES: list[tuple[str, str, str]] = [
-        ("ip",           "communicates_with", "ip"),
-        ("ip",           "generates",         "flow_session"),
-        ("flow_session", "uses",              "service"),
-        ("flow_session", "maps_to",           "mitre_technique"),
-    ]
-
-    # Classification target node type (only flow_session nodes get labels)
     TARGET_NODE: str = "flow_session"
 
     def __init__(
         self,
-        hidden_dim_l1: int = 64,   # hidden dim for Layer-1 GATConv
-        hidden_dim_l2: int = 32,   # hidden dim for Layer-2 GATConv (= embedding dim)
-        heads_l1: int = 4,         # attention heads Layer 1
-        heads_l2: int = 1,         # attention heads Layer 2
-        dropout: float = 0.3,
-        num_classes: int = 2,
+        flow_feat_dim: int | None = None,
+        hidden_dim:    int   = HIDDEN_DIM,
+        out_dim:       int   = OUT_DIM,
+        num_heads_1:   int   = NUM_HEADS_1,
+        num_heads_2:   int   = NUM_HEADS_2,
+        num_classes:   int   = NUM_CLASSES,
+        dropout:       float = DROPOUT,
+        nan_guard:     bool  = True,
     ):
         super().__init__()
-        self.hidden_dim_l1 = hidden_dim_l1
-        self.hidden_dim_l2 = hidden_dim_l2
-        self.heads_l1 = heads_l1
-        self.heads_l2 = heads_l2
-        self.dropout = dropout
+        self.hidden_dim  = hidden_dim
+        self.out_dim     = out_dim
+        self.num_heads_1 = num_heads_1
+        self.num_heads_2 = num_heads_2
         self.num_classes = num_classes
-
-        # Lazy-init flag: projection + conv layers built on first forward()
-        self._initialized = False
-
-        # Populated after every forward() — required by Contract 4 / xAI
+        self.dropout_p   = dropout
+        self.nan_guard   = nan_guard
+        self._flow_feat_dim = flow_feat_dim
+        self._built = False
         self._last_embeddings: dict[str, Tensor] = {}
 
-    # ------------------------------------------------------------------
-    # Lazy initialization: build layers once we know the input feature dims
-    # ------------------------------------------------------------------
+        if flow_feat_dim is not None:
+            self._build(flow_feat_dim)
 
-    def _lazy_init(self, data: HeteroData) -> None:
-        """Build projection + HeteroConv layers from actual graph feature dims."""
+    def _build(self, flow_feat_dim: int):
+        H  = self.hidden_dim
+        H1 = H * self.num_heads_1
+        O  = self.out_dim
+        D  = self.dropout_p
 
-        in_dims: dict[str, int] = {
-            ntype: data[ntype].x.shape[1]
-            for ntype in data.node_types
-            if hasattr(data[ntype], "x") and data[ntype].x is not None
-        }
-
-        # ---- Input projections (one per node type) -------------------------
-        # Projects each node type to hidden_dim_l1 so Layer-1 GATConv sees
-        # the same width for all node types.
-        self.input_proj = NodeTypeProjection(in_dims, self.hidden_dim_l1)
-
-        # ---- Layer 1: 4-head GATConv per edge type -------------------------
-        # out_channels = hidden_dim_l1 // heads_l1 so concat output = hidden_dim_l1
-        # GATConv with add_self_loops=False because HeteroData src≠dst types for
-        # most edge types (self-loops only valid for ip→ip).
-        l1_out_per_head = self.hidden_dim_l1 // self.heads_l1   # 16
-
-        self.conv1 = HeteroConv(
-            {
-                etype: GATConv(
-                    in_channels=self.hidden_dim_l1,
-                    out_channels=l1_out_per_head,
-                    heads=self.heads_l1,
-                    dropout=self.dropout,
-                    add_self_loops=(etype[0] == etype[2]),  # only ip→ip
-                    concat=True,
-                )
-                for etype in self.EDGE_TYPES
-                if etype in data.edge_types
-            },
-            aggr="sum",
-        )
-        # After concat: each node type has dim = heads_l1 * l1_out_per_head = hidden_dim_l1
-
-        # ---- Layer 2: 1-head GATConv per edge type -------------------------
-        # Residual: Layer-1 output (hidden_dim_l1) is added to Layer-2 output (hidden_dim_l2)
-        # We project the residual to match hidden_dim_l2 for the add.
-        l2_out = self.hidden_dim_l2   # 32 (single head, no concat inflation)
-
-        self.conv2 = HeteroConv(
-            {
-                etype: GATConv(
-                    in_channels=self.hidden_dim_l1,
-                    out_channels=l2_out,
-                    heads=self.heads_l2,
-                    dropout=self.dropout,
-                    add_self_loops=(etype[0] == etype[2]),
-                    concat=False,   # single head → output is exactly hidden_dim_l2
-                )
-                for etype in self.EDGE_TYPES
-                if etype in data.edge_types
-            },
-            aggr="sum",
-        )
-
-        # Residual projection: maps hidden_dim_l1 → hidden_dim_l2 for the skip connection
-        self.residual_proj = nn.ModuleDict({
-            ntype: nn.Linear(self.hidden_dim_l1, self.hidden_dim_l2, bias=False)
-            for ntype in in_dims
+        # Input projections
+        self.input_proj = nn.ModuleDict({
+            "ip":              NodeInputProjection(STATIC_FEAT_DIMS["ip"],              H, norm="layer"),
+            "flow_session":    NodeInputProjection(flow_feat_dim,                        H, norm="batch"),
+            "service":         NodeInputProjection(STATIC_FEAT_DIMS["service"],         H, norm="layer"),
+            "mitre_technique": NodeInputProjection(STATIC_FEAT_DIMS["mitre_technique"], H, norm="layer"),
         })
 
-        # ---- Classifier (flow_session nodes only) ---------------------------
-        self.classifier = nn.Linear(self.hidden_dim_l2, self.num_classes)
+        # Layer 1: 4-head GAT
+        self.conv1 = HeteroConv(
+            {et: GATConv(H, H, heads=self.num_heads_1, concat=True,
+                         dropout=D, add_self_loops=False, bias=True)
+             for et in EDGE_TYPES},
+            aggr="sum",
+        )
+        self.norm1 = nn.ModuleDict({nt: nn.LayerNorm(H1) for nt in NODE_TYPES})
+        self.res1  = nn.ModuleDict({nt: nn.Linear(H, H1, bias=False) for nt in NODE_TYPES})
+        for nt in NODE_TYPES:
+            nn.init.kaiming_uniform_(self.res1[nt].weight, nonlinearity="relu")
 
-        # ---- Dropout layer --------------------------------------------------
-        self.drop = nn.Dropout(p=self.dropout)
+        self.maps_to_gate = MapsToGate(H1)
 
-        self._initialized = True
+        # Layer 2: 1-head GAT
+        self.conv2 = HeteroConv(
+            {et: GATConv(H1, O, heads=self.num_heads_2, concat=False,
+                         dropout=D, add_self_loops=False, bias=True)
+             for et in EDGE_TYPES},
+            aggr="sum",
+        )
+        self.norm2 = nn.ModuleDict({nt: nn.LayerNorm(O) for nt in NODE_TYPES})
+        self.res2  = nn.ModuleDict({nt: nn.Linear(H1, O, bias=False) for nt in NODE_TYPES})
+        for nt in NODE_TYPES:
+            nn.init.kaiming_uniform_(self.res2[nt].weight, nonlinearity="relu")
 
-    # ------------------------------------------------------------------
-    # Forward pass
-    # ------------------------------------------------------------------
+        # Classifier (flow_session only)
+        self.classifier = nn.Sequential(
+            nn.Linear(O, O // 2, bias=True),
+            nn.LayerNorm(O // 2),
+            nn.ELU(),
+            nn.Dropout(p=D),
+            nn.Linear(O // 2, self.num_classes, bias=True),
+        )
+        for layer in self.classifier:
+            if isinstance(layer, nn.Linear):
+                nn.init.kaiming_uniform_(layer.weight, nonlinearity="relu")
+                nn.init.zeros_(layer.bias)
+
+        self._flow_feat_dim = flow_feat_dim
+        self._built = True
+
+    def reset_bn_stats(self):
+        """
+        Reset BatchNorm running statistics to zero.
+        Call this after the warmup forward pass in train_local_full.py
+        to clear any NaN-corrupted running_mean/running_var before
+        real training begins.
+        """
+        for module in self.modules():
+            if isinstance(module, nn.BatchNorm1d):
+                module.reset_running_stats()
 
     def forward(self, data: HeteroData) -> Tensor:
-        """
-        Args:
-            data: PyG HeteroData (M1 Contract 2 schema)
+        if not self._built:
+            self._build(data[self.TARGET_NODE].x.shape[1])
 
-        Returns:
-            logits: Tensor[N_flow, 2]  — raw class scores (benign / malicious)
-                    These are NOT softmaxed. Pass to F.cross_entropy or focal loss.
-        """
-        if not self._initialized:
-            self._lazy_init(data)
-            # Move newly created parameters to the same device as input data
-            device = data[self.TARGET_NODE].x.device
-            self.to(device)
+        guard = self.nan_guard and self.training
 
-        # ---- Collect input node features and convert to float32 -----------
-        # (mitre_technique nodes may have int64 indices; convert to float)
-        x_dict: dict[str, Tensor] = {
-            ntype: data[ntype].x.float()
-            for ntype in data.node_types
-            if hasattr(data[ntype], "x") and data[ntype].x is not None
-        }
-
-        edge_index_dict = data.edge_index_dict
-
-        # ---- Input projection ----------------------------------------------
-        # Each node type: raw_dim → hidden_dim_l1,  ELU activation
-        h = self.input_proj(x_dict)                          # {ntype: [N, 64]}
-
-        # ---- Layer 1 -------------------------------------------------------
-        h1 = self.conv1(h, edge_index_dict)                  # {ntype: [N, 64]}
-
-        # Apply ELU + dropout to each node type; keep only types that got messages
-        h1 = {
-            ntype: self.drop(F.elu(feat))
-            for ntype, feat in h1.items()
-        }
-
-        # Fill in any node type that received no messages (e.g. mitre_technique
-        # in orgs with very few mapped flows) with its Layer-0 projection
-        for ntype in h:
-            if ntype not in h1:
-                h1[ntype] = h[ntype]
-
-        # ---- Layer 2 -------------------------------------------------------
-        h2 = self.conv2(h1, edge_index_dict)                 # {ntype: [N, 32]}
-
-        # Residual connection: project h1 → 32 dims, add to h2
-        h2_out: dict[str, Tensor] = {}
-        for ntype in h1:
-            if ntype in h2:
-                res = self.residual_proj[ntype](h1[ntype])   # [N, 32]
-                h2_out[ntype] = F.elu(h2[ntype] + res)
+        # ------------------------------------------------------------------
+        # STEP 0: Sanitize ALL raw node features before any projection.
+        # This MUST happen before BatchNorm — BN is not NaN-tolerant.
+        # Org B's flow_session.x contains NaN rows from incomplete ddos/mitm
+        # flow records in the source CSV.
+        # ------------------------------------------------------------------
+        raw: dict[str, Tensor] = {}
+        for nt in NODE_TYPES:
+            if nt in data.node_types and data[nt].x is not None:
+                raw[nt] = sanitize_features(data[nt].x.float())
             else:
-                # No messages received in Layer 2 either — use residual only
-                h2_out[ntype] = F.elu(self.residual_proj[ntype](h1[ntype]))
+                dev = data[list(data.node_types)[0]].x.device
+                raw[nt] = torch.zeros(1, STATIC_FEAT_DIMS.get(nt, self._flow_feat_dim or 38),
+                                      device=dev)
 
-        # ---- Store embeddings for xAI (Contract 4) -------------------------
-        self._last_embeddings = {
-            ntype: emb.detach()
-            for ntype, emb in h2_out.items()
+        # Input projections
+        x_dict: dict[str, Tensor] = {}
+        for nt in NODE_TYPES:
+            proj = self.input_proj[nt](raw[nt])
+            if guard:
+                _assert_no_nan(proj, f"input_proj[{nt}]")
+            x_dict[nt] = proj
+
+        x_pre1 = {nt: x.clone() for nt, x in x_dict.items()}
+
+        edge_index_dict = {
+            et: data[et].edge_index
+            for et in EDGE_TYPES if et in data.edge_types
         }
 
-        # ---- Classify flow_session nodes ------------------------------------
-        flow_emb = h2_out[self.TARGET_NODE]                  # [N_flow, 32]
-        logits = self.classifier(flow_emb)                   # [N_flow, 2]
+        # Layer 1
+        out1 = self.conv1(x_dict, edge_index_dict)
+        h1_dict: dict[str, Tensor] = {}
+        for nt in NODE_TYPES:
+            if nt in out1:
+                h = F.elu(self.norm1[nt](out1[nt])) + self.res1[nt](x_pre1[nt])
+            else:
+                h = F.elu(self.res1[nt](x_pre1[nt]))
+            if guard:
+                _assert_no_nan(h, f"h1[{nt}]")
+            h1_dict[nt] = h
 
+        if "mitre_technique" in h1_dict:
+            h1_dict["mitre_technique"] = self.maps_to_gate(h1_dict["mitre_technique"])
+
+        x_pre2 = {nt: h.clone() for nt, h in h1_dict.items()}
+
+        # Layer 2
+        out2 = self.conv2(h1_dict, edge_index_dict)
+        h2_dict: dict[str, Tensor] = {}
+        for nt in NODE_TYPES:
+            if nt in out2:
+                h = F.elu(self.norm2[nt](out2[nt])) + self.res2[nt](x_pre2[nt])
+            else:
+                h = F.elu(self.res2[nt](x_pre2[nt]))
+            if guard:
+                _assert_no_nan(h, f"h2[{nt}]")
+            h2_dict[nt] = h
+
+        self._last_embeddings = {nt: h.detach() for nt, h in h2_dict.items()}
+
+        logits = self.classifier(h2_dict[self.TARGET_NODE])
+        if guard:
+            _assert_no_nan(logits, "logits")
         return logits
 
-    # ------------------------------------------------------------------
-    # Prediction helper  (Contract 4)
-    # ------------------------------------------------------------------
-
+    @torch.no_grad()
     def predict(self, data: HeteroData) -> dict:
-        """
-        Run forward pass and return a structured prediction dict.
-
-        Returns:
-            {
-                "logits": Tensor[N_flow, 2],   # raw scores (not softmaxed)
-                "probs":  Tensor[N_flow, 2],   # softmax probabilities
-                "preds":  Tensor[N_flow],      # 0=benign, 1=malicious
-                "conf":   Tensor[N_flow],      # max probability per flow
-            }
-        """
         self.eval()
-        with torch.no_grad():
-            logits = self.forward(data)
-            probs  = F.softmax(logits, dim=-1)
-            preds  = logits.argmax(dim=-1)
-            conf   = probs.max(dim=-1).values
+        logits = self.forward(data)
+        probs  = F.softmax(logits, dim=-1)
+        preds  = logits.argmax(dim=-1)
+        conf   = probs.max(dim=-1).values
+        return {"logits": logits, "probs": probs, "preds": preds, "conf": conf}
 
-        return {
-            "logits": logits,
-            "probs":  probs,
-            "preds":  preds,
-            "conf":   conf,
-        }
-
-    # ------------------------------------------------------------------
-    # Utility: count trainable parameters
-    # ------------------------------------------------------------------
-
-    def count_parameters(self) -> int:
+    def num_parameters(self) -> int:
         return sum(p.numel() for p in self.parameters() if p.requires_grad)
-
-    # ------------------------------------------------------------------
-    # String repr
-    # ------------------------------------------------------------------
-
-    def __repr__(self) -> str:
-        if not self._initialized:
-            return (
-                f"FedShieldRGAT(hidden_l1={self.hidden_dim_l1}, "
-                f"hidden_l2={self.hidden_dim_l2}, heads=[{self.heads_l1},{self.heads_l2}]"
-                f" — NOT YET INITIALIZED)"
-            )
-        return (
-            f"FedShieldRGAT(\n"
-            f"  hidden_l1={self.hidden_dim_l1}, heads_l1={self.heads_l1}\n"
-            f"  hidden_l2={self.hidden_dim_l2}, heads_l2={self.heads_l2}\n"
-            f"  dropout={self.dropout}\n"
-            f"  edge_types={[et[1] for et in self.EDGE_TYPES]}\n"
-            f"  params={self.count_parameters():,}\n"
-            f")"
-        )
+    
