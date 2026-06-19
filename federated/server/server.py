@@ -1,13 +1,18 @@
 """FedShield-CTI Federated Server with FedProx Strategy"""
 
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import os
+import warnings
+from datetime import datetime
+from typing import Dict, List, Tuple, Optional, Union
+
 import flwr as fl
 from flwr.server.strategy import FedProx
-from flwr.common import Parameters
-from typing import Dict, List, Tuple, Optional, Union
-import logging
-import json
-from datetime import datetime
-import warnings
+
 warnings.filterwarnings("ignore")
 
 # Configure logging
@@ -22,7 +27,9 @@ logging.basicConfig(
 
 class FedShieldLogger:
     """Logs per-round metrics to file and console"""
-    def __init__(self, log_file="training_log.json"):
+    def __init__(self, log_file="eval/m4_server/training_log.json"):
+        import os
+        os.makedirs(os.path.dirname(log_file), exist_ok=True)
         self.log_file = log_file
         self.history = []
     
@@ -83,6 +90,8 @@ class FedShieldStrategy(FedProx):
 def get_fit_metrics_aggregation_fn(proximal_mu: float):
     def fit_metrics_aggregation_fn(metrics):
         per_org = {}
+        if not metrics:
+            return {"global_f1": 0.0, "avg_loss": 0.0}
         for i, (_, m) in enumerate(metrics):
             per_org[f"org_{i}_f1"] = m.get("f1", 0)
             per_org[f"org_{i}_loss"] = m.get("loss", 0)
@@ -97,15 +106,15 @@ def get_fit_metrics_aggregation_fn(proximal_mu: float):
     return fit_metrics_aggregation_fn
 
 
-def build_strategy(proximal_mu: float = 0.01) -> FedShieldStrategy:
+def build_strategy(proximal_mu: float = 0.01, min_clients: int = 1) -> FedShieldStrategy:
     """Build FedShieldStrategy with FedProx + audit hook"""
     return FedShieldStrategy(
         proximal_mu=proximal_mu,
         fraction_fit=1.0,
         fraction_evaluate=1.0,
-        min_fit_clients=2,
-        min_evaluate_clients=2,
-        min_available_clients=3,
+        min_fit_clients=min_clients,
+        min_evaluate_clients=min_clients,
+        min_available_clients=min_clients,
         on_fit_config_fn=lambda r: {"proximal_mu": proximal_mu},
         fit_metrics_aggregation_fn=get_fit_metrics_aggregation_fn(proximal_mu),
     )
@@ -114,10 +123,11 @@ def build_strategy(proximal_mu: float = 0.01) -> FedShieldStrategy:
 def start_server(
     server_address: str = "127.0.0.1:8080",
     num_rounds: int = 20,
-    proximal_mu: float = 0.01
+    proximal_mu: float = 0.01,
+    min_clients: int = 1,
 ):
     """Start the Flower server with FedShieldStrategy"""
-    strategy = build_strategy(proximal_mu)
+    strategy = build_strategy(proximal_mu, min_clients=min_clients)
 
     try:
         from flwr.server import ServerConfig, start_server as flwr_start
@@ -137,14 +147,26 @@ def start_server(
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="FedShield-CTI Flower server")
+    parser.add_argument("--server-address", default=os.environ.get("FEDSHIELD_SERVER_ADDRESS", "127.0.0.1:8080"))
+    parser.add_argument("--num-rounds", type=int, default=int(os.environ.get("FEDSHIELD_NUM_ROUNDS", "20")))
+    parser.add_argument("--proximal-mu", type=float, default=float(os.environ.get("FEDSHIELD_PROXIMAL_MU", "0.01")))
+    parser.add_argument("--min-clients", type=int, default=int(os.environ.get("FEDSHIELD_MIN_CLIENTS", "1")))
+    args = parser.parse_args()
+
     print("=" * 50)
     print("FedShield-CTI Server Starting...")
-    print("Server Address: 127.0.0.1:8080")
-    print("FedProx µ = 0.01")
-    print("Waiting for 3 clients to connect...")
+    print(f"Server Address: {args.server_address}")
+    print(f"FedProx µ = {args.proximal_mu}")
+    print("Waiting for 1+ client(s) to connect...")
     print("=" * 50)
-    print("\n💡 TIP: Open new terminals and run python test_client.py")
-    print("   Start 3 clients to simulate 3 organizations\n")
+    print("\n💡 TIP: Open new terminals and run python org_client.py")
+    print("   Start 3 clients to simulate 3 organizations when ready\n")
 
-    history = start_server()
-    print("Training complete. Results saved to training_log.json")
+    history = start_server(
+        server_address=args.server_address,
+        num_rounds=args.num_rounds,
+        proximal_mu=args.proximal_mu,
+        min_clients=args.min_clients,
+    )
+    print("Training complete. Results saved to eval/m4_server/training_log.json")

@@ -11,3 +11,4 @@ tqdm>=4.65
 jupyter>=1.0 
 black>=23.0 
 pytest>=7.0
+torch-geometric

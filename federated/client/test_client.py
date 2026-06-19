@@ -1,22 +1,24 @@
 """Temporary test client for server testing"""
-import flwr as fl
-import numpy as np
+
+from __future__ import annotations
+
 import os
 
+import flwr as fl
+import numpy as np
+
+
 class TestClient(fl.client.NumPyClient):
-    org_id = os.environ.get("ORG_ID", "UNKNOWN")
+    def __init__(self):
+        self.org_id = os.environ.get("ORG_ID", "UNKNOWN")
+
+    def get_parameters(self, config):
+        return [np.zeros((10, 10), dtype=np.float32)]
 
     def fit(self, parameters, config):
-        print(f"[Org {org_id}] Training round completed")
+        print(f"[Org {self.org_id}] Training round completed")
         return self.get_parameters(config), 100, {"loss": 0.5, "f1": 0.7}
-    
-    def get_parameters(self, config):
-        return [np.zeros((10, 10))]
-    
-    def fit(self, parameters, config):
-        print(f"Training round completed")
-        return self.get_parameters(config), 100, {"loss": 0.5, "f1": 0.7}
-    
+
     def evaluate(self, parameters, config):
         return 0.5, 100, {"accuracy": 0.7}
 

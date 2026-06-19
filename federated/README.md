@@ -1,6 +1,7 @@
-# M4 — Blockchain + AI
+# FedShield-CTI Federated Learning Pipeline (M4 — Blockchain + AI)
 
-**Owner:** Flower Server · FedProx Aggregator · Client Integration (shared with M5)
+**Owner:** Flower Server · FedProx Aggregator · Client Integration (M4 · M5)  
+**Status:** Day 5 Complete — End-to-end federated training verified with org_client.py
 
 ---
 
@@ -42,67 +43,84 @@ ORG_ID=A
 
 ## Running the Project
 
-### Server
+### Quick Smoke Test (1 round, 1 client)
 
+**Terminal 1 — Server:**
 ```bash
-python federated/server/server.py
+set FEDSHIELD_NUM_ROUNDS=1 && python federated/server/server.py
 ```
 
-The server waits for three clients before starting Round 1.
-
-### Three-Organization Simulation
-
-Terminal 1:
-
+**Terminal 2 — Org A client:**
 ```bash
-python federated/server/server.py
+set ORG_ID=A && set FEDSHIELD_LOCAL_EPOCHS=1 && python federated/client/org_client.py
 ```
 
-Terminal 2:
+Expected: Round completes in ~30 seconds. Logs saved to `eval/m4_server/training_log.json`.
 
+### Full 3-Organization Federated Run (20 rounds, 3 clients)
+
+**Terminal 1 — Server:**
 ```bash
-set ORG_ID=A && python federated/client/test_client.py
+set FEDSHIELD_NUM_ROUNDS=20 && set FEDSHIELD_MIN_CLIENTS=3 && python federated/server/server.py
 ```
 
-Terminal 3:
-
-```bash
-set ORG_ID=B && python federated/client/test_client.py
-```
-
-Terminal 4:
-
-```bash
-set ORG_ID=C && python federated/client/test_client.py
-```
-
-### Real Client
-
-After M2 delivers the training implementation:
-
+**Terminal 2 — Org A:**
 ```bash
 set ORG_ID=A && python federated/client/org_client.py
 ```
 
-Replace `test_client.py` with `org_client.py` when using the actual training pipeline.
+**Terminal 3 — Org B:**
+```bash
+set ORG_ID=B && python federated/client/org_client.py
+```
+
+**Terminal 4 — Org C:**
+```bash
+set ORG_ID=C && python federated/client/org_client.py
+```
+
+The server will wait for all 3 clients before starting training. Each round includes local training (5 epochs by default) + FedProx aggregation + evaluation.
 
 ---
 
 ## Status
 
-### Completed
+### Day 5 Complete
 
-* [x] `server.py` — FedProx strategy, round callbacks, aggregation logging
-* [x] `test_client.py` — Smoke-test client
-* [x] `org_client.py` — Integration skeleton
-* [x] `FLOWER_CONTRACT.md` — Client ↔ server protocol specification
-* [x] `INTERFACE_CONTRACTS_M4.md` — Centralized M4 contract definitions
+* [x] `org_client.py` — Fully integrated with M2 model, graph loading, FedProx training
+* [x] `server.py` — FedProx aggregation, per-round logging, configurable client thresholds
+* [x] Weight serialization (numpy ↔ torch.Tensor) verified end-to-end
+* [x] One-round smoke test passed: 1 server + 1 client → 1 complete round with F1 metrics
+* [x] Logs written to `eval/m4_server/training_log.json`
 
-### Pending
+### Day 6 Ready
 
-* [ ] SecAgg+ implementation (awaiting Flower version verification)
-* [ ] `communication_overhead.py` (Day 8 deliverable)
-* [ ] `centralized_eval.py` (Day 9 deliverable)
+* [ ] Full 3-client 20-round training (just run the commands above)
+* [ ] Monitor loss/F1 convergence across rounds
+
+### Pending (Day 8+)
+
+* [ ] `communication_overhead.py` — Log bytes per round (Day 8 deliverable)
+* [ ] `centralized_eval.py` — Upper-bound baseline (Day 9 deliverable)
+* [ ] SecAgg+ integration (M5 / blockchain)
+
+## Environment Variables
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `ORG_ID` | `A` | Organization identifier (A, B, or C) |
+| `FEDSHIELD_SERVER_ADDRESS` | `127.0.0.1:8080` | Server address for clients |
+| `FEDSHIELD_NUM_ROUNDS` | `20` | Number of federated rounds |
+| `FEDSHIELD_LOCAL_EPOCHS` | `5` | Local training epochs per round |
+| `FEDSHIELD_PROXIMAL_MU` | `0.01` | FedProx regularization coefficient µ |
+| `FEDSHIELD_MIN_CLIENTS` | `1` | Minimum clients before starting training |
+
+## Results
+
+After training completes, check `eval/m4_server/training_log.json` for:
+- Per-round F1 and loss per org
+- Global F1 and average loss per round
+- Federated training timeline
 
 ---
 
@@ -185,17 +203,17 @@ Clients operate on PSI-extended graphs after integration.
 
 ## Notes
 
-* `org_client.py` depends on M2 delivering `model.py` and `local_train.py`.
-* `test_client.py` can be used independently for server validation.
-* The Flower server is blockchain-agnostic.
-* Blockchain interactions are delegated through M3's `contract_wrapper.py`.
+* Graph data must be at `data/graphs/NF-ToN-IoT-v2/org_X.pt` (where X ∈ {a,b,c})
+* M2's `model.py` and `local_train.py` must be importable from `model/` package
+* Flower 1.31.0: `start_server()` and `start_client()` are deprecated but functional
+* Training logs: `eval/m4_server/training_log.json`
+* Flower blockchain audit hook: dormant until M3 implements `audit.backend.contract_wrapper`
 
 ---
 
-## Current Focus
+## Next Steps (Day 6+)
 
-1. Complete integration with the M2 training pipeline.
-2. Verify SecAgg+ compatibility with the selected Flower version.
-3. Implement communication overhead measurement.
-4. Add centralized evaluation and benchmarking.
-5. Finalize blockchain audit integration with M3.
+1. **Day 6:** Run full 3-client 20-round training (use commands in Running the Project section)
+2. **Day 7:** Ablation studies (FedProx µ sweep, backbone comparison, per-attack-category F1)
+3. **Day 8:** Integration day + communication overhead measurement
+4. **Day 9:** Privacy metrics (DLG attack, Byzantine detection, C4 latency)
