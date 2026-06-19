@@ -1,0 +1,196 @@
+{
+  "intersection_sizes": {
+    "org_a_b": 10,
+    "org_a_c": 5,
+    "org_b_c": 8
+  },
+  "extended_node_counts": {
+    "org_a": 14,
+    "org_b": 14,
+    "org_c": 12
+  },
+  "seed_node_counts": {
+    "org_a": 10,
+    "org_b": 13,
+    "org_c": 8
+  },
+  "f1_with_psi": null,
+  "f1_without_psi": null,
+  "psi_uplift": null,
+  "intersection_detail": [
+    {
+      "pair": "org_a_b",
+      "total_shared": 10,
+      "org_a_total": 14,
+      "org_b_total": 14,
+      "overlap_org_a": 71.4,
+      "overlap_org_b": 71.4,
+      "jaccard_overall": 0.5556,
+      "per_type": {
+        "ip": {
+          "org_a_count": 4,
+          "org_b_count": 4,
+          "shared_count": 2,
+          "overlap_org_a": 50.0,
+          "overlap_org_b": 50.0,
+          "jaccard": 0.3333,
+          "shared_nodes": [
+            "ip:192.168.1.10",
+            "ip:192.168.1.11"
+          ]
+        },
+        "flow_session": {
+          "org_a_count": 6,
+          "org_b_count": 6,
+          "shared_count": 6,
+          "overlap_org_a": 100.0,
+          "overlap_org_b": 100.0,
+          "jaccard": 1.0,
+          "shared_nodes": [
+            "flow_session:0",
+            "flow_session:1",
+            "flow_session:2",
+            "flow_session:3",
+            "flow_session:4",
+            "flow_session:5"
+          ]
+        },
+        "service": {
+          "org_a_count": 2,
+          "org_b_count": 2,
+          "shared_count": 1,
+          "overlap_org_a": 50.0,
+          "overlap_org_b": 50.0,
+          "jaccard": 0.3333,
+          "shared_nodes": [
+            "service:80_6"
+          ]
+        },
+        "mitre_technique": {
+          "org_a_count": 2,
+          "org_b_count": 2,
+          "shared_count": 1,
+          "overlap_org_a": 50.0,
+          "overlap_org_b": 50.0,
+          "jaccard": 0.3333,
+          "shared_nodes": [
+            "mitre_technique:T1499"
+          ]
+        }
+      }
+    },
+    {
+      "pair": "org_a_c",
+      "total_shared": 5,
+      "org_a_total": 14,
+      "org_c_total": 12,
+      "overlap_org_a": 35.7,
+      "overlap_org_c": 41.7,
+      "jaccard_overall": 0.2381,
+      "per_type": {
+        "ip": {
+          "org_a_count": 4,
+          "org_c_count": 4,
+          "shared_count": 1,
+          "overlap_org_a": 25.0,
+          "overlap_org_c": 25.0,
+          "jaccard": 0.1429,
+          "shared_nodes": [
+            "ip:192.168.1.11"
+          ]
+        },
+        "flow_session": {
+          "org_a_count": 6,
+          "org_c_count": 4,
+          "shared_count": 4,
+          "overlap_org_a": 66.7,
+          "overlap_org_c": 100.0,
+          "jaccard": 0.6667,
+          "shared_nodes": [
+            "flow_session:0",
+            "flow_session:1",
+            "flow_session:2",
+            "flow_session:3"
+          ]
+        },
+        "service": {
+          "org_a_count": 2,
+          "org_c_count": 2,
+          "shared_count": 0,
+          "overlap_org_a": 0.0,
+          "overlap_org_c": 0.0,
+          "jaccard": 0.0,
+          "shared_nodes": []
+        },
+        "mitre_technique": {
+          "org_a_count": 2,
+          "org_c_count": 2,
+          "shared_count": 0,
+          "overlap_org_a": 0.0,
+          "overlap_org_c": 0.0,
+          "jaccard": 0.0,
+          "shared_nodes": []
+        }
+      }
+    },
+    {
+      "pair": "org_b_c",
+      "total_shared": 8,
+      "org_b_total": 14,
+      "org_c_total": 12,
+      "overlap_org_b": 57.1,
+      "overlap_org_c": 66.7,
+      "jaccard_overall": 0.4444,
+      "per_type": {
+        "ip": {
+          "org_b_count": 4,
+          "org_c_count": 4,
+          "shared_count": 2,
+          "overlap_org_b": 50.0,
+          "overlap_org_c": 50.0,
+          "jaccard": 0.3333,
+          "shared_nodes": [
+            "ip:10.0.0.1",
+            "ip:192.168.1.11"
+          ]
+        },
+        "flow_session": {
+          "org_b_count": 6,
+          "org_c_count": 4,
+          "shared_count": 4,
+          "overlap_org_b": 66.7,
+          "overlap_org_c": 100.0,
+          "jaccard": 0.6667,
+          "shared_nodes": [
+            "flow_session:0",
+            "flow_session:1",
+            "flow_session:2",
+            "flow_session:3"
+          ]
+        },
+        "service": {
+          "org_b_count": 2,
+          "org_c_count": 2,
+          "shared_count": 1,
+          "overlap_org_b": 50.0,
+          "overlap_org_c": 50.0,
+          "jaccard": 0.3333,
+          "shared_nodes": [
+            "service:443_6"
+          ]
+        },
+        "mitre_technique": {
+          "org_b_count": 2,
+          "org_c_count": 2,
+          "shared_count": 1,
+          "overlap_org_b": 50.0,
+          "overlap_org_c": 50.0,
+          "jaccard": 0.3333,
+          "shared_nodes": [
+            "mitre_technique:T1498"
+          ]
+        }
+      }
+    }
+  ]
+}
