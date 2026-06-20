@@ -45,6 +45,20 @@ ATTACK_COL = "Attack"
 RANDOM_SEED = 42
 STRATIFIED_SAMPLE_FRAC = 0.03
 
+# Minimum total (pre-org-split) rows a class should retain after stratified
+# sampling. Below this floor, per-class test-split metrics (70/10/20) get too
+# noisy (<100 test rows) to trust. Rare classes are sampled above `frac`, up
+# to 100% of their true count, to hit this floor.
+MIN_CLASS_ROWS = 500
+
+# Fixed (near-IID) Dirichlet alpha used for the Benign class specifically in
+# `dirichlet` partition mode. Benign is ~60% of all rows; if it were swept at
+# the same low alpha as attack classes, a single skewed draw can collapse one
+# org's total size (observed: 13.6x size gap at alpha=0.3). Pinning Benign
+# near-IID keeps org sizes comparable while the swept alpha still controls
+# the actual non-IID signal under study (attack-class / label composition).
+BENIGN_ALPHA = 5.0
+
 
 # Flow-session feature columns -------------------------------------------------
 

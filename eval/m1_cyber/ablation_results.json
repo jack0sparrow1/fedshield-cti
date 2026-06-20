@@ -19,99 +19,99 @@
   },
   "orgs": {
     "A": {
-      "f1": 0.46306447402766904,
-      "precision": 0.5966033294097864,
-      "recall": 0.3783726138423803,
-      "auc_roc": 0.6370168941982081,
-      "accuracy": 0.8505168686299802,
-      "train_n": 192641,
-      "val_n": 27519,
-      "test_n": 55043,
+      "f1": 0.47565641905264544,
+      "precision": 0.6235945338176786,
+      "recall": 0.3844513170523622,
+      "auc_roc": 0.6397956495039762,
+      "accuracy": 0.8557296110072425,
+      "train_n": 192804,
+      "val_n": 27542,
+      "test_n": 55091,
       "best_epoch": 4,
-      "train_benign": 159831,
+      "train_benign": 159994,
       "train_attack": 32810,
-      "seconds": 24.4
+      "seconds": 14.4
     },
     "B": {
-      "f1": 0.9360378483087468,
-      "precision": 0.9110257061020267,
-      "recall": 0.9624621748956219,
-      "auc_roc": 0.989581579243428,
-      "accuracy": 0.9376146788990826,
-      "train_n": 192639,
-      "val_n": 27519,
-      "test_n": 55045,
-      "best_epoch": 16,
-      "train_benign": 101278,
-      "train_attack": 91361,
-      "seconds": 28.2
+      "f1": 0.9262014361995949,
+      "precision": 0.8937810945273632,
+      "recall": 0.9610622850592281,
+      "auc_roc": 0.9878180968838239,
+      "accuracy": 0.9272476448058666,
+      "train_n": 192803,
+      "val_n": 27542,
+      "test_n": 55091,
+      "best_epoch": 15,
+      "train_benign": 101217,
+      "train_attack": 91586,
+      "seconds": 23.3
     },
     "C": {
-      "f1": 0.9365810480764503,
-      "precision": 0.8896120072242636,
-      "recall": 0.9887862111930226,
-      "auc_roc": 0.9419000330584083,
-      "accuracy": 0.929710776833079,
-      "train_n": 192640,
-      "val_n": 27518,
-      "test_n": 55044,
-      "best_epoch": 80,
-      "train_benign": 91527,
-      "train_attack": 101113,
-      "seconds": 120.5
+      "f1": 0.9341849486253818,
+      "precision": 0.8866631523458092,
+      "recall": 0.9870892018779343,
+      "auc_roc": 0.9407602248798318,
+      "accuracy": 0.9268651297876203,
+      "train_n": 192804,
+      "val_n": 27542,
+      "test_n": 55090,
+      "best_epoch": 78,
+      "train_benign": 91424,
+      "train_attack": 101380,
+      "seconds": 74.7
     }
   },
   "macro_avg": {
-    "f1": 0.7786,
-    "precision": 0.7991,
-    "recall": 0.7765,
-    "auc_roc": 0.8562,
-    "accuracy": 0.9059
+    "f1": 0.7787,
+    "precision": 0.8013,
+    "recall": 0.7775,
+    "auc_roc": 0.8561,
+    "accuracy": 0.9033
   },
   "comparison_vs_gat": {
     "note": "delta = GAT_metric - MLP_metric (positive => graph structure helps)",
     "gat_macro_avg": {
-      "f1": 0.886,
-      "precision": 0.8363,
-      "recall": 0.9471,
-      "auc_roc": 0.9362,
-      "accuracy": 0.926
+      "f1": 0.8735,
+      "precision": 0.803,
+      "recall": 0.9843,
+      "auc_roc": 0.9655,
+      "accuracy": 0.9213
     },
     "mlp_macro_avg": {
-      "f1": 0.7786,
-      "precision": 0.7991,
-      "recall": 0.7765,
-      "auc_roc": 0.8562,
-      "accuracy": 0.9059
+      "f1": 0.7787,
+      "precision": 0.8013,
+      "recall": 0.7775,
+      "auc_roc": 0.8561,
+      "accuracy": 0.9033
     },
     "macro_delta": {
-      "f1": 0.1074,
-      "precision": 0.0372,
-      "recall": 0.1706,
-      "auc_roc": 0.08,
-      "accuracy": 0.0201
+      "f1": 0.0948,
+      "precision": 0.0017,
+      "recall": 0.2068,
+      "auc_roc": 0.1094,
+      "accuracy": 0.018
     },
     "per_org_delta": {
       "A": {
-        "f1": 0.3313,
-        "precision": 0.1055,
-        "recall": 0.5362,
-        "auc_roc": 0.307,
-        "accuracy": 0.0688
+        "f1": 0.2394,
+        "precision": -0.0595,
+        "recall": 0.5918,
+        "auc_roc": 0.3141,
+        "accuracy": 0.0118
       },
       "B": {
-        "f1": 0.0074,
-        "precision": -0.0181,
-        "recall": 0.0375,
-        "auc_roc": -0.0432,
-        "accuracy": 0.0055
+        "f1": 0.054,
+        "precision": 0.0897,
+        "recall": 0.0158,
+        "auc_roc": 0.0091,
+        "accuracy": 0.054
       },
       "C": {
-        "f1": -0.0164,
-        "precision": 0.0241,
-        "recall": -0.062,
-        "auc_roc": -0.0235,
-        "accuracy": -0.0141
+        "f1": -0.0088,
+        "precision": -0.0253,
+        "recall": 0.0126,
+        "auc_roc": 0.005,
+        "accuracy": -0.0116
       }
     }
   }
