@@ -2,96 +2,98 @@
   "dataset": "NF-ToN-IoT-v3",
   "partition_mode": "attack_family",
   "dirichlet_alpha": null,
+  "dirichlet_benign_alpha": null,
   "random_seed": 42,
   "stratified_sample_frac": 0.03,
+  "min_class_rows": 500,
   "split_ratios": {
     "train": 0.7,
     "val": 0.1,
     "test": 0.2
   },
-  "total_sampled": 825608,
+  "total_sampled": 826309,
   "orgs": {
     "A": {
-      "rows": 275203,
+      "rows": 275437,
       "label_distribution": {
-        "0": 228330,
+        "0": 228564,
         "1": 46873
       },
       "attack_distribution": {
-        "Benign": 228330,
+        "Benign": 228564,
         "scanning": 40769,
         "dos": 6104
       },
       "split_counts": {
-        "train": 192641,
-        "test": 55043,
-        "val": 27519
+        "train": 192804,
+        "test": 55091,
+        "val": 27542
       },
       "binary_class_weights": {
-        "0": 0.6026,
-        "1": 2.9356
+        "0": 0.6025,
+        "1": 2.9381
       },
-      "unique_src_ips": 322,
-      "unique_dst_ips": 1001
+      "unique_src_ips": 335,
+      "unique_dst_ips": 1019
     },
     "B": {
-      "rows": 275203,
+      "rows": 275436,
       "label_distribution": {
-        "0": 144684,
-        "1": 130519
+        "0": 144597,
+        "1": 130839
       },
       "attack_distribution": {
-        "Benign": 144684,
+        "Benign": 144597,
         "ddos": 124237,
         "Backdoor": 6102,
-        "mitm": 180
+        "mitm": 500
       },
       "split_counts": {
-        "train": 192639,
-        "test": 55045,
-        "val": 27519
+        "train": 192803,
+        "test": 55091,
+        "val": 27542
       },
       "binary_class_weights": {
-        "0": 0.951,
-        "1": 1.0543
+        "0": 0.9524,
+        "1": 1.0526
       },
-      "unique_src_ips": 218,
-      "unique_dst_ips": 788
+      "unique_src_ips": 225,
+      "unique_dst_ips": 817
     },
     "C": {
-      "rows": 275202,
+      "rows": 275436,
       "label_distribution": {
-        "1": 144449,
-        "0": 130753
+        "1": 144830,
+        "0": 130606
       },
       "attack_distribution": {
-        "Benign": 130753,
+        "Benign": 130606,
         "xss": 85033,
         "password": 47844,
         "injection": 11453,
-        "ransomware": 119
+        "ransomware": 500
       },
       "split_counts": {
-        "train": 192640,
-        "test": 55044,
-        "val": 27518
+        "train": 192804,
+        "test": 55090,
+        "val": 27542
       },
       "binary_class_weights": {
-        "0": 1.0524,
-        "1": 0.9526
+        "0": 1.0545,
+        "1": 0.9509
       },
-      "unique_src_ips": 208,
-      "unique_dst_ips": 777
+      "unique_src_ips": 191,
+      "unique_dst_ips": 768
     }
   },
   "attack_class_jsd": {
-    "A_vs_B": 0.5891,
-    "A_vs_C": 0.6187,
-    "B_vs_C": 0.7075
+    "A_vs_B": 0.5895,
+    "A_vs_C": 0.6192,
+    "B_vs_C": 0.7081
   },
   "binary_label_jsd": {
-    "A_vs_B": 0.2803,
-    "A_vs_C": 0.3218,
-    "B_vs_C": 0.043
+    "A_vs_B": 0.2811,
+    "A_vs_C": 0.3228,
+    "B_vs_C": 0.0432
   }
 }

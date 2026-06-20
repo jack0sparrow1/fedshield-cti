@@ -227,6 +227,22 @@ def _edge_index_from_pairs(pairs: List[Tuple[int, int]]):
     return torch.tensor(pairs, dtype=torch.long).t().contiguous()
 
 
+def _zscore(arr: np.ndarray) -> np.ndarray:
+    """Per-column standardization; zero-variance columns left as-is (sd->1).
+
+    The GAT message-passes from ip/service nodes into flow_session, so these
+    node features must be on the same ~unit scale as the (already z-scored) flow
+    features. Raw ip degrees (up to ~70k) and raw service ports (up to ~65k)
+    otherwise blow up the logits and destabilize training. Stats are computed
+    over all nodes of the type (ip/service nodes carry no train/val/test split
+    and no per-node label, so there is no target leakage to guard against).
+    """
+    mu = arr.mean(axis=0)
+    sd = arr.std(axis=0)
+    sd[sd == 0] = 1.0
+    return ((arr - mu) / sd).astype(np.float32)
+
+
 def build_pyg_heterodata(csv_path: Path, cfg: gs.DatasetConfig):
     """Build a leakage-free torch_geometric HeteroData from a partition CSV."""
     try:
@@ -252,7 +268,12 @@ def build_pyg_heterodata(csv_path: Path, cfg: gs.DatasetConfig):
     ip_to_idx = {ip: idx for idx, ip in enumerate(ip_values)}
     in_deg = df[IP_DST_COL].value_counts().to_dict()
     out_deg = df[IP_SRC_COL].value_counts().to_dict()
-    ip_features = [[float(in_deg.get(ip, 0)), float(out_deg.get(ip, 0))] for ip in ip_values]
+    ip_features = np.array(
+        [[float(in_deg.get(ip, 0)), float(out_deg.get(ip, 0))] for ip in ip_values],
+        dtype=np.float64,
+    ).reshape(-1, 2)
+    # Degrees are heavy-tailed counts: log1p compresses the tail, then z-score.
+    ip_features = _zscore(np.log1p(ip_features))
     data["ip"].x = torch.tensor(ip_features, dtype=torch.float32)
 
     # flow_session nodes: features, binary target, attack-type aux target, masks
@@ -289,7 +310,14 @@ def build_pyg_heterodata(csv_path: Path, cfg: gs.DatasetConfig):
     service_to_idx = {
         (int(r["port"]), int(r["protocol"])): i for i, r in service_table.iterrows()
     }
-    service_features = service_table[["port", "protocol", "L7_PROTO"]].to_numpy(dtype=np.float32)
+    # port/protocol/L7_PROTO are identity-style integers (port can be -1 for the
+    # "other" bucket, so log1p does not apply); standardize to keep the GAT inputs
+    # on a sane scale. NOTE: treating port/protocol as continuous is a baseline
+    # simplification — M2 should switch these to learned embeddings.
+    service_features = service_table[["port", "protocol", "L7_PROTO"]].to_numpy(dtype=np.float64)
+    service_features = (
+        _zscore(service_features) if len(service_features) else service_features.astype(np.float32)
+    )
     data["service"].x = torch.tensor(service_features, dtype=torch.float32)
 
     # mitre nodes (feature-only, no edges — schema completeness, not a model input)

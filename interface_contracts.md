@@ -68,6 +68,19 @@ across orgs using `ORG_BENIGN_SPLIT`.
 }
 ```
 
+### Known Limitations
+
+These are documented, intentionally-scoped gaps in the partitioning strategy —
+not bugs, and not planned for this phase:
+
+- `attack_family` org assignment (`ATTACK_TO_ORG` in `graph_schema.py`) is a
+  hand-designed threat-specialization scenario, not derived from real
+  organizational or topological data.
+- `ORG_IDS = ("A", "B", "C")` is hard-coded to 3 orgs; federated-uplift claims
+  are not validated at 5-10 clients.
+- Partitions are generated once and are static — there is no dynamic-join /
+  streaming-arrival scenario for orgs entering mid-experiment.
+
 ## Contract 2: Org Partitions -> Graph Objects
 
 Owner: M1  
@@ -98,15 +111,17 @@ data/graphs/<dataset>/org_c.pt
 ```python
 HeteroData {
   ip: {
-    x: Tensor[N_ip, 2]              # [in_degree, out_degree]
+    x: Tensor[N_ip, 2]              # [in_degree, out_degree], log1p + z-scored
   }
   flow_session: {
-    x: Tensor[N_flow, F_flow]       # NetFlow v2: 38, NetFlow v3: 46
+    x: Tensor[N_flow, F_flow]       # NetFlow v2: 38, NetFlow v3: 46; log1p + train-mask z-score
     y: Tensor[N_flow]               # int64, 0=benign, 1=attack
   }
   service: {
-    x: Tensor[N_svc, 3]             # [L4_DST_PORT, PROTOCOL, mode(L7_PROTO)]
+    x: Tensor[N_svc, 3]             # [L4_DST_PORT, PROTOCOL, mode(L7_PROTO)], z-scored
   }
+  # All feature-bearing node types are standardized so the GAT receives inputs on a
+  # common scale (raw ip degrees / service ports otherwise destabilize training).
   mitre_technique: {
     x: Tensor[N_technique, 1]       # technique/category index
     technique_id: list[str]

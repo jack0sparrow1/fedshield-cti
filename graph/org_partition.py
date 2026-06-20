@@ -47,8 +47,19 @@ CHUNK_ROWS = 1_000_000
 
 # Sampling --------------------------------------------------------------------
 
-def _sample_group(group: pd.DataFrame, frac: float, seed: int) -> pd.DataFrame:
-    return group.sample(frac=frac, random_state=seed)
+def _sample_group(group: pd.DataFrame, eff_frac: Dict[str, float], frac: float, seed: int) -> pd.DataFrame:
+    label = group.name
+    return group.sample(frac=eff_frac.get(label, frac), random_state=seed)
+
+
+def _effective_fracs(cfg: gs.DatasetConfig, frac: float, min_class_rows: int) -> Dict[str, float]:
+    """Per-class sample fraction: keep `frac` for common classes, but sample
+    rare classes (true count too small for `frac` to clear `min_class_rows`)
+    at a higher rate, up to 1.0 (keep everything available)."""
+    return {
+        attack: min(1.0, max(frac, min_class_rows / count)) if count else frac
+        for attack, count in cfg.attack_counts.items()
+    }
 
 
 def load_and_sample(
@@ -56,14 +67,22 @@ def load_and_sample(
     cfg: gs.DatasetConfig,
     frac: float,
     seed: int,
+    min_class_rows: int = gs.MIN_CLASS_ROWS,
 ) -> pd.DataFrame:
     """Stream the dataset in chunks and take a stratified sample by Attack label.
 
     Sampling per chunk keeps peak memory bounded (one chunk + the ~frac-sized
     accumulator) while still yielding an Attack-stratified ~frac sample overall.
+    Classes whose true global count (`cfg.attack_counts`) is rare enough that
+    `frac` alone would leave fewer than `min_class_rows` are sampled at a
+    higher per-class rate so per-class test-split metrics stay meaningful.
     """
+    eff_frac = _effective_fracs(cfg, frac, min_class_rows)
     print(f"Loading {cfg.name} from {input_csv} (chunked) ...")
-    print(f"  Stratified sample fraction: {frac:.2%}")
+    print(f"  Stratified sample fraction: {frac:.2%} (floor {min_class_rows} rows/class)")
+    boosted = {a: f for a, f in eff_frac.items() if f > frac}
+    if boosted:
+        print(f"  Boosted fractions for thin classes: {boosted}")
 
     sampled_chunks: List[pd.DataFrame] = []
     total_rows = 0
@@ -71,7 +90,7 @@ def load_and_sample(
         total_rows += len(chunk)
         sampled_chunks.append(
             chunk.groupby(ATTACK_COL, group_keys=False)[chunk.columns.tolist()]
-            .apply(_sample_group, frac=frac, seed=seed + chunk_id)
+            .apply(_sample_group, eff_frac=eff_frac, frac=frac, seed=seed + chunk_id)
         )
         if (chunk_id + 1) % 5 == 0:
             print(f"    streamed {total_rows:,} rows ...")
@@ -152,6 +171,12 @@ def assign_org_dirichlet(df: pd.DataFrame, seed: int, alpha: float) -> pd.DataFr
 
     Every org sees every class, but in skewed proportions. Smaller alpha => more
     skew (closer to one-class-per-org); larger alpha => closer to IID.
+
+    Benign rows (~60% of all rows) use a fixed, near-IID `gs.BENIGN_ALPHA`
+    instead of the swept `alpha`: drawing the dominant class at the same low
+    alpha as attack classes can collapse one org's total size (observed:
+    13.6x size gap at alpha=0.3) and confound the label-skew signal the sweep
+    is meant to isolate.
     """
     df = df.copy().reset_index(drop=True)
     org_series = pd.Series(index=df.index, dtype=object)
@@ -160,7 +185,8 @@ def assign_org_dirichlet(df: pd.DataFrame, seed: int, alpha: float) -> pd.DataFr
     for _attack, grp_index in df.groupby(ATTACK_COL).groups.items():
         grp_index = np.array(grp_index)
         rng.shuffle(grp_index)
-        proportions = rng.dirichlet([alpha] * len(ORG_IDS))
+        class_alpha = gs.BENIGN_ALPHA if gs.is_benign_attack(_attack) else alpha
+        proportions = rng.dirichlet([class_alpha] * len(ORG_IDS))
         counts = np.floor(proportions * len(grp_index)).astype(int)
         while counts.sum() < len(grp_index):
             counts[rng.integers(len(ORG_IDS))] += 1
@@ -269,6 +295,7 @@ def compute_stats(
     frac: float,
     mode: str,
     alpha: float,
+    min_class_rows: int = gs.MIN_CLASS_ROWS,
 ) -> dict:
     """Per-org distributions + attack-class AND binary-label JSD + class weights."""
     all_attacks = sorted(
@@ -302,8 +329,10 @@ def compute_stats(
         "dataset": cfg.name,
         "partition_mode": mode,
         "dirichlet_alpha": alpha if mode == "dirichlet" else None,
+        "dirichlet_benign_alpha": gs.BENIGN_ALPHA if mode == "dirichlet" else None,
         "random_seed": seed,
         "stratified_sample_frac": frac,
+        "min_class_rows": min_class_rows,
         "split_ratios": SPLIT_RATIOS,
         "total_sampled": sum(len(data) for data in orgs.values()),
         "orgs": {
@@ -396,6 +425,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--stats-path", type=Path)
     parser.add_argument("--seed", type=int, default=gs.RANDOM_SEED)
     parser.add_argument("--frac", type=float, default=gs.STRATIFIED_SAMPLE_FRAC)
+    parser.add_argument("--min-class-rows", type=int, default=gs.MIN_CLASS_ROWS)
     return parser.parse_args()
 
 
@@ -417,7 +447,9 @@ def main() -> None:
     if not (0 < args.frac <= 1):
         raise ValueError("--frac must be in the range (0, 1]")
 
-    df = load_and_sample(input_csv, cfg, frac=args.frac, seed=args.seed)
+    df = load_and_sample(
+        input_csv, cfg, frac=args.frac, seed=args.seed, min_class_rows=args.min_class_rows
+    )
     df = assign_org(df, mode=args.partition, seed=args.seed, alpha=args.dirichlet_alpha)
     orgs = split_orgs(df)
     orgs = assign_splits(orgs, cfg, seed=args.seed)
@@ -426,7 +458,13 @@ def main() -> None:
     save_partitions(orgs, output_dir)
 
     stats = compute_stats(
-        orgs, cfg, seed=args.seed, frac=args.frac, mode=args.partition, alpha=args.dirichlet_alpha
+        orgs,
+        cfg,
+        seed=args.seed,
+        frac=args.frac,
+        mode=args.partition,
+        alpha=args.dirichlet_alpha,
+        min_class_rows=args.min_class_rows,
     )
     save_stats(stats, stats_path)
     print_summary(stats)

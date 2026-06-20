@@ -20,18 +20,25 @@ identically; this doc only records the v2-specific differences and numbers.
 | Attack label casing | `backdoor` (lowercase) | `Backdoor` |
 
 Everything else is identical: `maps_to` removed (attack type in `flow_session.attack_type`),
-rare ports bucketed into `("other"=-1, protocol)`, reverse `rev_*` edges, features are
-log1p + train-mask z-score standardized, `flow_session.{train,val,test}_mask` present.
+rare ports bucketed into `("other"=-1, protocol)`, reverse `rev_*` edges, flow features
+log1p + train-mask z-score standardized, **and all node features normalized** (ip degrees
+log1p+z-scored, service `[port, protocol, L7_PROTO]` z-scored — without this the GAT's
+losses explode; see v3 handoff), `flow_session.{train,val,test}_mask` present.
 
 ## Sampling and partition
 
 | Field | Value |
 | --- | --- |
 | Source CSV | `data/NF-ToN-IoT-v2/NF-ToN-IoT-v2.csv` (16,940,496 rows) |
-| Sampling | stratified by `Attack`, 1M-row chunks, frac `0.03` → 508,220 rows |
+| Sampling | stratified by `Attack`, 1M-row chunks, frac `0.03` with a per-class min-row floor (`min_class_rows=500`) → 508,885 rows |
 | Random seed | `42` |
 | Partition mode | `attack_family` |
 | Split | stratified-random 70/10/20 per org |
+
+Same rare-class floor as v3 (see `NF-ToN-IoT-v3_graph_handoff.md` for the
+mechanism): `ransomware` and `mitm` were previously ~103/231 total rows; both
+now land at ~500 (`ransomware`=500, `mitm`=499 — rounding). `backdoor` (16,809
+true rows) already cleared the floor at the default 3% rate (504 sampled).
 
 ## Partition CSVs and saved graphs
 
@@ -41,31 +48,33 @@ log1p + train-mask z-score standardized, `flow_session.{train,val,test}_mask` pr
 
 | Org | Rows | Benign | Attack | Attack classes | IP | service | MITRE | comm_with |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |
-| A | 169,407 | 34,585 | 134,822 | scanning, dos | 816 | 996 | 2 | 1,488 |
-| B | 169,407 | 107,883 | 61,524 | ddos, backdoor, mitm | 1,419 | 366 | 3 | 1,793 |
-| C | 169,406 | 40,517 | 128,889 | xss, password, injection, ransomware | 719 | 259 | 4 | 975 |
+| A | 169,629 | 34,807 | 134,822 | scanning, dos | 754 | 999 | 2 | 1,410 |
+| B | 169,628 | 107,836 | 61,792 | ddos, backdoor, mitm (499) | 1,525 | 365 | 3 | 1,890 |
+| C | 169,628 | 40,342 | 129,286 | xss, password, injection, ransomware (500) | 701 | 254 | 4 | 967 |
 
 `generates` / `uses` edge counts equal each org's row count; reverse edges mirror their
-forward counts. Service nodes are now 259–996 across orgs (was ~5k–47k before bucketing).
+forward counts. Service nodes are now 254–999 across orgs (was ~5k–47k before bucketing).
 
 ## Non-IID (from `partition_stats-NF-ToN-IoT-v2.json`)
 
 | Pair | Attack-class JSD | Binary-label JSD |
 | --- | ---: | ---: |
-| A vs B | 0.8147 | 0.3794 |
-| A vs C | 0.8828 | 0.0358 |
-| B vs C | 0.7934 | 0.3456 |
+| A vs B | 0.8142 | 0.3775 |
+| A vs C | 0.8828 | 0.0334 |
+| B vs C | 0.7944 | 0.3459 |
 
-Note A-vs-C binary JSD is ~0.036 (near-IID at the benign/attack level) — both are
-attack-heavy. Lead non-IID claims with attack-class JSD or the Dirichlet ablation.
+Note A-vs-C binary JSD is ~0.033 (near-IID at the benign/attack level) — both are
+attack-heavy. Lead non-IID claims with attack-class JSD or the Dirichlet ablation
+(see `NF-ToN-IoT-v3_graph_handoff.md` for the v3 alpha sweep; not re-run for v2,
+which is the robustness dataset).
 
 ## Per-org class weights (for the loss)
 
 | Org | benign (0) | attack (1) |
 | --- | ---: | ---: |
-| A | 2.4491 | 0.6283 |
-| B | 0.7851 | 1.3768 |
-| C | 2.0906 | 0.6572 |
+| A | 2.4367 | 0.6291 |
+| B | 0.7865 | 1.3726 |
+| C | 2.1024 | 0.6560 |
 
 Use these (per client, computed from local data) for weighted cross-entropy — not a
 single global focal α.
