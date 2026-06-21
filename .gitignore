@@ -223,3 +223,9 @@ __marimo__/
 .streamlit/secrets.toml
 
 Implementation_Plan_14Day.docx
+PyG_HeteroData_Objects
+FedShield_CTI_Project_Doc.docx
+data/
+*.pt
+results/*.pt
+results/checkpoints/

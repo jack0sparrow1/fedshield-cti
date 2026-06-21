@@ -26,23 +26,42 @@ logging.basicConfig(
 )
 
 class FedShieldLogger:
-    """Logs per-round metrics to file and console"""
+    """Logs per-round metrics to file and console, preserving historical runs with timestamped filenames"""
     def __init__(self, log_file="eval/m4_server/training_log.json"):
         import os
-        os.makedirs(os.path.dirname(log_file), exist_ok=True)
-        self.log_file = log_file
+        from pathlib import Path
+        
+        self.base_log_file = log_file
+        # Parse path to insert timestamp before extension
+        path = Path(self.base_log_file)
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        self.timestamped_log_file = str(path.with_name(f"{path.stem}_{timestamp}{path.suffix}"))
+        
+        os.makedirs(os.path.dirname(self.base_log_file), exist_ok=True)
         self.history = []
+        
+    def set_mu(self, mu: float):
+        from pathlib import Path
+        path = Path(self.base_log_file)
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        self.timestamped_log_file = str(path.with_name(f"{path.stem}_mu_{mu}_{timestamp}{path.suffix}"))
     
     def log_round(self, round_num: int, metrics: Dict):
+        dataset_version = os.environ.get("DATASET_VERSION", "NF-ToN-IoT-v3").strip()
         entry = {
             "round": round_num,
             "timestamp": datetime.now().isoformat(),
+            "dataset_version": dataset_version,
             **metrics
         }
         self.history.append(entry)
-        with open(self.log_file, 'w') as f:
-            json.dump(self.history, f, indent=2)
-        logging.info(f"Round {round_num} complete: {metrics}")
+        
+        # Save to both standard and timestamped filenames
+        for file_path in [self.base_log_file, self.timestamped_log_file]:
+            with open(file_path, 'w') as f:
+                json.dump(self.history, f, indent=2)
+                
+        logging.info(f"Round {round_num} complete [{dataset_version}]: {metrics}")
     
     def get_history(self):
         return self.history
@@ -92,21 +111,45 @@ def get_fit_metrics_aggregation_fn(proximal_mu: float):
         per_org = {}
         if not metrics:
             return {"global_f1": 0.0, "avg_loss": 0.0}
-        for i, (_, m) in enumerate(metrics):
-            per_org[f"org_{i}_f1"] = m.get("f1", 0)
-            per_org[f"org_{i}_loss"] = m.get("loss", 0)
+        
+        f1_scores = []
+        loss_scores = []
+        
+        for _, m in metrics:
+            org_id = m.get("org_id", "unknown")
+            f1 = m.get("f1", 0)
+            loss = m.get("loss", 0)
+            
+            per_org[f"org_{org_id}_f1"] = f1
+            per_org[f"org_{org_id}_loss"] = loss
+            
+            f1_scores.append(f1)
+            loss_scores.append(loss)
 
-        per_org["global_f1"] = sum(
-            per_org[f"org_{i}_f1"] for i in range(len(metrics))
-        ) / len(metrics)
-        per_org["avg_loss"] = sum(
-            per_org[f"org_{i}_loss"] for i in range(len(metrics))
-        ) / len(metrics)
+        per_org["global_f1"] = sum(f1_scores) / len(f1_scores)
+        per_org["avg_loss"] = sum(loss_scores) / len(loss_scores)
         return per_org
     return fit_metrics_aggregation_fn
 
 
-def build_strategy(proximal_mu: float = 0.01, min_clients: int = 1) -> FedShieldStrategy:
+def get_evaluate_metrics_aggregation_fn():
+    """Weighted aggregation of per-org evaluation metrics (F1, AUC-ROC)."""
+    def evaluate_metrics_aggregation_fn(metrics):
+        if not metrics:
+            return {"f1": 0.0, "auc": 0.0}
+        total_examples = sum(n for n, _ in metrics)
+        if total_examples == 0:
+            return {"f1": 0.0, "auc": 0.0}
+        weighted_f1 = sum(n * m.get("f1", 0.0) for n, m in metrics) / total_examples
+        # clients may send either 'auc' or 'auc_roc'
+        weighted_auc = sum(
+            n * m.get("auc_roc", m.get("auc", 0.0)) for n, m in metrics
+        ) / total_examples
+        return {"f1": weighted_f1, "auc": weighted_auc}
+    return evaluate_metrics_aggregation_fn
+
+
+def build_strategy(proximal_mu: float = 0.01, min_clients: int = 1, local_epochs: int = 5) -> FedShieldStrategy:
     """Build FedShieldStrategy with FedProx + audit hook"""
     return FedShieldStrategy(
         proximal_mu=proximal_mu,
@@ -115,8 +158,13 @@ def build_strategy(proximal_mu: float = 0.01, min_clients: int = 1) -> FedShield
         min_fit_clients=min_clients,
         min_evaluate_clients=min_clients,
         min_available_clients=min_clients,
-        on_fit_config_fn=lambda r: {"proximal_mu": proximal_mu},
+        on_fit_config_fn=lambda r: {
+            "proximal_mu": proximal_mu,
+            "round": r,
+            "local_epochs": local_epochs,
+        },
         fit_metrics_aggregation_fn=get_fit_metrics_aggregation_fn(proximal_mu),
+        evaluate_metrics_aggregation_fn=get_evaluate_metrics_aggregation_fn(),
     )
 
 
@@ -125,9 +173,11 @@ def start_server(
     num_rounds: int = 20,
     proximal_mu: float = 0.01,
     min_clients: int = 1,
+    local_epochs: int = 5,
 ):
     """Start the Flower server with FedShieldStrategy"""
-    strategy = build_strategy(proximal_mu, min_clients=min_clients)
+    logger.set_mu(proximal_mu)
+    strategy = build_strategy(proximal_mu, min_clients=min_clients, local_epochs=local_epochs)
 
     try:
         from flwr.server import ServerConfig, start_server as flwr_start
@@ -151,22 +201,30 @@ if __name__ == "__main__":
     parser.add_argument("--server-address", default=os.environ.get("FEDSHIELD_SERVER_ADDRESS", "127.0.0.1:8080"))
     parser.add_argument("--num-rounds", type=int, default=int(os.environ.get("FEDSHIELD_NUM_ROUNDS", "20")))
     parser.add_argument("--proximal-mu", type=float, default=float(os.environ.get("FEDSHIELD_PROXIMAL_MU", "0.01")))
-    parser.add_argument("--min-clients", type=int, default=int(os.environ.get("FEDSHIELD_MIN_CLIENTS", "1")))
+    parser.add_argument("--min-clients", type=int, default=int(os.environ.get("FEDSHIELD_MIN_CLIENTS", "3")))
+    parser.add_argument("--local-epochs", type=int, default=int(os.environ.get("FEDSHIELD_LOCAL_EPOCHS", "5")))
     args = parser.parse_args()
 
     print("=" * 50)
     print("FedShield-CTI Server Starting...")
-    print(f"Server Address: {args.server_address}")
-    print(f"FedProx µ = {args.proximal_mu}")
-    print("Waiting for 1+ client(s) to connect...")
+    print(f"Server Address:  {args.server_address}")
+    print(f"FedProx µ      = {args.proximal_mu}")
+    print(f"Rounds         = {args.num_rounds}")
+    print(f"Local epochs   = {args.local_epochs}")
+    print(f"Min clients    = {args.min_clients}")
+    print(f"Dataset        = {os.environ.get('DATASET_VERSION', 'NF-ToN-IoT-v3')}")
+    print("Waiting for clients to connect...")
     print("=" * 50)
-    print("\n💡 TIP: Open new terminals and run python org_client.py")
-    print("   Start 3 clients to simulate 3 organizations when ready\n")
+    print("\n💡 TIP: In 3 separate terminals run:")
+    print("   set ORG_ID=A && python federated/client/org_client.py")
+    print("   set ORG_ID=B && python federated/client/org_client.py")
+    print("   set ORG_ID=C && python federated/client/org_client.py\n")
 
     history = start_server(
         server_address=args.server_address,
         num_rounds=args.num_rounds,
         proximal_mu=args.proximal_mu,
         min_clients=args.min_clients,
+        local_epochs=args.local_epochs,
     )
     print("Training complete. Results saved to eval/m4_server/training_log.json")

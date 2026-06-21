@@ -6,7 +6,7 @@ import os
 import glob
 
 # Allow passing a log file argument, default to training_log.json, fallback to latest timestamped file
-log_file = "training_log_20260620_185419.json"
+log_file = "training_log_mu_0.01_20260621_192217.json"
 if len(sys.argv) > 1:
     log_file = sys.argv[1]
 elif not os.path.exists(log_file):

@@ -16,20 +16,22 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from model import FedShieldRGAT, evaluate_one_org, train_one_round
+from model.local_train import FocalLoss
 
 
 ORG_ID = os.environ.get("ORG_ID", "A").strip().upper()
 SERVER_ADDRESS = os.environ.get("FEDSHIELD_SERVER_ADDRESS", "127.0.0.1:8080")
 LOCAL_EPOCHS = int(os.environ.get("FEDSHIELD_LOCAL_EPOCHS", "5"))
 
+DATASET_VERSION = os.environ.get("DATASET_VERSION", "NF-ToN-IoT-v3").strip()
 
 def _candidate_data_paths(org_id: str) -> list[Path]:
     suffix = org_id.lower()
     return [
-        ROOT_DIR / "data" / "graphs" / "NF-ToN-IoT-v2" / f"org_{suffix}.pt",
-        ROOT_DIR / "data" / "graphs" / "NF-ToN-IoT-v3" / f"org_{suffix}.pt",
+        # Primary: data/graphs/ (where datasets are located)
+        ROOT_DIR / "data" / "graphs" / DATASET_VERSION / f"org_{suffix}.pt",
+        # Fallback: data/partitions/
         ROOT_DIR / "data" / "partitions" / f"org_{suffix}.pt",
-        ROOT_DIR / "data" / f"org_{suffix}.pt",
     ]
 
 
@@ -59,9 +61,23 @@ class OrgClient(fl.client.NumPyClient):
         self._ensure_model_initialized()
         self.optimizer = torch.optim.Adam(self.model.parameters(), lr=0.001, weight_decay=5e-4)
 
+        # Compute per-org adaptive focal loss alpha.
+        # Formula: alpha = n_benign / n_total  (inverse frequency, per M2's
+        # compute_adaptive_alpha in train_local_full.py).
+        # With NF-ToN-IoT-v3, Org A has only ~17% attack — using the default
+        # alpha=0.25 severely under-weights the attack class and causes the
+        # model to collapse to all-benign predictions (F1=0).
+        y = self.data["flow_session"].y
+        n_pos = int((y == 1).sum())          # attack samples
+        n_neg = int((y == 0).sum())          # benign samples
+        alpha = float(n_neg / (n_pos + n_neg + 1e-8))
+        alpha = max(0.05, min(0.95, alpha))  # clip to safe range
+        self.loss_fn = FocalLoss(gamma=2.0, alpha=alpha)
+
         print(f"[Org {self.org_id}] Device: {self.device}")
         print(f"[Org {self.org_id}] Data loaded: {self.data_path}")
         print(f"[Org {self.org_id}] Flow sessions: {self.data['flow_session'].x.shape[0]}")
+        print(f"[Org {self.org_id}] Attack rate: {100*n_pos/(n_pos+n_neg):.1f}%  FocalLoss alpha={alpha:.4f}")
         print(f"[Org {self.org_id}] Client initialised")
 
     def _ensure_model_initialized(self) -> None:
@@ -102,7 +118,7 @@ class OrgClient(fl.client.NumPyClient):
             optimizer=self.optimizer,
             epochs=LOCAL_EPOCHS,
             mu=mu,
-            device=self.device,
+            loss_fn=self.loss_fn,
         )
 
         print(
@@ -113,12 +129,12 @@ class OrgClient(fl.client.NumPyClient):
         return (
             self.get_parameters(config),
             metrics["num_examples"],
-            {"f1": metrics["f1"], "loss": metrics["loss"]},
+            {"f1": metrics["f1"], "loss": metrics["loss"], "org_id": self.org_id},
         )
 
     def evaluate(self, parameters, config) -> Tuple[float, int, Dict]:
         self.set_parameters(parameters)
-        metrics = evaluate_one_org(self.model, self.data, device=self.device)
+        metrics = evaluate_one_org(self.model, self.data)
         return (
             metrics["loss"],
             metrics["num_examples"],

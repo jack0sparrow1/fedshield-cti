@@ -1,7 +1,7 @@
 # FedShield-CTI Federated Learning Pipeline (M4 — Blockchain + AI)
 
 **Owner:** Flower Server · FedProx Aggregator · Client Integration (M4 · M5)  
-**Status:** Day 5 Complete — End-to-end federated training verified with org_client.py
+**Status:** Day 7 Complete — Ran µ ablation: retrained with µ ∈ {0.001, 0.01, 0.1, 1}
 
 ---
 
@@ -85,18 +85,21 @@ The server will wait for all 3 clients before starting training. Each round incl
 
 ## Status
 
-### Day 5 Complete
+### Day 6 Complete
 
 * [x] `org_client.py` — Fully integrated with M2 model, graph loading, FedProx training
 * [x] `server.py` — FedProx aggregation, per-round logging, configurable client thresholds
 * [x] Weight serialization (numpy ↔ torch.Tensor) verified end-to-end
 * [x] One-round smoke test passed: 1 server + 1 client → 1 complete round with F1 metrics
 * [x] Logs written to `eval/m4_server/training_log.json`
+* [x] Full 3-client 20-round federated training run successfully on `NF-ToN-IoT-v3`
+* [x] Implemented adaptive focal loss alpha computation per-organization based on actual attack class distributions to prevent training collapse for highly skewed datasets (e.g., Org A with 17% attack rate)
+* [x] Fixed evaluation reporting parsing issue in `read_results.py` to dynamically parse organization IDs (`org_A_f1`, `org_B_f1`, etc.) from logs
 
-### Day 6 Ready
+### Day 7 In Progress
 
-* [ ] Full 3-client 20-round training (just run the commands above)
-* [ ] Monitor loss/F1 convergence across rounds
+* [x] Run FedProx regularization coefficient ($\mu$) ablation sweep ($\mu \in \{0.001, 0.01, 0.1, 1\}$)
+* [ ] Run backbone ablation and per-attack-category F1 breakdowns
 
 ### Pending (Day 8+)
 
@@ -121,6 +124,24 @@ After training completes, check `eval/m4_server/training_log.json` for:
 - Per-round F1 and loss per org
 - Global F1 and average loss per round
 - Federated training timeline
+
+### FedProx $\mu$ Regularization Sweep (Day 7)
+
+We conducted a sweep over the FedProx proximal regularization coefficient $\mu \in \{0.001, 0.01, 0.1, 1.0\}$ to find the optimal constraint strength under the highly non-IID class distributions of `NF-ToN-IoT-v3`.
+
+| $\mu$ Value | Final Global F1 | Best Global F1 | Best Round | Org A F1 | Org B F1 | Org C F1 | Final Avg Loss |
+|-------------|-----------------|----------------|------------|----------|----------|----------|----------------|
+| **0.001**   | 0.7871          | 0.7892         | 19         | 0.4394   | 0.9482   | 0.9738   | 0.0338         |
+| **0.01** (Optimal) | **0.7892** | **0.7920** | **17** | **0.4600**| **0.9407**| **0.9670**| **0.0379** |
+| **0.1**     | 0.7826          | 0.7859         | 19         | 0.4434   | 0.9418   | 0.9627   | 0.0400         |
+| **1.0**     | 0.7745          | 0.7746         | 19         | 0.4226   | 0.9377   | 0.9633   | 0.0476         |
+
+![FedProx \mu Regularization Sweep Results](images/mu_sweep_results.png)
+
+#### Key Observations
+1. **Convergence Performance**: $\mu = 0.01$ reaches the highest Global F1 of **0.7920** in round 17 and also achieves the highest F1 score for Org A (**0.4600**).
+2. **Underfitting**: Setting $\mu \ge 0.1$ penalizes divergence from the global model too strongly, leading to slower convergence and underfitting.
+3. **Overfitting**: Setting $\mu = 0.001$ is too weak, causing the client models to drift and underperform compared to the balanced $\mu = 0.01$.
 
 ---
 
