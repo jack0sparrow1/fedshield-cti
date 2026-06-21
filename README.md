@@ -14,7 +14,7 @@ FedShield-CTI addresses this with four core, independently evaluable contributio
 
 | Contribution | What it does |
 |---|---|
-| **C1 — Heterogeneous CTI Graph** | Converts raw telemetry into typed threat graphs (5 node types, 5 edge types) using NF-ToN-IoT-v2 |
+| **C1 — Heterogeneous CTI Graph** | Converts raw telemetry into typed threat graphs (4 node types, 3 relation types + reverse edges) from NF-ToN-IoT-v3 (v2 for robustness) |
 | **C2 — PSI Cross-Org Privacy** | Bloom-filter PSI over hashed node IDs extends local subgraphs without disclosing any edge/topology |
 | **C3 — Federated R-GAT + FedProx** | Edge-typed relational GAT trained across orgs via FedProx; SecAgg+ masks all gradients from the server |
 | **C4 — Verifiable Aggregation** | SHA-256 hash commitment per round (blockchain or signed log); orgs verify before installing global model |
@@ -40,7 +40,7 @@ FedShield-CTI addresses this with four core, independently evaluable contributio
 fedshield-cti/
 ├── graph/                   # C1: Heterogeneous CTI Graph Construction (M1)
 │   ├── graph_schema.py      # Node/edge taxonomy definitions
-│   ├── graph_builder.py     # NF-ToN-IoT-v2 → PyG HeteroData
+│   ├── graph_builder.py     # raw NetFlow → PyG HeteroData
 │   └── org_partition.py     # Non-IID split into 3 org partitions
 │
 ├── model/                   # C3: R-GAT Model + Local Training (M2)
@@ -78,15 +78,29 @@ fedshield-cti/
 
 ## Dataset
 
-**NF-ToN-IoT-v2** — 16.9M NetFlow records across 9 IoT device types, 43 features, 10 labeled attack categories (DoS, scanning, backdoor, injection, MITM, password, ransomware, XSS, DDoS, fuzzing). Class distribution: 63.99% attack / 36.01% benign.
+**NF-ToN-IoT-v3** (primary) — 27.5M NetFlow records, 46 flow features plus
+timestamps, 9 attack categories + benign (backdoor, DDoS, DoS, injection, MITM,
+password, ransomware, scanning, XSS). **NF-ToN-IoT-v2** (16.9M records, 38
+features) is kept as a robustness/confirmation run on the same code path
+(`--dataset NF-ToN-IoT-v2`). Both are sampled stratified by `Attack` (3%, with a
+500-row floor per class so rare types — MITM, ransomware — stay above ~100 test
+rows), then split 70/10/20 (v3 per-class temporal, v2 stratified-random).
 
-Org partitioning is **non-IID by device category**:
+Org partitioning is **non-IID by attack family** (`attack_family` mode); a
+Dirichlet mode (`--partition dirichlet --dirichlet-alpha <a>`) ships a controlled
+non-IID severity sweep. Under `attack_family`, benign flows are split across all
+orgs and attack types are specialized per org:
 
-| Org | Devices | Dominant Attacks |
-|-----|---------|-----------------|
-| Org A | IoT sensors (cameras, thermostats, motion sensors, weather stations) | DoS, Scanning |
-| Org B | Network devices (routers, modems) | MITM, Backdoor, DDoS |
-| Org C | General compute (phones, watches, smart TVs) | Injection, XSS, Password |
+| Org | Attack types |
+|-----|-------------|
+| Org A | DoS, Scanning |
+| Org B | DDoS, Backdoor, MITM |
+| Org C | XSS, Injection, Password, Ransomware |
+
+Non-IID is reported as attack-class JSD (family level: A/B 0.59, A/C 0.62, B/C
+0.71) and binary-label JSD (benign-vs-attack). See
+[`graph/NF-ToN-IoT-v3_graph_handoff.md`](graph/NF-ToN-IoT-v3_graph_handoff.md)
+for the full data card.
 
 ---
 
@@ -136,10 +150,12 @@ Federated training runs for 20 rounds with FedProx (µ=0.01 default) and SecAgg+
 - **2-layer edge-typed Relational GAT** via PyG `HeteroConv`
 - Layer 1: 4 attention heads, 64 hidden dims, ELU activation, 0.3 dropout
 - Layer 2: 1 head, 32 hidden dims, residual connection
-- Separate `W_r` and attention vector `a_r` per edge type (5 sets)
-- **Loss**: Focal loss (γ=2, α=0.25) for class imbalance
+- Separate `W_r` and attention vector `a_r` per edge type (6 directed edge types: 3 relations + reverse)
+- **Loss**: per-org class-weighted cross-entropy for binary detection (each org computes its own inverse-frequency weights — no global α); class-balanced focal (γ=2) for multi-class attack typing
 - **Sampler**: `NeighborLoader` with `num_neighbors=[10, 5]`
 - **Optimizer**: Adam, lr=0.001, weight_decay=5e-4
+
+> The M1 baseline/federated evaluation (`eval/m1_cyber/`) uses `to_hetero(GATv2Conv)` as a stand-in detector; the production R-GAT above is M2's.
 
 ---
 
