@@ -59,7 +59,7 @@ from federated.server.server import build_strategy
 # actual non-IID condition FedProx is designed to help with.
 # ---------------------------------------------------------------------------
 
-GRAPH_DIR = Path("data/graphs/NF-ToN-IoT-v2")
+GRAPH_DIR = Path("data/graphs/NF-ToN-IoT-v3")
 
 
 def load_org_graph(org_id: str, max_flow_nodes: int = None) -> HeteroData:
@@ -74,7 +74,7 @@ def load_org_graph(org_id: str, max_flow_nodes: int = None) -> HeteroData:
     if not path.exists():
         raise FileNotFoundError(
             f"{path} not found. Pull M2's PR branch first:\n"
-            f"  git checkout origin/feature/m2-model -- data/graphs/NF-ToN-IoT-v2/"
+            f"  git checkout origin/feature/m2-model -- data/graphs/NF-ToN-IoT-v3/"
         )
     data = torch.load(path, weights_only=False)
 

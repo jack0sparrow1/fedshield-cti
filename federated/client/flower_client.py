@@ -1,4 +1,12 @@
-"""FedShield-CTI Flower client with PSI pre-round graph extension."""
+"""FedShield-CTI Flower client with PSI pre-round graph augmentation.
+
+PSI here uses REAL cross-org identity (IP strings via M1's ip_index sidecar), not
+positional indices, so the intersection is meaningful. Each round, before local
+training, the client flags its `ip` nodes that a peer org also has
+(`corroborated_by_peer`) — the privacy-faithful signal (only PSI set-membership,
+which PSI already reveals, crosses orgs). M4's OrgClient.fit() then trains on the
+augmented graph, so PSI actually influences federated training.
+"""
 
 from __future__ import annotations
 
@@ -15,70 +23,72 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from federated.client.org_client import OrgClient
-from privacy.psi import BLOOM_PARAMS, ROUND_SALT, compute_intersection, extend_subgraph, hash_nodes
+from privacy.psi import BLOOM_PARAMS, ROUND_SALT, compute_intersection, hash_nodes
+from privacy.real_identity import (
+    apply_corroboration_flag,
+    ip_node_ids,
+    shared_ips_from_node_ids,
+)
 
 
 class FlowerClient(OrgClient):
-    """Org client that runs PSI before each federated fit round."""
+    """Org client that runs real-IP PSI before each federated fit round."""
 
     def __init__(self):
         super().__init__()
 
         self.psi_enabled = os.environ.get("PSI_ENABLED", "1").strip().lower() not in {
-            "0",
-            "false",
-            "no",
+            "0", "false", "no",
         }
-        self.psi_max_hops = int(os.environ.get("PSI_MAX_HOPS", "1"))
         self.psi_bloom_dir = Path(os.environ.get("PSI_BLOOM_DIR", "privacy/blooms"))
+        self.psi_dataset = os.environ.get("DATASET_VERSION", "NF-ToN-IoT-v3").strip()
 
-        self.psi_seed_nodes: Set[str] = set()
-        self.psi_expanded_nodes: Set[str] = set()
+        self.psi_seed_ips: Set[str] = set()
         self.psi_round_stats: Dict[str, int] = {}
 
-    def _has_trainable_model(self) -> bool:
-        return hasattr(self, "model") and self.model is not None
+        # Add an all-zero `corroborated_by_peer` column up front so EVERY client's
+        # model has the same input dim (federated aggregation requires identical
+        # architectures); PSI only flips these bits to 1 each round. Then rebuild
+        # the model so its lazy layers initialize to the augmented dim. If the IP
+        # sidecar is unavailable, degrade gracefully to plain federated training.
+        self._psi_ready = False
+        try:
+            apply_corroboration_flag(self.data, set(), self.org_id, dataset=self.psi_dataset)
+            from model import FedShieldRGAT  # M2's model package
+            import torch
+
+            self.model = FedShieldRGAT()
+            self._ensure_model_initialized()
+            self.model = self.model.to(self.device)
+            self.optimizer = torch.optim.Adam(
+                self.model.parameters(), lr=0.001, weight_decay=5e-4
+            )
+            self._psi_ready = True
+            print(f"[Org {self.org_id}] PSI corroboration column added (ip feature dim +1)")
+        except FileNotFoundError as exc:
+            self.psi_enabled = False
+            print(f"[Org {self.org_id}] PSI disabled — ip_index sidecar missing: {exc}")
+
+    # ------------------------------------------------------------------
+    # Real-IP node ids (only `ip` has cross-org identity)
+    # ------------------------------------------------------------------
 
     def _node_ids(self) -> List[str]:
-        node_ids: List[str] = []
-
-        node_types = getattr(self.data, "node_types", [])
-        for node_type in node_types:
-            num_nodes = int(getattr(self.data[node_type], "num_nodes", 0) or 0)
-            for idx in range(num_nodes):
-                node_ids.append(f"{node_type}:{idx}")
-
-        return node_ids
-
-    def _adjacency(self) -> Dict[str, List[str]]:
-        adjacency: Dict[str, List[str]] = {}
-
-        edge_index_dict = getattr(self.data, "edge_index_dict", {})
-        for (src_type, _relation, dst_type), edge_index in edge_index_dict.items():
-            if edge_index is None:
-                continue
-
-            edge_pairs = edge_index.t().tolist()
-            for src_idx, dst_idx in edge_pairs:
-                src_key = f"{src_type}:{src_idx}"
-                dst_key = f"{dst_type}:{dst_idx}"
-                adjacency.setdefault(src_key, []).append(dst_key)
-
-        return adjacency
+        try:
+            return ip_node_ids(self.org_id, dataset=self.psi_dataset)
+        except FileNotFoundError:
+            return []
 
     def _peer_org_ids(self) -> List[str]:
         current = self.org_id.upper()
-        return [org_id for org_id in ("A", "B", "C") if org_id != current]
+        return [o for o in ("A", "B", "C") if o != current]
 
     def _local_bloom_path(self) -> Path:
         return self.psi_bloom_dir / f"org_{self.org_id.lower()}.bin"
 
     def _peer_bloom_path_candidates(self, peer_org_id: str) -> List[Path]:
         base = f"org_{peer_org_id.lower()}"
-        return [
-            self.psi_bloom_dir / f"{base}.bin",
-            self.psi_bloom_dir / f"{base}.bloom",
-        ]
+        return [self.psi_bloom_dir / f"{base}.bin", self.psi_bloom_dir / f"{base}.bloom"]
 
     def _publish_local_bloom(self, local_bloom: bytearray) -> None:
         self.psi_bloom_dir.mkdir(parents=True, exist_ok=True)
@@ -86,117 +96,70 @@ class FlowerClient(OrgClient):
 
     def _load_peer_blooms(self) -> Dict[str, bytearray]:
         peer_blooms: Dict[str, bytearray] = {}
-
         if not self.psi_bloom_dir.exists():
             return peer_blooms
-
-        for peer_org_id in self._peer_org_ids():
-            for candidate in self._peer_bloom_path_candidates(peer_org_id):
-                if candidate.exists():
-                    peer_blooms[peer_org_id] = bytearray(candidate.read_bytes())
+        for peer in self._peer_org_ids():
+            for cand in self._peer_bloom_path_candidates(peer):
+                if cand.exists():
+                    peer_blooms[peer] = bytearray(cand.read_bytes())
                     break
-
         return peer_blooms
 
+    # ------------------------------------------------------------------
+    # PSI per round: publish bloom, intersect with peers, flag shared IPs
+    # ------------------------------------------------------------------
+
     def _refresh_psi_context(self) -> Dict[str, int]:
-        local_node_ids = self._node_ids()
-        local_bloom = hash_nodes(local_node_ids, params=BLOOM_PARAMS, salt=ROUND_SALT)
-        self._publish_local_bloom(local_bloom)
+        local_ids = self._node_ids()
+        if local_ids:
+            self._publish_local_bloom(hash_nodes(local_ids, params=BLOOM_PARAMS, salt=ROUND_SALT))
 
-        if not self.psi_enabled:
-            self.psi_seed_nodes = set()
-            self.psi_expanded_nodes = set(local_node_ids)
-            self.psi_round_stats = {
-                "local_nodes": len(local_node_ids),
-                "seed_nodes": 0,
-                "expanded_nodes": len(self.psi_expanded_nodes),
-                "peer_blooms": 0,
-            }
-            return self.psi_round_stats
+        shared_ips: Set[str] = set()
+        peer_blooms = self._load_peer_blooms() if self.psi_enabled else {}
+        if peer_blooms and local_ids:
+            shared_nodes: Set[str] = set()
+            for peer_bloom in peer_blooms.values():
+                shared_nodes |= compute_intersection(
+                    local_ids, peer_bloom, params=BLOOM_PARAMS, salt=ROUND_SALT
+                )
+            shared_ips = shared_ips_from_node_ids(shared_nodes)
 
-        peer_blooms = self._load_peer_blooms()
-        if not peer_blooms:
-            self.psi_seed_nodes = set()
-            self.psi_expanded_nodes = set(local_node_ids)
-            self.psi_round_stats = {
-                "local_nodes": len(local_node_ids),
-                "seed_nodes": 0,
-                "expanded_nodes": len(self.psi_expanded_nodes),
-                "peer_blooms": 0,
-            }
-            return self.psi_round_stats
+        # Flip the corroboration bits on self.data so super().fit() trains on it.
+        if self._psi_ready:
+            apply_corroboration_flag(self.data, shared_ips, self.org_id, dataset=self.psi_dataset)
 
-        adjacency = self._adjacency()
-        shared_nodes: Set[str] = set()
-
-        for _peer_org_id, peer_bloom in peer_blooms.items():
-            shared_nodes |= compute_intersection(
-                local_node_ids,
-                peer_bloom,
-                params=BLOOM_PARAMS,
-                salt=ROUND_SALT,
-            )
-
-        expanded_nodes = set(local_node_ids)
-        expanded_nodes |= extend_subgraph(
-            shared_nodes,
-            adjacency,
-            max_hops=self.psi_max_hops,
-        )
-
-        self.psi_seed_nodes = shared_nodes
-        self.psi_expanded_nodes = expanded_nodes
+        self.psi_seed_ips = shared_ips
         self.psi_round_stats = {
-            "local_nodes": len(local_node_ids),
-            "seed_nodes": len(shared_nodes),
-            "expanded_nodes": len(expanded_nodes),
+            "local_ips": len(local_ids),
+            "shared_ips": len(shared_ips),
             "peer_blooms": len(peer_blooms),
         }
-
-        try:
-            self.data.psi_seed_nodes = sorted(shared_nodes)
-            self.data.psi_expanded_nodes = sorted(expanded_nodes)
-            self.data.psi_round_stats = dict(self.psi_round_stats)
-        except Exception:
-            pass
-
         return self.psi_round_stats
 
-    def get_parameters(self, config) -> List[np.ndarray]:
-        if self._has_trainable_model():
-            return super().get_parameters(config)
+    # ------------------------------------------------------------------
+    # Flower hooks
+    # ------------------------------------------------------------------
 
-        return [np.zeros((1,), dtype=np.float32)]
-
-    def set_parameters(self, parameters: List[np.ndarray]):
-        if self._has_trainable_model():
-            super().set_parameters(parameters)
+    def _has_trainable_model(self) -> bool:
+        return getattr(self, "model", None) is not None
 
     def fit(self, parameters, config) -> Tuple[List[np.ndarray], int, Dict]:
-        psi_stats = self._refresh_psi_context()
-        print(
-            f"[Org {self.org_id}] PSI ready — "
-            f"peer_blooms={psi_stats['peer_blooms']} "
-            f"seeds={psi_stats['seed_nodes']} "
-            f"expanded={psi_stats['expanded_nodes']}"
-        )
+        stats = self._refresh_psi_context()
+        print(f"[Org {self.org_id}] PSI ready — peer_blooms={stats['peer_blooms']} "
+              f"shared_ips={stats['shared_ips']} (of {stats['local_ips']} local IPs)")
 
         if self._has_trainable_model():
-            return super().fit(parameters, config)
+            params, n, metrics = super().fit(parameters, config)
+            metrics = {**metrics, "psi_shared_ips": stats["shared_ips"]}
+            return params, n, metrics
 
-        mu = config.get("proximal_mu", 0.01)
-        print(f"[Org {self.org_id}] No model yet — skipping training, µ={mu}")
-
-        return (
-            self.get_parameters(config),
-            int(psi_stats["expanded_nodes"]),
-            {"f1": 0.0, "loss": 0.0},
-        )
+        return self.get_parameters(config), int(stats["shared_ips"]), {
+            "f1": 0.0, "loss": 0.0, "psi_shared_ips": stats["shared_ips"],
+        }
 
     def evaluate(self, parameters, config) -> Tuple[float, int, Dict]:
         if self._has_trainable_model():
             return super().evaluate(parameters, config)
-
         return 0.0, int(len(self._node_ids())), {"f1": 0.0, "auc": 0.0}
 
 
