@@ -46,7 +46,7 @@ from model.training_monitor import LocalTrainingMonitor
 from privacy.psi import BLOOM_PARAMS, ROUND_SALT, compute_intersection, extend_subgraph, hash_nodes
 
 
-GRAPH_DIR = Path("data/graphs/NF-ToN-IoT-v2")
+GRAPH_DIR = Path("data/graphs/NF-ToN-IoT-v3")
 NODE_TYPES = ["ip", "flow_session", "service", "mitre_technique"]
 EDGE_TYPES = [
     ("ip", "communicates_with", "ip"),
@@ -57,32 +57,70 @@ EDGE_TYPES = [
 
 
 # ---------------------------------------------------------------------------
-# Real graph loading
+# Real graph loading + IP sidecar
 # ---------------------------------------------------------------------------
 
 def load_org_graph(org_id: str) -> HeteroData:
-    """Load the real org graph saved by M1's graph_builder.py (via M2's PR)."""
+    """Load the real org graph saved by M1's graph_builder.py."""
     path = GRAPH_DIR / f"org_{org_id.lower()}.pt"
     if not path.exists():
-        raise FileNotFoundError(
-            f"{path} not found. Pull M2's PR branch first:\n"
-            f"  git checkout origin/feature/m2-model -- data/graphs/NF-ToN-IoT-v2/"
-        )
+        raise FileNotFoundError(f"{path} not found.")
     return torch.load(path, weights_only=False)
 
 
-def node_ids_from_real_graph(data: HeteroData) -> List[str]:
-    """Same convention as integrate_psi.py / flower_client.py: '{type}:{idx}'."""
+def load_ip_index(org_id: str) -> List[str]:
+    """
+    Load M1's ip_index sidecar — maps positional index i to real IP string.
+    Returns a list where list[i] = real IP address for node ip:i.
+    File: data/graphs/NF-ToN-IoT-v3/org_X.ip_index.json
+    """
+    path = GRAPH_DIR / f"org_{org_id.lower()}.ip_index.json"
+    if not path.exists():
+        raise FileNotFoundError(
+            f"{path} not found. Ask M1 to generate ip_index sidecars:\n"
+            f"  pd.concat([IPV4_SRC_ADDR, IPV4_DST_ADDR]).dropna().unique()"
+        )
+    with open(path) as f:
+        d = json.load(f)
+    return d["ip_address"]  # list[str], index i == real IP for node ip:i
+
+
+def node_ids_from_real_graph(data: HeteroData, org_id: str) -> List[str]:
+    """
+    Build PSI node ID strings using REAL IP address strings for ip nodes
+    (from M1's ip_index sidecar), and positional indices for all other
+    node types (flow_session, service, mitre_technique are org-local and
+    don't have meaningful cross-org identity).
+    """
+    ip_index = load_ip_index(org_id)  # list[str]: index → real IP string
     node_ids = []
+
     for node_type in NODE_TYPES:
-        if node_type in data.node_types:
-            num_nodes = data[node_type].x.shape[0]
+        if node_type not in data.node_types:
+            continue
+        num_nodes = data[node_type].x.shape[0]
+
+        if node_type == "ip":
+            # Use real IP string as identity — enables genuine cross-org PSI
+            for i in range(num_nodes):
+                ip_str = ip_index[i] if i < len(ip_index) else str(i)
+                node_ids.append(f"ip:{ip_str}")
+        else:
+            # Other node types are org-local — positional index is fine
             node_ids.extend(f"{node_type}:{i}" for i in range(num_nodes))
     return node_ids
 
 
-def build_adjacency_from_real_graph(data: HeteroData) -> Dict[str, List[str]]:
-    """Same convention as integrate_psi.py."""
+def build_adjacency_from_real_graph(data: HeteroData, org_id: str) -> Dict[str, List[str]]:
+    """Build adjacency dict using real IP strings for ip nodes."""
+    ip_index = load_ip_index(org_id)
+
+    def node_key(node_type: str, idx: int) -> str:
+        if node_type == "ip":
+            ip_str = ip_index[idx] if idx < len(ip_index) else str(idx)
+            return f"ip:{ip_str}"
+        return f"{node_type}:{idx}"
+
     adjacency: Dict[str, List[str]] = {}
     for (src_type, _rel, dst_type) in EDGE_TYPES:
         edge_key = (src_type, _rel, dst_type)
@@ -90,13 +128,13 @@ def build_adjacency_from_real_graph(data: HeteroData) -> Dict[str, List[str]]:
             continue
         edge_index = data.edge_index_dict[edge_key]
         for src_idx, dst_idx in edge_index.t().tolist():
-            src_key = f"{src_type}:{src_idx}"
-            dst_key = f"{dst_type}:{dst_idx}"
+            src_key = node_key(src_type, src_idx)
+            dst_key = node_key(dst_type, dst_idx)
             adjacency.setdefault(src_key, []).append(dst_key)
     return adjacency
 
 
-def subset_graph(data: HeteroData, node_subset: Set[str]) -> HeteroData:
+def subset_graph(data: HeteroData, node_subset: Set[str], org_id: str = None) -> HeteroData:
     """
     Build a new HeteroData restricted to the given node ID subset.
 
@@ -104,12 +142,33 @@ def subset_graph(data: HeteroData, node_subset: Set[str]) -> HeteroData:
     keeps only edges where BOTH endpoints are in the subset, and preserves
     real feature tensors / labels for the kept nodes — no synthetic data.
     """
+    # Build ip_str -> positional index reverse map for ip nodes
+    # (node_ids use real IP strings like "ip:192.168.1.1" but PyG needs int indices)
+    # We rebuild this from the adjacency's ip_index — passed via org_id
+    # For non-ip nodes, idx_str is already an integer string.
+
     # Group subset indices by node type
     keep_by_type: Dict[str, List[int]] = {nt: [] for nt in NODE_TYPES}
+    ip_str_to_idx: Dict[str, int] = {}  # populated on first ip node seen
+
     for node_id in node_subset:
         node_type, idx_str = node_id.split(":", 1)
-        if node_type in keep_by_type:
+        if node_type not in keep_by_type:
+            continue
+        if node_type == "ip":
+            # idx_str is a real IP string — need to resolve to positional index
+            # Store for bulk resolution below
+            ip_str_to_idx[idx_str] = -1  # placeholder
+        else:
             keep_by_type[node_type].append(int(idx_str))
+
+    # Resolve real IP strings to positional indices using the ip_index sidecar
+    if ip_str_to_idx and org_id is not None:
+        ip_index = load_ip_index(org_id)
+        ip_to_pos = {ip: i for i, ip in enumerate(ip_index)}
+        for ip_str in ip_str_to_idx:
+            if ip_str in ip_to_pos:
+                keep_by_type["ip"].append(ip_to_pos[ip_str])
 
     for nt in NODE_TYPES:
         keep_by_type[nt] = sorted(set(keep_by_type[nt]))
@@ -168,7 +227,7 @@ def real_train_and_eval(org_id: str, node_subset: Set[str], full_graph_cache: Di
     torch.manual_seed(hash(org_id) % (2**31))
 
     full_graph = full_graph_cache[org_id]
-    data = subset_graph(full_graph, node_subset)
+    data = subset_graph(full_graph, node_subset, org_id=org_id)
 
     model = FedShieldRGAT()
     ensure_initialized(model, data)
@@ -239,9 +298,9 @@ def measure_f1_uplift(max_flow_nodes: int = None) -> Dict[str, dict]:
         print(f"  Org {org_id}: {g['flow_session'].x.shape[0]:,} flow_session nodes "
               f"(real data from M1)")
 
-    print("\nExtracting node IDs and adjacency for PSI...")
-    org_node_ids = {org_id: node_ids_from_real_graph(g) for org_id, g in full_graphs.items()}
-    org_adjacency = {org_id: build_adjacency_from_real_graph(g) for org_id, g in full_graphs.items()}
+    print("\nExtracting node IDs and adjacency for PSI (using real IP strings)...")
+    org_node_ids = {org_id: node_ids_from_real_graph(g, org_id) for org_id, g in full_graphs.items()}
+    org_adjacency = {org_id: build_adjacency_from_real_graph(g, org_id) for org_id, g in full_graphs.items()}
 
     if max_flow_nodes is not None:
         print(f"\n⚠ Capping flow_session nodes to {max_flow_nodes:,} per org for fast iteration")
