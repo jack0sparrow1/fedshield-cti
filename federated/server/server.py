@@ -32,26 +32,44 @@ class FedShieldLogger:
         from pathlib import Path
         
         self.base_log_file = log_file
-        # Parse path to insert timestamp before extension
-        path = Path(self.base_log_file)
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        self.timestamped_log_file = str(path.with_name(f"{path.stem}_{timestamp}{path.suffix}"))
+        self.timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        self.mu = 0.01
+        self.dataset = os.environ.get("DATASET_VERSION", "NF-ToN-IoT-v3").strip()
         
+        self._update_timestamped_filename()
         os.makedirs(os.path.dirname(self.base_log_file), exist_ok=True)
         self.history = []
         
-    def set_mu(self, mu: float):
+    def _update_timestamped_filename(self):
         from pathlib import Path
         path = Path(self.base_log_file)
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        self.timestamped_log_file = str(path.with_name(f"{path.stem}_mu_{mu}_{timestamp}{path.suffix}"))
+        self.timestamped_log_file = str(path.with_name(f"{path.stem}_{self.dataset}_mu_{self.mu}_{self.timestamp}{path.suffix}"))
+        
+    def configure(self, dataset: str, mu: float):
+        self.dataset = dataset
+        self.mu = mu
+        self._update_timestamped_filename()
     
     def log_round(self, round_num: int, metrics: Dict):
-        dataset_version = os.environ.get("DATASET_VERSION", "NF-ToN-IoT-v3").strip()
+        dataset_version = metrics.get("dataset_version", self.dataset).strip()
+        
+        # If dataset version changed dynamically during training, rename/update files
+        if dataset_version != self.dataset:
+            import os
+            old_timestamped_file = self.timestamped_log_file
+            self.dataset = dataset_version
+            self._update_timestamped_filename()
+            
+            if os.path.exists(old_timestamped_file):
+                try:
+                    os.rename(old_timestamped_file, self.timestamped_log_file)
+                except Exception:
+                    pass
+                    
         entry = {
             "round": round_num,
             "timestamp": datetime.now().isoformat(),
-            "dataset_version": dataset_version,
+            "dataset_version": self.dataset,
             **metrics
         }
         self.history.append(entry)
@@ -61,7 +79,7 @@ class FedShieldLogger:
             with open(file_path, 'w') as f:
                 json.dump(self.history, f, indent=2)
                 
-        logging.info(f"Round {round_num} complete [{dataset_version}]: {metrics}")
+        logging.info(f"Round {round_num} complete [{self.dataset}]: {metrics}")
     
     def get_history(self):
         return self.history
@@ -114,11 +132,15 @@ def get_fit_metrics_aggregation_fn(proximal_mu: float):
         
         f1_scores = []
         loss_scores = []
+        dataset_versions = set()
         
         for _, m in metrics:
             org_id = m.get("org_id", "unknown")
             f1 = m.get("f1", 0)
             loss = m.get("loss", 0)
+            ds = m.get("dataset_version")
+            if ds:
+                dataset_versions.add(ds)
             
             per_org[f"org_{org_id}_f1"] = f1
             per_org[f"org_{org_id}_loss"] = loss
@@ -128,6 +150,10 @@ def get_fit_metrics_aggregation_fn(proximal_mu: float):
 
         per_org["global_f1"] = sum(f1_scores) / len(f1_scores)
         per_org["avg_loss"] = sum(loss_scores) / len(loss_scores)
+        
+        if dataset_versions:
+            per_org["dataset_version"] = list(dataset_versions)[0]
+            
         return per_org
     return fit_metrics_aggregation_fn
 
@@ -174,9 +200,10 @@ def start_server(
     proximal_mu: float = 0.01,
     min_clients: int = 1,
     local_epochs: int = 5,
+    dataset: str = "NF-ToN-IoT-v3",
 ):
     """Start the Flower server with FedShieldStrategy"""
-    logger.set_mu(proximal_mu)
+    logger.configure(dataset, proximal_mu)
     strategy = build_strategy(proximal_mu, min_clients=min_clients, local_epochs=local_epochs)
 
     try:
@@ -203,7 +230,10 @@ if __name__ == "__main__":
     parser.add_argument("--proximal-mu", type=float, default=float(os.environ.get("FEDSHIELD_PROXIMAL_MU", "0.01")))
     parser.add_argument("--min-clients", type=int, default=int(os.environ.get("FEDSHIELD_MIN_CLIENTS", "3")))
     parser.add_argument("--local-epochs", type=int, default=int(os.environ.get("FEDSHIELD_LOCAL_EPOCHS", "5")))
+    parser.add_argument("--dataset", default=os.environ.get("DATASET_VERSION", "NF-ToN-IoT-v3"), help="Dataset name/version")
     args = parser.parse_args()
+
+    os.environ["DATASET_VERSION"] = args.dataset.strip()
 
     print("=" * 50)
     print("FedShield-CTI Server Starting...")
@@ -212,13 +242,13 @@ if __name__ == "__main__":
     print(f"Rounds         = {args.num_rounds}")
     print(f"Local epochs   = {args.local_epochs}")
     print(f"Min clients    = {args.min_clients}")
-    print(f"Dataset        = {os.environ.get('DATASET_VERSION', 'NF-ToN-IoT-v3')}")
+    print(f"Dataset        = {args.dataset}")
     print("Waiting for clients to connect...")
     print("=" * 50)
     print("\n💡 TIP: In 3 separate terminals run:")
-    print("   set ORG_ID=A && python federated/client/org_client.py")
-    print("   set ORG_ID=B && python federated/client/org_client.py")
-    print("   set ORG_ID=C && python federated/client/org_client.py\n")
+    print(f"   python federated/client/org_client.py --org A --dataset {args.dataset}")
+    print(f"   python federated/client/org_client.py --org B --dataset {args.dataset}")
+    print(f"   python federated/client/org_client.py --org C --dataset {args.dataset}\n")
 
     history = start_server(
         server_address=args.server_address,
@@ -226,5 +256,6 @@ if __name__ == "__main__":
         proximal_mu=args.proximal_mu,
         min_clients=args.min_clients,
         local_epochs=args.local_epochs,
+        dataset=args.dataset,
     )
     print("Training complete. Results saved to eval/m4_server/training_log.json")

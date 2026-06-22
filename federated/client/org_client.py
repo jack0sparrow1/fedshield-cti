@@ -19,11 +19,19 @@ from model import FedShieldRGAT, evaluate_one_org, train_one_round
 from model.local_train import FocalLoss
 
 
-ORG_ID = os.environ.get("ORG_ID", "A").strip().upper()
-SERVER_ADDRESS = os.environ.get("FEDSHIELD_SERVER_ADDRESS", "127.0.0.1:8080")
-LOCAL_EPOCHS = int(os.environ.get("FEDSHIELD_LOCAL_EPOCHS", "5"))
+import argparse
 
-DATASET_VERSION = os.environ.get("DATASET_VERSION", "NF-ToN-IoT-v3").strip()
+parser = argparse.ArgumentParser(description="FedShield-CTI Flower client")
+parser.add_argument("--org", default=os.environ.get("ORG_ID", "A"), help="Organization ID (A, B, or C)")
+parser.add_argument("--server-address", default=os.environ.get("FEDSHIELD_SERVER_ADDRESS", "127.0.0.1:8080"))
+parser.add_argument("--epochs", type=int, default=int(os.environ.get("FEDSHIELD_LOCAL_EPOCHS", "5")))
+parser.add_argument("--dataset", default=os.environ.get("DATASET_VERSION", "NF-ToN-IoT-v3"), help="Dataset name/version")
+args, unknown = parser.parse_known_args()
+
+ORG_ID = args.org.strip().upper()
+SERVER_ADDRESS = args.server_address
+LOCAL_EPOCHS = args.epochs
+DATASET_VERSION = args.dataset.strip()
 
 def _candidate_data_paths(org_id: str) -> list[Path]:
     suffix = org_id.lower()
@@ -48,7 +56,8 @@ def _resolve_data_path(org_id: str) -> Path:
 class OrgClient(fl.client.NumPyClient):
     def __init__(self):
         self.org_id = ORG_ID
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        # self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")  # GPU execution
+        self.device = torch.device("cpu")  # CPU execution
         self.data_path = _resolve_data_path(self.org_id)
 
         self.data = torch.load(self.data_path, weights_only=False, map_location=self.device)
@@ -57,8 +66,9 @@ class OrgClient(fl.client.NumPyClient):
         if "flow_session" not in self.data.node_types:
             raise ValueError("Loaded graph does not contain required 'flow_session' node type")
 
-        self.model = FedShieldRGAT().to(self.device)
+        self.model = FedShieldRGAT()
         self._ensure_model_initialized()
+        self.model = self.model.to(self.device)
         self.optimizer = torch.optim.Adam(self.model.parameters(), lr=0.001, weight_decay=5e-4)
 
         # Compute per-org adaptive focal loss alpha.
@@ -84,7 +94,11 @@ class OrgClient(fl.client.NumPyClient):
         if getattr(self.model, "_initialized", False):
             return
         with torch.no_grad():
-            _ = self.model(self.data)
+            # Trigger lazy-init of model layers on CPU first, to avoid
+            # PyTorch's submodules device-mismatch error when moving to GPU
+            cpu_data = self.data.to("cpu")
+            _ = self.model(cpu_data)
+        self.model._initialized = True
         self.model.train()
 
     def get_parameters(self, config) -> List[np.ndarray]:
@@ -129,7 +143,12 @@ class OrgClient(fl.client.NumPyClient):
         return (
             self.get_parameters(config),
             metrics["num_examples"],
-            {"f1": metrics["f1"], "loss": metrics["loss"], "org_id": self.org_id},
+            {
+                "f1": metrics["f1"],
+                "loss": metrics["loss"],
+                "org_id": self.org_id,
+                "dataset_version": DATASET_VERSION
+            },
         )
 
     def evaluate(self, parameters, config) -> Tuple[float, int, Dict]:
