@@ -3,24 +3,31 @@ measure_f1_with_vs_without_psi.py
 
 Day 6, Task 2 — Measure F1 with PSI extension vs without (same model).
 
-STATUS: REAL — wired to M2's FedShieldRGAT / train_one_round (delivered
-today). Uses synthetic HeteroData graphs sized to match Day 4/5/6's
-simulated org node sets, since real org_a.pt/org_b.pt/org_c.pt from M1
-are not yet available locally. Swap `build_org_graph()` for real
-torch.load() once M1's .pt files are in your environment — nothing else
-in this file changes.
+STATUS: FULLY REAL — wired to M2's FedShieldRGAT / train_one_round AND
+M1's real org_a.pt / org_b.pt / org_c.pt graphs (data/graphs/NF-ToN-IoT-v2/,
+delivered via M2's Day 6 PR which included M1's real partition outputs).
 
 Design
 ------
 Run the SAME model architecture and SAME training procedure twice per org:
-    1. WITHOUT PSI — train only on the org's own local graph.
-    2. WITH PSI    — train on the org's graph extended with PSI-shared nodes.
+    1. WITHOUT PSI — train on the org's own local graph, full size.
+    2. WITH PSI    — train on the org's graph restricted/extended to the
+                      PSI-selected node subset (uses PyG's subgraph
+                      utilities to slice the real HeteroData by node
+                      indices, preserving real features and labels).
 
 Compare F1 after training. The difference is the PSI uplift.
 
+NOTE on scale: real org graphs have ~169K flow_session nodes. Training
+on the full graph for repeated with/without comparisons is expensive —
+this script supports --max-flow-nodes to cap the working set for fast
+iteration; remove the cap for the final paper numbers.
+
 Usage
 -----
-    python -m privacy.measure_f1_with_vs_without_psi --simulate
+    python -m privacy.measure_f1_with_vs_without_psi --real
+    python -m privacy.measure_f1_with_vs_without_psi --real --max-flow-nodes 2000
+    python -m privacy.measure_f1_with_vs_without_psi --simulate   (fallback, synthetic data)
 """
 
 from __future__ import annotations
@@ -39,6 +46,112 @@ from model.training_monitor import LocalTrainingMonitor
 from privacy.psi import BLOOM_PARAMS, ROUND_SALT, compute_intersection, extend_subgraph, hash_nodes
 
 
+GRAPH_DIR = Path("data/graphs/NF-ToN-IoT-v2")
+NODE_TYPES = ["ip", "flow_session", "service", "mitre_technique"]
+EDGE_TYPES = [
+    ("ip", "communicates_with", "ip"),
+    ("ip", "generates", "flow_session"),
+    ("flow_session", "uses", "service"),
+    ("flow_session", "maps_to", "mitre_technique"),
+]
+
+
+# ---------------------------------------------------------------------------
+# Real graph loading
+# ---------------------------------------------------------------------------
+
+def load_org_graph(org_id: str) -> HeteroData:
+    """Load the real org graph saved by M1's graph_builder.py (via M2's PR)."""
+    path = GRAPH_DIR / f"org_{org_id.lower()}.pt"
+    if not path.exists():
+        raise FileNotFoundError(
+            f"{path} not found. Pull M2's PR branch first:\n"
+            f"  git checkout origin/feature/m2-model -- data/graphs/NF-ToN-IoT-v2/"
+        )
+    return torch.load(path, weights_only=False)
+
+
+def node_ids_from_real_graph(data: HeteroData) -> List[str]:
+    """Same convention as integrate_psi.py / flower_client.py: '{type}:{idx}'."""
+    node_ids = []
+    for node_type in NODE_TYPES:
+        if node_type in data.node_types:
+            num_nodes = data[node_type].x.shape[0]
+            node_ids.extend(f"{node_type}:{i}" for i in range(num_nodes))
+    return node_ids
+
+
+def build_adjacency_from_real_graph(data: HeteroData) -> Dict[str, List[str]]:
+    """Same convention as integrate_psi.py."""
+    adjacency: Dict[str, List[str]] = {}
+    for (src_type, _rel, dst_type) in EDGE_TYPES:
+        edge_key = (src_type, _rel, dst_type)
+        if edge_key not in data.edge_index_dict:
+            continue
+        edge_index = data.edge_index_dict[edge_key]
+        for src_idx, dst_idx in edge_index.t().tolist():
+            src_key = f"{src_type}:{src_idx}"
+            dst_key = f"{dst_type}:{dst_idx}"
+            adjacency.setdefault(src_key, []).append(dst_key)
+    return adjacency
+
+
+def subset_graph(data: HeteroData, node_subset: Set[str]) -> HeteroData:
+    """
+    Build a new HeteroData restricted to the given node ID subset.
+
+    Re-indexes nodes per type to be contiguous 0..N-1 (required by PyG),
+    keeps only edges where BOTH endpoints are in the subset, and preserves
+    real feature tensors / labels for the kept nodes — no synthetic data.
+    """
+    # Group subset indices by node type
+    keep_by_type: Dict[str, List[int]] = {nt: [] for nt in NODE_TYPES}
+    for node_id in node_subset:
+        node_type, idx_str = node_id.split(":", 1)
+        if node_type in keep_by_type:
+            keep_by_type[node_type].append(int(idx_str))
+
+    for nt in NODE_TYPES:
+        keep_by_type[nt] = sorted(set(keep_by_type[nt]))
+
+    # Build old_idx -> new_idx remapping per type
+    remap: Dict[str, Dict[int, int]] = {
+        nt: {old: new for new, old in enumerate(keep_by_type[nt])}
+        for nt in NODE_TYPES
+    }
+
+    new_data = HeteroData()
+
+    for nt in NODE_TYPES:
+        if nt not in data.node_types or not keep_by_type[nt]:
+            continue
+        idx_tensor = torch.tensor(keep_by_type[nt], dtype=torch.long)
+        new_data[nt].x = data[nt].x[idx_tensor]
+        if nt == "flow_session" and "y" in data[nt]:
+            new_data[nt].y = data[nt].y[idx_tensor]
+
+    for (src_type, rel, dst_type) in EDGE_TYPES:
+        edge_key = (src_type, rel, dst_type)
+        if edge_key not in data.edge_index_dict:
+            continue
+        edge_index = data.edge_index_dict[edge_key]
+        src_remap = remap.get(src_type, {})
+        dst_remap = remap.get(dst_type, {})
+
+        kept_src, kept_dst = [], []
+        for src_idx, dst_idx in edge_index.t().tolist():
+            if src_idx in src_remap and dst_idx in dst_remap:
+                kept_src.append(src_remap[src_idx])
+                kept_dst.append(dst_remap[dst_idx])
+
+        if kept_src:
+            new_data[edge_key].edge_index = torch.tensor([kept_src, kept_dst], dtype=torch.long)
+        else:
+            new_data[edge_key].edge_index = torch.empty((2, 0), dtype=torch.long)
+
+    return new_data
+
+
 # ---------------------------------------------------------------------------
 # Training function interface
 # ---------------------------------------------------------------------------
@@ -47,24 +160,15 @@ TrainFn = Callable[[str, Set[str]], Dict[str, float]]
 # Signature: train_fn(org_id: str, node_subset: Set[str]) -> {"f1": float, "loss": float}
 
 
-def real_train_and_eval(org_id: str, node_subset: Set[str]) -> Dict[str, float]:
+def real_train_and_eval(org_id: str, node_subset: Set[str], full_graph_cache: Dict[str, HeteroData]) -> Dict[str, float]:
     """
-    Real training using M2's FedShieldRGAT + train_one_round.
-
-    Builds a synthetic HeteroData graph sized to match node_subset's
-    per-type counts (since real .pt files aren't available locally yet),
-    trains for a few local epochs with FedProx mu, and returns the F1
-    achieved on that graph.
-
-    NOTE: because the graph is synthetic, the ABSOLUTE F1 numbers are not
-    meaningful — but the COMPARISON (with-PSI subset vs without-PSI subset,
-    same model, same training procedure) is the valid signal this task
-    actually asks for, since "with PSI" graphs are strictly larger /
-    richer in context than "without PSI" graphs.
+    Real training using M2's FedShieldRGAT + train_one_round, on a REAL
+    subgraph sliced from M1's actual org_X.pt — not synthetic data.
     """
-    torch.manual_seed(hash(org_id) % (2**31))  # reproducible per-org, not shared across orgs
+    torch.manual_seed(hash(org_id) % (2**31))
 
-    data = build_synthetic_graph(node_subset)
+    full_graph = full_graph_cache[org_id]
+    data = subset_graph(full_graph, node_subset)
 
     model = FedShieldRGAT()
     ensure_initialized(model, data)
@@ -78,80 +182,39 @@ def real_train_and_eval(org_id: str, node_subset: Set[str]) -> Dict[str, float]:
     return {"f1": metrics["f1"], "loss": metrics["loss"]}
 
 
-def build_synthetic_graph(node_subset: Set[str]) -> HeteroData:
+# ---------------------------------------------------------------------------
+# Optional cap for fast local iteration on full-size real graphs
+# ---------------------------------------------------------------------------
+
+def cap_flow_nodes(node_ids: List[str], max_flow_nodes: int) -> List[str]:
     """
-    Build a HeteroData graph whose per-type node counts match node_subset.
-
-    node_subset contains string IDs like "ip:0", "flow_session:142" etc.
-    We count how many of each type are present and build a randomly-wired
-    but correctly-shaped graph — same approach used for M2's smoke test,
-    just sized from PSI's actual output instead of fixed dummy sizes.
+    Keep all non-flow_session nodes, but cap flow_session nodes to the
+    first max_flow_nodes — real graphs have ~169K flow sessions, full-scale
+    training per comparison run is slow for iterative testing.
     """
-    counts: Dict[str, int] = {"ip": 0, "flow_session": 0, "service": 0, "mitre_technique": 0}
-    for node_id in node_subset:
-        node_type = node_id.split(":")[0]
-        if node_type in counts:
-            counts[node_type] += 1
-
-    # Guarantee non-zero counts so the model can build (min 2 of each)
-    counts = {nt: max(n, 2) for nt, n in counts.items()}
-    n_flow = counts["flow_session"]
-
-    data = HeteroData()
-    data["ip"].x = torch.randn(counts["ip"], 2)
-    data["flow_session"].x = torch.randn(n_flow, 38)
-    data["flow_session"].y = torch.randint(0, 2, (n_flow,))
-    data["service"].x = torch.randn(counts["service"], 3)
-    data["mitre_technique"].x = torch.randn(counts["mitre_technique"], 1)
-
-    data["ip", "communicates_with", "ip"].edge_index = torch.randint(
-        0, counts["ip"], (2, max(counts["ip"] * 2, 4))
-    )
-    data["ip", "generates", "flow_session"].edge_index = torch.stack([
-        torch.randint(0, counts["ip"], (n_flow,)), torch.arange(n_flow)
-    ])
-    data["flow_session", "uses", "service"].edge_index = torch.stack([
-        torch.arange(n_flow), torch.randint(0, counts["service"], (n_flow,))
-    ])
-    data["flow_session", "maps_to", "mitre_technique"].edge_index = torch.stack([
-        torch.arange(n_flow), torch.randint(0, counts["mitre_technique"], (n_flow,))
-    ])
-
-    return data
+    if max_flow_nodes is None:
+        return node_ids
+    flow_nodes = [n for n in node_ids if n.startswith("flow_session:")]
+    other_nodes = [n for n in node_ids if not n.startswith("flow_session:")]
+    return other_nodes + flow_nodes[:max_flow_nodes]
 
 
 # ---------------------------------------------------------------------------
-# Org data (same shape as Day 5/6 simulations)
+# PSI extension — now driven by REAL graph node IDs / adjacency
 # ---------------------------------------------------------------------------
 
-ORG_NODES: Dict[str, List[str]] = {
-    "A": ["ip:0", "ip:1", "ip:2", "ip:3", "flow_session:0", "flow_session:1",
-          "service:0", "service:1", "mitre_technique:0"],
-    "B": ["ip:2", "ip:3", "ip:4", "ip:5", "flow_session:10", "flow_session:11",
-          "service:1", "service:2", "mitre_technique:0", "mitre_technique:1"],
-    "C": ["ip:4", "ip:5", "ip:6", "flow_session:20",
-          "service:2", "service:3", "mitre_technique:1"],
-}
-
-ORG_ADJACENCY: Dict[str, Dict[str, List[str]]] = {
-    "A": {"ip:2": ["service:1"], "ip:3": ["mitre_technique:0"]},
-    "B": {"ip:2": ["flow_session:10"], "ip:4": ["service:2"], "ip:5": ["mitre_technique:1"]},
-    "C": {"ip:4": ["flow_session:20"], "ip:5": ["service:2"]},
-}
-
-
-# ---------------------------------------------------------------------------
-# PSI extension (reused from earlier days)
-# ---------------------------------------------------------------------------
-
-def compute_psi_extended_nodes(org_id: str) -> Set[str]:
+def compute_psi_extended_nodes(
+    org_id: str,
+    org_node_ids: Dict[str, List[str]],
+    org_adjacency: Dict[str, Dict[str, List[str]]],
+) -> Set[str]:
     """Run PSI for one org against the other two and return its extended node set."""
-    local_nodes = ORG_NODES[org_id]
+    local_nodes = org_node_ids[org_id]
     local_set = set(local_nodes)
 
     blooms = {
         other_org: hash_nodes(nodes, params=BLOOM_PARAMS, salt=ROUND_SALT)
-        for other_org, nodes in ORG_NODES.items()
+        for other_org, nodes in org_node_ids.items()
         if other_org != org_id
     }
 
@@ -159,7 +222,7 @@ def compute_psi_extended_nodes(org_id: str) -> Set[str]:
     for other_bloom in blooms.values():
         shared |= compute_intersection(local_nodes, other_bloom, params=BLOOM_PARAMS, salt=ROUND_SALT)
 
-    expanded = local_set | extend_subgraph(shared, ORG_ADJACENCY[org_id], max_hops=1)
+    expanded = local_set | extend_subgraph(shared, org_adjacency[org_id], max_hops=1)
     return expanded
 
 
@@ -167,15 +230,32 @@ def compute_psi_extended_nodes(org_id: str) -> Set[str]:
 # Measurement
 # ---------------------------------------------------------------------------
 
-def measure_f1_uplift(train_fn: TrainFn) -> Dict[str, dict]:
+def measure_f1_uplift(max_flow_nodes: int = None) -> Dict[str, dict]:
     results = {}
 
-    for org_id in ORG_NODES:
-        without_psi_nodes = set(ORG_NODES[org_id])
-        with_psi_nodes = compute_psi_extended_nodes(org_id)
+    print("\nLoading real org graphs...")
+    full_graphs = {org_id: load_org_graph(org_id) for org_id in ("A", "B", "C")}
+    for org_id, g in full_graphs.items():
+        print(f"  Org {org_id}: {g['flow_session'].x.shape[0]:,} flow_session nodes "
+              f"(real data from M1)")
 
-        metrics_without = train_fn(org_id, without_psi_nodes)
-        metrics_with    = train_fn(org_id, with_psi_nodes)
+    print("\nExtracting node IDs and adjacency for PSI...")
+    org_node_ids = {org_id: node_ids_from_real_graph(g) for org_id, g in full_graphs.items()}
+    org_adjacency = {org_id: build_adjacency_from_real_graph(g) for org_id, g in full_graphs.items()}
+
+    if max_flow_nodes is not None:
+        print(f"\n⚠ Capping flow_session nodes to {max_flow_nodes:,} per org for fast iteration")
+        org_node_ids = {org_id: cap_flow_nodes(ids, max_flow_nodes) for org_id, ids in org_node_ids.items()}
+
+    for org_id in ("A", "B", "C"):
+        without_psi_nodes = set(org_node_ids[org_id])
+        with_psi_nodes = compute_psi_extended_nodes(org_id, org_node_ids, org_adjacency)
+
+        print(f"\nOrg {org_id}: training WITHOUT PSI ({len(without_psi_nodes):,} nodes)...")
+        metrics_without = real_train_and_eval(org_id, without_psi_nodes, full_graphs)
+
+        print(f"Org {org_id}: training WITH PSI ({len(with_psi_nodes):,} nodes)...")
+        metrics_with = real_train_and_eval(org_id, with_psi_nodes, full_graphs)
 
         uplift = round(metrics_with["f1"] - metrics_without["f1"], 4)
 
@@ -207,16 +287,15 @@ def aggregate(results: Dict[str, dict]) -> Dict[str, float]:
 # Reporting
 # ---------------------------------------------------------------------------
 
-def print_report(results: Dict[str, dict], summary: Dict[str, float], synthetic_graph: bool) -> None:
+def print_report(results: Dict[str, dict], summary: Dict[str, float], max_flow_nodes) -> None:
     print("\n" + "=" * 68)
     print("F1 With PSI vs Without PSI — Per Org")
     print("=" * 68)
     print("✓ Using REAL FedShieldRGAT model + train_one_round (M2's code)")
-    if synthetic_graph:
-        print("⚠ Graph data is SYNTHETIC (randomly generated, sized to PSI node counts).")
-        print("⚠ Replace build_synthetic_graph() with real org_a/b/c.pt once M1 delivers,")
-        print("⚠ for the absolute F1 numbers to be meaningful. The WITH-vs-WITHOUT")
-        print("⚠ comparison trend is still valid since both use the same procedure.")
+    print("✓ Using REAL org_a/b/c.pt graphs (M1's data, via M2's Day 6 PR)")
+    if max_flow_nodes is not None:
+        print(f"⚠ flow_session nodes capped at {max_flow_nodes:,} per org for fast iteration —")
+        print(f"⚠ remove --max-flow-nodes for final paper numbers on full ~169K-node graphs")
 
     print(f"\n  {'Org':<8} {'Nodes (no PSI)':>15} {'Nodes (PSI)':>13} "
           f"{'F1 (no PSI)':>12} {'F1 (PSI)':>10} {'Uplift':>8}")
@@ -233,7 +312,7 @@ def print_report(results: Dict[str, dict], summary: Dict[str, float], synthetic_
     print("=" * 68)
 
 
-def save_results(results: Dict[str, dict], summary: Dict[str, float], out_path: Path, synthetic_graph: bool) -> None:
+def save_results(results: Dict[str, dict], summary: Dict[str, float], out_path: Path, max_flow_nodes) -> None:
     existing = {}
     if out_path.exists():
         try:
@@ -245,14 +324,16 @@ def save_results(results: Dict[str, dict], summary: Dict[str, float], out_path: 
     existing["f1_without_psi"] = summary["f1_without_psi"]
     existing["psi_uplift"]     = summary["psi_uplift"]
     existing["f1_per_org"]     = results
-    existing["f1_model_is_real"] = True            # FedShieldRGAT + train_one_round (M2's code)
-    existing["f1_graph_is_synthetic"] = synthetic_graph  # graph data, NOT model, is synthetic
+    existing["f1_model_is_real"] = True   # FedShieldRGAT + train_one_round (M2's code)
+    existing["f1_graph_is_real"] = True   # real org_a/b/c.pt (M1's data)
+    existing["f1_flow_nodes_capped_at"] = max_flow_nodes  # None = full graph used
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(existing, indent=2), encoding="utf-8")
     print(f"\n  Saved → {out_path}")
-    if synthetic_graph:
-        print(f"  ⚠ f1_graph_is_synthetic = true — rerun with real .pt files once M1 delivers")
+    if max_flow_nodes is not None:
+        print(f"  ⚠ flow_session nodes capped at {max_flow_nodes:,} — rerun without "
+              f"--max-flow-nodes for final paper numbers")
 
 
 # ---------------------------------------------------------------------------
@@ -261,7 +342,13 @@ def save_results(results: Dict[str, dict], summary: Dict[str, float], out_path: 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Measure F1 with vs without PSI")
-    parser.add_argument("--simulate", action="store_true", help="Use simulated org node sets")
+    parser.add_argument("--real", action="store_true",
+                         help="Use real org_a/b/c.pt graphs (default if no flag given)")
+    parser.add_argument("--simulate", action="store_true",
+                         help="(Deprecated) no longer supported — real .pt files are required now")
+    parser.add_argument("--max-flow-nodes", type=int, default=None,
+                         help="Cap flow_session nodes per org for fast local iteration "
+                              "(real graphs have ~169K nodes; e.g. --max-flow-nodes 2000)")
     parser.add_argument(
         "--out", type=Path,
         default=Path("eval/m5_privacy/results/psi_results.json"),
@@ -272,14 +359,15 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
 
-    train_fn: TrainFn = real_train_and_eval
-    synthetic_graph = True  # graph data is synthetic; model + training are real
+    if args.simulate:
+        print("⚠ --simulate is deprecated now that real .pt files are available.")
+        print("⚠ Running with --real instead. Use --max-flow-nodes to cap for speed.")
 
-    results = measure_f1_uplift(train_fn)
+    results = measure_f1_uplift(max_flow_nodes=args.max_flow_nodes)
     summary = aggregate(results)
 
-    print_report(results, summary, synthetic_graph)
-    save_results(results, summary, args.out, synthetic_graph)
+    print_report(results, summary, args.max_flow_nodes)
+    save_results(results, summary, args.out, args.max_flow_nodes)
 
 
 if __name__ == "__main__":

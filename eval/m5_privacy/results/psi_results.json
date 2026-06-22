@@ -14,9 +14,9 @@
     "org_b": 13,
     "org_c": 8
   },
-  "f1_with_psi": null,
-  "f1_without_psi": null,
-  "psi_uplift": null,
+  "f1_with_psi": 0.8559,
+  "f1_without_psi": 0.8599,
+  "psi_uplift": -0.004,
   "intersection_detail": [
     {
       "pair": "org_a_b",
@@ -192,5 +192,43 @@
         }
       }
     }
-  ]
+  ],
+  "_missing_sections": {
+    "f1_with_psi": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py",
+    "f1_without_psi": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py",
+    "psi_uplift": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py",
+    "f1_per_org": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py"
+  },
+  "f1_per_org": {
+    "org_a": {
+      "nodes_without_psi": 49590,
+      "nodes_with_psi": 216996,
+      "f1_without_psi": 0.8740068104426788,
+      "f1_with_psi": 0.872509453535455,
+      "f1_uplift": -0.0015,
+      "loss_without_psi": 0.1375974029302597,
+      "loss_with_psi": 0.15001857578754424
+    },
+    "org_b": {
+      "nodes_without_psi": 13595,
+      "nodes_with_psi": 181000,
+      "f1_without_psi": 0.7653508771929824,
+      "f1_with_psi": 0.7521919820016874,
+      "f1_uplift": -0.0132,
+      "loss_without_psi": 0.11435824036598205,
+      "loss_with_psi": 0.11049488559365273
+    },
+    "org_c": {
+      "nodes_without_psi": 7558,
+      "nodes_with_psi": 174963,
+      "f1_without_psi": 0.9403266331658291,
+      "f1_with_psi": 0.9429202583443541,
+      "f1_uplift": 0.0026,
+      "loss_without_psi": 0.10078470930457115,
+      "loss_with_psi": 0.09254781305789947
+    }
+  },
+  "f1_model_is_real": true,
+  "f1_graph_is_real": true,
+  "f1_flow_nodes_capped_at": 2000
 }
