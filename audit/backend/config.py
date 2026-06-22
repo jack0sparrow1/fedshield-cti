@@ -1,18 +1,15 @@
 import os
+from pathlib import Path
+from dotenv import load_dotenv
 
-RPC_URL = os.getenv("RPC_URL", "http://127.0.0.1:8545")
+BASE_DIR = Path(__file__).resolve().parent.parent
 
-CONTRACT_ADDRESS = os.getenv(
-    "CONTRACT_ADDRESS",
-    "0xYOUR_DEPLOYED_CONTRACT"
-)
+load_dotenv(BASE_DIR / ".env")
 
-PRIVATE_KEY = os.getenv(
-    "PRIVATE_KEY",
-    ""
-)
+RPC_URL = os.getenv("RPC_URL")
 
-SENDER_ADDRESS = os.getenv(
-    "SENDER_ADDRESS",
-    ""
-)
+CONTRACT_ADDRESS = os.getenv("CONTRACT_ADDRESS")
+
+PRIVATE_KEY = os.getenv("PRIVATE_KEY")
+
+SENDER_ADDRESS = os.getenv("SENDER_ADDRESS")
