@@ -1,0 +1,257 @@
+{
+  "dataset": "NF-ToN-IoT-v3",
+  "psi_client": true,
+  "federated": {
+    "rounds_logged": 20,
+    "final_global_f1": 0.7717317198299045,
+    "per_round_global_f1": [
+      0.5727987488241552,
+      0.5121373647737819,
+      0.6137487520985253,
+      0.631039665913519,
+      0.6770092193815871,
+      0.7082061737594101,
+      0.7121745304942179,
+      0.7089457718159201,
+      0.7379182891043269,
+      0.7095654858863437,
+      0.7399219164430884,
+      0.717397112767618,
+      0.7298414861597441,
+      0.7367190433769646,
+      0.7281922550268153,
+      0.7416630890366709,
+      0.7439518287433123,
+      0.7414972464869466,
+      0.7449052630656247,
+      0.7717317198299045
+    ]
+  },
+  "audit": {
+    "backend": "signed_log",
+    "verified_all": true,
+    "num_rounds_logged": 20,
+    "rounds": [
+      {
+        "round_id": 1,
+        "verified": true
+      },
+      {
+        "round_id": 2,
+        "verified": true
+      },
+      {
+        "round_id": 3,
+        "verified": true
+      },
+      {
+        "round_id": 4,
+        "verified": true
+      },
+      {
+        "round_id": 5,
+        "verified": true
+      },
+      {
+        "round_id": 6,
+        "verified": true
+      },
+      {
+        "round_id": 7,
+        "verified": true
+      },
+      {
+        "round_id": 8,
+        "verified": true
+      },
+      {
+        "round_id": 9,
+        "verified": true
+      },
+      {
+        "round_id": 10,
+        "verified": true
+      },
+      {
+        "round_id": 11,
+        "verified": true
+      },
+      {
+        "round_id": 12,
+        "verified": true
+      },
+      {
+        "round_id": 13,
+        "verified": true
+      },
+      {
+        "round_id": 14,
+        "verified": true
+      },
+      {
+        "round_id": 15,
+        "verified": true
+      },
+      {
+        "round_id": 16,
+        "verified": true
+      },
+      {
+        "round_id": 17,
+        "verified": true
+      },
+      {
+        "round_id": 18,
+        "verified": true
+      },
+      {
+        "round_id": 19,
+        "verified": true
+      },
+      {
+        "round_id": 20,
+        "verified": true
+      }
+    ],
+    "mean_commit_latency_ms": null,
+    "mean_verify_latency_ms": 1.225
+  },
+  "psi": {
+    "intersection_sizes": {
+      "org_a_b": 496,
+      "org_a_c": 520,
+      "org_b_c": 460
+    },
+    "extended_node_counts": {
+      "org_a": 14,
+      "org_b": 14,
+      "org_c": 12
+    },
+    "seed_node_counts": {
+      "org_a": 10,
+      "org_b": 13,
+      "org_c": 8
+    },
+    "f1_with_psi": 0.5307,
+    "f1_without_psi": 0.5298,
+    "psi_uplift": 0.0009,
+    "intersection_detail": [
+      {
+        "pair": "org_a_b",
+        "node_type": "ip",
+        "total_shared": 496,
+        "org_a_total": 1262,
+        "org_b_total": 986,
+        "overlap_org_a": 39.3,
+        "overlap_org_b": 50.3,
+        "jaccard": 0.2831,
+        "shared_sample": [
+          "0.0.0.0",
+          "101.114.0.1",
+          "101.119.11.11",
+          "101.119.11.16",
+          "101.119.11.17",
+          "103.126.53.123",
+          "103.13.80.89",
+          "103.214.220.220",
+          "103.242.70.7",
+          "103.38.120.36"
+        ]
+      },
+      {
+        "pair": "org_a_c",
+        "node_type": "ip",
+        "total_shared": 520,
+        "org_a_total": 1262,
+        "org_c_total": 903,
+        "overlap_org_a": 41.2,
+        "overlap_org_c": 57.6,
+        "jaccard": 0.3161,
+        "shared_sample": [
+          "0.0.0.0",
+          "101.119.11.10",
+          "101.119.11.11",
+          "101.119.11.16",
+          "101.119.11.17",
+          "103.102.166.224",
+          "103.126.53.123",
+          "103.13.80.89",
+          "103.214.220.220",
+          "103.242.68.70"
+        ]
+      },
+      {
+        "pair": "org_b_c",
+        "node_type": "ip",
+        "total_shared": 460,
+        "org_b_total": 986,
+        "org_c_total": 903,
+        "overlap_org_b": 46.7,
+        "overlap_org_c": 50.9,
+        "jaccard": 0.3219,
+        "shared_sample": [
+          "0.0.0.0",
+          "101.119.11.11",
+          "101.119.11.16",
+          "101.119.11.17",
+          "103.126.53.123",
+          "103.13.80.89",
+          "103.214.220.220",
+          "103.38.120.36",
+          "103.76.40.123",
+          "117.18.237.29"
+        ]
+      }
+    ],
+    "_missing_sections": {
+      "f1_with_psi": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py",
+      "f1_without_psi": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py",
+      "psi_uplift": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py",
+      "f1_per_org": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py"
+    },
+    "f1_per_org": {
+      "org_a": {
+        "mode": "corroboration",
+        "shared_ips": 590,
+        "corroborated_ips_flagged": 590,
+        "payload_flows_added": 0,
+        "f1_without_psi": 0.043689320388349516,
+        "f1_with_psi": 0.045845272206303724,
+        "f1_uplift": 0.0022,
+        "auc_without_psi": 0.4317763214255119,
+        "auc_with_psi": 0.42236892829606787
+      },
+      "org_b": {
+        "mode": "corroboration",
+        "shared_ips": 530,
+        "corroborated_ips_flagged": 530,
+        "payload_flows_added": 0,
+        "f1_without_psi": 0.6072943172179813,
+        "f1_with_psi": 0.6072943172179813,
+        "f1_uplift": 0.0,
+        "auc_without_psi": 0.9492826448032259,
+        "auc_with_psi": 0.9439398755379385
+      },
+      "org_c": {
+        "mode": "corroboration",
+        "shared_ips": 554,
+        "corroborated_ips_flagged": 554,
+        "payload_flows_added": 0,
+        "f1_without_psi": 0.9384264538198404,
+        "f1_with_psi": 0.9389140271493213,
+        "f1_uplift": 0.0005,
+        "auc_without_psi": 0.9696784647931702,
+        "auc_with_psi": 0.9698660144938408
+      }
+    },
+    "f1_model_is_real": true,
+    "f1_graph_is_real": true,
+    "f1_flow_nodes_capped_at": 8000,
+    "intersection_summary": {
+      "all_three_shared": 426,
+      "node_type": "ip (real IP indicators; other node types are org-local)",
+      "dataset": "NF-ToN-IoT-v3"
+    },
+    "f1_mode": "corroboration"
+  }
+}

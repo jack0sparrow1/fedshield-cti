@@ -177,6 +177,20 @@ data/*
 .dmypy.json
 dmypy.json
 
+# FedShield-CTI integration — member staging folders (assembled into root; not committed)
+fedshield-cti-feature-m2-model/
+fedshield-cti-feature-m3-audit/
+fedshield-cti-feature-m4-server/
+fedshield-cti-feature-m5-psi/
+
+# FedShield-CTI runtime artifacts
+# (audit/out/ is kept in git: it holds the AuditChain ABI the on-chain path reads)
+privacy/blooms/
+audit/backend/audit_log.jsonl
+results/pipeline_logs/
+results/checkpoints/
+federated_training.log
+
 # Pyre type checker
 .pyre/
 

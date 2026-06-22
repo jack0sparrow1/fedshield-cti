@@ -1,0 +1,89 @@
+{
+  "backend": "signed_log",
+  "verified_all": true,
+  "num_rounds_logged": 20,
+  "rounds": [
+    {
+      "round_id": 1,
+      "verified": true
+    },
+    {
+      "round_id": 2,
+      "verified": true
+    },
+    {
+      "round_id": 3,
+      "verified": true
+    },
+    {
+      "round_id": 4,
+      "verified": true
+    },
+    {
+      "round_id": 5,
+      "verified": true
+    },
+    {
+      "round_id": 6,
+      "verified": true
+    },
+    {
+      "round_id": 7,
+      "verified": true
+    },
+    {
+      "round_id": 8,
+      "verified": true
+    },
+    {
+      "round_id": 9,
+      "verified": true
+    },
+    {
+      "round_id": 10,
+      "verified": true
+    },
+    {
+      "round_id": 11,
+      "verified": true
+    },
+    {
+      "round_id": 12,
+      "verified": true
+    },
+    {
+      "round_id": 13,
+      "verified": true
+    },
+    {
+      "round_id": 14,
+      "verified": true
+    },
+    {
+      "round_id": 15,
+      "verified": true
+    },
+    {
+      "round_id": 16,
+      "verified": true
+    },
+    {
+      "round_id": 17,
+      "verified": true
+    },
+    {
+      "round_id": 18,
+      "verified": true
+    },
+    {
+      "round_id": 19,
+      "verified": true
+    },
+    {
+      "round_id": 20,
+      "verified": true
+    }
+  ],
+  "mean_commit_latency_ms": null,
+  "mean_verify_latency_ms": 1.225
+}
