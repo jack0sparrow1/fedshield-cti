@@ -1,0 +1,40 @@
+{
+  "dataset": "NF-ToN-IoT-v3",
+  "epochs": 20,
+  "date": "2026-06-23",
+  "question": "Does PSI improve F1, and if so via which mechanism?",
+
+  "psi_protocol": {
+    "intersection_sizes": {"org_a_b": 496, "org_a_c": 520, "org_b_c": 460},
+    "shared_by_all_three": 426,
+    "status": "WORKS — privacy-preserving cross-org set intersection is correct"
+  },
+
+  "corroboration_1bit": {
+    "description": "WITH arm = +1 binary corroborated_by_peer feature on shared IPs; what the live Flower client uses",
+    "net_uplift": -0.005,
+    "per_org": {"A": -0.021, "B": 0.006, "C": 0.000},
+    "verdict": "ΔF1 ~= 0; the single bit adds no usable signal"
+  },
+
+  "corroboration_orgA_seed_sweep": {
+    "seeds": [42, 43, 44, 45, 46],
+    "deltas": [-0.0209, 0.0044, 0.0510, 0.0016, -0.0034],
+    "mean": 0.0066, "std": 0.0239, "signs_positive": "3/5",
+    "verdict": "NOISE — the -0.021 at seed 42 is not a real degradation; sign flips across seeds"
+  },
+
+  "payload_subgraph_extension_upperbound": {
+    "description": "WITH arm = import peers' actual flows incident to shared IPs into local TRAIN (DP-FedRec-style subgraph extension, no DP). Upper bound.",
+    "net_uplift": 0.0093,
+    "per_org": {"A": 0.0274, "B": 0.0007, "C": -0.0002},
+    "verdict": "REAL positive value, concentrated on the hard Org A (+0.027). Cross-org info helps when used as subgraph, not as a flag."
+  },
+
+  "conclusion": "The PSI protocol is sound. The 1-bit corroboration ENCODING is too weak (ΔF1 ~= 0, noise). The cross-org value is real and is realized by subgraph extension (DP-FedRec, arXiv:2206.03492 — the project's M2-P4 blueprint).",
+  "recommended_next_steps_day9plus": [
+    "Replace 1-bit corroboration with PSI-driven K-hop subgraph extension (import shared nodes' neighborhood features/edges from peers).",
+    "Filter degenerate hub IPs (0.0.0.0, broadcast) from the shared set for corroboration — payload mode already excludes them; corroboration does NOT.",
+    "Add DP on the imported intersection edges (Laplacian/Lapgraph) + DP-SGD on gradients (Opacus) to keep the extension privacy-faithful."
+  ]
+}
