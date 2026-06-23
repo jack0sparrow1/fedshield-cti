@@ -147,6 +147,10 @@ activemq-data/
 # SageMath parsed files
 *.sage.py
 
+# Foundry build noise (audit/) — out/ ABI is tracked, but cache + build-info are not
+audit/cache/
+audit/out/build-info/
+
 # Environments
 .env
 .envrc

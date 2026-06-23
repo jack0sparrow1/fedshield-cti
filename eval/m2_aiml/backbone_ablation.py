@@ -191,6 +191,8 @@ def run_all_seeds(
     lr: float,
     seeds: list[int],
     mu: float = 0.0,
+    patience: int = 0,
+    eval_every: int = 1,
 ) -> list[dict]:
     """
     For each seed:
@@ -217,9 +219,15 @@ def run_all_seeds(
         )
 
         # --- Train on FULL graph (transductive, standard for GNN node classification)
+        # When patience>0 we pass val_mask so train_one_round keeps the best-val
+        # epoch and stops on plateau — each backbone is scored at its OWN best epoch
+        # (fixes the fixed-120-epoch overfit that made R-GAT look worst on org_a).
         t0 = time.time()
         train_result = train_one_round(
-            model, data, optimizer, epochs=epochs, mu=mu
+            model, data, optimizer, epochs=epochs, mu=mu,
+            val_mask=val_mask if patience > 0 else None,
+            patience=patience,
+            eval_every=eval_every,
         )
         train_time_s = time.time() - t0
 
@@ -249,6 +257,10 @@ def run_all_seeds(
             "warmup_epochs":     train_result.get("warmup_epochs", 0),
             "max_grad_norm":     round(max(grad_norms), 4) if grad_norms else None,
             "final_grad_norm":   round(grad_norms[-1],  4) if grad_norms else None,
+            # Early-stop diagnostics: which epoch the reported (best-val) model is from.
+            "best_epoch":        train_result.get("best_epoch", -1),
+            "epochs_run":        train_result.get("epochs_run", epochs),
+            "stopped_early":     train_result.get("stopped_early", False),
             "collapsed_val":     val_metrics["f1"] < 0.01,
         }
         results.append(row)
@@ -260,8 +272,8 @@ def run_all_seeds(
             f"val_F1={row['val_f1']:.4f}  "
             f"test_F1={row['test_f1']:.4f}  "
             f"test_AUC={row['test_auc_roc']:.4f}  "
+            f"best_ep={row['best_epoch']}/{row['epochs_run']}  "
             f"max_grad={mg}  "
-            f"warmup={row['warmup_epochs']}  "
             f"params={row['param_count']:,}  "
             f"time={train_time_s:.1f}s"
             f"{collapse_flag}"
@@ -325,7 +337,19 @@ def main():
     )
     parser.add_argument(
         "--epochs", type=int, default=120,
-        help="Local training epochs per seed (LOCAL-ONLY, no federation)"
+        help="MAX local training epochs per seed (LOCAL-ONLY, no federation). "
+             "With --patience>0 this is an upper bound; each run stops at its "
+             "best-val epoch."
+    )
+    parser.add_argument(
+        "--patience", type=int, default=0,
+        help="Best-epoch-on-val early stopping: stop a run after this many "
+             "non-improving val checks (0 = OFF = fixed --epochs, the old "
+             "final-epoch behavior that overfits org_a). Recommended: 20."
+    )
+    parser.add_argument(
+        "--eval-every", type=int, default=1,
+        help="Run a validation check every N epochs (only used when --patience>0)."
     )
     parser.add_argument("--lr",  type=float, default=0.001)
     parser.add_argument(
@@ -425,6 +449,8 @@ def main():
                 lr=args.lr,
                 seeds=seeds,
                 mu=args.mu,
+                patience=args.patience,
+                eval_every=args.eval_every,
             )
             results[backbone][org] = seed_results
 
@@ -437,12 +463,12 @@ def main():
             tm, ts = _mean_std(test_f1s)
 
             print(
-                f"\n  Best seed → seed={best['seed']}  "
-                f"val_F1={best['val_f1']:.4f} → test_F1={best['test_f1']:.4f}"
+                f"\n  Best seed -> seed={best['seed']}  "
+                f"val_F1={best['val_f1']:.4f} -> test_F1={best['test_f1']:.4f}"
             )
             print(
-                f"  Seed spread  val F1: {vm:.4f}±{vs:.4f}  |  "
-                f"test F1: {tm:.4f}±{ts:.4f}"
+                f"  Seed spread  val F1: {vm:.4f}+/-{vs:.4f}  |  "
+                f"test F1: {tm:.4f}+/-{ts:.4f}"
             )
 
     # ---- Build summary (macro averages over orgs) ----
@@ -476,7 +502,21 @@ def main():
                 "n_seeds":      len(seeds),
             }
 
+        # FAIR macro (the number to report): average the three orgs' test F1
+        # within each seed, then take mean+/-std across seeds. This is
+        # selection-free — unlike macro_test_f1 below, it does NOT cherry-pick the
+        # best-val seed, so it is not inflated by Org A's val-vs-test seed lottery.
+        per_seed_macro = [
+            sum(results[backbone][org][i]["test_f1"] for org in ORGS) / len(ORGS)
+            for i in range(len(seeds))
+        ]
+        macro_mean, macro_std = _mean_std(per_seed_macro)
+
         summary[backbone] = {
+            # Headline, fair, selection-free:
+            "macro_test_f1_mean":   macro_mean,
+            "macro_test_f1_std":    macro_std,
+            # Best-of-N (selection-amplified — reference only, do NOT report as headline):
             "macro_test_f1":        macro_f1,
             "macro_test_auc_roc":   macro_auc,
             "macro_test_precision": macro_precision,
@@ -492,6 +532,13 @@ def main():
         "config": {
             "data_dir":    str(args.data_dir),
             "epochs":      args.epochs,
+            "patience":    args.patience,
+            "eval_every":  args.eval_every,
+            "early_stopping": (
+                f"best-epoch-on-val, patience={args.patience}, eval_every={args.eval_every} "
+                f"(max_epochs={args.epochs})" if args.patience > 0
+                else f"OFF — fixed {args.epochs} epochs (final-epoch eval)"
+            ),
             "lr":          args.lr,
             "mu":          args.mu,
             "seeds":       seeds,
@@ -501,7 +548,11 @@ def main():
             "test_frac":   round(1.0 - args.train_frac - args.val_frac, 2),
             "loss":        "per-org class-weighted cross-entropy (binary)",
             "split_source": split_source,
-            "selection":   "best-of-N by val_f1 — test metrics NOT used for selection",
+            "selection":   "REPORT macro_test_f1_mean +/- macro_test_f1_std (fair, "
+                           "selection-free mean over seeds). macro_test_f1 (best-of-N "
+                           "by val_f1) is kept for reference only — on this temporal "
+                           "split val does NOT track test on Org A, so best-of-N just "
+                           "amplifies Org A seed-luck and must NOT be the headline.",
             "train_mode":  "transductive — full graph passed to train_one_round(), which "
                            "trains on train_mask only; val/test masks score metrics.",
             "gcn_note":    "backbone='gcn' uses GraphConv, not GCNConv (GCNConv rejects "
@@ -521,17 +572,56 @@ def main():
         json.dump(output, f, indent=2)
     print(f"\nWrote {args.out}")
 
-    # ---- Print Table 2 ----
     display = {"gat": "R-GAT (ours)", "sage": "GraphSAGE", "gcn": "GCN-style (GraphConv)"}
 
+    def _ms(mean: float, std: float) -> str:
+        return f"{mean:.4f}+/-{std:.4f}"
+
+    # ---- Table 2 (PRIMARY): fair, selection-free mean +/- std over seeds ----
+    # This is the headline. It averages every seed (no best-of-N cherry-pick), so
+    # it is NOT inflated by Org A's val-vs-test seed lottery. Report THIS.
+    print(f"\n{'='*92}")
+    print(
+        f"## Table 2 (PRIMARY) - mean +/- std test F1 over {len(seeds)} seeds "
+        f"(fair, selection-free)"
+    )
+    print("   >>> THIS is the table to report. <<<")
+    print(f"   Split: {split_source}  |  train_mode=transductive (full graph)")
+    print("=" * 92)
+
+    fhdr = (
+        f"{'Backbone':<24} {'Org A F1':>16} {'Org B F1':>16} {'Org C F1':>16}"
+        f" {'Macro F1':>16}"
+    )
+    print(fhdr)
+    print("-" * len(fhdr))
+    # Rank backbones by the fair macro mean so the winner is unambiguous.
+    for bb in sorted(VALID_BACKBONES, key=lambda b: summary[b]["macro_test_f1_mean"], reverse=True):
+        s  = summary[bb]
+        ss = seed_sensitivity[bb]
+        print(
+            f"{display[bb]:<24} "
+            f"{_ms(ss['org_a']['test_f1_mean'], ss['org_a']['test_f1_std']):>16} "
+            f"{_ms(ss['org_b']['test_f1_mean'], ss['org_b']['test_f1_std']):>16} "
+            f"{_ms(ss['org_c']['test_f1_mean'], ss['org_c']['test_f1_std']):>16} "
+            f"{_ms(s['macro_test_f1_mean'], s['macro_test_f1_std']):>16}"
+        )
+    _winner = max(VALID_BACKBONES, key=lambda b: summary[b]["macro_test_f1_mean"])
+    print(
+        f"\n  Winner (fair macro): {display[_winner]} = "
+        f"{summary[_winner]['macro_test_f1_mean']:.4f}"
+        f"+/-{summary[_winner]['macro_test_f1_std']:.4f}"
+    )
+
+    # ---- Table 2 (REFERENCE ONLY): best-of-N by val — do NOT report ----
+    # Kept for traceability. On this temporal split val does not track test on
+    # Org A, so best-of-N just amplifies which seed got lucky there. Misleading
+    # as a headline (it can crown GCN purely by seed-luck) — see PRIMARY above.
     print(f"\n{'='*80}")
     print(
-        f"## Table 2 — Backbone Comparison "
-        f"(best-of-{len(seeds)}-seeds, val selection, test metrics)"
+        f"## Table 2 (REFERENCE ONLY - best-of-{len(seeds)} by val) - do NOT report as headline"
     )
-    print(
-        f"   Split: {split_source}  |  train_mode=transductive (full graph)"
-    )
+    print("   best-of-N amplifies Org A's val-vs-test seed lottery; use the PRIMARY table.")
     print("=" * 80)
 
     hdr = (
@@ -555,22 +645,22 @@ def main():
 
     # ---- Seed Sensitivity Table ----
     print(f"\n{'='*80}")
-    print(f"## Seed Sensitivity (all {len(seeds)} seeds) — report this as a limitation\n")
+    print(f"## Seed Sensitivity (all {len(seeds)} seeds) - report this as a limitation\n")
     for bb in VALID_BACKBONES:
         print(f"  backbone = {display[bb]}")
         print(
-            f"  {'Org':<8} {'val mean±std':>14} {'val [min,max]':>16}"
-            f" {'test mean±std':>14} {'test [min,max]':>16} {'best_seed':>10}"
+            f"  {'Org':<8} {'val mean+/-std':>16} {'val [min,max]':>16}"
+            f" {'test mean+/-std':>16} {'test [min,max]':>16} {'best_seed':>10}"
         )
-        print("  " + "-" * 83)
+        print("  " + "-" * 87)
         for org in ORGS:
             ss = seed_sensitivity[bb][org]
             bs = best_results[bb][org]["seed"]
             print(
                 f"  {org:<8} "
-                f"{ss['val_f1_mean']:>6.4f}±{ss['val_f1_std']:.4f}  "
+                f"{ss['val_f1_mean']:>8.4f}+/-{ss['val_f1_std']:.4f}  "
                 f"[{ss['val_f1_min']:.4f},{ss['val_f1_max']:.4f}]  "
-                f"{ss['test_f1_mean']:>6.4f}±{ss['test_f1_std']:.4f}  "
+                f"{ss['test_f1_mean']:>8.4f}+/-{ss['test_f1_std']:.4f}  "
                 f"[{ss['test_f1_min']:.4f},{ss['test_f1_max']:.4f}]  "
                 f"{bs:>10}"
             )

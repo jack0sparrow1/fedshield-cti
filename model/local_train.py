@@ -247,6 +247,11 @@ def train_one_round(
     warmup_epochs: int | None = None,
     loss_fn: nn.Module | None = None,
     monitor=None,
+    val_mask: torch.Tensor | None = None,
+    patience: int = 0,
+    eval_every: int = 1,
+    restore_best: bool = True,
+    min_delta: float = 1e-4,
 ) -> dict:
     """
     Run `epochs` local training epochs on `data`, with FedProx proximal
@@ -278,12 +283,30 @@ def train_one_round(
         epochs       : number of local epochs this round
         mu           : FedProx proximal coefficient (0.0 disables FedProx)
         warmup_epochs: epochs of linear LR warmup; None = auto (see above)
+        val_mask     : optional boolean mask over flow_session nodes. When given
+                       (and patience>0), best-epoch-on-validation early stopping is
+                       enabled: after every `eval_every` epochs the model's F1 on
+                       val_mask is measured; the best-val state_dict is kept and (if
+                       restore_best) reloaded at the end, and training stops once val
+                       F1 has not improved by >min_delta for `patience` checks. This
+                       is what the Day-7 backbone ablation needs so each backbone is
+                       scored at its OWN best epoch instead of a fixed final epoch
+                       (a fixed 120 epochs overfits the non-stationary orgs and made
+                       R-GAT look artificially worst). DEFAULT None => disabled, so
+                       the federated path (org_client/flower_client, which never pass
+                       this) trains exactly `epochs` epochs as before — unchanged.
+        patience     : early-stop after this many non-improving val checks (0 = off).
+        eval_every   : run a val check every N epochs (only when val_mask given).
+        restore_best : reload the best-val state_dict at the end (default True).
+        min_delta    : minimum val-F1 gain to count as an improvement.
 
     Returns:
         {
             "loss": float, "f1": float, "num_examples": int,   # Contract 5 (unchanged keys)
             "grad_norm_history": list[float],                   # NEW: diagnostic, one per epoch
             "warmup_epochs": int,                                # NEW: diagnostic
+            "best_epoch": int, "best_val_f1": float,            # NEW: early-stop diagnostics
+            "epochs_run": int, "stopped_early": bool,           #      (val_mask given only)
         }
     """
     model.train()
@@ -323,6 +346,20 @@ def train_one_round(
     last_preds = None
     grad_norm_history: list[float] = []
 
+    # --- Best-epoch-on-validation early stopping (opt-in via val_mask + patience).
+    # Disabled for the federated path (callers there never pass val_mask), so its
+    # behavior is byte-for-byte unchanged. When enabled, we keep the best-val
+    # state_dict and stop when val F1 plateaus — the fix for the ablation's
+    # final-epoch overfit (see val_mask in the docstring).
+    es_enabled = val_mask is not None and patience > 0
+    val_targets_es = targets[val_mask] if es_enabled else None
+    best_val_f1 = -1.0
+    best_epoch = -1
+    best_state = None
+    es_counter = 0
+    stopped_early = False
+    epochs_run = 0
+
     for epoch in range(epochs):
         if warmup_epochs > 0 and epoch < warmup_epochs:
             frac = epoch / warmup_epochs
@@ -358,10 +395,40 @@ def train_one_round(
 
         last_loss = total_loss.item()
         last_preds = logits_tr.detach().argmax(dim=-1)
+        epochs_run = epoch + 1
 
         # Optional divergence/stagnation monitor (LocalTrainingMonitor.step).
         if monitor is not None and monitor.step(epoch, last_loss):
             break
+
+        # --- Best-epoch-on-validation check + early stop -------------------
+        if es_enabled and ((epoch + 1) % eval_every == 0 or epoch == epochs - 1):
+            model.eval()
+            with torch.no_grad():
+                val_logits = model(data)[val_mask]
+                val_preds = val_logits.argmax(dim=-1)
+            model.train()
+            val_f1 = f1_score(
+                val_targets_es.cpu().numpy(),
+                val_preds.cpu().numpy(),
+                average="binary",
+                zero_division=0,
+            )
+            if val_f1 > best_val_f1 + min_delta:
+                best_val_f1 = float(val_f1)
+                best_epoch = epoch
+                best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+                es_counter = 0
+            else:
+                es_counter += 1
+                if es_counter >= patience:
+                    stopped_early = True
+                    break
+
+    # Reload the best-val weights so the reported test metric is the model at its
+    # best epoch, not whatever the final epoch happened to be.
+    if es_enabled and restore_best and best_state is not None:
+        model.load_state_dict(best_state)
 
     f1 = f1_score(
         train_targets.cpu().numpy(),
@@ -378,6 +445,12 @@ def train_one_round(
         # that only read loss/f1/num_examples (e.g. Flower's FitRes metrics).
         "grad_norm_history": grad_norm_history,
         "warmup_epochs": int(warmup_epochs),
+        # Early-stop diagnostics (meaningful only when val_mask+patience were given;
+        # best_epoch is 0-indexed, -1 if early stopping was disabled).
+        "best_epoch": int(best_epoch),
+        "best_val_f1": float(best_val_f1),
+        "epochs_run": int(epochs_run),
+        "stopped_early": bool(stopped_early),
     }
 
 
