@@ -5,6 +5,18 @@
 
 ---
 
+> **Updated (Day 8 integration) — this Day-1 design doc is partly superseded.** Current
+> implementation (`model/model.py`): **GATv2Conv** backbone; edge types are read from the
+> graph at runtime (3 relations + 3 `rev_*`, with `maps_to` excluded as a label leak);
+> **v3 feature dims** are read dynamically (flow_session = 46, and `label` is NOT a
+> feature); the default loss is **per-org class-weighted cross-entropy** (focal α is
+> retained but no longer the default). The **backbone ablation (Table 2) was corrected**
+> to best-epoch-on-validation early stopping with **mean ± std** reporting (R-GAT best by
+> fair mean on v3; dataset-dependent) — see `eval/m2_aiml/VERIFICATION.md`. The
+> hyperparameter/schema tables below reflect the original Day-1 design.
+
+---
+
 ## Architecture Overview
 ---
 

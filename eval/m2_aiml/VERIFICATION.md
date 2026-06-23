@@ -86,3 +86,25 @@ conda run -n base python model/train_local_full.py --graph data/graphs/NF-ToN-Io
 - NeighborLoader mini-batch path needs `pyg-lib`/`torch-sparse` installed; until
   then `train_local_full.py` uses the exact full-batch fallback.
 - Flower end-to-end (real FedProx + SecAgg) is the M3/M4 integration phase.
+
+---
+
+## D8 follow-up — backbone ablation corrected (2026-06-23)
+
+The full ablation surfaced a methodology bug: `train_one_round` trained a **fixed** number
+of epochs and scored the **final-epoch** model (no early stopping), so the non-stationary
+orgs (esp. Org A) overfit at 120 epochs and R-GAT looked worst. Fix: added opt-in
+**best-epoch-on-validation early stopping** to `train_one_round` (`val_mask`/`patience`;
+default-off so the federated path is unchanged), wired into `backbone_ablation.py` via
+`--patience`. The script now prints the **fair mean ± std table as PRIMARY** and demotes
+best-of-N to "reference only" (best-of-N amplifies Org A's val⊥test seed lottery and is
+misleading).
+
+- **v3 (primary), fair mean test F1:** R-GAT **0.784** > GCN 0.770 > SAGE 0.720. R-GAT's
+  lead comes entirely from the hard Org A (consistent across seeds); on the stable orgs
+  SAGE ties/leads and is lower-variance.
+- **v2 (rebuilt, 38-feat, drift-free):** SAGE **0.988** > GCN 0.961 > R-GAT 0.956.
+- **Verdict:** no universal best backbone — it's dataset-dependent. Keep **R-GAT** as the
+  primary (best on the hard v3 case + required for xAI), reported as mean±std, not best-of-N.
+- Org A's v3 difficulty is **intrinsic to the v3 dataset** (proven: same code/attack
+  families solve Org A on v2) — a temporal-drift property, and the motivation for federation.

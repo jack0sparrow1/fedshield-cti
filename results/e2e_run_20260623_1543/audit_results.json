@@ -1,0 +1,341 @@
+{
+  "backend": "signed_log+onchain",
+  "signed_log_verified_all": true,
+  "num_rounds_logged": 20,
+  "mean_signed_verify_latency_ms": 1.943,
+  "onchain": {
+    "rpc_url": "http://127.0.0.1:8545",
+    "chain_id": 31337,
+    "contract_address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "verified_all": true,
+    "num_rounds_onchain": 20,
+    "num_tx_captured": 20,
+    "tamper_test_detected": true,
+    "mean_verify_latency_ms": 141.448,
+    "rounds": [
+      {
+        "round_id": 1,
+        "onchain_verified": true,
+        "commitment": "0xf948360be110a011e159343d7bb6cb329b13882f9677a234a2cb7364ea60a2c2",
+        "onchain_hash": "0xf948360be110a011e159343d7bb6cb329b13882f9677a234a2cb7364ea60a2c2",
+        "onchain_timestamp": 1782208967,
+        "tx_hash": "e47bf74301a6046ffb41407e3e374a9cbc050d947eb9d668b136e73eb3f66c9a"
+      },
+      {
+        "round_id": 2,
+        "onchain_verified": true,
+        "commitment": "0xfa8b64bbbd3332950870acf3ae4b1c1ebd75ceb3284fab5e47445f7a4ea6ad7c",
+        "onchain_hash": "0xfa8b64bbbd3332950870acf3ae4b1c1ebd75ceb3284fab5e47445f7a4ea6ad7c",
+        "onchain_timestamp": 1782208992,
+        "tx_hash": "e155f84b5eb92cd4cdbb4b97f43585c62e1f355d463f1b6438a40f3342b8e4b0"
+      },
+      {
+        "round_id": 3,
+        "onchain_verified": true,
+        "commitment": "0xd513f22d278ce7e6ef297112edf22139e96eb458143ce412cf1f0ca9e96a490e",
+        "onchain_hash": "0xd513f22d278ce7e6ef297112edf22139e96eb458143ce412cf1f0ca9e96a490e",
+        "onchain_timestamp": 1782209016,
+        "tx_hash": "d7bc795018b44cac11c15ac0387071331eda5636dd87f2dd4745c2dc67046826"
+      },
+      {
+        "round_id": 4,
+        "onchain_verified": true,
+        "commitment": "0x1ccbfe33589a849c2806110463cd02122bbbbfe42745b03bba06b78597851e94",
+        "onchain_hash": "0x1ccbfe33589a849c2806110463cd02122bbbbfe42745b03bba06b78597851e94",
+        "onchain_timestamp": 1782209038,
+        "tx_hash": "e0a8aadfa715b9ce31fe86f811b23a1e97907f68f244093a9bac3b1520271593"
+      },
+      {
+        "round_id": 5,
+        "onchain_verified": true,
+        "commitment": "0xc7db67ed057f426faa455f7a827ef2afa946af0e88f016fbf33c7f1f718af52c",
+        "onchain_hash": "0xc7db67ed057f426faa455f7a827ef2afa946af0e88f016fbf33c7f1f718af52c",
+        "onchain_timestamp": 1782209061,
+        "tx_hash": "756a15cefd89d68c97fe573e117c13e298f9094b2d3dfdfbb95cadddd4c11f16"
+      },
+      {
+        "round_id": 6,
+        "onchain_verified": true,
+        "commitment": "0x5a555d10e0108edff9b474935d5676ce71b14363585c8c8ce975815ed1b43974",
+        "onchain_hash": "0x5a555d10e0108edff9b474935d5676ce71b14363585c8c8ce975815ed1b43974",
+        "onchain_timestamp": 1782209085,
+        "tx_hash": "40ab5fd5a3e1cc7fc7194ca897bd1e35562074c43196e2e417bf94ab35a473df"
+      },
+      {
+        "round_id": 7,
+        "onchain_verified": true,
+        "commitment": "0x7d3e39253e75d7cbcfd4374762f5a16060765a6e08d0e60772122f26c8137d9d",
+        "onchain_hash": "0x7d3e39253e75d7cbcfd4374762f5a16060765a6e08d0e60772122f26c8137d9d",
+        "onchain_timestamp": 1782209109,
+        "tx_hash": "f0442d15b047b8cca62336caf838da518473d9374bc1749189df5f9358feb370"
+      },
+      {
+        "round_id": 8,
+        "onchain_verified": true,
+        "commitment": "0x5a36aabf991bd95dbaf7aaa64b623e59a8753f8598e3a4be12515107e363cbaa",
+        "onchain_hash": "0x5a36aabf991bd95dbaf7aaa64b623e59a8753f8598e3a4be12515107e363cbaa",
+        "onchain_timestamp": 1782209131,
+        "tx_hash": "5a8a003cc912f7d1a02288da96df0e6b1413ecd4c6a7981290cb45d35e898a31"
+      },
+      {
+        "round_id": 9,
+        "onchain_verified": true,
+        "commitment": "0xe75df1e6c2bc95268ad408276e2cf70ed4f06e623b6b8532ad182f3621ece00c",
+        "onchain_hash": "0xe75df1e6c2bc95268ad408276e2cf70ed4f06e623b6b8532ad182f3621ece00c",
+        "onchain_timestamp": 1782209154,
+        "tx_hash": "f08731243f04001ae97b8778650b6e4e7953f474a856b6b60ffb662c6985928f"
+      },
+      {
+        "round_id": 10,
+        "onchain_verified": true,
+        "commitment": "0xdc04d84f245aa40bff4b8d922f4787ee3ac1d1a2c302ab0a11a2bf01638a3070",
+        "onchain_hash": "0xdc04d84f245aa40bff4b8d922f4787ee3ac1d1a2c302ab0a11a2bf01638a3070",
+        "onchain_timestamp": 1782209177,
+        "tx_hash": "ae74bedeab03f9b5b18d3b3404d0d63a83e9e0b7b022f0bd8af48afbe888bb75"
+      },
+      {
+        "round_id": 11,
+        "onchain_verified": true,
+        "commitment": "0xca3a5f95c4271df1a0dd0c0343b6a351874f95a703bfd76ddd4dec8f0cd9bebf",
+        "onchain_hash": "0xca3a5f95c4271df1a0dd0c0343b6a351874f95a703bfd76ddd4dec8f0cd9bebf",
+        "onchain_timestamp": 1782209200,
+        "tx_hash": "8bfcfb2f0b70bd181548fa56c3254d8266ba4cd39c2eedadaab7e80ad3030245"
+      },
+      {
+        "round_id": 12,
+        "onchain_verified": true,
+        "commitment": "0x21b61d48b32a1e439cbb54204e5564c6773e3599953fc5a1affbe66e6238740b",
+        "onchain_hash": "0x21b61d48b32a1e439cbb54204e5564c6773e3599953fc5a1affbe66e6238740b",
+        "onchain_timestamp": 1782209224,
+        "tx_hash": "8f71e05c3afa783721a520e3bf333f0f7d5f5dbd68fbefba44494f182c73fa3b"
+      },
+      {
+        "round_id": 13,
+        "onchain_verified": true,
+        "commitment": "0x600a429f0f59602fca0519a18d4bc66061a2d24115ba467ce64021349941e6bd",
+        "onchain_hash": "0x600a429f0f59602fca0519a18d4bc66061a2d24115ba467ce64021349941e6bd",
+        "onchain_timestamp": 1782209247,
+        "tx_hash": "8ed615aaf4647fcf6a2eae03d0234058ec85d561dbe32494b4757bb77237da4b"
+      },
+      {
+        "round_id": 14,
+        "onchain_verified": true,
+        "commitment": "0xb3f3a21e7072a3b24c9172328748ddb9b02eaf5ba1e1f73cec000e8b5cc6d867",
+        "onchain_hash": "0xb3f3a21e7072a3b24c9172328748ddb9b02eaf5ba1e1f73cec000e8b5cc6d867",
+        "onchain_timestamp": 1782209270,
+        "tx_hash": "1e2e061fd1e1a494298587ce894b775a19d71092821ca2f3c3e9931825454c73"
+      },
+      {
+        "round_id": 15,
+        "onchain_verified": true,
+        "commitment": "0xa98d43bc66441a01f012fa9f56daa6f49bb7fe0026367940466c12fccd0c54a5",
+        "onchain_hash": "0xa98d43bc66441a01f012fa9f56daa6f49bb7fe0026367940466c12fccd0c54a5",
+        "onchain_timestamp": 1782209293,
+        "tx_hash": "32f19aeed1296950f45fc1d9abc4c32966be7832c7ca14db67fb20ef131c085b"
+      },
+      {
+        "round_id": 16,
+        "onchain_verified": true,
+        "commitment": "0xc5e8cf9c683e453e23943873650af5fc3b5a45f97fbb00f0843ac9efaaa58ee5",
+        "onchain_hash": "0xc5e8cf9c683e453e23943873650af5fc3b5a45f97fbb00f0843ac9efaaa58ee5",
+        "onchain_timestamp": 1782209316,
+        "tx_hash": "584709f8208034896e0f6a63e43ad36b96212ceeb0dd90df4453c57abb27662c"
+      },
+      {
+        "round_id": 17,
+        "onchain_verified": true,
+        "commitment": "0x8b32a0edaff5338dd6fcbdfab8d600ac44cad193c9a056bda4aa8ae56ddda182",
+        "onchain_hash": "0x8b32a0edaff5338dd6fcbdfab8d600ac44cad193c9a056bda4aa8ae56ddda182",
+        "onchain_timestamp": 1782209339,
+        "tx_hash": "110b9cf30c25f18e41e6a721fdde21aef05a28081eb8ff817de2ff5d29bd512b"
+      },
+      {
+        "round_id": 18,
+        "onchain_verified": true,
+        "commitment": "0xc460300677eb8c49607907fa763f12a6f6aa517122298b737cc78d8b2ebac807",
+        "onchain_hash": "0xc460300677eb8c49607907fa763f12a6f6aa517122298b737cc78d8b2ebac807",
+        "onchain_timestamp": 1782209361,
+        "tx_hash": "1f5ad98ff53d023b719fd3ddb147ae4f988af4a11ffaa76aa4d26d13a9517635"
+      },
+      {
+        "round_id": 19,
+        "onchain_verified": true,
+        "commitment": "0x6ff92d89510c94d995cb97d2d51b1c454566ce9ae1d783d01167673d81f6a2cc",
+        "onchain_hash": "0x6ff92d89510c94d995cb97d2d51b1c454566ce9ae1d783d01167673d81f6a2cc",
+        "onchain_timestamp": 1782209385,
+        "tx_hash": "4caef3888e3b6fb230572c38cab0ea84d599ac59eb3f4c5850a71f28e5983a5f"
+      },
+      {
+        "round_id": 20,
+        "onchain_verified": true,
+        "commitment": "0xc5c29fa8e628c28c600c017cc6c9e630465030a6a570a6aa84eae7e940bd2e79",
+        "onchain_hash": "0xc5c29fa8e628c28c600c017cc6c9e630465030a6a570a6aa84eae7e940bd2e79",
+        "onchain_timestamp": 1782209409,
+        "tx_hash": "2524da1c4ba86c6f5da32fba8deddc564f6433f4eec18196d1c36695c13a658f"
+      }
+    ]
+  },
+  "verified_all": true,
+  "rounds": [
+    {
+      "round_id": 1,
+      "onchain_verified": true,
+      "commitment": "0xf948360be110a011e159343d7bb6cb329b13882f9677a234a2cb7364ea60a2c2",
+      "onchain_hash": "0xf948360be110a011e159343d7bb6cb329b13882f9677a234a2cb7364ea60a2c2",
+      "onchain_timestamp": 1782208967,
+      "tx_hash": "e47bf74301a6046ffb41407e3e374a9cbc050d947eb9d668b136e73eb3f66c9a"
+    },
+    {
+      "round_id": 2,
+      "onchain_verified": true,
+      "commitment": "0xfa8b64bbbd3332950870acf3ae4b1c1ebd75ceb3284fab5e47445f7a4ea6ad7c",
+      "onchain_hash": "0xfa8b64bbbd3332950870acf3ae4b1c1ebd75ceb3284fab5e47445f7a4ea6ad7c",
+      "onchain_timestamp": 1782208992,
+      "tx_hash": "e155f84b5eb92cd4cdbb4b97f43585c62e1f355d463f1b6438a40f3342b8e4b0"
+    },
+    {
+      "round_id": 3,
+      "onchain_verified": true,
+      "commitment": "0xd513f22d278ce7e6ef297112edf22139e96eb458143ce412cf1f0ca9e96a490e",
+      "onchain_hash": "0xd513f22d278ce7e6ef297112edf22139e96eb458143ce412cf1f0ca9e96a490e",
+      "onchain_timestamp": 1782209016,
+      "tx_hash": "d7bc795018b44cac11c15ac0387071331eda5636dd87f2dd4745c2dc67046826"
+    },
+    {
+      "round_id": 4,
+      "onchain_verified": true,
+      "commitment": "0x1ccbfe33589a849c2806110463cd02122bbbbfe42745b03bba06b78597851e94",
+      "onchain_hash": "0x1ccbfe33589a849c2806110463cd02122bbbbfe42745b03bba06b78597851e94",
+      "onchain_timestamp": 1782209038,
+      "tx_hash": "e0a8aadfa715b9ce31fe86f811b23a1e97907f68f244093a9bac3b1520271593"
+    },
+    {
+      "round_id": 5,
+      "onchain_verified": true,
+      "commitment": "0xc7db67ed057f426faa455f7a827ef2afa946af0e88f016fbf33c7f1f718af52c",
+      "onchain_hash": "0xc7db67ed057f426faa455f7a827ef2afa946af0e88f016fbf33c7f1f718af52c",
+      "onchain_timestamp": 1782209061,
+      "tx_hash": "756a15cefd89d68c97fe573e117c13e298f9094b2d3dfdfbb95cadddd4c11f16"
+    },
+    {
+      "round_id": 6,
+      "onchain_verified": true,
+      "commitment": "0x5a555d10e0108edff9b474935d5676ce71b14363585c8c8ce975815ed1b43974",
+      "onchain_hash": "0x5a555d10e0108edff9b474935d5676ce71b14363585c8c8ce975815ed1b43974",
+      "onchain_timestamp": 1782209085,
+      "tx_hash": "40ab5fd5a3e1cc7fc7194ca897bd1e35562074c43196e2e417bf94ab35a473df"
+    },
+    {
+      "round_id": 7,
+      "onchain_verified": true,
+      "commitment": "0x7d3e39253e75d7cbcfd4374762f5a16060765a6e08d0e60772122f26c8137d9d",
+      "onchain_hash": "0x7d3e39253e75d7cbcfd4374762f5a16060765a6e08d0e60772122f26c8137d9d",
+      "onchain_timestamp": 1782209109,
+      "tx_hash": "f0442d15b047b8cca62336caf838da518473d9374bc1749189df5f9358feb370"
+    },
+    {
+      "round_id": 8,
+      "onchain_verified": true,
+      "commitment": "0x5a36aabf991bd95dbaf7aaa64b623e59a8753f8598e3a4be12515107e363cbaa",
+      "onchain_hash": "0x5a36aabf991bd95dbaf7aaa64b623e59a8753f8598e3a4be12515107e363cbaa",
+      "onchain_timestamp": 1782209131,
+      "tx_hash": "5a8a003cc912f7d1a02288da96df0e6b1413ecd4c6a7981290cb45d35e898a31"
+    },
+    {
+      "round_id": 9,
+      "onchain_verified": true,
+      "commitment": "0xe75df1e6c2bc95268ad408276e2cf70ed4f06e623b6b8532ad182f3621ece00c",
+      "onchain_hash": "0xe75df1e6c2bc95268ad408276e2cf70ed4f06e623b6b8532ad182f3621ece00c",
+      "onchain_timestamp": 1782209154,
+      "tx_hash": "f08731243f04001ae97b8778650b6e4e7953f474a856b6b60ffb662c6985928f"
+    },
+    {
+      "round_id": 10,
+      "onchain_verified": true,
+      "commitment": "0xdc04d84f245aa40bff4b8d922f4787ee3ac1d1a2c302ab0a11a2bf01638a3070",
+      "onchain_hash": "0xdc04d84f245aa40bff4b8d922f4787ee3ac1d1a2c302ab0a11a2bf01638a3070",
+      "onchain_timestamp": 1782209177,
+      "tx_hash": "ae74bedeab03f9b5b18d3b3404d0d63a83e9e0b7b022f0bd8af48afbe888bb75"
+    },
+    {
+      "round_id": 11,
+      "onchain_verified": true,
+      "commitment": "0xca3a5f95c4271df1a0dd0c0343b6a351874f95a703bfd76ddd4dec8f0cd9bebf",
+      "onchain_hash": "0xca3a5f95c4271df1a0dd0c0343b6a351874f95a703bfd76ddd4dec8f0cd9bebf",
+      "onchain_timestamp": 1782209200,
+      "tx_hash": "8bfcfb2f0b70bd181548fa56c3254d8266ba4cd39c2eedadaab7e80ad3030245"
+    },
+    {
+      "round_id": 12,
+      "onchain_verified": true,
+      "commitment": "0x21b61d48b32a1e439cbb54204e5564c6773e3599953fc5a1affbe66e6238740b",
+      "onchain_hash": "0x21b61d48b32a1e439cbb54204e5564c6773e3599953fc5a1affbe66e6238740b",
+      "onchain_timestamp": 1782209224,
+      "tx_hash": "8f71e05c3afa783721a520e3bf333f0f7d5f5dbd68fbefba44494f182c73fa3b"
+    },
+    {
+      "round_id": 13,
+      "onchain_verified": true,
+      "commitment": "0x600a429f0f59602fca0519a18d4bc66061a2d24115ba467ce64021349941e6bd",
+      "onchain_hash": "0x600a429f0f59602fca0519a18d4bc66061a2d24115ba467ce64021349941e6bd",
+      "onchain_timestamp": 1782209247,
+      "tx_hash": "8ed615aaf4647fcf6a2eae03d0234058ec85d561dbe32494b4757bb77237da4b"
+    },
+    {
+      "round_id": 14,
+      "onchain_verified": true,
+      "commitment": "0xb3f3a21e7072a3b24c9172328748ddb9b02eaf5ba1e1f73cec000e8b5cc6d867",
+      "onchain_hash": "0xb3f3a21e7072a3b24c9172328748ddb9b02eaf5ba1e1f73cec000e8b5cc6d867",
+      "onchain_timestamp": 1782209270,
+      "tx_hash": "1e2e061fd1e1a494298587ce894b775a19d71092821ca2f3c3e9931825454c73"
+    },
+    {
+      "round_id": 15,
+      "onchain_verified": true,
+      "commitment": "0xa98d43bc66441a01f012fa9f56daa6f49bb7fe0026367940466c12fccd0c54a5",
+      "onchain_hash": "0xa98d43bc66441a01f012fa9f56daa6f49bb7fe0026367940466c12fccd0c54a5",
+      "onchain_timestamp": 1782209293,
+      "tx_hash": "32f19aeed1296950f45fc1d9abc4c32966be7832c7ca14db67fb20ef131c085b"
+    },
+    {
+      "round_id": 16,
+      "onchain_verified": true,
+      "commitment": "0xc5e8cf9c683e453e23943873650af5fc3b5a45f97fbb00f0843ac9efaaa58ee5",
+      "onchain_hash": "0xc5e8cf9c683e453e23943873650af5fc3b5a45f97fbb00f0843ac9efaaa58ee5",
+      "onchain_timestamp": 1782209316,
+      "tx_hash": "584709f8208034896e0f6a63e43ad36b96212ceeb0dd90df4453c57abb27662c"
+    },
+    {
+      "round_id": 17,
+      "onchain_verified": true,
+      "commitment": "0x8b32a0edaff5338dd6fcbdfab8d600ac44cad193c9a056bda4aa8ae56ddda182",
+      "onchain_hash": "0x8b32a0edaff5338dd6fcbdfab8d600ac44cad193c9a056bda4aa8ae56ddda182",
+      "onchain_timestamp": 1782209339,
+      "tx_hash": "110b9cf30c25f18e41e6a721fdde21aef05a28081eb8ff817de2ff5d29bd512b"
+    },
+    {
+      "round_id": 18,
+      "onchain_verified": true,
+      "commitment": "0xc460300677eb8c49607907fa763f12a6f6aa517122298b737cc78d8b2ebac807",
+      "onchain_hash": "0xc460300677eb8c49607907fa763f12a6f6aa517122298b737cc78d8b2ebac807",
+      "onchain_timestamp": 1782209361,
+      "tx_hash": "1f5ad98ff53d023b719fd3ddb147ae4f988af4a11ffaa76aa4d26d13a9517635"
+    },
+    {
+      "round_id": 19,
+      "onchain_verified": true,
+      "commitment": "0x6ff92d89510c94d995cb97d2d51b1c454566ce9ae1d783d01167673d81f6a2cc",
+      "onchain_hash": "0x6ff92d89510c94d995cb97d2d51b1c454566ce9ae1d783d01167673d81f6a2cc",
+      "onchain_timestamp": 1782209385,
+      "tx_hash": "4caef3888e3b6fb230572c38cab0ea84d599ac59eb3f4c5850a71f28e5983a5f"
+    },
+    {
+      "round_id": 20,
+      "onchain_verified": true,
+      "commitment": "0xc5c29fa8e628c28c600c017cc6c9e630465030a6a570a6aa84eae7e940bd2e79",
+      "onchain_hash": "0xc5c29fa8e628c28c600c017cc6c9e630465030a6a570a6aa84eae7e940bd2e79",
+      "onchain_timestamp": 1782209409,
+      "tx_hash": "2524da1c4ba86c6f5da32fba8deddc564f6433f4eec18196d1c36695c13a658f"
+    }
+  ]
+}

@@ -191,6 +191,7 @@ fedshield-cti-feature-m5-psi/
 # (audit/out/ is kept in git: it holds the AuditChain ABI the on-chain path reads)
 privacy/blooms/
 audit/backend/audit_log.jsonl
+audit/backend/onchain_log.jsonl
 results/pipeline_logs/
 results/checkpoints/
 federated_training.log

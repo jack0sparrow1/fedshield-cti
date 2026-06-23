@@ -198,10 +198,11 @@ def run_federated(dataset: str, rounds: int, local_epochs: int, mu: float,
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     env = _child_env(dataset)
 
-    # Fresh signed-log for this federated session so audit reflects this run.
-    alog = ROOT / "audit" / "backend" / "audit_log.jsonl"
-    alog.parent.mkdir(parents=True, exist_ok=True)
-    alog.write_text("", encoding="utf-8")
+    # Fresh audit logs (signed-log + on-chain tx log) so audit reflects THIS run.
+    abdir = ROOT / "audit" / "backend"
+    abdir.mkdir(parents=True, exist_ok=True)
+    (abdir / "audit_log.jsonl").write_text("", encoding="utf-8")
+    (abdir / "onchain_log.jsonl").write_text("", encoding="utf-8")
 
     srv_log = LOG_DIR / f"server_{tag}.log"
     srv_fh = open(srv_log, "w", encoding="utf-8")
@@ -275,10 +276,89 @@ def run_federated(dataset: str, rounds: int, local_epochs: int, mu: float,
 # Stage 4 — audit verification
 # ---------------------------------------------------------------------------
 
+def _audit_onchain(entries: list) -> dict | None:
+    """Cross-verify every logged round on the AuditChain contract.
+
+    Returns an on-chain audit dict (per-round verified + tx hash + on-chain
+    timestamp + latency + tamper-test result) or None when on-chain is not
+    configured/reachable (pipeline then reports signed-log only).
+    """
+    try:
+        from audit.backend import contract_wrapper as cw
+    except Exception:
+        return None
+    if not cw._onchain_configured():
+        return None
+    chain = cw._get_chain()
+    if chain is None:
+        return None
+
+    rounds, latencies, all_ok = [], [], True
+    for e in entries:
+        rid, mh = e.get("round_id"), e.get("model_hash")
+        commitment_bytes, commitment_hex = cw._commitment_hash(chain, mh)
+        t0 = time.time()
+        try:
+            verified = bool(chain.verify_round(rid, commitment_bytes))
+        except Exception:
+            verified = False
+        latencies.append((time.time() - t0) * 1000.0)
+        try:
+            rec = chain.get_round(rid)  # [roundId, commitmentHash(bytes32), timestamp]
+            ts = int(rec[2])
+            ohash = "0x" + rec[1].hex() if isinstance(rec[1], (bytes, bytearray)) else str(rec[1])
+        except Exception:
+            ts, ohash = None, None
+        all_ok = all_ok and verified
+        rounds.append({"round_id": rid, "onchain_verified": verified,
+                       "commitment": commitment_hex, "onchain_hash": ohash,
+                       "onchain_timestamp": ts})
+
+    # Tamper test: flip the first round's commitment -> verify must be False.
+    tamper_detected = None
+    if entries:
+        rid0 = entries[0].get("round_id")
+        cb, _ = cw._commitment_hash(chain, entries[0].get("model_hash"))
+        bad = bytearray(cb); bad[0] ^= 0xFF
+        try:
+            tamper_detected = chain.verify_round(rid0, bytes(bad)) is False
+        except Exception:
+            tamper_detected = True  # a revert is also valid tamper detection
+
+    # Merge tx hashes captured at commit time (survive the server subprocess).
+    tx_by_round = {}
+    olog = ROOT / "audit" / "backend" / "onchain_log.jsonl"
+    if olog.exists():
+        for line in olog.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line:
+                rec = json.loads(line)
+                tx_by_round[rec.get("round_id")] = rec.get("tx_hash")
+    for r in rounds:
+        r["tx_hash"] = tx_by_round.get(r["round_id"])
+
+    try:
+        chain_id = chain.w3.eth.chain_id
+    except Exception:
+        chain_id = None
+    return {
+        "rpc_url": cw.RPC_URL,
+        "chain_id": chain_id,
+        "contract_address": chain.contract.address,
+        "verified_all": all_ok,
+        "num_rounds_onchain": len(rounds),
+        "num_tx_captured": sum(1 for r in rounds if r.get("tx_hash")),
+        "tamper_test_detected": tamper_detected,
+        "mean_verify_latency_ms": round(sum(latencies) / max(1, len(latencies)), 3),
+        "rounds": rounds,
+    }
+
+
 def stage_audit() -> dict:
     banner("STAGE 4 / 5 — Audit")
     from audit.backend.signed_log import verify_log, LOG_FILE
 
+    # --- Signed-log backend (always on) ---
     t0 = time.time()
     ok = verify_log()
     verify_ms = (time.time() - t0) * 1000.0
@@ -290,19 +370,34 @@ def stage_audit() -> dict:
             if line:
                 entries.append(json.loads(line))
 
-    rounds = [{"round_id": e.get("round_id"), "verified": bool(ok)} for e in entries]
     res = {
         "backend": "signed_log",
-        "verified_all": bool(ok),
+        "signed_log_verified_all": bool(ok),
         "num_rounds_logged": len(entries),
-        "rounds": rounds,
-        "mean_commit_latency_ms": None,  # signed-log commit happens inside training
-        "mean_verify_latency_ms": round(verify_ms / max(1, len(entries)), 3),
+        "mean_signed_verify_latency_ms": round(verify_ms / max(1, len(entries)), 3),
     }
+
+    # --- On-chain backend (best effort) ---
+    onchain = _audit_onchain(entries)
+    if onchain is not None:
+        res["backend"] = "signed_log+onchain"
+        res["onchain"] = onchain
+        res["verified_all"] = bool(ok) and bool(onchain.get("verified_all"))
+        res["rounds"] = onchain["rounds"]
+        log(f"audit: signed_log_verified={ok} | on-chain verified_all="
+            f"{onchain['verified_all']} ({onchain['num_rounds_onchain']} rounds, "
+            f"{onchain['num_tx_captured']} tx) tamper_detected={onchain['tamper_test_detected']} "
+            f"chain_id={onchain['chain_id']}")
+    else:
+        res["verified_all"] = bool(ok)
+        res["rounds"] = [{"round_id": e.get("round_id"), "verified": bool(ok)} for e in entries]
+        log(f"audit: signed_log only — verified_all={ok} rounds={len(entries)} "
+            f"(on-chain not configured/reachable)")
+
     out = ROOT / "eval" / "m3_audit" / "audit_results.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res, indent=2), encoding="utf-8")
-    log(f"audit: verified_all={ok} rounds_logged={len(entries)} -> {out}")
+    log(f"audit written -> {out}")
     return res
 
 
@@ -336,7 +431,14 @@ def stage_eval(dataset: str, psi: bool, fed: dict, audit: dict) -> dict:
                   f"(with={p.get('f1_with_psi')} without={p.get('f1_without_psi')})", flush=True)
     if audit:
         print(f"audit verified    : {audit.get('verified_all')} "
-              f"({audit.get('num_rounds_logged')} rounds)", flush=True)
+              f"({audit.get('num_rounds_logged')} rounds, backend={audit.get('backend')})", flush=True)
+        oc = audit.get("onchain")
+        if oc:
+            print(f"on-chain audit    : verified_all={oc.get('verified_all')} "
+                  f"tx={oc.get('num_tx_captured')}/{oc.get('num_rounds_onchain')} "
+                  f"tamper_detected={oc.get('tamper_test_detected')} "
+                  f"chain_id={oc.get('chain_id')} "
+                  f"verify_latency={oc.get('mean_verify_latency_ms')}ms", flush=True)
     print(f"report written    : {out}", flush=True)
     print("-------------------------------\n", flush=True)
     return report

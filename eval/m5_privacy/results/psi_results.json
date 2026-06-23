@@ -14,9 +14,9 @@
     "org_b": 13,
     "org_c": 8
   },
-  "f1_with_psi": 0.5307,
-  "f1_without_psi": 0.5298,
-  "psi_uplift": 0.0009,
+  "f1_with_psi": 0.6374,
+  "f1_without_psi": 0.6424,
+  "psi_uplift": -0.005,
   "intersection_detail": [
     {
       "pair": "org_a_b",
@@ -97,38 +97,38 @@
       "shared_ips": 590,
       "corroborated_ips_flagged": 590,
       "payload_flows_added": 0,
-      "f1_without_psi": 0.043689320388349516,
-      "f1_with_psi": 0.045845272206303724,
-      "f1_uplift": 0.0022,
-      "auc_without_psi": 0.4317763214255119,
-      "auc_with_psi": 0.42236892829606787
+      "f1_without_psi": 0.08482336498144488,
+      "f1_with_psi": 0.06391492627309105,
+      "f1_uplift": -0.0209,
+      "auc_without_psi": 0.34062460427569735,
+      "auc_with_psi": 0.3835017968475719
     },
     "org_b": {
       "mode": "corroboration",
       "shared_ips": 530,
       "corroborated_ips_flagged": 530,
       "payload_flows_added": 0,
-      "f1_without_psi": 0.6072943172179813,
-      "f1_with_psi": 0.6072943172179813,
-      "f1_uplift": 0.0,
-      "auc_without_psi": 0.9492826448032259,
-      "auc_with_psi": 0.9439398755379385
+      "f1_without_psi": 0.8957594777319308,
+      "f1_with_psi": 0.9016869819600195,
+      "f1_uplift": 0.0059,
+      "auc_without_psi": 0.9650284654716113,
+      "auc_with_psi": 0.9625208437774906
     },
     "org_c": {
       "mode": "corroboration",
       "shared_ips": 554,
       "corroborated_ips_flagged": 554,
       "payload_flows_added": 0,
-      "f1_without_psi": 0.9384264538198404,
-      "f1_with_psi": 0.9389140271493213,
-      "f1_uplift": 0.0005,
-      "auc_without_psi": 0.9696784647931702,
-      "auc_with_psi": 0.9698660144938408
+      "f1_without_psi": 0.9465823488079481,
+      "f1_with_psi": 0.9465978168507746,
+      "f1_uplift": 0.0,
+      "auc_without_psi": 0.9715829768231541,
+      "auc_with_psi": 0.9701475202468582
     }
   },
   "f1_model_is_real": true,
   "f1_graph_is_real": true,
-  "f1_flow_nodes_capped_at": 8000,
+  "f1_flow_nodes_capped_at": null,
   "intersection_summary": {
     "all_three_shared": 426,
     "node_type": "ip (real IP indicators; other node types are org-local)",

@@ -40,6 +40,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 ABI_PATH = BASE_DIR / "out" / "AuditChain.sol" / "AuditChain.json"
 
+# When an on-chain commit succeeds, we append a record here so the tx hash (and the
+# per-round commitment) survive the federated-server subprocess boundary and can be
+# consolidated by the pipeline's audit stage. JSONL, one object per committed round.
+ONCHAIN_LOG = Path(__file__).resolve().parent / "onchain_log.jsonl"
+
 
 # =====================================================
 # On-chain availability
@@ -136,7 +141,14 @@ def _get_chain():
 
     try:
         _audit_chain = AuditChainWrapper()
-        logger.info("On-chain audit backend connected (Base Sepolia).")
+        try:
+            _chain_id = _audit_chain.w3.eth.chain_id
+        except Exception:
+            _chain_id = "?"
+        logger.info(
+            "On-chain audit backend connected (RPC=%s, chain_id=%s).",
+            RPC_URL, _chain_id,
+        )
         return _audit_chain
     except Exception as exc:  # ConnectionError, ABI errors, web3 issues, ...
         logger.warning("On-chain audit unavailable (%s); using signed-log only.", exc)
@@ -161,6 +173,17 @@ def _commitment_hash(chain, model_hash: str):
     if not keccak_hex.startswith("0x"):
         keccak_hex = "0x" + keccak_hex
     return keccak_bytes, keccak_hex
+
+
+def _append_onchain_log(record: dict) -> None:
+    """Append one committed-round record (round_id/tx_hash/commitment/model_hash) to
+    ONCHAIN_LOG so tx hashes survive the federated-server subprocess and the pipeline
+    audit stage can consolidate them. Best-effort — never raises into the caller."""
+    try:
+        with open(ONCHAIN_LOG, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(record) + "\n")
+    except OSError as exc:
+        logger.warning("could not write onchain_log (%s)", exc)
 
 
 # =====================================================
@@ -189,6 +212,12 @@ def commit_round(round_id, aggregated_model):
                 "AUDIT round %s on-chain: model=%s commitment=%s tx=%s",
                 round_id, model_hash, commitment_hex, tx_hash,
             )
+            _append_onchain_log({
+                "round_id": round_id,
+                "tx_hash": tx_hash,
+                "commitment_hex": commitment_hex,
+                "model_hash": model_hash,
+            })
         except Exception as exc:
             logger.warning(
                 "On-chain commit failed for round %s (%s); signed-log retained.",

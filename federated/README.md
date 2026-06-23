@@ -1,7 +1,9 @@
 # FedShield-CTI Federated Learning Pipeline (M4 — Blockchain + AI)
 
 **Owner:** Flower Server · FedProx Aggregator · Client Integration (M4 · M5)  
-**Status:** Day 7 Complete — Ran µ ablation: retrained with µ ∈ {0.001, 0.01, 0.1, 1}
+**Status:** Integrated (Day 8). Runs via the repo orchestrator `python main.py`
+(graph → PSI → 20-round federated → audit → eval). µ ablation done (µ=0.01 selected);
+audit hook commits every round to signed-log + on-chain (verified 20/20).
 
 ---
 
@@ -96,16 +98,22 @@ The server will wait for all 3 clients before starting training. Each round incl
 * [x] Implemented adaptive focal loss alpha computation per-organization based on actual attack class distributions to prevent training collapse for highly skewed datasets (e.g., Org A with 17% attack rate)
 * [x] Fixed evaluation reporting parsing issue in `read_results.py` to dynamically parse organization IDs (`org_A_f1`, `org_B_f1`, etc.) from logs
 
-### Day 7 In Progress
+### Day 7 Complete
 
-* [x] Run FedProx regularization coefficient ($\mu$) ablation sweep ($\mu \in \{0.001, 0.01, 0.1, 1\}$)
-* [ ] Run backbone ablation and per-attack-category F1 breakdowns
+* [x] FedProx µ ablation sweep (µ ∈ {0.001, 0.01, 0.1, 1}); µ=0.01 selected
+* [x] Backbone ablation (Table 2) — `eval/m2_aiml/backbone_ablation.py` (corrected: best-epoch early stop, mean±std)
 
-### Pending (Day 8+)
+### Day 8 — Integrated
 
-* [ ] `communication_overhead.py` — Log bytes per round (Day 8 deliverable)
-* [ ] `centralized_eval.py` — Upper-bound baseline (Day 9 deliverable)
-* [ ] SecAgg+ integration (M5 / blockchain)
+* [x] End-to-end orchestrator `scripts/run_pipeline.py` (graph → PSI → fed → audit → eval)
+* [x] PSI-integrated client (`flower_client.py`, M5) wired into the 20-round run
+* [x] On-chain audit live & verified (20/20 rounds; `eval/m3_audit/audit_results.json`)
+
+### Pending (Day 9+)
+
+* [ ] `communication_overhead.py` — bytes per round
+* [ ] `centralized_eval.py` — centralized upper-bound baseline
+* [ ] SecAgg+ gradient masking
 
 ## Environment Variables
 
@@ -224,11 +232,11 @@ Clients operate on PSI-extended graphs after integration.
 
 ## Notes
 
-* Graph data must be at `data/graphs/NF-ToN-IoT-v2/org_X.pt` (where X ∈ {a,b,c})
-* M2's `model.py` and `local_train.py` must be importable from `model/` package
+* Graph data at `data/graphs/NF-ToN-IoT-v3/org_X.pt` (primary; v2 also supported via `--dataset`)
+* M2's `model.py` and `local_train.py` must be importable from the `model/` package
 * Flower 1.31.0: `start_server()` and `start_client()` are deprecated but functional
 * Training logs: `eval/m4_server/training_log.json`
-* Flower blockchain audit hook: dormant until M3 implements `audit.backend.contract_wrapper`
+* Flower audit hook: **live** — calls `audit.backend.contract_wrapper.commit_round()` each round (signed-log always; on-chain when a local Anvil chain is up). Verified 20/20 rounds.
 
 ---
 
