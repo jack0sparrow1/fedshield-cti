@@ -30,7 +30,7 @@ from typing import Dict, List, Set, Tuple
 
 import networkx as nx
 
-from psi import (
+from privacy.psi import (
     BLOOM_PARAMS,
     ROUND_SALT,
     BloomParams,

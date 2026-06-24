@@ -6,9 +6,18 @@ import argparse
 import json
 import logging
 import os
+import sys
 import warnings
 from datetime import datetime
+from pathlib import Path
 from typing import Dict, List, Tuple, Optional, Union
+
+# Make the repo root importable regardless of launch method (`python
+# federated/server/server.py`, `python -m federated.server.server`, or via the
+# orchestrator) so `from audit.backend import contract_wrapper` (M3) resolves.
+ROOT_DIR = Path(__file__).resolve().parents[2]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 import flwr as fl
 from flwr.server.strategy import FedProx
@@ -110,7 +119,10 @@ class FedShieldStrategy(FedProx):
             # Log per-org and global metrics
             logger.log_round(server_round, metrics)
 
-            # Hook for M3 — dormant until contract_wrapper.py exists
+            # Hook for M3 (Contract 7). The audit layer always writes a signed-log
+            # entry and additionally commits on-chain when configured. Any failure
+            # here (module missing, RPC down, ABI absent) must NOT kill aggregation,
+            # so we degrade gracefully on every exception, not just ImportError.
             try:
                 from audit.backend import contract_wrapper as audit
                 audit.commit_round(
@@ -118,8 +130,8 @@ class FedShieldStrategy(FedProx):
                     aggregated_model=parameters
                 )
                 logging.info(f"Round {server_round} committed to audit layer")
-            except ImportError:
-                pass  # M3 not ready yet, skip silently
+            except Exception as exc:  # noqa: BLE001 — audit must never break training
+                logging.warning(f"Round {server_round} audit commit skipped: {exc}")
 
         return aggregated
 

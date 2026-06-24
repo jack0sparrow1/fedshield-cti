@@ -1,0 +1,138 @@
+{
+  "intersection_sizes": {
+    "org_a_b": 496,
+    "org_a_c": 520,
+    "org_b_c": 460
+  },
+  "extended_node_counts": {
+    "org_a": 14,
+    "org_b": 14,
+    "org_c": 12
+  },
+  "seed_node_counts": {
+    "org_a": 10,
+    "org_b": 13,
+    "org_c": 8
+  },
+  "f1_with_psi": 0.6374,
+  "f1_without_psi": 0.6424,
+  "psi_uplift": -0.005,
+  "intersection_detail": [
+    {
+      "pair": "org_a_b",
+      "node_type": "ip",
+      "total_shared": 496,
+      "org_a_total": 1262,
+      "org_b_total": 986,
+      "overlap_org_a": 39.3,
+      "overlap_org_b": 50.3,
+      "jaccard": 0.2831,
+      "shared_sample": [
+        "0.0.0.0",
+        "101.114.0.1",
+        "101.119.11.11",
+        "101.119.11.16",
+        "101.119.11.17",
+        "103.126.53.123",
+        "103.13.80.89",
+        "103.214.220.220",
+        "103.242.70.7",
+        "103.38.120.36"
+      ]
+    },
+    {
+      "pair": "org_a_c",
+      "node_type": "ip",
+      "total_shared": 520,
+      "org_a_total": 1262,
+      "org_c_total": 903,
+      "overlap_org_a": 41.2,
+      "overlap_org_c": 57.6,
+      "jaccard": 0.3161,
+      "shared_sample": [
+        "0.0.0.0",
+        "101.119.11.10",
+        "101.119.11.11",
+        "101.119.11.16",
+        "101.119.11.17",
+        "103.102.166.224",
+        "103.126.53.123",
+        "103.13.80.89",
+        "103.214.220.220",
+        "103.242.68.70"
+      ]
+    },
+    {
+      "pair": "org_b_c",
+      "node_type": "ip",
+      "total_shared": 460,
+      "org_b_total": 986,
+      "org_c_total": 903,
+      "overlap_org_b": 46.7,
+      "overlap_org_c": 50.9,
+      "jaccard": 0.3219,
+      "shared_sample": [
+        "0.0.0.0",
+        "101.119.11.11",
+        "101.119.11.16",
+        "101.119.11.17",
+        "103.126.53.123",
+        "103.13.80.89",
+        "103.214.220.220",
+        "103.38.120.36",
+        "103.76.40.123",
+        "117.18.237.29"
+      ]
+    }
+  ],
+  "_missing_sections": {
+    "f1_with_psi": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py",
+    "f1_without_psi": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py",
+    "psi_uplift": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py",
+    "f1_per_org": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py"
+  },
+  "f1_per_org": {
+    "org_a": {
+      "mode": "corroboration",
+      "shared_ips": 590,
+      "corroborated_ips_flagged": 590,
+      "payload_flows_added": 0,
+      "f1_without_psi": 0.08482336498144488,
+      "f1_with_psi": 0.06391492627309105,
+      "f1_uplift": -0.0209,
+      "auc_without_psi": 0.34062460427569735,
+      "auc_with_psi": 0.3835017968475719
+    },
+    "org_b": {
+      "mode": "corroboration",
+      "shared_ips": 530,
+      "corroborated_ips_flagged": 530,
+      "payload_flows_added": 0,
+      "f1_without_psi": 0.8957594777319308,
+      "f1_with_psi": 0.9016869819600195,
+      "f1_uplift": 0.0059,
+      "auc_without_psi": 0.9650284654716113,
+      "auc_with_psi": 0.9625208437774906
+    },
+    "org_c": {
+      "mode": "corroboration",
+      "shared_ips": 554,
+      "corroborated_ips_flagged": 554,
+      "payload_flows_added": 0,
+      "f1_without_psi": 0.9465823488079481,
+      "f1_with_psi": 0.9465978168507746,
+      "f1_uplift": 0.0,
+      "auc_without_psi": 0.9715829768231541,
+      "auc_with_psi": 0.9701475202468582
+    }
+  },
+  "f1_model_is_real": true,
+  "f1_graph_is_real": true,
+  "f1_flow_nodes_capped_at": null,
+  "intersection_summary": {
+    "all_three_shared": 426,
+    "node_type": "ip (real IP indicators; other node types are org-local)",
+    "dataset": "NF-ToN-IoT-v3"
+  },
+  "f1_mode": "corroboration"
+}

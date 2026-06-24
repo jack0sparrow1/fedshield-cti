@@ -14,11 +14,29 @@ FedShield-CTI addresses this with four core, independently evaluable contributio
 
 | Contribution | What it does |
 |---|---|
-| **C1 — Heterogeneous CTI Graph** | Converts raw telemetry into typed threat graphs (5 node types, 5 edge types) using NF-ToN-IoT-v2 |
+| **C1 — Heterogeneous CTI Graph** | Converts raw telemetry into typed threat graphs (4 node types, 3 relation types + reverse edges) from NF-ToN-IoT-v3 (v2 for robustness) |
 | **C2 — PSI Cross-Org Privacy** | Bloom-filter PSI over hashed node IDs extends local subgraphs without disclosing any edge/topology |
 | **C3 — Federated R-GAT + FedProx** | Edge-typed relational GAT trained across orgs via FedProx; SecAgg+ masks all gradients from the server |
 | **C4 — Verifiable Aggregation** | SHA-256 hash commitment per round (blockchain or signed log); orgs verify before installing global model |
 | **xAI — Explainable Alerts** *(conditional)* | GNNExplainer on high-confidence detections outputs top-3 edge masks + feature importances per alert |
+
+---
+
+## Status (integration milestone)
+
+All five members' **Day 1–7** deliverables are integrated into one runnable tree and
+exercised by `python main.py` (graph → PSI → 20-round federated → audit → eval).
+Verified on a clean end-to-end run (NF-ToN-IoT-v3):
+
+- **C3 federated:** 20 FedProx rounds, global F1 **0.21 → 0.75**; per-org A/B/C ≈ 0.45 / 0.87 / 0.91.
+- **C2 PSI:** real cross-org intersections **496 / 520 / 460** (426 shared by all 3 orgs).
+  Offline corroboration **ΔF1 ≈ 0** (−0.005 uncapped) — set membership crosses orgs but
+  does not by itself lift F1.
+- **C4 audit:** dual backend — **20/20 rounds committed + verified on-chain** (local
+  Anvil, chain 31337) *and* via signed-log; tamper test detected.
+
+See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the day-by-day mapping and the
+latest `results/e2e_run_<ts>/SUMMARY.md`.
 
 ---
 
@@ -38,39 +56,47 @@ FedShield-CTI addresses this with four core, independently evaluable contributio
 
 ```
 fedshield-cti/
+├── main.py                  # single entry point → scripts/run_pipeline.py
+├── scripts/
+│   ├── run_pipeline.py      # end-to-end orchestrator (graph→PSI→fed→audit→eval)
+│   └── start_local_chain.sh # WSL: Anvil + deploy AuditChain (on-chain audit)
+│
 ├── graph/                   # C1: Heterogeneous CTI Graph Construction (M1)
 │   ├── graph_schema.py      # Node/edge taxonomy definitions
-│   ├── graph_builder.py     # NF-ToN-IoT-v2 → PyG HeteroData
+│   ├── graph_builder.py     # raw NetFlow → PyG HeteroData
 │   └── org_partition.py     # Non-IID split into 3 org partitions
 │
 ├── model/                   # C3: R-GAT Model + Local Training (M2)
-│   ├── model.py             # 2-layer edge-typed R-GAT (HeteroConv)
-│   └── local_train.py       # FedProx-regularized local training loop
+│   ├── model.py             # 2-layer edge-typed R-GAT (HeteroConv, GATv2)
+│   ├── local_train.py       # FedProx training + best-epoch-on-val early stopping
+│   └── early_stopping.py
 │
 ├── federated/
-│   ├── server/              # Flower Server + FedProx Aggregator (M4)
-│   │   └── server.py
-│   ├── client/              # Flower Org Client (M4)
-│   │   └── org_client.py
-│   └── flower_client.py     # PSI-Integrated Client (M5)
+│   ├── server/server.py     # Flower Server + FedProx + per-round audit hook (M4)
+│   └── client/
+│       ├── org_client.py    # plain Flower org client (M4)
+│       └── flower_client.py # PSI-integrated client (M5)
 │
 ├── privacy/                 # C2: PSI Protocol (M5)
-│   └── psi.py               # SHA-256 Bloom-filter PSI
+│   ├── psi.py               # SHA-256 Bloom-filter PSI
+│   ├── real_identity.py     # real cross-org IP identity + corroboration flag
+│   └── measure_intersections.py, measure_f1_with_vs_without_psi.py
 │
-├── audit/                   # C4: Verifiable Aggregation (M3)
-│   ├── AuditChain.sol       # Experiment A: Solidity smart contract
-│   ├── contract_wrapper.py  # Web3.py interface
-│   └── signed_log.py        # Experiment B: HMAC-SHA256 append-only log
+├── audit/                   # C4: Verifiable Aggregation (M3) — Foundry project
+│   ├── src/AuditChain.sol   # Solidity contract: commitRound/verifyRound/getRound
+│   ├── backend/             # contract_wrapper.py (Web3) + signed_log.py (HMAC) + config.py
+│   └── .env                 # on-chain RPC/contract/key (git-ignored)
 │
-├── eval/                    # All Evaluation Scripts
-│   ├── m1_cyber/            # Baseline eval, attack category breakdown (M1)
-│   ├── m2_aiml/             # Figures, ablation tables (M2)
-│   ├── m3_audit/            # C4 blockchain vs. signed log comparison (M3)
-│   ├── m4_server/           # Centralized baseline, overhead (M4)
-│   └── m5_privacy/          # Privacy metrics, DLG gradient attack (M5)
+├── eval/                    # Evaluation scripts + results, per member
+│   ├── m1_cyber/            # Baseline + federated eval, attack breakdown (M1)
+│   ├── m2_aiml/             # Backbone ablation (Table 2), figures (M2)
+│   ├── m3_audit/            # audit_results.json: signed-log + on-chain (M3)
+│   ├── m4_server/           # Training logs, µ-sweep (M4)
+│   └── m5_privacy/          # PSI intersections + ΔF1 (M5)
 │
-├── results/                 # JSON outputs + figures
+├── results/                 # JSON outputs, e2e_run_<ts>/, figures
 ├── paper/                   # ICDCN 2027 paper draft (LaTeX)
+├── IMPLEMENTATION_PLAN.md   # day-by-day plan + Day 1–7 status
 └── requirements.txt
 ```
 
@@ -78,56 +104,76 @@ fedshield-cti/
 
 ## Dataset
 
-**NF-ToN-IoT-v2** — 16.9M NetFlow records across 9 IoT device types, 43 features, 10 labeled attack categories (DoS, scanning, backdoor, injection, MITM, password, ransomware, XSS, DDoS, fuzzing). Class distribution: 63.99% attack / 36.01% benign.
+**NF-ToN-IoT-v3** (primary) — 27.5M NetFlow records, 46 flow features plus
+timestamps, 9 attack categories + benign (backdoor, DDoS, DoS, injection, MITM,
+password, ransomware, scanning, XSS). **NF-ToN-IoT-v2** (16.9M records, 38
+features) is kept as a robustness/confirmation run on the same code path
+(`--dataset NF-ToN-IoT-v2`). Both are sampled stratified by `Attack` (3%, with a
+500-row floor per class so rare types — MITM, ransomware — stay above ~100 test
+rows), then split 70/10/20 (v3 per-class temporal, v2 stratified-random).
 
-Org partitioning is **non-IID by device category**:
+Org partitioning is **non-IID by attack family** (`attack_family` mode); a
+Dirichlet mode (`--partition dirichlet --dirichlet-alpha <a>`) ships a controlled
+non-IID severity sweep. Under `attack_family`, benign flows are split across all
+orgs and attack types are specialized per org:
 
-| Org | Devices | Dominant Attacks |
-|-----|---------|-----------------|
-| Org A | IoT sensors (cameras, thermostats, motion sensors, weather stations) | DoS, Scanning |
-| Org B | Network devices (routers, modems) | MITM, Backdoor, DDoS |
-| Org C | General compute (phones, watches, smart TVs) | Injection, XSS, Password |
+| Org | Attack types |
+|-----|-------------|
+| Org A | DoS, Scanning |
+| Org B | DDoS, Backdoor, MITM |
+| Org C | XSS, Injection, Password, Ransomware |
+
+Non-IID is reported as attack-class JSD (family level: A/B 0.59, A/C 0.62, B/C
+0.71) and binary-label JSD (benign-vs-attack). See
+[`graph/NF-ToN-IoT-v3_graph_handoff.md`](graph/NF-ToN-IoT-v3_graph_handoff.md)
+for the full data card.
 
 ---
 
 ## Quick Start
 
-### 1. Clone and install dependencies
+### 1. Install dependencies
 
 ```bash
-git clone https://github.com/jack0sparrow1/fedshield-cti.git
-cd fedshield-cti
-pip install -r requirements.txt
+pip install -r requirements.txt   # run in the conda `base` env (torch 2.6, PyG, flwr 1.31, web3)
 ```
 
-### 2. Build CTI graphs
+### 2. Run the whole pipeline end-to-end (one command)
 
 ```bash
-python graph/graph_builder.py
-# Outputs: org_a.pt, org_b.pt, org_c.pt
+# graph → PSI → 20-round federated R-GAT+FedProx → signed-log audit → eval
+python main.py --mode psi --rounds 20 --local-epochs 5
 ```
 
-### 3. Start the Flower server (M4)
+This verifies the v3 graphs, publishes PSI blooms + measures real cross-org
+intersections, launches a Flower server + 3 org clients (subprocesses — no Ray
+needed), commits every round to the audit layer, and writes a consolidated report to
+`results/integration_smoke_report.json` plus a preserved `results/e2e_run_<ts>/`.
+Useful flags: `--mode plain`, `--skip-f1`, `--rounds N`,
+`--stages graph,psi,fed,audit,eval`.
+
+### 3. (Optional) live on-chain audit
+
+The audit layer always writes an HMAC signed-log; it *additionally* commits on-chain
+when a local chain is running. Foundry/Anvil run in WSL/Ubuntu:
 
 ```bash
-cd federated/server
-python server.py
+# in WSL: start Anvil + deploy AuditChain to the audit/.env address
+bash scripts/start_local_chain.sh
+# then, on the host, run with on-chain commits every round:
+python main.py --mode psi --rounds 20 --warmup-rounds 0 --local-epochs 5 --skip-f1
 ```
 
-### 4. Start 3 org clients (separate terminals)
+### Manual (per-component) run
 
 ```bash
-# Terminal 1 — Org A
-ORG_ID=A python federated/client/org_client.py
-
-# Terminal 2 — Org B
-ORG_ID=B python federated/client/org_client.py
-
-# Terminal 3 — Org C
-ORG_ID=C python federated/client/org_client.py
+python graph/graph_builder.py --dataset NF-ToN-IoT-v3 --format pyg --save
+python -m federated.server.server --num-rounds 20 --min-clients 3 &
+ORG_ID=A python -m federated.client.org_client &   # repeat for B and C
 ```
 
-Federated training runs for 20 rounds with FedProx (µ=0.01 default) and SecAgg+ active. Logs are written to `results/` after each round.
+Federated training runs 20 rounds with FedProx (µ=0.01 default); per-round metrics
+go to `eval/m4_server/training_log.json`.
 
 ---
 
@@ -136,10 +182,14 @@ Federated training runs for 20 rounds with FedProx (µ=0.01 default) and SecAgg+
 - **2-layer edge-typed Relational GAT** via PyG `HeteroConv`
 - Layer 1: 4 attention heads, 64 hidden dims, ELU activation, 0.3 dropout
 - Layer 2: 1 head, 32 hidden dims, residual connection
-- Separate `W_r` and attention vector `a_r` per edge type (5 sets)
-- **Loss**: Focal loss (γ=2, α=0.25) for class imbalance
-- **Sampler**: `NeighborLoader` with `num_neighbors=[10, 5]`
+- Separate `W_r` and attention vector `a_r` per edge type (6 directed edge types: 3 relations + reverse)
+- **Loss**: per-org class-weighted cross-entropy for binary detection (each org computes its own inverse-frequency weights — no global α); class-balanced focal (γ=2) for multi-class attack typing
+- **Training**: full-batch transductive on each org graph (the `NeighborLoader`
+  mini-batch path auto-falls-back to full-batch when `pyg-lib`/`torch-sparse` are
+  absent, as on the reference CPU env)
 - **Optimizer**: Adam, lr=0.001, weight_decay=5e-4
+
+> The M1 baseline/federated evaluation (`eval/m1_cyber/`) uses `to_hetero(GATv2Conv)` as a stand-in detector; the production R-GAT above is M2's.
 
 ---
 
@@ -147,32 +197,35 @@ Federated training runs for 20 rounds with FedProx (µ=0.01 default) and SecAgg+
 
 | Parameter | Value |
 |-----------|-------|
-| Framework | Flower 1.8 (`flwr`) |
-| Aggregation | FedProx (µ ∈ {0.001, 0.01, 0.1, 1} — swept on validation) |
-| Privacy | SecAgg+ (server sees only masked gradient sum) |
+| Framework | Flower `flwr` 1.31 (real socket server + 3 client processes; no Ray) |
+| Aggregation | FedProx (µ ∈ {0.001, 0.01, 0.1, 1} — swept; µ=0.01 selected) |
+| Privacy | PSI cross-org corroboration (C2) integrated; SecAgg+ gradient masking planned |
 | Rounds | 20 federated rounds, 5 local epochs per round |
 | Clients | 3 Flower processes (one per org) |
 
 ---
 
-## C4 — Verifiable Aggregation (Two Experiments)
+## C4 — Verifiable Aggregation (dual backend)
 
-After each aggregation round, the server commits `SHA-256(gradient_sum ‖ model_hash ‖ round_id ‖ timestamp)` to an audit record. Org clients call `verifyRound()` before installing the global model.
+After each aggregation round the server's audit hook commits a per-round commitment
+(`keccak(SHA-256(model))`) to the audit layer. The **HMAC signed-log always runs**; the
+**on-chain `AuditChain` runs additionally** when a local chain is reachable, with
+graceful fallback so a missing/flaky chain never breaks training.
 
-| | Experiment A — Blockchain | Experiment B — Signed Log |
+| | On-chain (`AuditChain.sol`) | Signed Log |
 |---|---|---|
-| **Mechanism** | `AuditChain.sol` on Ganache | HMAC-SHA256 append-only chain |
-| **Trust model** | Decentralized | Centralized (trusted log location) |
-| **Latency** | ~50–200ms (block time) | < 1ms (file I/O) |
-| **Complexity** | Solidity + Truffle + Web3.py | Python only |
+| **Mechanism** | Solidity contract on a local **Anvil** node (Foundry) | HMAC-SHA256 append-only chain |
+| **Trust model** | Decentralized / tamper-evident ledger | Centralized (trusted log location) |
+| **Verify latency** | ~140 ms (measured, local Anvil) | ~2 ms (file I/O) |
+| **Toolchain** | Foundry (`forge`/`anvil`/`cast`) + Web3.py | Python only |
 | **GDPR** | Hash-only — compatible | Hash-only — compatible |
 
-Start Ganache before running Experiment A:
+Verified end-to-end: 20/20 rounds committed and `verifyRound`-True on-chain, with a
+tamper test (flipped hash → `False`) detected. Foundry lives in WSL/Ubuntu; `audit/.env`
+holds the RPC / contract address / key (git-ignored). Bring the chain up with:
 
 ```bash
-npm install -g ganache
-ganache
-cd audit && truffle migrate
+bash scripts/start_local_chain.sh   # in WSL: starts Anvil + deploys AuditChain
 ```
 
 ---
@@ -192,13 +245,17 @@ cd audit && truffle migrate
 | Byzantine detection rate | C4 flagging of label-flipping client over 20 rounds |
 | Communication overhead | MB per round vs. FedAvg baseline |
 
-Run all evaluations:
+Run evaluations:
 
 ```bash
-python eval/m4_server/full_comparison.py   # Table 1: main results
-python eval/m5_privacy/privacy_eval.py     # Table 3: privacy metrics
-python eval/m3_audit/audit_comparison.py   # Table 2: C4 comparison
+python main.py --mode psi --rounds 20                                            # end-to-end: global/per-org F1, PSI, audit → results/
+python eval/m2_aiml/backbone_ablation.py --epochs 120 --patience 20 --seeds 5    # Table 2: backbone ablation (R-GAT vs SAGE vs GCN)
+python -m privacy.measure_f1_with_vs_without_psi --dataset NF-ToN-IoT-v3         # PSI ΔF1 (with vs without corroboration)
 ```
+
+> **Backbone ablation note:** report the **mean ± std over seeds** (the script's PRIMARY
+> table), not best-of-N. On v3 the fair ranking is R-GAT > GCN > SAGE; on v2 (easier,
+> drift-free) SAGE leads — backbone choice is dataset-dependent. See `eval/m2_aiml/VERIFICATION.md`.
 
 ---
 

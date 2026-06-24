@@ -24,17 +24,23 @@ import torch
 graph = torch.load("data/org_a.pt")
 ```
 
-### Node ID Convention
-Node IDs passed into `hash_nodes()` are **strings** scoped by node type:
+### Node ID Convention (UPDATED — real identity)
+PSI is only meaningful over identifiers that mean the same thing across orgs.
+Positional indices (`ip:0`) do NOT — every org numbers its nodes `0..N-1`, so PSI
+finds a spurious ~100% overlap. The only node type with a recoverable cross-org
+identity is **`ip`** (real IP string, via M1's `org_x.ip_index.json` sidecar);
+`flow_session` / `service` / `mitre` are org-local and are excluded from PSI.
+
+Built by `privacy/real_identity.py` (single source of truth):
 
 ```python
-node_ids: List[str] = [
-    f"{node_type}:{i}"
-    for node_type in graph.node_types
-    for i in range(graph[node_type].num_nodes)
-]
-# e.g. "ip:0", "flow_session:142", "service:7", "mitre_technique:3"
+from privacy.real_identity import psi_node_ids
+node_ids = psi_node_ids(data, org_id)   # ["ip:192.168.1.10", "ip:10.0.0.1", ...]
 ```
+
+Requires M1's sidecars at `data/graphs/<dataset>/org_x.ip_index.json`
+(`python graph/export_ip_index.py`). Real overlap: A∩B=496, A∩C=520, B∩C=460,
+all-three=426.
 
 ### Adjacency List (for `extend_subgraph`)
 Built from `graph.edge_index_dict`:

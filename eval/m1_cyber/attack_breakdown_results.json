@@ -1,0 +1,602 @@
+{
+  "experiment": "attack_category_breakdown",
+  "role": "per_attack_type_typing",
+  "note": "Multi-class (10-way) attack-type typer on flow_session.attack_type. In-process FedAvg (size-weighted) over 3 org graphs vs local-only typers; no raw-data pooling, no Flower (M1 placeholder, M3 -> Flower+FedProx+SecAgg). All metrics on the pooled test set (union of the 3 org test sets).",
+  "dataset": "NF-ToN-IoT-v3",
+  "partition_mode": "attack_family",
+  "dirichlet_alpha": null,
+  "model": "HeteroGATv2 (to_hetero, 2 layers) + Linear typing head, FedAvg over 3 orgs",
+  "num_classes": 10,
+  "class_index": {
+    "0": "backdoor",
+    "1": "benign",
+    "2": "ddos",
+    "3": "dos",
+    "4": "injection",
+    "5": "mitm",
+    "6": "password",
+    "7": "ransomware",
+    "8": "scanning",
+    "9": "xss"
+  },
+  "rare_classes": [
+    "mitm",
+    "ransomware"
+  ],
+  "hyperparams": {
+    "rounds": 30,
+    "local_epochs": 3,
+    "local_typer_epochs": 80,
+    "patience": 12,
+    "hidden": 64,
+    "heads": 4,
+    "dropout": 0.5,
+    "lr": 0.005,
+    "weight_decay": 0.0005,
+    "gamma": 2.0,
+    "losses": {
+      "ce": "class-weighted cross-entropy",
+      "focal": "class-balanced focal (gamma)"
+    },
+    "fedavg_weighting": "by local train_n",
+    "global_selection": "best pooled-val macro-F1",
+    "local_selection": "best org-val macro-F1 (present classes)",
+    "seed": 42,
+    "device": "cpu"
+  },
+  "federated": {
+    "ce": {
+      "per_class": {
+        "backdoor": {
+          "code": 0,
+          "f1": 0.7772,
+          "precision": 0.6356,
+          "recall": 1.0,
+          "support": 1221
+        },
+        "benign": {
+          "code": 1,
+          "f1": 0.9411,
+          "precision": 0.9962,
+          "recall": 0.8917,
+          "support": 100757
+        },
+        "ddos": {
+          "code": 2,
+          "f1": 0.938,
+          "precision": 0.9987,
+          "recall": 0.8843,
+          "support": 24849
+        },
+        "dos": {
+          "code": 3,
+          "f1": 0.4648,
+          "precision": 0.3424,
+          "recall": 0.7234,
+          "support": 1222
+        },
+        "injection": {
+          "code": 4,
+          "f1": 0.4282,
+          "precision": 0.3376,
+          "recall": 0.5853,
+          "support": 2291
+        },
+        "mitm": {
+          "code": 5,
+          "f1": 0.0599,
+          "precision": 0.0309,
+          "recall": 0.97,
+          "support": 100
+        },
+        "password": {
+          "code": 6,
+          "f1": 0.6273,
+          "precision": 0.8135,
+          "recall": 0.5104,
+          "support": 9570
+        },
+        "ransomware": {
+          "code": 7,
+          "f1": 0.4253,
+          "precision": 0.2749,
+          "recall": 0.94,
+          "support": 100
+        },
+        "scanning": {
+          "code": 8,
+          "f1": 0.7091,
+          "precision": 0.5631,
+          "recall": 0.9574,
+          "support": 8155
+        },
+        "xss": {
+          "code": 9,
+          "f1": 0.8888,
+          "precision": 0.7999,
+          "recall": 1.0,
+          "support": 17007
+        }
+      },
+      "macro_f1": 0.626,
+      "accuracy": 0.8783,
+      "best_round": 27,
+      "best_pooled_val_macro_f1": 0.7684,
+      "seconds": 2952.3
+    },
+    "focal": {
+      "per_class": {
+        "backdoor": {
+          "code": 0,
+          "f1": 0.7809,
+          "precision": 0.6406,
+          "recall": 1.0,
+          "support": 1221
+        },
+        "benign": {
+          "code": 1,
+          "f1": 0.7301,
+          "precision": 0.8903,
+          "recall": 0.6188,
+          "support": 100757
+        },
+        "ddos": {
+          "code": 2,
+          "f1": 0.5381,
+          "precision": 0.9946,
+          "recall": 0.3688,
+          "support": 24849
+        },
+        "dos": {
+          "code": 3,
+          "f1": 0.0766,
+          "precision": 0.0399,
+          "recall": 0.9787,
+          "support": 1222
+        },
+        "injection": {
+          "code": 4,
+          "f1": 0.4067,
+          "precision": 0.3213,
+          "recall": 0.5539,
+          "support": 2291
+        },
+        "mitm": {
+          "code": 5,
+          "f1": 0.0118,
+          "precision": 0.006,
+          "recall": 0.96,
+          "support": 100
+        },
+        "password": {
+          "code": 6,
+          "f1": 0.572,
+          "precision": 0.5877,
+          "recall": 0.5572,
+          "support": 9570
+        },
+        "ransomware": {
+          "code": 7,
+          "f1": 0.1436,
+          "precision": 0.0775,
+          "recall": 0.97,
+          "support": 100
+        },
+        "scanning": {
+          "code": 8,
+          "f1": 0.0564,
+          "precision": 0.1752,
+          "recall": 0.0336,
+          "support": 8155
+        },
+        "xss": {
+          "code": 9,
+          "f1": 0.8681,
+          "precision": 0.7669,
+          "recall": 1.0,
+          "support": 17007
+        }
+      },
+      "macro_f1": 0.4184,
+      "accuracy": 0.593,
+      "best_round": 11,
+      "best_pooled_val_macro_f1": 0.6761,
+      "seconds": 1903.3
+    }
+  },
+  "local_only": {
+    "per_org": {
+      "A": {
+        "per_class": {
+          "backdoor": {
+            "code": 0,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 1221
+          },
+          "benign": {
+            "code": 1,
+            "f1": 0.2095,
+            "precision": 0.9813,
+            "recall": 0.1173,
+            "support": 100757
+          },
+          "ddos": {
+            "code": 2,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 24849
+          },
+          "dos": {
+            "code": 3,
+            "f1": 0.0242,
+            "precision": 0.0123,
+            "recall": 0.7234,
+            "support": 1222
+          },
+          "injection": {
+            "code": 4,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 2291
+          },
+          "mitm": {
+            "code": 5,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 100
+          },
+          "password": {
+            "code": 6,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 9570
+          },
+          "ransomware": {
+            "code": 7,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 100
+          },
+          "scanning": {
+            "code": 8,
+            "f1": 0.177,
+            "precision": 0.0974,
+            "recall": 0.9716,
+            "support": 8155
+          },
+          "xss": {
+            "code": 9,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 17007
+          }
+        },
+        "macro_f1": 0.0411
+      },
+      "B": {
+        "per_class": {
+          "backdoor": {
+            "code": 0,
+            "f1": 0.5623,
+            "precision": 0.3911,
+            "recall": 1.0,
+            "support": 1221
+          },
+          "benign": {
+            "code": 1,
+            "f1": 0.832,
+            "precision": 0.8943,
+            "recall": 0.7778,
+            "support": 100757
+          },
+          "ddos": {
+            "code": 2,
+            "f1": 0.451,
+            "precision": 0.5804,
+            "recall": 0.3688,
+            "support": 24849
+          },
+          "dos": {
+            "code": 3,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 1222
+          },
+          "injection": {
+            "code": 4,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 2291
+          },
+          "mitm": {
+            "code": 5,
+            "f1": 0.0033,
+            "precision": 0.0017,
+            "recall": 0.96,
+            "support": 100
+          },
+          "password": {
+            "code": 6,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 9570
+          },
+          "ransomware": {
+            "code": 7,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 100
+          },
+          "scanning": {
+            "code": 8,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 8155
+          },
+          "xss": {
+            "code": 9,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 17007
+          }
+        },
+        "macro_f1": 0.1849
+      },
+      "C": {
+        "per_class": {
+          "backdoor": {
+            "code": 0,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 1221
+          },
+          "benign": {
+            "code": 1,
+            "f1": 0.598,
+            "precision": 0.9999,
+            "recall": 0.4266,
+            "support": 100757
+          },
+          "ddos": {
+            "code": 2,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 24849
+          },
+          "dos": {
+            "code": 3,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 1222
+          },
+          "injection": {
+            "code": 4,
+            "f1": 0.1186,
+            "precision": 0.0665,
+            "recall": 0.5443,
+            "support": 2291
+          },
+          "mitm": {
+            "code": 5,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 100
+          },
+          "password": {
+            "code": 6,
+            "f1": 0.2335,
+            "precision": 0.14,
+            "recall": 0.7022,
+            "support": 9570
+          },
+          "ransomware": {
+            "code": 7,
+            "f1": 0.0204,
+            "precision": 0.0103,
+            "recall": 0.97,
+            "support": 100
+          },
+          "scanning": {
+            "code": 8,
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 8155
+          },
+          "xss": {
+            "code": 9,
+            "f1": 0.5384,
+            "precision": 0.3684,
+            "recall": 1.0,
+            "support": 17007
+          }
+        },
+        "macro_f1": 0.1509
+      }
+    },
+    "best_local_per_class": {
+      "backdoor": {
+        "f1": 0.5623,
+        "precision": 0.3911,
+        "recall": 1.0,
+        "support": 1221,
+        "org": "B"
+      },
+      "benign": {
+        "f1": 0.832,
+        "precision": 0.8943,
+        "recall": 0.7778,
+        "support": 100757,
+        "org": "B"
+      },
+      "ddos": {
+        "f1": 0.451,
+        "precision": 0.5804,
+        "recall": 0.3688,
+        "support": 24849,
+        "org": "B"
+      },
+      "dos": {
+        "f1": 0.0242,
+        "precision": 0.0123,
+        "recall": 0.7234,
+        "support": 1222,
+        "org": "A"
+      },
+      "injection": {
+        "f1": 0.1186,
+        "precision": 0.0665,
+        "recall": 0.5443,
+        "support": 2291,
+        "org": "C"
+      },
+      "mitm": {
+        "f1": 0.0033,
+        "precision": 0.0017,
+        "recall": 0.96,
+        "support": 100,
+        "org": "B"
+      },
+      "password": {
+        "f1": 0.2335,
+        "precision": 0.14,
+        "recall": 0.7022,
+        "support": 9570,
+        "org": "C"
+      },
+      "ransomware": {
+        "f1": 0.0204,
+        "precision": 0.0103,
+        "recall": 0.97,
+        "support": 100,
+        "org": "C"
+      },
+      "scanning": {
+        "f1": 0.177,
+        "precision": 0.0974,
+        "recall": 0.9716,
+        "support": 8155,
+        "org": "A"
+      },
+      "xss": {
+        "f1": 0.5384,
+        "precision": 0.3684,
+        "recall": 1.0,
+        "support": 17007,
+        "org": "C"
+      },
+      "__macro__": 0.2961
+    }
+  },
+  "federation_uplift": {
+    "note": "uplift = federated(CE) per-class F1 - best local typer per-class F1",
+    "per_class": {
+      "backdoor": 0.2149,
+      "benign": 0.1091,
+      "ddos": 0.487,
+      "dos": 0.4406,
+      "injection": 0.3096,
+      "mitm": 0.0566,
+      "password": 0.3938,
+      "ransomware": 0.4049,
+      "scanning": 0.5321,
+      "xss": 0.3504
+    },
+    "ranked": [
+      [
+        "scanning",
+        0.5321
+      ],
+      [
+        "ddos",
+        0.487
+      ],
+      [
+        "dos",
+        0.4406
+      ],
+      [
+        "ransomware",
+        0.4049
+      ],
+      [
+        "password",
+        0.3938
+      ],
+      [
+        "xss",
+        0.3504
+      ],
+      [
+        "injection",
+        0.3096
+      ],
+      [
+        "backdoor",
+        0.2149
+      ],
+      [
+        "benign",
+        0.1091
+      ],
+      [
+        "mitm",
+        0.0566
+      ]
+    ],
+    "macro_f1_fed_ce": 0.626,
+    "macro_f1_best_local": 0.2961,
+    "macro_f1_uplift": 0.3299
+  },
+  "focal_validation": {
+    "note": "delta = federated(focal gamma) per-class F1 - federated(CE) per-class F1",
+    "per_class_delta": {
+      "backdoor": 0.0037,
+      "benign": -0.211,
+      "ddos": -0.3999,
+      "dos": -0.3882,
+      "injection": -0.0215,
+      "mitm": -0.0481,
+      "password": -0.0553,
+      "ransomware": -0.2817,
+      "scanning": -0.6527,
+      "xss": -0.0207
+    },
+    "rare_classes": {
+      "mitm": {
+        "support": 100,
+        "fed_ce_f1": 0.0599,
+        "fed_focal_f1": 0.0118,
+        "delta": -0.0481
+      },
+      "ransomware": {
+        "support": 100,
+        "fed_ce_f1": 0.4253,
+        "fed_focal_f1": 0.1436,
+        "delta": -0.2817
+      }
+    },
+    "macro_f1_ce": 0.626,
+    "macro_f1_focal": 0.4184,
+    "macro_f1_delta": -0.2076,
+    "caveat": "rare classes (mitm, ransomware) ~100 test rows -> noisy point estimates"
+  }
+}

@@ -13,7 +13,7 @@ CTI node sets and verifies:
 
 import unittest
 
-from psi import (
+from privacy.psi import (
     BLOOM_PARAMS,
     ROUND_SALT,
     BloomParams,

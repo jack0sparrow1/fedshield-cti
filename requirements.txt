@@ -1,14 +1,31 @@
-flwr[simulation]>=1.8.0 
-web3>=6.0.0 
-opacus>=1.4.0 
-networkx>=3.0 
-numpy>=1.24 
-pandas>=2.0 
-scikit-learn>=1.3 
-matplotlib>=3.7 
-seaborn>=0.12 
-tqdm>=4.65 
-jupyter>=1.0 
-black>=23.0 
+# FedShield-CTI dependencies (reference env: conda `base`, CPU)
+
+# Core ML
+torch>=2.6
+torch-geometric>=2.6
+numpy>=1.24
+pandas>=2.0
+scikit-learn>=1.3
+
+# Federated learning
+flwr>=1.31            # real socket server + 3 client processes (no ray/simulation)
+
+# C4 verifiable aggregation (on-chain audit)
+web3>=6.0
+python-dotenv>=1.0
+eth-account>=0.10
+# NOTE: Foundry (forge / anvil / cast) is an EXTERNAL dependency for the on-chain
+# audit — install in WSL/Ubuntu via `curl -L https://foundry.paradigm.xyz | bash && foundryup`.
+# It is NOT a pip package. The signed-log audit backend needs none of this.
+
+# Eval / plotting / dev
+matplotlib>=3.7
+seaborn>=0.12
+networkx>=3.0
+tqdm>=4.65
+jupyter>=1.0
+black>=23.0
 pytest>=7.0
-torch-geometric
+
+# Optional — Day 9+ privacy metrics (DP / SecAgg+), not required for the pipeline
+# opacus>=1.4.0

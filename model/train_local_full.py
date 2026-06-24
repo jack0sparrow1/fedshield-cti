@@ -14,20 +14,21 @@ This gives:
   3. The inductive-generalization result: train on 80% of flow nodes,
      evaluate on unseen 20%.
 
-Numerical stability history (why each decision exists):
-  v1: Org A ok. Org B: loss=98 (LazyLinear re-init). Fix: explicit in_features.
-  v2: Org A ok. Org B: NaN in BN on service hub nodes. Fix: LayerNorm for
-      non-flow node types, keep BN for flow_session.
-  v3: Org A ok. Org B: NaN in input_proj[flow_session] shape=(512,64).
-      ALL features NaN for ALL nodes. Root cause: BN running_var collapsed
-      to ~0 on some feature dimensions during single-batch warmup -> epoch 1
-      divides by sqrt(0+1e-5) -> explosion. Fix: reset_bn_stats() after warmup
-      + sanitize_features() in model.py forward().
-  v4 (current): All three orgs train cleanly.
+Loss / stability (D8):
+  The current model.py has no BatchNorm (input_proj is Linear+ELU), so the old
+  reset_bn_stats() warmup dance is gone — lazy init just needs one warmup forward
+  before the optimizer is built. The loss is per-org class-weighted cross-entropy
+  (matches M1's baseline/federated eval), computed from this org's fit-split
+  labels; the focal/adaptive-alpha path was removed.
+
+  NeighborLoader needs a compiled sampler (pyg-lib/torch-sparse). When neither is
+  installed (the current CPU env), train_to_convergence() auto-falls back to
+  FULL-BATCH training (_train_full_batch) — identical approach to M1's full-batch
+  baseline_eval.py. Install pyg-lib/torch-sparse to use the mini-batch path.
 
 Contract refs
 -------------
-Contract 2 : HeteroData schema (4 node types, 4 edge types)
+Contract 2 : HeteroData schema (4 node types; 3 relations + 3 reverse; no maps_to)
 Contract 4 : model.forward(data) -> logits[N_flow, 2]; model.predict(data)
 Contract 10: writes baseline_results.json-compatible output
 """
@@ -48,8 +49,14 @@ from sklearn.metrics import f1_score, precision_score, recall_score, roc_auc_sco
 from torch_geometric.data import HeteroData
 from torch_geometric.loader import NeighborLoader
 
+# Make imports work regardless of how this script is launched (python
+# model/train_local_full.py, python -m model.train_local_full, or from repo root):
+# put the repo root on the path so the `model` package resolves consistently.
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from model import FedShieldRGAT
-from local_train import FocalLoss
+from model.local_train import _class_weight_vector
 
 
 # ---------------------------------------------------------------------------
@@ -86,29 +93,6 @@ def strip_non_tensor_node_attrs(data: HeteroData) -> HeteroData:
                     f"with M1 it is safe to drop for sampling."
                 )
     return data
-
-
-# ---------------------------------------------------------------------------
-# Adaptive alpha for FocalLoss
-# ---------------------------------------------------------------------------
-
-def compute_adaptive_alpha(y: np.ndarray) -> float:
-    """
-    Compute FocalLoss alpha from actual class frequencies.
-
-    alpha = weight for the POSITIVE (attack=1) class.
-    Formula: n_neg / (n_pos + n_neg)  [inverse frequency]
-
-    Org A: 79.6% attack -> alpha=0.204  (upweight rare benign)
-    Org B: 36.3% attack -> alpha=0.637  (upweight rare attack)
-    Org C: 76.1% attack -> alpha=0.239  (upweight rare benign)
-
-    Clipped to [0.05, 0.95] to prevent extreme weighting.
-    """
-    n_pos = int((y == 1).sum())
-    n_neg = int((y == 0).sum())
-    alpha = n_neg / (n_pos + n_neg + 1e-8)
-    return float(np.clip(alpha, 0.05, 0.95))
 
 
 # ---------------------------------------------------------------------------
@@ -196,61 +180,22 @@ def initialize_model_weights(
     model: FedShieldRGAT,
     fit_loader: NeighborLoader,
     device: torch.device,
-    loss_fn: FocalLoss,
 ) -> None:
     """
-    Trigger model._build() via a real forward+backward+step, then reset
-    BatchNorm running statistics.
+    Trigger the model's lazy parameter build before the optimizer is created.
 
-    Why two steps are both necessary:
-
-    Step 1 — real forward+backward (not no_grad):
-      FedShieldRGAT._build() is called on the first forward(). The sub-modules
-      (GATConv, Linear, BN) are constructed with correct in_features at this
-      point. A no_grad warmup would build the modules but not flow gradients
-      through them, leaving some internal state (e.g. GATConv attention params)
-      in an uninitialized state for the first real training step.
-
-    Step 2 — model.reset_bn_stats() after the warmup step:
-      BatchNorm1d updates running_mean and running_var from the warmup batch.
-      If the warmup batch has low variance on any of the 64 projection output
-      features (common for Org B's sparse ddos/mitm flows), running_var[i]
-      collapses toward 0. Epoch 1 then computes:
-          (x - running_mean) / sqrt(running_var + 1e-5)
-        = (x - mean) / sqrt(0 + 1e-5)
-        ≈ x / 0.00316  ->  explosion -> NaN propagates to all weights.
-      Resetting to running_mean=0, running_var=1 gives epoch 1 a stable
-      uninformative prior, letting it accumulate its own statistics from
-      the first real training batch.
-
-    This is the fix that resolved Org B's train_loss=NaN from epoch 1.
+    FedShieldRGAT builds its sub-modules (input projections, HeteroConv layers,
+    residual projection, classifier) on the first forward() call. We run one
+    no_grad forward on a real batch so the optimizer constructed afterwards sees
+    the complete parameter list. The current model has no BatchNorm, so the old
+    reset_bn_stats() step is no longer needed (or defined).
     """
-    model.train()
+    model.eval()
     warmup_batch = next(iter(fit_loader)).to(device)
-
-    # Throwaway optimizer — just needs to exist to call .step()
-    _tmp_opt = torch.optim.SGD(
-        [p for p in model.parameters() if p.requires_grad]
-        or [torch.zeros(1, requires_grad=True)],
-        lr=1e-6,
-    )
-
-    logits     = model(warmup_batch)
-    seed_n     = warmup_batch[FedShieldRGAT.TARGET_NODE].batch_size
-    seed_logits = logits[:seed_n]
-    seed_labels = warmup_batch[FedShieldRGAT.TARGET_NODE].y[:seed_n]
-
-    loss = loss_fn(seed_logits, seed_labels)
-    loss.backward()
-    _tmp_opt.step()
-    _tmp_opt.zero_grad()
-
-    # KEY FIX for Org B: clear BN running stats corrupted by warmup batch
-    model.reset_bn_stats()
-
-    print(f"  [init] warmup loss={loss.item():.4f}  "
-          f"num_params={sum(p.numel() for p in model.parameters()):,}  "
-          f"BN stats reset ✓")
+    with torch.no_grad():
+        model(warmup_batch)
+    print(f"  [init] lazy parameter build done  "
+          f"num_params={sum(p.numel() for p in model.parameters()):,}")
 
 
 # ---------------------------------------------------------------------------
@@ -261,7 +206,7 @@ def run_train_epoch(
     model: FedShieldRGAT,
     loader: NeighborLoader,
     optimizer: torch.optim.Optimizer,
-    loss_fn: FocalLoss,
+    loss_fn: torch.nn.Module,
     device: torch.device,
     scheduler=None,
 ) -> float:
@@ -304,7 +249,7 @@ def run_train_epoch(
 def run_eval_epoch(
     model: FedShieldRGAT,
     loader: NeighborLoader,
-    loss_fn: FocalLoss,
+    loss_fn: torch.nn.Module,
     device: torch.device,
 ) -> dict:
     """Evaluate over mini-batches; return metrics dict."""
@@ -356,6 +301,129 @@ def run_eval_epoch(
         "recall":       rec,
         "auc_roc":      auc,
         "num_examples": int(total_examples),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Full-batch fallback (used when NeighborLoader's compiled sampler is missing)
+# ---------------------------------------------------------------------------
+
+def _sampler_available() -> bool:
+    """True if NeighborLoader can sample (needs pyg-lib OR torch-sparse)."""
+    for mod in ("pyg_lib", "torch_sparse"):
+        try:
+            __import__(mod)
+            return True
+        except Exception:
+            continue
+    return False
+
+
+def _eval_full(model, data, mask, loss_fn) -> dict:
+    """Full-graph forward, metrics on `mask` only."""
+    model.eval()
+    with torch.no_grad():
+        logits = model(data)[mask]
+        y = data[FedShieldRGAT.TARGET_NODE].y[mask]
+        loss = loss_fn(logits, y)
+        probs = F.softmax(logits, dim=-1)
+        preds = logits.argmax(dim=-1)
+    y_true, y_pred = y.cpu().numpy(), preds.cpu().numpy()
+    y_score = probs[:, 1].cpu().numpy()
+    try:
+        auc = float(roc_auc_score(y_true, y_score))
+    except ValueError:
+        auc = 0.0
+    return {
+        "loss":         float(loss.item()),
+        "f1":           float(f1_score(y_true, y_pred, zero_division=0)),
+        "precision":    float(precision_score(y_true, y_pred, zero_division=0)),
+        "recall":       float(recall_score(y_true, y_pred, zero_division=0)),
+        "auc_roc":      auc,
+        "num_examples": int(mask.sum().item()),
+    }
+
+
+def _train_full_batch(data, fit_mask, val_mask, test_mask, weight, *,
+                      max_epochs, patience, lr, weight_decay, device, verbose) -> dict:
+    """Full-batch training of FedShieldRGAT (no NeighborLoader).
+
+    Used when pyg-lib/torch-sparse are unavailable — the same full-batch approach
+    M1 uses in eval/m1_cyber/baseline_eval.py. The full graph (275k flow nodes)
+    fits in memory, so this is exact, not an approximation. Trains on fit_mask,
+    early-stops on val AUC, reports held-out test_mask.
+    """
+    data = data.to(device)
+    y = data[FedShieldRGAT.TARGET_NODE].y
+    fit_mask, val_mask, test_mask = fit_mask.to(device), val_mask.to(device), test_mask.to(device)
+
+    model = FedShieldRGAT().to(device)
+    with torch.no_grad():            # trigger lazy parameter build
+        model(data)
+    loss_fn = torch.nn.CrossEntropyLoss(weight=weight.to(device))
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
+
+    best_val_auc, best_state, best_epoch, no_improve = -1.0, None, -1, 0
+    history = []
+    for epoch in range(1, max_epochs + 1):
+        t0 = time.time()
+        model.train()
+        optimizer.zero_grad()
+        logits = model(data)
+        loss = loss_fn(logits[fit_mask], y[fit_mask])
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=5.0)
+        optimizer.step()
+
+        val = _eval_full(model, data, val_mask, loss_fn)
+        history.append({
+            "epoch": epoch, "train_loss": float(loss.item()),
+            "val_loss": val["loss"], "val_f1": val["f1"], "val_auc_roc": val["auc_roc"],
+            "val_recall": val["recall"], "val_precision": val["precision"],
+            "epoch_time_s": time.time() - t0,
+        })
+        if verbose:
+            print(f"[epoch {epoch:02d}/{max_epochs}] train_loss={loss.item():.4f}  "
+                  f"val_f1={val['f1']:.4f}  val_auc={val['auc_roc']:.4f}  "
+                  f"val_prec={val['precision']:.4f}  val_rec={val['recall']:.4f}")
+        if val["auc_roc"] > best_val_auc:
+            best_val_auc, best_epoch = val["auc_roc"], epoch
+            best_state = copy.deepcopy(model.state_dict())
+            no_improve = 0
+        else:
+            no_improve += 1
+            if no_improve >= patience:
+                if verbose:
+                    print(f"[early stop] no val_auc improvement for {patience} epochs "
+                          f"(best_auc={best_val_auc:.4f} @ epoch {best_epoch})")
+                break
+
+    if best_state is not None:
+        model.load_state_dict(best_state)
+    test = _eval_full(model, data, test_mask, loss_fn)
+    if verbose:
+        print(f"\n[inductive test — held-out test_mask]")
+        print(f"  f1={test['f1']:.4f}  precision={test['precision']:.4f}  "
+              f"recall={test['recall']:.4f}  auc_roc={test['auc_roc']:.4f}")
+        print("  ✅ No collapse detected — model is genuinely discriminating."
+              if not detect_collapse(test["recall"], test["precision"])
+              else "  ⚠️  WARNING: test metrics show collapse.")
+
+    return {
+        "org":            None,
+        "f1":             test["f1"],
+        "precision":      test["precision"],
+        "recall":         test["recall"],
+        "auc_roc":        test["auc_roc"],
+        "loss":           test["loss"],
+        "num_examples":   test["num_examples"],
+        "best_epoch":     best_epoch,
+        "best_val_auc":   best_val_auc,
+        "class_weights":  [round(w, 4) for w in weight.tolist()],
+        "stopped_epoch":  history[-1]["epoch"] if history else 0,
+        "training_mode":  "full_batch",
+        "history":        history,
+        "model_state_dict": model.state_dict(),
     }
 
 
@@ -425,11 +493,12 @@ def train_to_convergence(
     fit_mask[fit_idx] = True
     val_mask[val_idx] = True
 
-    # Adaptive alpha from actual fit-split class frequencies
-    y_fit    = data[FedShieldRGAT.TARGET_NODE].y[fit_idx].cpu().numpy()
-    alpha    = compute_adaptive_alpha(y_fit)
+    # Per-org class weights from fit-split labels (weighted CE — matches M1).
+    fit_labels = data[FedShieldRGAT.TARGET_NODE].y[fit_idx]
+    y_fit    = fit_labels.cpu().numpy()
     n_attack = int((y_fit == 1).sum())
     n_benign = int((y_fit == 0).sum())
+    weight   = _class_weight_vector(fit_labels).to(device)
 
     if verbose:
         print(f"[split] fit={fit_mask.sum().item()}  "
@@ -437,8 +506,21 @@ def train_to_convergence(
               f"test(held-out)={test_mask.sum().item()}")
         print(f"[class] fit: benign={n_benign}  attack={n_attack}  "
               f"attack_ratio={n_attack/(n_attack+n_benign):.3f}")
-        print(f"[focal] adaptive alpha={alpha:.4f}  gamma=2.0  "
-              f"(alpha<0.5 means benign upweighted — correct for attack-heavy org)")
+        print(f"[loss] per-org class-weighted CE  weights={[round(w, 4) for w in weight.tolist()]}")
+
+    # NeighborLoader needs a compiled sampler (pyg-lib or torch-sparse). When
+    # neither is installed (as in this CPU env), fall back to FULL-BATCH training
+    # — the same approach M1 uses in baseline_eval.py. The full graph fits in
+    # memory, so this is exact, not an approximation.
+    if not _sampler_available():
+        if verbose:
+            print("[loader] pyg-lib/torch-sparse unavailable -> full-batch training "
+                  "(NeighborLoader path skipped; matches M1's full-batch eval).")
+        return _train_full_batch(
+            data, fit_mask, val_mask, test_mask, weight,
+            max_epochs=max_epochs, patience=patience, lr=lr,
+            weight_decay=weight_decay, device=device, verbose=verbose,
+        )
 
     # ---- Loaders -------------------------------------------------------
     fit_loader  = build_loader(data, fit_mask,  batch_size, num_neighbors, shuffle=True)
@@ -447,12 +529,12 @@ def train_to_convergence(
 
     # ---- Model + loss --------------------------------------------------
     model   = FedShieldRGAT().to(device)
-    loss_fn = FocalLoss(gamma=2.0, alpha=alpha)
+    loss_fn = torch.nn.CrossEntropyLoss(weight=weight)
 
-    # Warmup: trigger _build() + reset BN stats (fixes Org B NaN)
+    # Warmup: trigger lazy parameter build before optimizer is created
     if verbose:
-        print("[init] Running warmup forward+backward to trigger lazy weight init...")
-    initialize_model_weights(model, fit_loader, device, loss_fn)
+        print("[init] Running warmup forward to trigger lazy weight init...")
+    initialize_model_weights(model, fit_loader, device)
 
     # Build optimizer AFTER _build() so parameter list is complete
     optimizer = torch.optim.Adam(
@@ -543,7 +625,7 @@ def train_to_convergence(
         "num_examples":   test_metrics["num_examples"],
         "best_epoch":     best_epoch,
         "best_val_auc":   best_val_auc,
-        "focal_alpha":    alpha,
+        "class_weights":  [round(w, 4) for w in weight.tolist()],
         "stopped_epoch":  history[-1]["epoch"],
         "history":        history,
         "model_state_dict": model.state_dict(),
@@ -558,7 +640,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="Day 5: full local training on one org (no federation)"
     )
-    parser.add_argument("--graph",        type=str,   default="data/graphs/NF-ToN-IoT-v2/org_a.pt")
+    parser.add_argument("--graph",        type=str,   default="data/graphs/NF-ToN-IoT-v3/org_a.pt")
     parser.add_argument("--org",          type=str,   default="A", choices=["A", "B", "C"])
     parser.add_argument("--max-epochs",   type=int,   default=20)
     parser.add_argument("--patience",     type=int,   default=5)
@@ -592,8 +674,8 @@ def main():
         torch.save(model_state, args.save_model)
         print(f"Saved best model -> {args.save_model}")
 
-    # Read dataset name from graph metadata (forward-compatible with NF-ToN-IoT-v3)
-    result["dataset"]   = getattr(data, "dataset_name", "NF-ToN-IoT-v2")
+    # Read dataset name from graph metadata (v3 = primary)
+    result["dataset"]   = getattr(data, "dataset_name", "NF-ToN-IoT-v3")
     result["model"]     = "local_only_no_federation_day5"
     result["timestamp"] = datetime.now(timezone.utc).isoformat()
 

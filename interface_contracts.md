@@ -41,32 +41,51 @@ data/partitions/<dataset>/org_c.csv
 graph/partition_stats-<dataset>.json
 ```
 
-Attack rows are assigned by dataset-specific attack group. Benign rows are split
-across orgs using `ORG_BENIGN_SPLIT`.
+Partitioning supports two modes. Under `attack_family` (headline), attack rows
+are assigned by dataset-specific attack group (`ATTACK_TO_ORG` in
+`graph_schema.py`) and benign rows are split evenly across all orgs. Under
+`dirichlet`, every class — including benign, which is pinned to `BENIGN_ALPHA`
+(5.0, near-IID) so org sizes stay comparable — gets an independent `Dir(alpha)`
+draw across orgs. Sampling is stratified by `Attack` and streamed in 1M-row
+chunks; rare classes are floored to `MIN_CLASS_ROWS` (500) sampled rows.
+Dirichlet outputs are written to `data/partitions/<dataset>-dirichlet-a<alpha>/`
+and `graph/partition_stats-<dataset>-dirichlet-a<alpha>.json`.
 
 ### Partition Stats Schema
 
 ```json
 {
   "dataset": "NF-ToN-IoT-v3",
+  "partition_mode": "attack_family",
+  "dirichlet_alpha": null,
+  "dirichlet_benign_alpha": null,
   "random_seed": 42,
-  "total_sampled": 759984,
+  "stratified_sample_frac": 0.03,
+  "min_class_rows": 500,
+  "split_ratios": { "train": 0.7, "val": 0.1, "test": 0.2 },
+  "total_sampled": 826309,
   "orgs": {
     "A": {
-      "rows": 218000,
-      "label_distribution": { "0": 68000, "1": 150000 },
-      "attack_distribution": { "Benign": 68000 },
-      "unique_src_ips": 120,
-      "unique_dst_ips": 642
+      "rows": 275437,
+      "label_distribution": { "0": 228564, "1": 46873 },
+      "attack_distribution": { "Benign": 228564, "scanning": 40769, "dos": 6104 },
+      "split_counts": { "train": 192804, "test": 55091, "val": 27542 },
+      "binary_class_weights": { "0": 0.6025, "1": 2.9381 },
+      "unique_src_ips": 335,
+      "unique_dst_ips": 1019
     }
   },
-  "jensen_shannon_divergence": {
-    "A_vs_B": 0.0,
-    "A_vs_C": 0.0,
-    "B_vs_C": 0.0
-  }
+  "attack_class_jsd": { "A_vs_B": 0.5895, "A_vs_C": 0.6192, "B_vs_C": 0.7081 },
+  "binary_label_jsd": { "A_vs_B": 0.2811, "A_vs_C": 0.3228, "B_vs_C": 0.0432 }
 }
 ```
+
+`attack_class_jsd` is the family-level (multi-class) non-IID measure;
+`binary_label_jsd` is the benign-vs-attack non-IID measure. `binary_class_weights`
+are per-org inverse-frequency weights for class-weighted cross-entropy — each org
+computes its own; do not hardcode a global value. For `dirichlet` runs,
+`dirichlet_alpha` and `dirichlet_benign_alpha` are populated and `partition_mode`
+is `"dirichlet"`.
 
 ### Known Limitations
 
@@ -115,33 +134,42 @@ HeteroData {
   }
   flow_session: {
     x: Tensor[N_flow, F_flow]       # NetFlow v2: 38, NetFlow v3: 46; log1p + train-mask z-score
-    y: Tensor[N_flow]               # int64, 0=benign, 1=attack
+    y: Tensor[N_flow]               # int64, 0=benign, 1=attack (binary detection target)
+    attack_type: Tensor[N_flow]     # int64, 0..9 multi-class code (ATTACK_TYPE_INDEX); typing target
+    train_mask: Tensor[N_flow]      # bool, disjoint train/val/test (v3 per-class temporal, v2 stratified)
+    val_mask:   Tensor[N_flow]      # bool
+    test_mask:  Tensor[N_flow]      # bool
   }
   service: {
-    x: Tensor[N_svc, 3]             # [L4_DST_PORT, PROTOCOL, mode(L7_PROTO)], z-scored
+    x: Tensor[N_svc, 3]             # [port, protocol, mode(L7_PROTO)], z-scored (port -1 = "other" bucket)
   }
   # All feature-bearing node types are standardized so the GAT receives inputs on a
   # common scale (raw ip degrees / service ports otherwise destabilize training).
-  mitre_technique: {
+  mitre_technique: {                # FEATURE-ONLY, no edges (see note below); dropped before to_hetero
     x: Tensor[N_technique, 1]       # technique/category index
     technique_id: list[str]
     technique_name: list[str]
   }
 
-  (ip, communicates_with, ip): {
-    edge_index: Tensor[2, E1]
-  }
-  (ip, generates, flow_session): {
-    edge_index: Tensor[2, E2]
-  }
-  (flow_session, uses, service): {
-    edge_index: Tensor[2, E3]
-  }
-  (flow_session, maps_to, mitre_technique): {
-    edge_index: Tensor[2, E4]       # benign flows excluded
-  }
+  # Three semantic relations, each with its reverse so flow nodes can aggregate
+  # from shared IPs and services (only `generates` originally pointed into flows).
+  (ip, communicates_with, ip):          { edge_index: Tensor[2, E1] }
+  (ip, generates, flow_session):        { edge_index: Tensor[2, E2] }
+  (flow_session, uses, service):        { edge_index: Tensor[2, E3] }
+  (ip, rev_communicates_with, ip):      { edge_index: Tensor[2, E1] }
+  (flow_session, rev_generates, ip):    { edge_index: Tensor[2, E2] }
+  (service, rev_uses, flow_session):    { edge_index: Tensor[2, E3] }
 }
 ```
+
+> **No `maps_to` edge in the PyG model graph.** Every attack flow had exactly one
+> edge to its MITRE node and benign flows had none, so message passing read the
+> label straight off the topology (label leak). Attack type is now the
+> `flow_session.attack_type` target tensor; MITRE nodes are kept feature-only (no
+> edges) for schema completeness and are dropped before `to_hetero`. The builder
+> asserts no `maps_to` edge is present in the PyG graph. If a technique-prediction
+> head is ever added, build a `maps_to` adjacency from **train** flows only and
+> use it as a target — never as an encoder input.
 
 All consumers must read node counts and feature dimensions dynamically:
 
@@ -164,6 +192,12 @@ Edges must include one of these `edge_type` values:
 ```text
 communicates_with | generates | uses | maps_to
 ```
+
+The NetworkX export retains `maps_to` (tagged `aux=True`) for the conceptual C1
+view and visualization only; it is **not** a model input. Reverse edges are added
+only during PyG conversion, so the NetworkX graph carries the three forward
+relations plus `maps_to`. Consumers training models must use the PyG format,
+where `maps_to` is excluded and reverse edges are present.
 
 ## Contract 3: Graph Object -> PSI Pipeline
 
@@ -536,61 +570,98 @@ Consumers: paper figures/tables and cross-module comparisons
 
 ### baseline_results.json
 
-Written by M1 using `evaluate_one_org()`:
+Written by M1 (`eval/m1_cyber/baseline_eval.py`) — the local-only, no-federation
+lower bound. Per-org keys are `"A"`, `"B"`, `"C"`:
 
 ```json
 {
-  "org_a": {
-    "f1": 0.0,
-    "precision": 0.0,
-    "recall": 0.0,
-    "auc_roc": 0.0,
-    "loss": 0.0,
-    "num_examples": 0
-  },
-  "org_b": {},
-  "org_c": {},
-  "timestamp": "2026-06-18T14:32:00",
+  "experiment": "non_federated_local_baseline",
+  "role": "lower_bound",
   "dataset": "NF-ToN-IoT-v3",
-  "model": "local_only_no_federation"
+  "partition_mode": "attack_family",
+  "dirichlet_alpha": null,
+  "model": "HeteroGATv2 (to_hetero, 2 layers)",
+  "edge_types_used": [["ip", "communicates_with", "ip"], ["ip", "generates", "flow_session"], ["flow_session", "uses", "service"], ["ip", "rev_communicates_with", "ip"], ["flow_session", "rev_generates", "ip"], ["service", "rev_uses", "flow_session"]],
+  "hyperparams": {
+    "epochs": 80, "patience": 12, "hidden": 64, "heads": 4, "dropout": 0.5,
+    "lr": 0.005, "weight_decay": 0.0005,
+    "loss": "per-org class-weighted cross-entropy", "seed": 42, "device": "cpu"
+  },
+  "orgs": {
+    "A": {
+      "f1": 0.0, "precision": 0.0, "recall": 0.0, "auc_roc": 0.0, "accuracy": 0.0,
+      "train_n": 0, "val_n": 0, "test_n": 0, "best_epoch": 0,
+      "train_benign": 0, "train_attack": 0, "seconds": 0.0
+    },
+    "B": {},
+    "C": {}
+  },
+  "macro_avg": { "f1": 0.0, "precision": 0.0, "recall": 0.0, "auc_roc": 0.0, "accuracy": 0.0 }
 }
 ```
 
 ### federated_results.json
 
-Written by M1/M4 after federated evaluation:
+Written by M1 (`eval/m1_cyber/federated_eval.py`) — an in-process FedAvg
+simulation (size-weighted weight averaging over the 3 org graphs; no raw-data
+pooling, no Flower). This is the M1-scoped placeholder; M3/M4 replace it with the
+Flower + FedProx + SecAgg stack. `uplift = federated - local-only`.
 
 ```json
 {
-  "rounds": [
-    {
-      "round": 1,
-      "global_f1": 0.0,
-      "org_a_f1": 0.0,
-      "org_b_f1": 0.0,
-      "org_c_f1": 0.0,
-      "global_loss": 0.0,
-      "round_time_s": 0.0
-    }
-  ],
-  "final": {
-    "global_f1": 0.0,
-    "org_a_f1": 0.0,
-    "org_b_f1": 0.0,
-    "org_c_f1": 0.0,
-    "auc_roc": 0.0,
-    "uplift": 0.0
+  "experiment": "fedavg_simulation",
+  "role": "federated_midpoint",
+  "note": "In-process FedAvg; M1-scoped placeholder. Local-only = lower bound; uplift = federated - local-only.",
+  "dataset": "NF-ToN-IoT-v3",
+  "partition_mode": "attack_family",
+  "dirichlet_alpha": null,
+  "model": "HeteroGATv2 (to_hetero, 2 layers), FedAvg over 3 orgs",
+  "hyperparams": {
+    "rounds": 30, "local_epochs": 3, "local_model_epochs": 80, "patience": 12,
+    "hidden": 64, "heads": 4, "dropout": 0.5, "lr": 0.005, "weight_decay": 0.0005,
+    "loss": "per-org class-weighted cross-entropy",
+    "fedavg_weighting": "by local train_n", "global_selection": "best pooled-val F1",
+    "seed": 42, "device": "cpu"
   },
-  "config": {
-    "dataset": "NF-ToN-IoT-v3",
-    "mu": 0.01,
-    "rounds": 20,
-    "epochs": 5,
-    "model": "FedShieldRGAT"
+  "federated": {
+    "per_org_test": { "A": { "f1": 0.0, "precision": 0.0, "recall": 0.0, "auc_roc": 0.0, "accuracy": 0.0, "test_n": 0 }, "B": {}, "C": {} },
+    "pooled_test": { "f1": 0.0, "precision": 0.0, "recall": 0.0, "auc_roc": 0.0, "accuracy": 0.0, "test_n": 0 },
+    "best_round": 0, "best_pooled_val_f1": 0.0, "seconds": 0.0
   },
-  "timestamp": "2026-06-18T14:32:00"
+  "local_only": {
+    "per_org_test": { "A": {}, "B": {}, "C": {} },
+    "pooled_test_per_model": { "A": {}, "B": {}, "C": {} },
+    "pooled_test_mean": {},
+    "pooled_test_best": { "f1": 0.0, "org": "A" }
+  },
+  "cross_org_matrix": {
+    "note": "matrix[i][j] = local model i evaluated on org j's test set; diagonal = self-test",
+    "matrix": { "A": { "A": {}, "B": {}, "C": {} }, "B": {}, "C": {} }
+  },
+  "uplift": {
+    "note": "uplift = federated - local-only (positive => federation helps)",
+    "per_org": { "A": {}, "B": {}, "C": {} },
+    "macro_f1_fed": 0.0, "macro_f1_local": 0.0, "macro_f1_uplift": 0.0,
+    "pooled_f1_fed": 0.0, "pooled_f1_local_mean": 0.0, "pooled_f1_uplift": 0.0
+  },
+  "baseline_crosscheck": {
+    "A": { "local_diag_f1": 0.0, "baseline_f1": 0.0, "abs_diff": 0.0 },
+    "B": {},
+    "C": {}
+  }
 }
 ```
+
+### attack_breakdown_results.json
+
+Written by M1 (`eval/m1_cyber/attack_breakdown_eval.py`) — the multi-class (10-way)
+attack-type typing breakdown, including the federation uplift per attack type and
+the class-weighted-CE vs. class-balanced-focal (γ=2) comparison. Top-level keys:
+`experiment`, `dataset`, `partition_mode`, `model`, `num_classes`, `class_index`
+(code→label), `hyperparams`, `federated` (`ce`/`focal`, each with `per_class` +
+`macro_f1`), `local` (`per_org` + `best_local_per_class`), `federation_uplift`,
+and `focal_validation`. The companion `attack_breakdown_table.md` renders the
+per-attack-category F1 table.
 
 ### psi_results.json
 

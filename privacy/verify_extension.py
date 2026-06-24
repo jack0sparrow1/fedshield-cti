@@ -25,7 +25,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Dict, List, Set
 
-from integrate_psi import (
+from privacy.integrate_psi import (
     build_adjacency,
     build_simulated_graphs,
     extract_node_ids,

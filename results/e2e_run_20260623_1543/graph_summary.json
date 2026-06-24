@@ -1,0 +1,23 @@
+{
+  "A": {
+    "flows": 275437,
+    "flow_dim": 46,
+    "ips": 1262,
+    "edge_types": 6,
+    "rev_edges": true
+  },
+  "B": {
+    "flows": 275436,
+    "flow_dim": 46,
+    "ips": 986,
+    "edge_types": 6,
+    "rev_edges": true
+  },
+  "C": {
+    "flows": 275436,
+    "flow_dim": 46,
+    "ips": 903,
+    "edge_types": 6,
+    "rev_edges": true
+  }
+}

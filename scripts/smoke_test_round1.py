@@ -19,7 +19,7 @@ from model.model import FedShieldRGAT
 from model.local_train import train_one_round, evaluate_one_org, FocalLoss, ensure_initialized
 from model.training_monitor import LocalTrainingMonitor
 
-data = torch.load("data/graphs/NF-ToN-IoT-v2/org_a.pt", weights_only=False)
+data = torch.load("data/graphs/NF-ToN-IoT-v3/org_a.pt", weights_only=False)
 
 model = FedShieldRGAT()
 
