@@ -1,0 +1,14 @@
+{
+  "dataset": "NF-ToN-IoT-v3",
+  "centralized_f1": 0.7959650567721862,
+  "centralized_precision": 0.7290957391932322,
+  "centralized_recall": 0.8763388359296288,
+  "centralized_auc_roc": 0.886059998338348,
+  "centralized_loss": 0.5548018217086792,
+  "federated_f1": 0.7454117868044894,
+  "f1_gap": 0.05055326996769682,
+  "federated_log_source": "eval\\m4_server\\training_log.json",
+  "epochs_run": 15,
+  "best_epoch": 11,
+  "training_time_seconds": 9.518569400002889
+}

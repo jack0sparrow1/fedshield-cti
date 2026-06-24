@@ -13,7 +13,8 @@ audit hook commits every round to signed-log + on-chain (verified 20/20).
 | ------------------------------------- | --------------------------------------------------------------------------------- |
 | `federated/server/server.py`          | Flower server with FedProx strategy, round logging, and audit hook integration    |
 | `federated/client/org_client.py`      | Flower client wrapper for graph loading, R-GAT training, and weight serialization |
-| `federated/client/test_client.py`     | Lightweight test client for smoke testing                                         |
+| `federated/client/test_client.py`     | Lightweight test client for smoke testing |
+| `eval/m4_server/centralized_eval.py`  | Standalone script to train GNN on the combined organization graphs (upper bound)   |
 | `eval/m4_server/communication_overhead.py` | Standalone script to calculate, benchmark, and report communication bytes per round |
 | `federated/FLOWER_CONTRACT.md`        | Interface contract for client ↔ server communication                              |
 | `federated/INTERFACE_CONTRACTS_M4.md` | Consolidated M4 interface contracts                                               |
@@ -111,9 +112,12 @@ The server will wait for all 3 clients before starting training. Each round incl
 * [x] On-chain audit live & verified (20/20 rounds; `eval/m3_audit/audit_results.json`)
 * [x] `communication_overhead.py` — completed communication overhead math, upload/download splits, and wall-clock benchmarks
 
+### Day 9 — Baselines & Verifications
+
+* [x] `centralized_eval.py` — trained R-GAT centrally on the disjoint union of Org A, B, and C graphs (826,309 flow nodes) to establish the centralized F1 upper-bound baseline
+
 ### Pending (Day 9+)
 
-* [ ] `centralized_eval.py` — centralized upper-bound baseline
 * [ ] SecAgg+ gradient masking
 
 ## Environment Variables
@@ -162,6 +166,15 @@ Key findings for GNN model parameters ($87,874$ params, $343.26$ KB raw size):
 - **Scaling to 100 Clients (k=5)**: Total client-side traffic is **2.23 MB** per round (due to downloading 99 other Bloom filters), showing a $+233.18\%$ overhead, which remains highly manageable compared to transferring raw graphs.
 - **Cryptographic Wall-Clock Primitives**: Benchmark runs on Curve25519/Ed25519 showed that keygen (~0.56 ms), key agreement (~0.10 ms), Shamir secret sharing (~0.02 ms), and gradient masking (~1.27 ms) introduce a negligible total latency (~2 ms per client).
 - **Server Audit Transactions**: RLP-serialized Sepolia transactions are **178 bytes** per round (JSON-RPC network overhead: **560 bytes**), totaling just **3.48 KB** of on-chain payload data over 20 rounds.
+
+### Centralized GNN Evaluation Baseline (Day 9)
+
+We trained and evaluated the production `FedShieldRGAT` GNN centrally on the unified pool of all three organizations' graphs (disjoint union batching via PyG `Batch.from_data_list`) to establish the performance upper bound:
+- **Centralized Graph Size**: **826,309 flow session nodes** and **826,309 edges** in total.
+- **Centralized Test F1**: **0.7960** (Precision: 0.7291, Recall: 0.8763, AUC-ROC: 0.8861, Loss: 0.5548).
+- **Federated F1 Baseline**: **0.7454** (the 20-round `FedShield-CTI` result).
+- **Performance Gap (Delta F1)**: **+0.0506** (Centralized - Federated). This represents the expected localization loss of federated learning under non-IID partitions.
+- **Training Efficiency**: Centralized training completed in **9.52 seconds** (15 epochs on GPU with early stopping).
 
 ---
 
@@ -257,4 +270,4 @@ Clients operate on PSI-extended graphs after integration.
 1. **Day 6:** Run full 3-client 20-round training (use commands in Running the Project section) [x]
 2. **Day 7:** Ablation studies (FedProx µ sweep, backbone comparison, per-attack-category F1) [x]
 3. **Day 8:** Integration day + communication overhead measurement [x]
-4. **Day 9:** Privacy metrics (DLG attack, Byzantine detection, C4 latency)
+4. **Day 9:** Centralized GNN baseline trained [x] (privacy metrics, Byzantine detection, and C4 latency analyses pending other members)
