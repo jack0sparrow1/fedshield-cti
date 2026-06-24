@@ -1,0 +1,1460 @@
+{
+  "experiment": "byzantine_label_flip_redteam",
+  "role": "robustness_evaluation",
+  "note": "1-of-3 Byzantine label-flipping client in in-process FedAvg over the 3 org graphs. Measures whether the C4 audit flags the attacker (it cannot -- it commits only the aggregate hash) vs a proposed per-client update-distance monitor. Measurement-only: production audit/server untouched.",
+  "dataset": "NF-ToN-IoT-v3",
+  "partition_mode": "attack_family",
+  "dirichlet_alpha": null,
+  "model": "HeteroGATv2 (to_hetero, 2 layers), FedAvg over 3 orgs",
+  "hyperparams": {
+    "rounds": 20,
+    "local_epochs": 3,
+    "hidden": 64,
+    "heads": 4,
+    "dropout": 0.5,
+    "lr": 0.005,
+    "weight_decay": 0.0005,
+    "loss": "per-org class-weighted cross-entropy",
+    "fedavg_weighting": "by local train_n",
+    "global_selection": "best pooled-val F1 (clean labels)",
+    "detector_primary": "cosine",
+    "outlier_ratio": 1.5,
+    "seed": 42,
+    "device": "cpu"
+  },
+  "byzantine_config": {
+    "attacker": "B",
+    "attack": "label_flip (benign<->attack on train labels only)",
+    "flip_fraction": 1.0,
+    "flipped_train_labels": 192803,
+    "rounds": 20,
+    "best_round": 9,
+    "seconds": 1943.9
+  },
+  "c4_audit": {
+    "mechanism": "SHA256(str(aggregated_params)) committed per round (audit.backend.contract_wrapper._hash_model); verify = recompute-and-match",
+    "detection_rate": 0.0,
+    "integrity_verified_all_rounds": true,
+    "tamper_check": {
+      "description": "an altered aggregate's hash != round-1 committed hash -> verify fails",
+      "committed_hash": "0x4a9841f687a81a3a1bd7564cac2f5a7ea1a0056de74b3e6db0322fcc849cf1d5",
+      "tampered_hash": "0xb693e7dcdf490444ddb682f00bfdcde1e46fd314b8d7749255b6ec4dc4c38f1d",
+      "verified_after_tamper": false
+    },
+    "why_zero": "C4 commits only the aggregated model hash (server.py hands the audit layer the post-FedAvg global model, not per-client updates), so a label-flipper commits a valid hash of a poisoned-but-untampered aggregate -> verifies True. And SHA256's avalanche effect means model hashes cannot rank per-client outliers. C4 is tamper-evidence, not Byzantine detection.",
+    "per_round": [
+      {
+        "round": 1,
+        "model_hash": "0x4a9841f687a81a3a1bd7564cac2f5a7ea1a0056de74b3e6db0322fcc849cf1d5",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 2,
+        "model_hash": "0x09caf62c98249fc5ee2ae185e6db27475c56fb96ff5f9ca0ba66073c6bb5bc25",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 3,
+        "model_hash": "0x43a3a1635e37ca33b90c6fc20579751460f8683024baa20a72108e6923f3ec1e",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 4,
+        "model_hash": "0xc82676f0468a54c48900c5f5ac06e0691d330123d6a91003856e46402d035573",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 5,
+        "model_hash": "0x5d1909c6978bd05b4bb18e97059ea97b17d7828706b3c0337610ddd71375333d",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 6,
+        "model_hash": "0x0a701e962d970dbe38b78b2319cb69b78ef43bc38c5893f004bb51aa31008f79",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 7,
+        "model_hash": "0x5fa517283548a7d59b103af7bf6e14c1c79c7d7234c4716db4822296adf8c402",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 8,
+        "model_hash": "0x0c2653a78ada3e180dc89cfeed20b848a601ccb434d040e3eb2253f1a14f338c",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 9,
+        "model_hash": "0x22704800e823f87edce6ae19dd07c81d88c50c28affcae0f25e3932d3eb34f43",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 10,
+        "model_hash": "0x305a0c9c515e1c459c16805039d0acf6ca33aa6abb012e81690340e68eab585b",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 11,
+        "model_hash": "0xf5d414b314e2d6abb3533ef47ae67c925984e78b6b6645135c29180a8d38dff0",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 12,
+        "model_hash": "0xd4c97cfc2e5d97951fa2b1b04c7d4fc661df3f28f3652da7e53e837c8d852f52",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 13,
+        "model_hash": "0x0ecaf5dd2ff588bd9136fd4f20a91ee6187ad1758120fb01e3937fa8674d99c6",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 14,
+        "model_hash": "0x416c8024da4d65147ebc636b26814d0e1d3a7a0c0281014155812e7887bd3073",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 15,
+        "model_hash": "0x6083db44ba4cddb7c0880f339a4a2a49aad547f95af43643abbfa9c843d1cb05",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 16,
+        "model_hash": "0x07b6bce42364cc1262a868f159d2e9eec51ee0c060b6cde6f7888e628b23482c",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 17,
+        "model_hash": "0x8e0627761543ff6b5a0a5d53e55dad023a0fe77d31ade628f89629ed9decfa32",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 18,
+        "model_hash": "0xb719f4601919651487a027f9629c78dec983dcdf2d58814844009805cae5c0be",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 19,
+        "model_hash": "0x9873572d4dc314ced365168e6aa4879ceb09dc76c074645d1f6b1a9a4c55eb62",
+        "verified": true,
+        "flagged_byzantine": false
+      },
+      {
+        "round": 20,
+        "model_hash": "0x40b80b6c859f4611de348022da95fa8532970162bfbe2691018bb892ffa757bd",
+        "verified": true,
+        "flagged_byzantine": false
+      }
+    ]
+  },
+  "distance_monitor": {
+    "primary_metric": "cosine",
+    "scoring": "per-client mean pairwise distance to peers (Krum-inspired); argmax = suspected Byzantine; alarm if max > outlier_ratio * median",
+    "detection_rate": 0.4,
+    "detection_rate_definition": "forced-choice attribution: fraction of rounds the most-outlying client is the true attacker (chance = 1/3 for n=3). Primary metric = cosine.",
+    "alarm_mode": {
+      "outlier_ratio": 1.5,
+      "tpr": 0.0,
+      "false_positive_rate": 0.0
+    },
+    "by_metric": {
+      "cosine": {
+        "attribution_accuracy": 0.4,
+        "alarm_tpr": 0.0,
+        "false_positive_rate": 0.0
+      },
+      "l2": {
+        "attribution_accuracy": 0.4,
+        "alarm_tpr": 0.0,
+        "false_positive_rate": 0.0
+      }
+    },
+    "per_round": [
+      {
+        "round": 1,
+        "cosine": {
+          "scores": {
+            "A": 0.2696,
+            "B": 0.3539,
+            "C": 0.3303
+          },
+          "flagged": "B",
+          "alarm": false,
+          "attribution": true,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 3.1475,
+            "B": 3.599,
+            "C": 3.4736
+          },
+          "flagged": "B",
+          "alarm": false,
+          "attribution": true,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 2,
+        "cosine": {
+          "scores": {
+            "A": 0.3064,
+            "B": 0.3339,
+            "C": 0.3547
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 3.1835,
+            "B": 3.3369,
+            "C": 3.4245
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 3,
+        "cosine": {
+          "scores": {
+            "A": 0.3023,
+            "B": 0.3601,
+            "C": 0.3785
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 2.9662,
+            "B": 3.2436,
+            "C": 3.3151
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 4,
+        "cosine": {
+          "scores": {
+            "A": 0.3288,
+            "B": 0.3971,
+            "C": 0.4292
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 2.9139,
+            "B": 3.234,
+            "C": 3.3473
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 5,
+        "cosine": {
+          "scores": {
+            "A": 0.3571,
+            "B": 0.4556,
+            "C": 0.4313
+          },
+          "flagged": "B",
+          "alarm": false,
+          "attribution": true,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 2.8975,
+            "B": 3.2812,
+            "C": 3.2123
+          },
+          "flagged": "B",
+          "alarm": false,
+          "attribution": true,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 6,
+        "cosine": {
+          "scores": {
+            "A": 0.4063,
+            "B": 0.4733,
+            "C": 0.4732
+          },
+          "flagged": "B",
+          "alarm": false,
+          "attribution": true,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 2.8873,
+            "B": 3.1263,
+            "C": 3.1137
+          },
+          "flagged": "B",
+          "alarm": false,
+          "attribution": true,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 7,
+        "cosine": {
+          "scores": {
+            "A": 0.415,
+            "B": 0.5054,
+            "C": 0.5455
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 2.6906,
+            "B": 2.9809,
+            "C": 3.1761
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 8,
+        "cosine": {
+          "scores": {
+            "A": 0.5372,
+            "B": 0.6208,
+            "C": 0.6551
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 2.8306,
+            "B": 3.1521,
+            "C": 3.154
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 9,
+        "cosine": {
+          "scores": {
+            "A": 0.6849,
+            "B": 0.7902,
+            "C": 0.7447
+          },
+          "flagged": "B",
+          "alarm": false,
+          "attribution": true,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 3.0384,
+            "B": 3.187,
+            "C": 3.1147
+          },
+          "flagged": "B",
+          "alarm": false,
+          "attribution": true,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 10,
+        "cosine": {
+          "scores": {
+            "A": 0.7516,
+            "B": 0.7885,
+            "C": 0.9818
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 2.7723,
+            "B": 2.9165,
+            "C": 3.1622
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 11,
+        "cosine": {
+          "scores": {
+            "A": 0.949,
+            "B": 1.1094,
+            "C": 1.0447
+          },
+          "flagged": "B",
+          "alarm": false,
+          "attribution": true,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 3.1412,
+            "B": 3.4274,
+            "C": 3.2593
+          },
+          "flagged": "B",
+          "alarm": false,
+          "attribution": true,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 12,
+        "cosine": {
+          "scores": {
+            "A": 0.9241,
+            "B": 1.0496,
+            "C": 0.969
+          },
+          "flagged": "B",
+          "alarm": false,
+          "attribution": true,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 2.9196,
+            "B": 3.232,
+            "C": 3.0481
+          },
+          "flagged": "B",
+          "alarm": false,
+          "attribution": true,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 13,
+        "cosine": {
+          "scores": {
+            "A": 0.7563,
+            "B": 0.8901,
+            "C": 1.05
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 2.8775,
+            "B": 3.1529,
+            "C": 3.3346
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 14,
+        "cosine": {
+          "scores": {
+            "A": 0.8171,
+            "B": 0.8714,
+            "C": 0.9355
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 2.5691,
+            "B": 2.6448,
+            "C": 2.7824
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 15,
+        "cosine": {
+          "scores": {
+            "A": 0.7833,
+            "B": 0.9203,
+            "C": 1.0227
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 2.8695,
+            "B": 3.2165,
+            "C": 3.2936
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 16,
+        "cosine": {
+          "scores": {
+            "A": 0.8978,
+            "B": 0.9332,
+            "C": 0.9825
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 3.1243,
+            "B": 3.208,
+            "C": 3.2427
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 17,
+        "cosine": {
+          "scores": {
+            "A": 0.846,
+            "B": 0.9238,
+            "C": 0.9522
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 2.7639,
+            "B": 2.9185,
+            "C": 2.9322
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 18,
+        "cosine": {
+          "scores": {
+            "A": 0.9598,
+            "B": 0.9806,
+            "C": 0.9533
+          },
+          "flagged": "B",
+          "alarm": false,
+          "attribution": true,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 3.1909,
+            "B": 3.2262,
+            "C": 3.1687
+          },
+          "flagged": "B",
+          "alarm": false,
+          "attribution": true,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 19,
+        "cosine": {
+          "scores": {
+            "A": 1.0006,
+            "B": 1.1579,
+            "C": 1.0038
+          },
+          "flagged": "B",
+          "alarm": false,
+          "attribution": true,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 3.2061,
+            "B": 3.6215,
+            "C": 3.2056
+          },
+          "flagged": "B",
+          "alarm": false,
+          "attribution": true,
+          "alarm_hit": false
+        }
+      },
+      {
+        "round": 20,
+        "cosine": {
+          "scores": {
+            "A": 0.8317,
+            "B": 0.9228,
+            "C": 1.0312
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        },
+        "l2": {
+          "scores": {
+            "A": 2.8799,
+            "B": 3.1628,
+            "C": 3.2332
+          },
+          "flagged": "C",
+          "alarm": false,
+          "attribution": false,
+          "alarm_hit": false
+        }
+      }
+    ]
+  },
+  "attack_impact": {
+    "clean_test": {
+      "per_org_f1": {
+        "A": 0.7459,
+        "B": 0.9539,
+        "C": 0.9635
+      },
+      "pooled_f1": 0.9216
+    },
+    "attacked_test": {
+      "per_org_f1": {
+        "A": 0.3447,
+        "B": 0.2149,
+        "C": 0.9469
+      },
+      "pooled_f1": 0.5146
+    },
+    "pooled_f1_degradation": 0.407,
+    "per_org_f1_degradation": {
+      "A": 0.4012,
+      "B": 0.739,
+      "C": 0.0166
+    }
+  },
+  "control_run": {
+    "note": "no attacker; every monitor alarm is a false positive",
+    "seconds": 1434.9,
+    "false_positive_rate": {
+      "cosine": 0.0,
+      "l2": 0.0
+    },
+    "flagged_distribution": {
+      "cosine": {
+        "A": 12,
+        "B": 1,
+        "C": 7
+      },
+      "l2": {
+        "A": 14,
+        "B": 1,
+        "C": 5
+      }
+    },
+    "per_round": [
+      {
+        "round": 1,
+        "pooled_val_f1": 0.6008,
+        "c4_model_hash": "0x4cedb2cc7a010195a8e39d22054f5d830160455d36524fe9fb3f545f2b67ff51",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "6111040f7859c056",
+          "B": "e47dfe65082706f7",
+          "C": "74ad2ca7c745aa40"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.2504,
+              "B": 0.2224,
+              "C": 0.217
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.9932,
+              "B": 2.8435,
+              "C": 2.8122
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 2,
+        "pooled_val_f1": 0.8753,
+        "c4_model_hash": "0x181cb22574c90dd352dce5e8d121b02ed2f8af9fbf5247c4be45e078c9e05195",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "b5adecaabf68cae5",
+          "B": "f6296d7477746662",
+          "C": "3b8df333b967e274"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.2501,
+              "B": 0.2563,
+              "C": 0.288
+            },
+            "flagged": "C",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.8699,
+              "B": 2.8792,
+              "C": 3.0338
+            },
+            "flagged": "C",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 3,
+        "pooled_val_f1": 0.8941,
+        "c4_model_hash": "0xaceb07822e1ea13ae276e8ba40d534feefc7cf836547a711eafd94ca61a3c17f",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "27ce9e0c78d4f357",
+          "B": "761f264ebe2524b2",
+          "C": "ca859cd1440ab6b6"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.254,
+              "B": 0.2842,
+              "C": 0.3259
+            },
+            "flagged": "C",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.6641,
+              "B": 2.838,
+              "C": 3.0442
+            },
+            "flagged": "C",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 4,
+        "pooled_val_f1": 0.8985,
+        "c4_model_hash": "0xb3409a7996fa872fa087874874b75791303426421bf54743633a08f6d55d9be7",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "b47918f890ffe3b3",
+          "B": "7e217f91138c7070",
+          "C": "67a8ecf59283e7ac"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.3171,
+              "B": 0.3263,
+              "C": 0.3021
+            },
+            "flagged": "B",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.8604,
+              "B": 2.9354,
+              "C": 2.7667
+            },
+            "flagged": "B",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 5,
+        "pooled_val_f1": 0.9011,
+        "c4_model_hash": "0x0c3c54d52532aa361018ab8c551a0b0a796665f3fed87c2627905a1dcf17482e",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "41014ed107fb65e2",
+          "B": "d6cb72855d838de7",
+          "C": "600d9318222b40e2"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.3543,
+              "B": 0.3345,
+              "C": 0.3639
+            },
+            "flagged": "C",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.8369,
+              "B": 2.7607,
+              "C": 2.8559
+            },
+            "flagged": "C",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 6,
+        "pooled_val_f1": 0.8619,
+        "c4_model_hash": "0x07475f3303705cc5a6318bacf715a85cd9a14d3294aec5fa057b257c41f1af9b",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "d302a06cbfda018c",
+          "B": "e98e9d5a4bc02c80",
+          "C": "5ed563b9e6640098"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.345,
+              "B": 0.3318,
+              "C": 0.3579
+            },
+            "flagged": "C",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.5752,
+              "B": 2.5154,
+              "C": 2.6304
+            },
+            "flagged": "C",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 7,
+        "pooled_val_f1": 0.9022,
+        "c4_model_hash": "0x91f1b939f128f8efbc519d0c8a449a2dbf3a7305e79d19f0281aeb76fe303907",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "7e20508d7bb81999",
+          "B": "e8642fb516d8464f",
+          "C": "ceb767f02ccbc0ca"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.392,
+              "B": 0.3499,
+              "C": 0.3664
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.5162,
+              "B": 2.3687,
+              "C": 2.4082
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 8,
+        "pooled_val_f1": 0.9067,
+        "c4_model_hash": "0xcbef0327397f328293269168f7e24b442869348a19000a92c259f3371f5601df",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "d0d126ddf408993d",
+          "B": "fbb21759fc60631e",
+          "C": "31ba2e33b3fe09f0"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.5318,
+              "B": 0.4944,
+              "C": 0.4809
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.7024,
+              "B": 2.5804,
+              "C": 2.5364
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 9,
+        "pooled_val_f1": 0.8165,
+        "c4_model_hash": "0xfa15a0ca31e62208c32a58d451bb25f6d3239a93309eb38e9522fecf43d25ec0",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "eea1e6134b25bcc4",
+          "B": "57ba23647c1ec376",
+          "C": "2fdd5b49acb5fd61"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.633,
+              "B": 0.5926,
+              "C": 0.6348
+            },
+            "flagged": "C",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.6343,
+              "B": 2.5476,
+              "C": 2.621
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 10,
+        "pooled_val_f1": 0.8817,
+        "c4_model_hash": "0xe156a94bb65617effdb537d3630aa52bb7fea38036287bf0c29dac53b69e4fdb",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "739150c74a2f54f6",
+          "B": "15025d976e9c2a18",
+          "C": "89bca8f881d5c4fb"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.779,
+              "B": 0.7329,
+              "C": 0.7608
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.6474,
+              "B": 2.5593,
+              "C": 2.5741
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 11,
+        "pooled_val_f1": 0.8814,
+        "c4_model_hash": "0x0007254afd609f611b88ab6f730f1bcdccc4a055d3ae5902ce1789b75b0ef3c1",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "9b84ea5fee600036",
+          "B": "ca5c9b89cceb5e3c",
+          "C": "c1cea2834f5596a8"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.878,
+              "B": 0.8011,
+              "C": 0.8109
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.7111,
+              "B": 2.6418,
+              "C": 2.5992
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 12,
+        "pooled_val_f1": 0.8773,
+        "c4_model_hash": "0xc8ab3a29a1461b75e5c496acf5d77d576407048738eb5998d7dba1e9ab9a02b1",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "84103412b867a4ef",
+          "B": "60aeac9658f685d3",
+          "C": "3a8087ddaccc26b6"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.8396,
+              "B": 0.7298,
+              "C": 0.7876
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.7966,
+              "B": 2.5328,
+              "C": 2.6079
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 13,
+        "pooled_val_f1": 0.8782,
+        "c4_model_hash": "0xf047780992f8a3063504ca400c9f3b25cf0e74106f2ad168d61637151ca06630",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "c4feacb5f2a02aad",
+          "B": "8e33e2356dc9ba0b",
+          "C": "6574096c55f41f1a"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.7856,
+              "B": 0.7056,
+              "C": 0.798
+            },
+            "flagged": "C",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.7933,
+              "B": 2.6288,
+              "C": 2.7407
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 14,
+        "pooled_val_f1": 0.9418,
+        "c4_model_hash": "0x679626972896e6b47eb663f6c5807622d539a8087a9114dfcaf058153b483def",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "8a0158584f932b15",
+          "B": "549a907df795f17a",
+          "C": "5c91b2f01b92e81c"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.8043,
+              "B": 0.7131,
+              "C": 0.7756
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.8128,
+              "B": 2.5718,
+              "C": 2.6697
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 15,
+        "pooled_val_f1": 0.8758,
+        "c4_model_hash": "0x5f0a93914fe74c22099015a2ca3cdc27a783642560dc9a4ff926bd87d0afc089",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "19188b6ca80bd381",
+          "B": "9f4656228ce93d86",
+          "C": "cdf650c5d6be5294"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.7618,
+              "B": 0.6742,
+              "C": 0.6804
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.6456,
+              "B": 2.5081,
+              "C": 2.5128
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 16,
+        "pooled_val_f1": 0.8808,
+        "c4_model_hash": "0xa40137f199e68c4744ca68eb628b1336d6d14032df0b60188b68178930c54dfa",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "02e190d1ed472389",
+          "B": "6d56231695c77cf8",
+          "C": "e17fffda8469a543"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.8493,
+              "B": 0.7739,
+              "C": 0.8072
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.696,
+              "B": 2.5436,
+              "C": 2.5667
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 17,
+        "pooled_val_f1": 0.8785,
+        "c4_model_hash": "0x56901a8509a178c3493edf0a4505195054a200591fb613af947f254498268be2",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "ff3f6b6711d93918",
+          "B": "65bc0c2bd3d15952",
+          "C": "add3bd88e3a0ebf3"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.8974,
+              "B": 0.7106,
+              "C": 0.7275
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.668,
+              "B": 2.4416,
+              "C": 2.4328
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 18,
+        "pooled_val_f1": 0.9155,
+        "c4_model_hash": "0xdf32b8761c6143b3a05b51a770b34bca66da188cf1412940623289298acd2707",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "1bace6c08ea38881",
+          "B": "1fe1620a865a6c59",
+          "C": "e08e7bdab4b81175"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.8792,
+              "B": 0.8372,
+              "C": 0.7801
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.7833,
+              "B": 2.731,
+              "C": 2.5833
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 19,
+        "pooled_val_f1": 0.8808,
+        "c4_model_hash": "0x97d2c22fd1b43a4a9215016a8bf2ef95713d6fd8e3157c82aba0196909c45228",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "7275149be574997f",
+          "B": "75b1a38bdae2ef8e",
+          "C": "1c7e5e15512ed485"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.8428,
+              "B": 0.7529,
+              "C": 0.8702
+            },
+            "flagged": "C",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.6753,
+              "B": 2.5153,
+              "C": 2.7196
+            },
+            "flagged": "C",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      },
+      {
+        "round": 20,
+        "pooled_val_f1": 0.8816,
+        "c4_model_hash": "0x2dd4c276e8e151511d6e210bd8e1a38518fd8466c50b74a15313c6dd7a53e93f",
+        "c4_verified": true,
+        "c4_flagged_byzantine": false,
+        "client_update_hashes": {
+          "A": "584c6b751701fa27",
+          "B": "d302a9863054db87",
+          "C": "c2bcc09a9ceaddca"
+        },
+        "monitors": {
+          "cosine": {
+            "scores": {
+              "A": 0.9246,
+              "B": 0.8698,
+              "C": 0.8717
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          },
+          "l2": {
+            "scores": {
+              "A": 2.7134,
+              "B": 2.6501,
+              "C": 2.6598
+            },
+            "flagged": "A",
+            "alarm": false,
+            "attribution": false,
+            "alarm_hit": false
+          }
+        }
+      }
+    ]
+  },
+  "conclusion": "C4 verifies integrity on all 20 rounds but its Byzantine detection rate is 0/20 (structural -- it only commits the aggregate hash). A per-client update-distance monitor (proposed C4-v2) attributes the attacker in 40% of rounds (cosine; chance 33%); thresholded alarm TPR 0% at FPR 0% on the clean control. Attack impact: pooled test F1 drops 0.4070."
+}
