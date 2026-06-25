@@ -220,22 +220,39 @@ def split_orgs(df: pd.DataFrame) -> Dict[str, pd.DataFrame]:
 
 # Per-client train/val/test split ---------------------------------------------
 
-def _assign_temporal_split(data: pd.DataFrame, ts_col: str) -> pd.DataFrame:
-    """Per-class temporal split: within each Attack class, earlier flows -> train,
-    later -> test. A global time cutoff fails on this testbed because attacks run
-    in discrete time windows, which would leave some splits single-class.
+def _assign_temporal_split(data: pd.DataFrame, ts_col: str, seed: int) -> pd.DataFrame:
+    """Per-class temporal train cutoff with an i.i.d. val/test holdout.
+
+    Within each Attack class the earliest 70% of flows (by timestamp) form the
+    train split, so training is strictly "in the past". The remaining 30% (the
+    future window) is then **shuffled** and split 10/20 into val/test, so val and
+    test are i.i.d. draws from the *same* future distribution.
+
+    Why not a contiguous val (70-80th time pct) and test (80-100th)? That puts
+    val temporally adjacent to train and test in the far tail, so val tracks
+    train and fails to predict test. On the imbalanced org (A: 83% benign, attack
+    signal carried by a time-evolving scanning/dos class) that produced a
+    val-vs-test seed lottery (val F1 ~0.79 stable, test F1 0.35-0.75). Shuffling
+    the holdout keeps the train-on-past / detect-future-attacks property while
+    making val a valid selection proxy for test.
+
+    A global time cutoff fails on this testbed because attacks run in discrete
+    time windows, which would leave some splits single-class.
     """
     data = data.reset_index(drop=True)
     split = np.array(["train"] * len(data), dtype=object)
     timestamps = data[ts_col].to_numpy()
+    rng = np.random.default_rng(seed)
     for _attack, grp_index in data.groupby(ATTACK_COL).groups.items():
         grp_index = np.array(grp_index)
         order = grp_index[np.argsort(timestamps[grp_index], kind="stable")]
         n = len(order)
         n_train = int(n * SPLIT_RATIOS["train"])
         n_val = int(n * SPLIT_RATIOS["val"])
-        split[order[n_train : n_train + n_val]] = "val"
-        split[order[n_train + n_val :]] = "test"
+        future = order[n_train:].copy()
+        rng.shuffle(future)  # val/test i.i.d. from the same future window
+        split[future[:n_val]] = "val"
+        split[future[n_val:]] = "test"
     data["split"] = split
     return data
 
@@ -265,7 +282,7 @@ def assign_splits(
     out: Dict[str, pd.DataFrame] = {}
     for org, data in orgs.items():
         if cfg.has_timestamps:
-            out[org] = _assign_temporal_split(data, cfg.timestamp_cols[0])
+            out[org] = _assign_temporal_split(data, cfg.timestamp_cols[0], seed)
         else:
             out[org] = _assign_stratified_split(data, seed)
     return out
