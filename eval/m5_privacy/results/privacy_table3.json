@@ -1,0 +1,130 @@
+{
+  "table3": {
+    "table_id": "Table 3",
+    "title": "Privacy Evaluation \u2014 FedShield-CTI (NF-ToN-IoT-v3)",
+    "description": "End-to-end privacy evaluation. DLG attack (Zhu 2019 / Zhao 2020 iDLG) measures gradient leakage. PSI contribution measures F1 uplift from cross-org IP intersection. Topology leakage measures whether PSI exposes graph structure.",
+    "rows": [
+      {
+        "metric": "DLG attack success \u2014 RAW gradients",
+        "value": "100%",
+        "note": "feat_cosine > 0.5 across all trials"
+      },
+      {
+        "metric": "DLG attack success \u2014 SecAgg protected",
+        "value": "0%",
+        "note": "grad_cosine \u2248 -0.0081 (noise floor)"
+      },
+      {
+        "metric": "SecAgg noise sigma",
+        "value": "1.0",
+        "note": "3 clients (Bonawitz et al. 2017)"
+      },
+      {
+        "metric": "PSI F1 uplift (average across orgs)",
+        "value": "+0.0037",
+        "note": "F1 without PSI=0.5082 \u2192 with PSI=0.5119"
+      },
+      {
+        "metric": "PSI shared IPs (A \u2229 B \u2229 C)",
+        "value": "426",
+        "note": "Real IP threat indicators shared via Bloom filter"
+      },
+      {
+        "metric": "PSI pairwise intersections",
+        "value": "A\u2229B=496, A\u2229C=520, B\u2229C=460",
+        "note": "IP nodes only; flow_session nodes are org-private"
+      },
+      {
+        "metric": "Topology leakage",
+        "value": "False",
+        "note": "Only IP hashes shared \u2014 no edges, features, or labels exposed"
+      },
+      {
+        "metric": "Privacy verdict",
+        "value": "PASS",
+        "note": "SecAgg eliminates gradient inversion; PSI reveals no topology"
+      }
+    ]
+  },
+  "dlg_metrics": {
+    "attack": "DLG analytic (Zhu 2019 / Zhao 2020 iDLG)",
+    "n_trials": 5,
+    "n_dummy_nodes": 8,
+    "secagg_sigma": 1.0,
+    "secagg_n_clients": 3,
+    "raw_success_rate_pct": 100.0,
+    "secagg_success_rate_pct": 0.0,
+    "raw_mean_psnr_db": 1.5307,
+    "secagg_mean_psnr_db": 6.1829,
+    "secagg_mean_grad_cosine": -0.0081,
+    "attack_blocked_by_secagg": true,
+    "per_org": {
+      "org_a": {
+        "raw_success_pct": 100.0,
+        "secagg_success_pct": 0.0,
+        "raw_mean_psnr_db": 11.1078,
+        "secagg_mean_psnr_db": 7.1446,
+        "secagg_grad_cosine": -0.0036
+      },
+      "org_b": {
+        "raw_success_pct": 100.0,
+        "secagg_success_pct": 0.0,
+        "raw_mean_psnr_db": -1.0787,
+        "secagg_mean_psnr_db": 6.755,
+        "secagg_grad_cosine": -0.0017
+      },
+      "org_c": {
+        "raw_success_pct": 100.0,
+        "secagg_success_pct": 0.0,
+        "raw_mean_psnr_db": -5.437,
+        "secagg_mean_psnr_db": 4.649,
+        "secagg_grad_cosine": -0.0189
+      }
+    }
+  },
+  "psi_metrics": {
+    "f1_without_psi": 0.5082,
+    "f1_with_psi": 0.5119,
+    "psi_uplift": 0.0037,
+    "intersection_sizes": {
+      "org_a_b": 496,
+      "org_a_c": 520,
+      "org_b_c": 460
+    },
+    "all_three_shared_ips": 426,
+    "psi_mode": "corroboration",
+    "per_org": {
+      "org_a": {
+        "f1_without_psi": 0.0395,
+        "f1_with_psi": 0.0396,
+        "f1_uplift": 0.0002,
+        "shared_ips": 590
+      },
+      "org_b": {
+        "f1_without_psi": 0.5372,
+        "f1_with_psi": 0.5527,
+        "f1_uplift": 0.0155,
+        "shared_ips": 530
+      },
+      "org_c": {
+        "f1_without_psi": 0.9479,
+        "f1_with_psi": 0.9434,
+        "f1_uplift": -0.0045,
+        "shared_ips": 554
+      }
+    }
+  },
+  "topology_leakage": {
+    "topology_leakage": false,
+    "proof": "PSI shares only Bloom-filter hashes of IP node IDs. No edge indices, flow features, or graph structure are transmitted between organisations.",
+    "shared_content": "IP address hashes only (Bloom filter, ROUND_SALT scoped)",
+    "not_shared": [
+      "edge_index",
+      "flow_session features",
+      "labels",
+      "service nodes",
+      "mitre_technique nodes",
+      "graph topology / adjacency"
+    ]
+  }
+}
