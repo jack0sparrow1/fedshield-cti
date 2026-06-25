@@ -1,0 +1,272 @@
+{
+  "experiment": "gnnexplainer_xai",
+  "role": "explainability",
+  "note": "GNNExplainer on flow_session nodes flagged malicious by the production R-GAT (FedShieldRGAT backbone=gat). Per node: top-3 NetFlow feature importances + top-3 edge masks + resolved source IP. Self-loops on same-type GAT convs are disabled for the attribution pass only; reported confidence is from the unmodified model. Fallback (saliency + edge occlusion) is used per-node only if the hetero GNNExplainer path raises.",
+  "dataset": "NF-ToN-IoT-v3",
+  "org": "A",
+  "partition_mode": "attack_family",
+  "model": "FedShieldRGAT (backbone=gat, R-GAT) \u2014 local specialist",
+  "xai_method": "GNNExplainer (torch_geometric.explain)",
+  "hyperparams": {
+    "epochs": 80,
+    "patience": 12,
+    "hidden": 64,
+    "heads": 4,
+    "dropout": 0.3,
+    "lr": 0.005,
+    "weight_decay": 0.0005,
+    "conf_threshold": 0.85,
+    "explainer_epochs": 200,
+    "seed": 42,
+    "device": "cpu",
+    "train_seconds": 94.6
+  },
+  "num_flagged_nodes": 5,
+  "node_explanations": [
+    {
+      "node_id": 142458,
+      "node_type": "flow_session",
+      "mask_source": "test",
+      "attack_label": "scanning",
+      "true_label": 1,
+      "pred": 1,
+      "confidence": 0.973255,
+      "source_ip": "192.168.1.30",
+      "source_ip_node": 5,
+      "top3_features": [
+        {
+          "name": "NUM_PKTS_128_TO_256_BYTES",
+          "feature_index": 25,
+          "importance": 0.889374
+        },
+        {
+          "name": "ICMP_IPV4_TYPE",
+          "feature_index": 32,
+          "importance": 0.871096
+        },
+        {
+          "name": "TCP_FLAGS",
+          "feature_index": 4,
+          "importance": 0.863419
+        }
+      ],
+      "top3_edges": [
+        {
+          "edge_type": "ip--communicates_with-->ip",
+          "src": "ip[25]=192.168.1.49",
+          "dst": "ip[5]=192.168.1.30",
+          "weight": 0.928729
+        },
+        {
+          "edge_type": "ip--communicates_with-->ip",
+          "src": "ip[1]=192.168.1.152",
+          "dst": "ip[5]=192.168.1.30",
+          "weight": 0.927743
+        },
+        {
+          "edge_type": "ip--communicates_with-->ip",
+          "src": "ip[19]=192.168.1.180",
+          "dst": "ip[5]=192.168.1.30",
+          "weight": 0.927708
+        }
+      ],
+      "method": "gnnexplainer"
+    },
+    {
+      "node_id": 86234,
+      "node_type": "flow_session",
+      "mask_source": "test",
+      "attack_label": "scanning",
+      "true_label": 1,
+      "pred": 1,
+      "confidence": 0.970125,
+      "source_ip": "192.168.1.31",
+      "source_ip_node": 2,
+      "top3_features": [
+        {
+          "name": "MAX_TTL",
+          "feature_index": 30,
+          "importance": 0.887473
+        },
+        {
+          "name": "SERVER_TCP_FLAGS",
+          "feature_index": 6,
+          "importance": 0.831485
+        },
+        {
+          "name": "NUM_PKTS_UP_TO_128_BYTES",
+          "feature_index": 24,
+          "importance": 0.826559
+        }
+      ],
+      "top3_edges": [
+        {
+          "edge_type": "ip--communicates_with-->ip",
+          "src": "ip[25]=192.168.1.49",
+          "dst": "ip[2]=192.168.1.31",
+          "weight": 0.928564
+        },
+        {
+          "edge_type": "ip--communicates_with-->ip",
+          "src": "ip[8]=192.168.1.79",
+          "dst": "ip[2]=192.168.1.31",
+          "weight": 0.928306
+        },
+        {
+          "edge_type": "ip--communicates_with-->ip",
+          "src": "ip[3]=192.168.1.193",
+          "dst": "ip[2]=192.168.1.31",
+          "weight": 0.928064
+        }
+      ],
+      "method": "gnnexplainer"
+    },
+    {
+      "node_id": 249033,
+      "node_type": "flow_session",
+      "mask_source": "test",
+      "attack_label": "scanning",
+      "true_label": 1,
+      "pred": 1,
+      "confidence": 0.970125,
+      "source_ip": "192.168.1.31",
+      "source_ip_node": 2,
+      "top3_features": [
+        {
+          "name": "NUM_PKTS_128_TO_256_BYTES",
+          "feature_index": 25,
+          "importance": 0.853478
+        },
+        {
+          "name": "RETRANSMITTED_IN_BYTES",
+          "feature_index": 20,
+          "importance": 0.838943
+        },
+        {
+          "name": "MAX_TTL",
+          "feature_index": 30,
+          "importance": 0.837956
+        }
+      ],
+      "top3_edges": [
+        {
+          "edge_type": "ip--communicates_with-->ip",
+          "src": "ip[8]=192.168.1.79",
+          "dst": "ip[2]=192.168.1.31",
+          "weight": 0.928896
+        },
+        {
+          "edge_type": "ip--communicates_with-->ip",
+          "src": "ip[25]=192.168.1.49",
+          "dst": "ip[2]=192.168.1.31",
+          "weight": 0.928395
+        },
+        {
+          "edge_type": "ip--communicates_with-->ip",
+          "src": "ip[3]=192.168.1.193",
+          "dst": "ip[2]=192.168.1.31",
+          "weight": 0.9278
+        }
+      ],
+      "method": "gnnexplainer"
+    },
+    {
+      "node_id": 124494,
+      "node_type": "flow_session",
+      "mask_source": "test",
+      "attack_label": "scanning",
+      "true_label": 1,
+      "pred": 1,
+      "confidence": 0.970125,
+      "source_ip": "192.168.1.31",
+      "source_ip_node": 2,
+      "top3_features": [
+        {
+          "name": "MAX_TTL",
+          "feature_index": 30,
+          "importance": 0.847212
+        },
+        {
+          "name": "RETRANSMITTED_IN_PKTS",
+          "feature_index": 21,
+          "importance": 0.844477
+        },
+        {
+          "name": "NUM_PKTS_128_TO_256_BYTES",
+          "feature_index": 25,
+          "importance": 0.843085
+        }
+      ],
+      "top3_edges": [
+        {
+          "edge_type": "ip--communicates_with-->ip",
+          "src": "ip[8]=192.168.1.79",
+          "dst": "ip[2]=192.168.1.31",
+          "weight": 0.928815
+        },
+        {
+          "edge_type": "ip--communicates_with-->ip",
+          "src": "ip[25]=192.168.1.49",
+          "dst": "ip[2]=192.168.1.31",
+          "weight": 0.928448
+        },
+        {
+          "edge_type": "ip--communicates_with-->ip",
+          "src": "ip[24]=192.168.1.169",
+          "dst": "ip[2]=192.168.1.31",
+          "weight": 0.927764
+        }
+      ],
+      "method": "gnnexplainer"
+    },
+    {
+      "node_id": 25179,
+      "node_type": "flow_session",
+      "mask_source": "test",
+      "attack_label": "scanning",
+      "true_label": 1,
+      "pred": 1,
+      "confidence": 0.970125,
+      "source_ip": "192.168.1.31",
+      "source_ip_node": 2,
+      "top3_features": [
+        {
+          "name": "MAX_TTL",
+          "feature_index": 30,
+          "importance": 0.869723
+        },
+        {
+          "name": "NUM_PKTS_128_TO_256_BYTES",
+          "feature_index": 25,
+          "importance": 0.858863
+        },
+        {
+          "name": "CLIENT_TCP_FLAGS",
+          "feature_index": 5,
+          "importance": 0.820845
+        }
+      ],
+      "top3_edges": [
+        {
+          "edge_type": "ip--communicates_with-->ip",
+          "src": "ip[8]=192.168.1.79",
+          "dst": "ip[2]=192.168.1.31",
+          "weight": 0.928728
+        },
+        {
+          "edge_type": "ip--communicates_with-->ip",
+          "src": "ip[25]=192.168.1.49",
+          "dst": "ip[2]=192.168.1.31",
+          "weight": 0.928582
+        },
+        {
+          "edge_type": "ip--communicates_with-->ip",
+          "src": "ip[24]=192.168.1.169",
+          "dst": "ip[2]=192.168.1.31",
+          "weight": 0.927718
+        }
+      ],
+      "method": "gnnexplainer"
+    }
+  ]
+}

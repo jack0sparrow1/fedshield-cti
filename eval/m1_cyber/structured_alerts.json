@@ -1,0 +1,448 @@
+{
+  "experiment": "structured_alerts_figure3",
+  "role": "explainability_validation",
+  "note": "M1 validation of M2's GNNExplainer outputs. Each flagged flow's top-3 feature importances + edge masks are mapped to known CTI indicator categories and checked against the attack family's expected indicators (scanning/dos => high packet rate + port entropy). The 3 selected alerts are the Figure-3 examples.",
+  "dataset": "NF-ToN-IoT-v3",
+  "org": "A",
+  "model": "FedShieldRGAT (backbone=gat, R-GAT) \u2014 local specialist",
+  "xai_method": "GNNExplainer (torch_geometric.explain)",
+  "num_flagged_nodes": 5,
+  "validation_summary": {
+    "nodes_validated": 5,
+    "match": 5,
+    "partial": 0,
+    "no_match": 0
+  },
+  "validation": [
+    {
+      "node_id": 142458,
+      "attack_label": "scanning",
+      "confidence": 0.973255,
+      "top3_features": [
+        {
+          "name": "NUM_PKTS_128_TO_256_BYTES",
+          "feature_index": 25,
+          "importance": 0.889374,
+          "indicator": "packet_rate_volume"
+        },
+        {
+          "name": "ICMP_IPV4_TYPE",
+          "feature_index": 32,
+          "importance": 0.871096,
+          "indicator": "app_layer_probe"
+        },
+        {
+          "name": "TCP_FLAGS",
+          "feature_index": 4,
+          "importance": 0.863419,
+          "indicator": "tcp_flag_signature"
+        }
+      ],
+      "feature_indicators": [
+        "packet_rate_volume",
+        "app_layer_probe",
+        "tcp_flag_signature"
+      ],
+      "edge_indicators": [
+        "host_fanout",
+        "host_fanout",
+        "host_fanout"
+      ],
+      "expected_indicators": [
+        "host_fanout",
+        "packet_rate_volume",
+        "port_behavior",
+        "timing_burstiness"
+      ],
+      "matched_indicators": [
+        "app_layer_probe",
+        "host_fanout",
+        "packet_rate_volume",
+        "tcp_flag_signature"
+      ],
+      "indicator_hits": [
+        "host_fanout",
+        "packet_rate_volume"
+      ],
+      "verdict": "MATCH",
+      "verdict_detail": "top-3 explanation surfaces [host fan-out, high packet rate / volume] \u2014 consistent with known scanning indicators"
+    },
+    {
+      "node_id": 86234,
+      "attack_label": "scanning",
+      "confidence": 0.970125,
+      "top3_features": [
+        {
+          "name": "MAX_TTL",
+          "feature_index": 30,
+          "importance": 0.887473,
+          "indicator": "ttl"
+        },
+        {
+          "name": "SERVER_TCP_FLAGS",
+          "feature_index": 6,
+          "importance": 0.831485,
+          "indicator": "tcp_flag_signature"
+        },
+        {
+          "name": "NUM_PKTS_UP_TO_128_BYTES",
+          "feature_index": 24,
+          "importance": 0.826559,
+          "indicator": "packet_rate_volume"
+        }
+      ],
+      "feature_indicators": [
+        "ttl",
+        "tcp_flag_signature",
+        "packet_rate_volume"
+      ],
+      "edge_indicators": [
+        "host_fanout",
+        "host_fanout",
+        "host_fanout"
+      ],
+      "expected_indicators": [
+        "host_fanout",
+        "packet_rate_volume",
+        "port_behavior",
+        "timing_burstiness"
+      ],
+      "matched_indicators": [
+        "host_fanout",
+        "packet_rate_volume",
+        "tcp_flag_signature",
+        "ttl"
+      ],
+      "indicator_hits": [
+        "host_fanout",
+        "packet_rate_volume"
+      ],
+      "verdict": "MATCH",
+      "verdict_detail": "top-3 explanation surfaces [host fan-out, high packet rate / volume] \u2014 consistent with known scanning indicators"
+    },
+    {
+      "node_id": 249033,
+      "attack_label": "scanning",
+      "confidence": 0.970125,
+      "top3_features": [
+        {
+          "name": "NUM_PKTS_128_TO_256_BYTES",
+          "feature_index": 25,
+          "importance": 0.853478,
+          "indicator": "packet_rate_volume"
+        },
+        {
+          "name": "RETRANSMITTED_IN_BYTES",
+          "feature_index": 20,
+          "importance": 0.838943,
+          "indicator": "packet_rate_volume"
+        },
+        {
+          "name": "MAX_TTL",
+          "feature_index": 30,
+          "importance": 0.837956,
+          "indicator": "ttl"
+        }
+      ],
+      "feature_indicators": [
+        "packet_rate_volume",
+        "packet_rate_volume",
+        "ttl"
+      ],
+      "edge_indicators": [
+        "host_fanout",
+        "host_fanout",
+        "host_fanout"
+      ],
+      "expected_indicators": [
+        "host_fanout",
+        "packet_rate_volume",
+        "port_behavior",
+        "timing_burstiness"
+      ],
+      "matched_indicators": [
+        "host_fanout",
+        "packet_rate_volume",
+        "ttl"
+      ],
+      "indicator_hits": [
+        "host_fanout",
+        "packet_rate_volume"
+      ],
+      "verdict": "MATCH",
+      "verdict_detail": "top-3 explanation surfaces [host fan-out, high packet rate / volume] \u2014 consistent with known scanning indicators"
+    },
+    {
+      "node_id": 124494,
+      "attack_label": "scanning",
+      "confidence": 0.970125,
+      "top3_features": [
+        {
+          "name": "MAX_TTL",
+          "feature_index": 30,
+          "importance": 0.847212,
+          "indicator": "ttl"
+        },
+        {
+          "name": "RETRANSMITTED_IN_PKTS",
+          "feature_index": 21,
+          "importance": 0.844477,
+          "indicator": "packet_rate_volume"
+        },
+        {
+          "name": "NUM_PKTS_128_TO_256_BYTES",
+          "feature_index": 25,
+          "importance": 0.843085,
+          "indicator": "packet_rate_volume"
+        }
+      ],
+      "feature_indicators": [
+        "ttl",
+        "packet_rate_volume",
+        "packet_rate_volume"
+      ],
+      "edge_indicators": [
+        "host_fanout",
+        "host_fanout",
+        "host_fanout"
+      ],
+      "expected_indicators": [
+        "host_fanout",
+        "packet_rate_volume",
+        "port_behavior",
+        "timing_burstiness"
+      ],
+      "matched_indicators": [
+        "host_fanout",
+        "packet_rate_volume",
+        "ttl"
+      ],
+      "indicator_hits": [
+        "host_fanout",
+        "packet_rate_volume"
+      ],
+      "verdict": "MATCH",
+      "verdict_detail": "top-3 explanation surfaces [host fan-out, high packet rate / volume] \u2014 consistent with known scanning indicators"
+    },
+    {
+      "node_id": 25179,
+      "attack_label": "scanning",
+      "confidence": 0.970125,
+      "top3_features": [
+        {
+          "name": "MAX_TTL",
+          "feature_index": 30,
+          "importance": 0.869723,
+          "indicator": "ttl"
+        },
+        {
+          "name": "NUM_PKTS_128_TO_256_BYTES",
+          "feature_index": 25,
+          "importance": 0.858863,
+          "indicator": "packet_rate_volume"
+        },
+        {
+          "name": "CLIENT_TCP_FLAGS",
+          "feature_index": 5,
+          "importance": 0.820845,
+          "indicator": "tcp_flag_signature"
+        }
+      ],
+      "feature_indicators": [
+        "ttl",
+        "packet_rate_volume",
+        "tcp_flag_signature"
+      ],
+      "edge_indicators": [
+        "host_fanout",
+        "host_fanout",
+        "host_fanout"
+      ],
+      "expected_indicators": [
+        "host_fanout",
+        "packet_rate_volume",
+        "port_behavior",
+        "timing_burstiness"
+      ],
+      "matched_indicators": [
+        "host_fanout",
+        "packet_rate_volume",
+        "tcp_flag_signature",
+        "ttl"
+      ],
+      "indicator_hits": [
+        "host_fanout",
+        "packet_rate_volume"
+      ],
+      "verdict": "MATCH",
+      "verdict_detail": "top-3 explanation surfaces [host fan-out, high packet rate / volume] \u2014 consistent with known scanning indicators"
+    }
+  ],
+  "alerts": [
+    {
+      "node_id": 142458,
+      "node_type": "flow_session",
+      "source_ip": "192.168.1.30",
+      "attack_label": "scanning",
+      "confidence": 0.973255,
+      "top3_explanation": {
+        "features": [
+          {
+            "name": "NUM_PKTS_128_TO_256_BYTES",
+            "importance": 0.889374,
+            "indicator": "packet_rate_volume"
+          },
+          {
+            "name": "ICMP_IPV4_TYPE",
+            "importance": 0.871096,
+            "indicator": "app_layer_probe"
+          },
+          {
+            "name": "TCP_FLAGS",
+            "importance": 0.863419,
+            "indicator": "tcp_flag_signature"
+          }
+        ],
+        "edges": [
+          {
+            "edge_type": "ip--communicates_with-->ip",
+            "src": "ip[25]=192.168.1.49",
+            "dst": "ip[5]=192.168.1.30",
+            "weight": 0.928729
+          },
+          {
+            "edge_type": "ip--communicates_with-->ip",
+            "src": "ip[1]=192.168.1.152",
+            "dst": "ip[5]=192.168.1.30",
+            "weight": 0.927743
+          },
+          {
+            "edge_type": "ip--communicates_with-->ip",
+            "src": "ip[19]=192.168.1.180",
+            "dst": "ip[5]=192.168.1.30",
+            "weight": 0.927708
+          }
+        ]
+      },
+      "indicator_match": {
+        "verdict": "MATCH",
+        "hits": [
+          "host_fanout",
+          "packet_rate_volume"
+        ],
+        "detail": "top-3 explanation surfaces [host fan-out, high packet rate / volume] \u2014 consistent with known scanning indicators"
+      },
+      "xai_method": "gnnexplainer"
+    },
+    {
+      "node_id": 86234,
+      "node_type": "flow_session",
+      "source_ip": "192.168.1.31",
+      "attack_label": "scanning",
+      "confidence": 0.970125,
+      "top3_explanation": {
+        "features": [
+          {
+            "name": "MAX_TTL",
+            "importance": 0.887473,
+            "indicator": "ttl"
+          },
+          {
+            "name": "SERVER_TCP_FLAGS",
+            "importance": 0.831485,
+            "indicator": "tcp_flag_signature"
+          },
+          {
+            "name": "NUM_PKTS_UP_TO_128_BYTES",
+            "importance": 0.826559,
+            "indicator": "packet_rate_volume"
+          }
+        ],
+        "edges": [
+          {
+            "edge_type": "ip--communicates_with-->ip",
+            "src": "ip[25]=192.168.1.49",
+            "dst": "ip[2]=192.168.1.31",
+            "weight": 0.928564
+          },
+          {
+            "edge_type": "ip--communicates_with-->ip",
+            "src": "ip[8]=192.168.1.79",
+            "dst": "ip[2]=192.168.1.31",
+            "weight": 0.928306
+          },
+          {
+            "edge_type": "ip--communicates_with-->ip",
+            "src": "ip[3]=192.168.1.193",
+            "dst": "ip[2]=192.168.1.31",
+            "weight": 0.928064
+          }
+        ]
+      },
+      "indicator_match": {
+        "verdict": "MATCH",
+        "hits": [
+          "host_fanout",
+          "packet_rate_volume"
+        ],
+        "detail": "top-3 explanation surfaces [host fan-out, high packet rate / volume] \u2014 consistent with known scanning indicators"
+      },
+      "xai_method": "gnnexplainer"
+    },
+    {
+      "node_id": 249033,
+      "node_type": "flow_session",
+      "source_ip": "192.168.1.31",
+      "attack_label": "scanning",
+      "confidence": 0.970125,
+      "top3_explanation": {
+        "features": [
+          {
+            "name": "NUM_PKTS_128_TO_256_BYTES",
+            "importance": 0.853478,
+            "indicator": "packet_rate_volume"
+          },
+          {
+            "name": "RETRANSMITTED_IN_BYTES",
+            "importance": 0.838943,
+            "indicator": "packet_rate_volume"
+          },
+          {
+            "name": "MAX_TTL",
+            "importance": 0.837956,
+            "indicator": "ttl"
+          }
+        ],
+        "edges": [
+          {
+            "edge_type": "ip--communicates_with-->ip",
+            "src": "ip[8]=192.168.1.79",
+            "dst": "ip[2]=192.168.1.31",
+            "weight": 0.928896
+          },
+          {
+            "edge_type": "ip--communicates_with-->ip",
+            "src": "ip[25]=192.168.1.49",
+            "dst": "ip[2]=192.168.1.31",
+            "weight": 0.928395
+          },
+          {
+            "edge_type": "ip--communicates_with-->ip",
+            "src": "ip[3]=192.168.1.193",
+            "dst": "ip[2]=192.168.1.31",
+            "weight": 0.9278
+          }
+        ]
+      },
+      "indicator_match": {
+        "verdict": "MATCH",
+        "hits": [
+          "host_fanout",
+          "packet_rate_volume"
+        ],
+        "detail": "top-3 explanation surfaces [host fan-out, high packet rate / volume] \u2014 consistent with known scanning indicators"
+      },
+      "xai_method": "gnnexplainer"
+    }
+  ]
+}
