@@ -1,0 +1,360 @@
+{
+  "project": "FedShield-CTI",
+  "dataset": "NF-ToN-IoT-v3",
+  "generated_at": "2026-06-26T07:49:03.264337Z",
+  "sources": {
+    "baseline": "eval\\m1_cyber\\baseline_results.json",
+    "federated": "eval\\m1_cyber\\federated_results.json",
+    "ablation": "eval\\m1_cyber\\ablation_results.json",
+    "audit": "eval\\m3_audit\\audit_results.json",
+    "training": "eval\\m4_server\\training_log.json",
+    "psi": "eval\\m5_privacy\\results\\psi_results.json",
+    "privacy_t3": "eval\\m5_privacy\\results\\privacy_table3.json"
+  },
+  "detection": {
+    "table_ref": "Table 1",
+    "figure_ref": "Figure 3",
+    "dataset": "NF-ToN-IoT-v3",
+    "model": "HeteroGATv2 (to_hetero, 2 layers), FedAvg over 3 orgs",
+    "fl_rounds": 30,
+    "local_epochs": 3,
+    "per_org": {
+      "org_a": {
+        "local_f1": 0.715,
+        "local_auc": 0.9539,
+        "local_prec": 0.5641,
+        "local_rec": 0.9762,
+        "fed_f1": 0.665,
+        "fed_auc": 0.8219,
+        "fed_prec": 0.5046,
+        "fed_rec": 0.9748,
+        "f1_uplift": -0.0501
+      },
+      "org_b": {
+        "local_f1": 0.9802,
+        "local_auc": 0.9969,
+        "local_prec": 0.9835,
+        "local_rec": 0.9768,
+        "fed_f1": 0.9569,
+        "fed_auc": 0.9799,
+        "fed_prec": 0.9173,
+        "fed_rec": 1.0,
+        "f1_uplift": -0.0233
+      },
+      "org_c": {
+        "local_f1": 0.9254,
+        "local_auc": 0.9458,
+        "local_prec": 0.8613,
+        "local_rec": 0.9997,
+        "fed_f1": 0.9542,
+        "fed_auc": 0.9491,
+        "fed_prec": 0.9125,
+        "fed_rec": 0.9999,
+        "f1_uplift": 0.0288
+      }
+    },
+    "pooled_local_f1": 0.7464,
+    "pooled_fed_f1": 0.8996,
+    "pooled_f1_uplift": 0.1532,
+    "macro_f1_local": 0.8735,
+    "macro_f1_fed": 0.8587,
+    "macro_f1_uplift": -0.0148,
+    "best_round": 5
+  },
+  "training": {
+    "figure_ref": "Figure 2",
+    "dataset": "NF-ToN-IoT-v3",
+    "total_rounds": 20,
+    "best_round": 19,
+    "best_global_f1": 0.7843,
+    "final_global_f1": 0.7454,
+    "final_avg_loss": 0.033763,
+    "convergence_round": 7,
+    "per_round_summary": [
+      {
+        "round": 1,
+        "global_f1": 0.2141,
+        "avg_loss": 0.124705,
+        "org_A_f1": 0.1379,
+        "org_B_f1": 0.1943,
+        "org_C_f1": 0.31
+      },
+      {
+        "round": 2,
+        "global_f1": 0.6329,
+        "avg_loss": 0.057744,
+        "org_A_f1": 0.267,
+        "org_B_f1": 0.7791,
+        "org_C_f1": 0.8525
+      },
+      {
+        "round": 3,
+        "global_f1": 0.6628,
+        "avg_loss": 0.057177,
+        "org_A_f1": 0.3307,
+        "org_B_f1": 0.7932,
+        "org_C_f1": 0.8646
+      },
+      {
+        "round": 4,
+        "global_f1": 0.6666,
+        "avg_loss": 0.052043,
+        "org_A_f1": 0.3466,
+        "org_B_f1": 0.7872,
+        "org_C_f1": 0.8659
+      },
+      {
+        "round": 5,
+        "global_f1": 0.6934,
+        "avg_loss": 0.047017,
+        "org_A_f1": 0.3521,
+        "org_B_f1": 0.8322,
+        "org_C_f1": 0.8958
+      },
+      {
+        "round": 6,
+        "global_f1": 0.6948,
+        "avg_loss": 0.042164,
+        "org_A_f1": 0.4123,
+        "org_B_f1": 0.8215,
+        "org_C_f1": 0.8507
+      },
+      {
+        "round": 7,
+        "global_f1": 0.7114,
+        "avg_loss": 0.039023,
+        "org_A_f1": 0.3742,
+        "org_B_f1": 0.8692,
+        "org_C_f1": 0.8907
+      },
+      {
+        "round": 8,
+        "global_f1": 0.7448,
+        "avg_loss": 0.037973,
+        "org_A_f1": 0.4544,
+        "org_B_f1": 0.8744,
+        "org_C_f1": 0.9057
+      },
+      {
+        "round": 9,
+        "global_f1": 0.7443,
+        "avg_loss": 0.037481,
+        "org_A_f1": 0.4521,
+        "org_B_f1": 0.8749,
+        "org_C_f1": 0.906
+      },
+      {
+        "round": 10,
+        "global_f1": 0.7401,
+        "avg_loss": 0.038391,
+        "org_A_f1": 0.4338,
+        "org_B_f1": 0.8863,
+        "org_C_f1": 0.9002
+      },
+      {
+        "round": 11,
+        "global_f1": 0.7559,
+        "avg_loss": 0.037013,
+        "org_A_f1": 0.4861,
+        "org_B_f1": 0.8885,
+        "org_C_f1": 0.8933
+      },
+      {
+        "round": 12,
+        "global_f1": 0.743,
+        "avg_loss": 0.038321,
+        "org_A_f1": 0.4547,
+        "org_B_f1": 0.8813,
+        "org_C_f1": 0.8929
+      },
+      {
+        "round": 13,
+        "global_f1": 0.7343,
+        "avg_loss": 0.035383,
+        "org_A_f1": 0.4028,
+        "org_B_f1": 0.8881,
+        "org_C_f1": 0.9121
+      },
+      {
+        "round": 14,
+        "global_f1": 0.7535,
+        "avg_loss": 0.033867,
+        "org_A_f1": 0.4478,
+        "org_B_f1": 0.8989,
+        "org_C_f1": 0.9137
+      },
+      {
+        "round": 15,
+        "global_f1": 0.7567,
+        "avg_loss": 0.034552,
+        "org_A_f1": 0.4688,
+        "org_B_f1": 0.8978,
+        "org_C_f1": 0.9036
+      },
+      {
+        "round": 16,
+        "global_f1": 0.7551,
+        "avg_loss": 0.034039,
+        "org_A_f1": 0.4536,
+        "org_B_f1": 0.8953,
+        "org_C_f1": 0.9164
+      },
+      {
+        "round": 17,
+        "global_f1": 0.7611,
+        "avg_loss": 0.034307,
+        "org_A_f1": 0.4845,
+        "org_B_f1": 0.8952,
+        "org_C_f1": 0.9037
+      },
+      {
+        "round": 18,
+        "global_f1": 0.7395,
+        "avg_loss": 0.034615,
+        "org_A_f1": 0.4126,
+        "org_B_f1": 0.888,
+        "org_C_f1": 0.918
+      },
+      {
+        "round": 19,
+        "global_f1": 0.7843,
+        "avg_loss": 0.032918,
+        "org_A_f1": 0.535,
+        "org_B_f1": 0.9005,
+        "org_C_f1": 0.9174
+      },
+      {
+        "round": 20,
+        "global_f1": 0.7454,
+        "avg_loss": 0.033763,
+        "org_A_f1": 0.4527,
+        "org_B_f1": 0.8727,
+        "org_C_f1": 0.9108
+      }
+    ]
+  },
+  "ablation": {
+    "table_ref": "Table 2",
+    "figure_ref": "Figure 4",
+    "gat_macro_f1": 0.8735,
+    "gat_macro_auc": 0.9655,
+    "mlp_macro_f1": 0.7787,
+    "mlp_macro_auc": 0.8561,
+    "gnn_vs_mlp_f1_gain": 0.0948,
+    "gnn_vs_mlp_auc_gain": 0.1094,
+    "gnn_vs_mlp_rec_gain": 0.2068,
+    "per_org": {
+      "org_a": {
+        "mlp_f1": 0.4757,
+        "mlp_auc": 0.6398,
+        "gnn_gain_f1": 0.2394
+      },
+      "org_b": {
+        "mlp_f1": 0.9262,
+        "mlp_auc": 0.9878,
+        "gnn_gain_f1": 0.054
+      },
+      "org_c": {
+        "mlp_f1": 0.9342,
+        "mlp_auc": 0.9408,
+        "gnn_gain_f1": -0.0088
+      }
+    },
+    "verdict": "GNN outperforms MLP by +0.0948 macro F1 \u2014 graph structure is essential"
+  },
+  "cross_org": {
+    "figure_ref": "Figure 6",
+    "note": "matrix[i][j] = local model i evaluated on org j test set",
+    "matrix": {
+      "model_A": {
+        "eval_on_A": 0.715,
+        "eval_on_B": 0.8873,
+        "eval_on_C": 0.779
+      },
+      "model_B": {
+        "eval_on_A": 0.5022,
+        "eval_on_B": 0.9802,
+        "eval_on_C": 0.7084
+      },
+      "model_C": {
+        "eval_on_A": 0.2909,
+        "eval_on_B": 0.8067,
+        "eval_on_C": 0.9254
+      }
+    }
+  },
+  "audit": {
+    "section_ref": "Section 5.3 / Table 4",
+    "backend": "signed_log+onchain",
+    "signed_log_verified_all": true,
+    "num_rounds_logged": 20,
+    "mean_signed_latency_ms": 1.943,
+    "onchain_verified_all": true,
+    "num_rounds_onchain": 20,
+    "num_tx_captured": 20,
+    "tamper_test_detected": true,
+    "mean_onchain_latency_ms": 141.448,
+    "contract_address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "chain_id": 31337,
+    "audit_passed": true
+  },
+  "privacy": {
+    "table_ref": "Table 3",
+    "figure_ref": "Figure 5",
+    "psi": {
+      "f1_without_psi": 0.5082,
+      "f1_with_psi": 0.5119,
+      "psi_uplift": 0.0037,
+      "intersection_sizes": {
+        "org_a_b": 496,
+        "org_a_c": 520,
+        "org_b_c": 460
+      },
+      "all_three_shared_ips": 426,
+      "per_org": {
+        "org_a": {
+          "f1_without_psi": 0.0395,
+          "f1_with_psi": 0.0396,
+          "f1_uplift": 0.0002,
+          "shared_ips": 590
+        },
+        "org_b": {
+          "f1_without_psi": 0.5372,
+          "f1_with_psi": 0.5527,
+          "f1_uplift": 0.0155,
+          "shared_ips": 530
+        },
+        "org_c": {
+          "f1_without_psi": 0.9479,
+          "f1_with_psi": 0.9434,
+          "f1_uplift": -0.0045,
+          "shared_ips": 554
+        }
+      }
+    },
+    "dlg": {
+      "attack": "DLG analytic (Zhu 2019 / Zhao 2020 iDLG)",
+      "n_trials": 5,
+      "secagg_sigma": 1.0,
+      "raw_success_rate_pct": 100.0,
+      "secagg_success_rate_pct": 0.0,
+      "secagg_grad_cosine": -0.0081,
+      "attack_blocked": true,
+      "verdict": "SecAgg drops reconstruction success from 100% to 0%. Mean PSNR: 1.53 dB (raw) vs 6.18 dB (SecAgg), -4.7 dB degradation. Gradient cosine: -0.0081."
+    },
+    "topology_leakage": false,
+    "privacy_verdict": "PASS"
+  },
+  "paper_claims": {
+    "C1_federated_f1": 0.8996,
+    "C1_local_f1": 0.7464,
+    "C1_pooled_uplift": 0.1532,
+    "C2_gnn_vs_mlp_f1_gain": 0.0948,
+    "C3_audit_verified": true,
+    "C3_tamper_detected": true,
+    "C4_dlg_raw_success_pct": 100.0,
+    "C4_dlg_secagg_success_pct": 0.0,
+    "C4_topology_leakage": false,
+    "C4_psi_f1_uplift": 0.0037
+  }
+}
