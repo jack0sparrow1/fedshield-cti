@@ -4,7 +4,7 @@ import hashlib
 from datetime import datetime
 from pathlib import Path
 
-LOG_FILE = Path(__file__).parent / "audit_log.jsonl"
+LOG_FILE = Path(__file__).parent / "audit_log_HMAC.jsonl"
 
 SECRET_KEY = b"fedshield-audit-secret"
 
