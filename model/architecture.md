@@ -11,8 +11,11 @@
 > **v3 feature dims** are read dynamically (flow_session = 46, and `label` is NOT a
 > feature); the default loss is **per-org class-weighted cross-entropy** (focal α is
 > retained but no longer the default). The **backbone ablation (Table 2) was corrected**
-> to best-epoch-on-validation early stopping with **mean ± std** reporting (R-GAT best by
-> fair mean on v3; dataset-dependent) — see `eval/m2_aiml/VERIFICATION.md`. The
+> to best-epoch-on-validation early stopping with **mean ± std** reporting. After the
+> 2026-06-25 val/test shuffle-split fix the fair mean on v3 is **GCN (0.890) > R-GAT (0.829)
+> > SAGE (0.813)** (SAGE leads on v2; dataset-dependent). R-GAT is retained as the
+> **production** backbone because its attention is the xAI mechanism — see
+> `eval/m2_aiml/VERIFICATION.md`. The
 > hyperparameter/schema tables below reflect the original Day-1 design.
 
 ---

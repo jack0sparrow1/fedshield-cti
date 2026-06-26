@@ -14,9 +14,9 @@
     "org_b": 13,
     "org_c": 8
   },
-  "f1_with_psi": 0.6374,
-  "f1_without_psi": 0.6424,
-  "psi_uplift": -0.005,
+  "f1_with_psi": 0.5942,
+  "f1_without_psi": 0.5937,
+  "psi_uplift": 0.0005,
   "intersection_detail": [
     {
       "pair": "org_a_b",
@@ -97,33 +97,33 @@
       "shared_ips": 590,
       "corroborated_ips_flagged": 590,
       "payload_flows_added": 0,
-      "f1_without_psi": 0.08482336498144488,
-      "f1_with_psi": 0.06391492627309105,
-      "f1_uplift": -0.0209,
-      "auc_without_psi": 0.34062460427569735,
-      "auc_with_psi": 0.3835017968475719
+      "f1_without_psi": 0.052052533865089734,
+      "f1_with_psi": 0.056217180904005216,
+      "f1_uplift": 0.0042,
+      "auc_without_psi": 0.5487768343622532,
+      "auc_with_psi": 0.5539211633976413
     },
     "org_b": {
       "mode": "corroboration",
       "shared_ips": 530,
       "corroborated_ips_flagged": 530,
       "payload_flows_added": 0,
-      "f1_without_psi": 0.8957594777319308,
-      "f1_with_psi": 0.9016869819600195,
-      "f1_uplift": 0.0059,
-      "auc_without_psi": 0.9650284654716113,
-      "auc_with_psi": 0.9625208437774906
+      "f1_without_psi": 0.7693534423839249,
+      "f1_with_psi": 0.7666401906274821,
+      "f1_uplift": -0.0027,
+      "auc_without_psi": 0.9660828081378102,
+      "auc_with_psi": 0.9668072580204355
     },
     "org_c": {
       "mode": "corroboration",
       "shared_ips": 554,
       "corroborated_ips_flagged": 554,
       "payload_flows_added": 0,
-      "f1_without_psi": 0.9465823488079481,
-      "f1_with_psi": 0.9465978168507746,
-      "f1_uplift": 0.0,
-      "auc_without_psi": 0.9715829768231541,
-      "auc_with_psi": 0.9701475202468582
+      "f1_without_psi": 0.9596985310056192,
+      "f1_with_psi": 0.9596665277198833,
+      "f1_uplift": -0.0,
+      "auc_without_psi": 0.9770643247960555,
+      "auc_with_psi": 0.9782143572918027
     }
   },
   "f1_model_is_real": true,

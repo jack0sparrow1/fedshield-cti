@@ -29,7 +29,7 @@
     "flipped_train_labels": 192803,
     "rounds": 20,
     "best_round": 9,
-    "seconds": 1943.9
+    "seconds": 951.7
   },
   "c4_audit": {
     "mechanism": "SHA256(str(aggregated_params)) committed per round (audit.backend.contract_wrapper._hash_model); verify = recompute-and-match",
@@ -37,7 +37,7 @@
     "integrity_verified_all_rounds": true,
     "tamper_check": {
       "description": "an altered aggregate's hash != round-1 committed hash -> verify fails",
-      "committed_hash": "0x4a9841f687a81a3a1bd7564cac2f5a7ea1a0056de74b3e6db0322fcc849cf1d5",
+      "committed_hash": "0x18f2c1d47cb1d7b60df7652e806658f418638c0262fa4196b6a6126e7e6cc9e3",
       "tampered_hash": "0xb693e7dcdf490444ddb682f00bfdcde1e46fd314b8d7749255b6ec4dc4c38f1d",
       "verified_after_tamper": false
     },
@@ -45,121 +45,121 @@
     "per_round": [
       {
         "round": 1,
-        "model_hash": "0x4a9841f687a81a3a1bd7564cac2f5a7ea1a0056de74b3e6db0322fcc849cf1d5",
+        "model_hash": "0x18f2c1d47cb1d7b60df7652e806658f418638c0262fa4196b6a6126e7e6cc9e3",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 2,
-        "model_hash": "0x09caf62c98249fc5ee2ae185e6db27475c56fb96ff5f9ca0ba66073c6bb5bc25",
+        "model_hash": "0x10a20a7824f56d7e88cb967ff0488c1d23effd774f5784c29865f3a080d80e0d",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 3,
-        "model_hash": "0x43a3a1635e37ca33b90c6fc20579751460f8683024baa20a72108e6923f3ec1e",
+        "model_hash": "0x4252aa5ebc0a6de2cbd31e7f62d7909e768f3405e8c43c79d7e7906e60c037a8",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 4,
-        "model_hash": "0xc82676f0468a54c48900c5f5ac06e0691d330123d6a91003856e46402d035573",
+        "model_hash": "0x506db86c7de7b9edc47c024e86c8d3ba2d52a06f287ddf73f8cb349ab702b62c",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 5,
-        "model_hash": "0x5d1909c6978bd05b4bb18e97059ea97b17d7828706b3c0337610ddd71375333d",
+        "model_hash": "0x17cbb1281cccb242815d477383b6e355a1e141a786284640917774a861f0f748",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 6,
-        "model_hash": "0x0a701e962d970dbe38b78b2319cb69b78ef43bc38c5893f004bb51aa31008f79",
+        "model_hash": "0x631af082afd5d6f6e791bf23be5a764dba68f715bc074260450eae3fdca5eb29",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 7,
-        "model_hash": "0x5fa517283548a7d59b103af7bf6e14c1c79c7d7234c4716db4822296adf8c402",
+        "model_hash": "0xaf0a8460c161fdd15093678431fd40e7927113e960c54d19e34857182e46cacb",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 8,
-        "model_hash": "0x0c2653a78ada3e180dc89cfeed20b848a601ccb434d040e3eb2253f1a14f338c",
+        "model_hash": "0x97afc00b6e7d55080025db6703fe12e04a0f8db18e40c6f6af999ab428ca6e7f",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 9,
-        "model_hash": "0x22704800e823f87edce6ae19dd07c81d88c50c28affcae0f25e3932d3eb34f43",
+        "model_hash": "0xa2df4e1be3c93f4222c8ae8ff3772e4e5d2324ba5b88d5a942280da2b0e66697",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 10,
-        "model_hash": "0x305a0c9c515e1c459c16805039d0acf6ca33aa6abb012e81690340e68eab585b",
+        "model_hash": "0xaec7326bec71f6a23cdfb8806e563eb5c92898928a37e1d63178b9c7abee9c0c",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 11,
-        "model_hash": "0xf5d414b314e2d6abb3533ef47ae67c925984e78b6b6645135c29180a8d38dff0",
+        "model_hash": "0x68e802fcad8acff223fdf168da29ba8095ac9e30cf3065023504d56366209de7",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 12,
-        "model_hash": "0xd4c97cfc2e5d97951fa2b1b04c7d4fc661df3f28f3652da7e53e837c8d852f52",
+        "model_hash": "0xfa7bd50d4ef2aaf8a0e445e91bbfd64c4e3a1d01a40a5cacce80bffa49b414d0",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 13,
-        "model_hash": "0x0ecaf5dd2ff588bd9136fd4f20a91ee6187ad1758120fb01e3937fa8674d99c6",
+        "model_hash": "0x1c263cebf8c523ac31096e9a883e08d6919e2abb4b305786611a92cfd83d51b3",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 14,
-        "model_hash": "0x416c8024da4d65147ebc636b26814d0e1d3a7a0c0281014155812e7887bd3073",
+        "model_hash": "0xdce66c3fbd0677eb5c87f4223d87a9ed86df625debc9af522250ba54d8cfaced",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 15,
-        "model_hash": "0x6083db44ba4cddb7c0880f339a4a2a49aad547f95af43643abbfa9c843d1cb05",
+        "model_hash": "0xd27fdeb8fd9847eac05a979da3bb53a3591f5dc034bd352a33affc7dae371d39",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 16,
-        "model_hash": "0x07b6bce42364cc1262a868f159d2e9eec51ee0c060b6cde6f7888e628b23482c",
+        "model_hash": "0x5e1837538dd196934d1da7e2d207fa14594cd8213d62992b27d2cf94df30da0c",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 17,
-        "model_hash": "0x8e0627761543ff6b5a0a5d53e55dad023a0fe77d31ade628f89629ed9decfa32",
+        "model_hash": "0x38b2834d9dd0b20cddda26f227116454158e7c356d549cf0a796504212b14c00",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 18,
-        "model_hash": "0xb719f4601919651487a027f9629c78dec983dcdf2d58814844009805cae5c0be",
+        "model_hash": "0x02ddb497ec8a34e1a1913710c46f07e8f1d7da03500d28065c0fc43c88b39129",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 19,
-        "model_hash": "0x9873572d4dc314ced365168e6aa4879ceb09dc76c074645d1f6b1a9a4c55eb62",
+        "model_hash": "0x675ea7f859ec9ab84dfcb253dfd75ae6bfb8df457676d14e605b3ec4ebecb0b2",
         "verified": true,
         "flagged_byzantine": false
       },
       {
         "round": 20,
-        "model_hash": "0x40b80b6c859f4611de348022da95fa8532970162bfbe2691018bb892ffa757bd",
+        "model_hash": "0xf576b6756b16b6cdede85b638747337618405cc83021d2a84354c7220274e024",
         "verified": true,
         "flagged_byzantine": false
       }
@@ -693,30 +693,30 @@
   "attack_impact": {
     "clean_test": {
       "per_org_f1": {
-        "A": 0.7459,
-        "B": 0.9539,
-        "C": 0.9635
+        "A": 0.7598,
+        "B": 0.9503,
+        "C": 0.9752
       },
-      "pooled_f1": 0.9216
+      "pooled_f1": 0.928
     },
     "attacked_test": {
       "per_org_f1": {
-        "A": 0.3447,
-        "B": 0.2149,
-        "C": 0.9469
+        "A": 0.4127,
+        "B": 0.3114,
+        "C": 0.9628
       },
-      "pooled_f1": 0.5146
+      "pooled_f1": 0.5853
     },
-    "pooled_f1_degradation": 0.407,
+    "pooled_f1_degradation": 0.3427,
     "per_org_f1_degradation": {
-      "A": 0.4012,
-      "B": 0.739,
-      "C": 0.0166
+      "A": 0.3471,
+      "B": 0.6389,
+      "C": 0.0124
     }
   },
   "control_run": {
     "note": "no attacker; every monitor alarm is a false positive",
-    "seconds": 1434.9,
+    "seconds": 960.3,
     "false_positive_rate": {
       "cosine": 0.0,
       "l2": 0.0
@@ -736,8 +736,8 @@
     "per_round": [
       {
         "round": 1,
-        "pooled_val_f1": 0.6008,
-        "c4_model_hash": "0x4cedb2cc7a010195a8e39d22054f5d830160455d36524fe9fb3f545f2b67ff51",
+        "pooled_val_f1": 0.6879,
+        "c4_model_hash": "0x7c4b401a0a300cdd5373043b8611552842d0a1c884e056f8338eb3086a89da7b",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -772,8 +772,8 @@
       },
       {
         "round": 2,
-        "pooled_val_f1": 0.8753,
-        "c4_model_hash": "0x181cb22574c90dd352dce5e8d121b02ed2f8af9fbf5247c4be45e078c9e05195",
+        "pooled_val_f1": 0.8435,
+        "c4_model_hash": "0x0c4a454061d93367f77cdaf910c4e3a643067316ee3dfe8018d5d33273bb931c",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -808,8 +808,8 @@
       },
       {
         "round": 3,
-        "pooled_val_f1": 0.8941,
-        "c4_model_hash": "0xaceb07822e1ea13ae276e8ba40d534feefc7cf836547a711eafd94ca61a3c17f",
+        "pooled_val_f1": 0.8793,
+        "c4_model_hash": "0x36bb9b065dac618929292e16d70c5ce2d5f27b0b00e63535ca76d1a0c3c8fb3a",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -844,8 +844,8 @@
       },
       {
         "round": 4,
-        "pooled_val_f1": 0.8985,
-        "c4_model_hash": "0xb3409a7996fa872fa087874874b75791303426421bf54743633a08f6d55d9be7",
+        "pooled_val_f1": 0.8654,
+        "c4_model_hash": "0xdc0b3df32ad8d81bdd41084cac339c30c4e9edf5f89526a5b839d013ede689dc",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -880,8 +880,8 @@
       },
       {
         "round": 5,
-        "pooled_val_f1": 0.9011,
-        "c4_model_hash": "0x0c3c54d52532aa361018ab8c551a0b0a796665f3fed87c2627905a1dcf17482e",
+        "pooled_val_f1": 0.8679,
+        "c4_model_hash": "0x5ef7e709181593ddef30ebfe3d16a7b04d876a647077ac6649deb9e86cb1da9f",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -916,8 +916,8 @@
       },
       {
         "round": 6,
-        "pooled_val_f1": 0.8619,
-        "c4_model_hash": "0x07475f3303705cc5a6318bacf715a85cd9a14d3294aec5fa057b257c41f1af9b",
+        "pooled_val_f1": 0.8545,
+        "c4_model_hash": "0x03c16692a373f2ffb9b5dedc12b64530fdbd2447685c49a917212a9cb6d3a381",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -952,8 +952,8 @@
       },
       {
         "round": 7,
-        "pooled_val_f1": 0.9022,
-        "c4_model_hash": "0x91f1b939f128f8efbc519d0c8a449a2dbf3a7305e79d19f0281aeb76fe303907",
+        "pooled_val_f1": 0.8688,
+        "c4_model_hash": "0xcb370e66306504506659474e7ddef4b1cfa6d4f3c2238fd3696ebb6de1d3a146",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -988,8 +988,8 @@
       },
       {
         "round": 8,
-        "pooled_val_f1": 0.9067,
-        "c4_model_hash": "0xcbef0327397f328293269168f7e24b442869348a19000a92c259f3371f5601df",
+        "pooled_val_f1": 0.8653,
+        "c4_model_hash": "0x66e812442e55aa535ada85587072e265bbc44fa2c5f08c003aadc38ee869b2b6",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -1024,8 +1024,8 @@
       },
       {
         "round": 9,
-        "pooled_val_f1": 0.8165,
-        "c4_model_hash": "0xfa15a0ca31e62208c32a58d451bb25f6d3239a93309eb38e9522fecf43d25ec0",
+        "pooled_val_f1": 0.8201,
+        "c4_model_hash": "0x751269e36c3976945b64d35f5cedf81949b724389ef24d815578fac6cb9461e4",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -1060,8 +1060,8 @@
       },
       {
         "round": 10,
-        "pooled_val_f1": 0.8817,
-        "c4_model_hash": "0xe156a94bb65617effdb537d3630aa52bb7fea38036287bf0c29dac53b69e4fdb",
+        "pooled_val_f1": 0.8607,
+        "c4_model_hash": "0xb066a355315d508e28c9bced2de0f43b444b2e209bf17aa0ebc56d66ed26b34f",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -1096,8 +1096,8 @@
       },
       {
         "round": 11,
-        "pooled_val_f1": 0.8814,
-        "c4_model_hash": "0x0007254afd609f611b88ab6f730f1bcdccc4a055d3ae5902ce1789b75b0ef3c1",
+        "pooled_val_f1": 0.8657,
+        "c4_model_hash": "0x66d3aa4dd6ceca678de9f3b85072448b368d328edffb1bf6c14e9f4d4190a005",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -1132,8 +1132,8 @@
       },
       {
         "round": 12,
-        "pooled_val_f1": 0.8773,
-        "c4_model_hash": "0xc8ab3a29a1461b75e5c496acf5d77d576407048738eb5998d7dba1e9ab9a02b1",
+        "pooled_val_f1": 0.8912,
+        "c4_model_hash": "0x3ca2e19e5af3a86bc59a68e184ee126b7d16c659c08d45841247db32c53f0745",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -1168,8 +1168,8 @@
       },
       {
         "round": 13,
-        "pooled_val_f1": 0.8782,
-        "c4_model_hash": "0xf047780992f8a3063504ca400c9f3b25cf0e74106f2ad168d61637151ca06630",
+        "pooled_val_f1": 0.8643,
+        "c4_model_hash": "0xdc56531ac44a24069ef675fc04396546995d2984b42db2baac4e8c8b06611230",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -1204,8 +1204,8 @@
       },
       {
         "round": 14,
-        "pooled_val_f1": 0.9418,
-        "c4_model_hash": "0x679626972896e6b47eb663f6c5807622d539a8087a9114dfcaf058153b483def",
+        "pooled_val_f1": 0.9287,
+        "c4_model_hash": "0xbddb0cf80cb5e5bfc564ce29544b2ce93f9489a64e8ae8fef21fea50665e7fec",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -1240,8 +1240,8 @@
       },
       {
         "round": 15,
-        "pooled_val_f1": 0.8758,
-        "c4_model_hash": "0x5f0a93914fe74c22099015a2ca3cdc27a783642560dc9a4ff926bd87d0afc089",
+        "pooled_val_f1": 0.8696,
+        "c4_model_hash": "0x90661f6969262f9b81afe4ae631523f202c381ac5d0970786dd966f369b45890",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -1276,8 +1276,8 @@
       },
       {
         "round": 16,
-        "pooled_val_f1": 0.8808,
-        "c4_model_hash": "0xa40137f199e68c4744ca68eb628b1336d6d14032df0b60188b68178930c54dfa",
+        "pooled_val_f1": 0.8709,
+        "c4_model_hash": "0x01d4695f45e3d67a6638fdc4d172dbbd90be814c5922d849930065e5da36c6f5",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -1312,8 +1312,8 @@
       },
       {
         "round": 17,
-        "pooled_val_f1": 0.8785,
-        "c4_model_hash": "0x56901a8509a178c3493edf0a4505195054a200591fb613af947f254498268be2",
+        "pooled_val_f1": 0.8685,
+        "c4_model_hash": "0x9c82c6b9c1576bccec36967ee41ac3238b4aecf195d371c8607778391fe99a09",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -1348,8 +1348,8 @@
       },
       {
         "round": 18,
-        "pooled_val_f1": 0.9155,
-        "c4_model_hash": "0xdf32b8761c6143b3a05b51a770b34bca66da188cf1412940623289298acd2707",
+        "pooled_val_f1": 0.9099,
+        "c4_model_hash": "0x442f86c0bbb72f12b178cd3eff4a640be0db309fcb1c97fec38d3767fd26c66f",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -1384,8 +1384,8 @@
       },
       {
         "round": 19,
-        "pooled_val_f1": 0.8808,
-        "c4_model_hash": "0x97d2c22fd1b43a4a9215016a8bf2ef95713d6fd8e3157c82aba0196909c45228",
+        "pooled_val_f1": 0.8657,
+        "c4_model_hash": "0xf3ac9d4cff16adb475d0a3af6fe2a7247ef999aba4a67cda8baad2f806f1ed54",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -1420,8 +1420,8 @@
       },
       {
         "round": 20,
-        "pooled_val_f1": 0.8816,
-        "c4_model_hash": "0x2dd4c276e8e151511d6e210bd8e1a38518fd8466c50b74a15313c6dd7a53e93f",
+        "pooled_val_f1": 0.8708,
+        "c4_model_hash": "0x954d3e5c59b633a8793941a13cac70608fce4e3f52c3a995ff6e3d07968f5d79",
         "c4_verified": true,
         "c4_flagged_byzantine": false,
         "client_update_hashes": {
@@ -1456,5 +1456,5 @@
       }
     ]
   },
-  "conclusion": "C4 verifies integrity on all 20 rounds but its Byzantine detection rate is 0/20 (structural -- it only commits the aggregate hash). A per-client update-distance monitor (proposed C4-v2) attributes the attacker in 40% of rounds (cosine; chance 33%); thresholded alarm TPR 0% at FPR 0% on the clean control. Attack impact: pooled test F1 drops 0.4070."
+  "conclusion": "C4 verifies integrity on all 20 rounds but its Byzantine detection rate is 0/20 (structural -- it only commits the aggregate hash). A per-client update-distance monitor (proposed C4-v2) attributes the attacker in 40% of rounds (cosine; chance 33%); thresholded alarm TPR 0% at FPR 0% on the clean control. Attack impact: pooled test F1 drops 0.3427."
 }

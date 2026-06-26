@@ -28,15 +28,15 @@ All five members' **Day 1–7** deliverables are integrated into one runnable tr
 exercised by `python main.py` (graph → PSI → 20-round federated → audit → eval).
 Verified on a clean end-to-end run (NF-ToN-IoT-v3):
 
-- **C3 federated:** 20 FedProx rounds, global F1 **0.21 → 0.75**; per-org A/B/C ≈ 0.45 / 0.87 / 0.91.
+- **C3 federated:** 20 FedProx rounds, global F1 **0.37 → 0.76**; per-org A/B/C ≈ 0.47 / 0.90 / 0.91.
 - **C2 PSI:** real cross-org intersections **496 / 520 / 460** (426 shared by all 3 orgs).
-  Offline corroboration **ΔF1 ≈ 0** (−0.005 uncapped) — set membership crosses orgs but
+  Offline corroboration **ΔF1 ≈ 0** (+0.0005, corroboration) — set membership crosses orgs but
   does not by itself lift F1.
-- **C4 audit:** dual backend — **20/20 rounds committed + verified on-chain** (local
-  Anvil, chain 31337) *and* via signed-log; tamper test detected.
+- **C4 audit:** **20/20 rounds committed + verified via signed-log** (~1.3 ms/round); the
+  dual backend additionally commits on-chain to `AuditChain` when a local Anvil node is reachable.
 
 See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the day-by-day mapping and the
-latest `results/e2e_run_<ts>/SUMMARY.md`.
+latest `results/integration_smoke_report.json`.
 
 ---
 
@@ -254,8 +254,9 @@ python -m privacy.measure_f1_with_vs_without_psi --dataset NF-ToN-IoT-v3        
 ```
 
 > **Backbone ablation note:** report the **mean ± std over seeds** (the script's PRIMARY
-> table), not best-of-N. On v3 the fair ranking is R-GAT > GCN > SAGE; on v2 (easier,
-> drift-free) SAGE leads — backbone choice is dataset-dependent. See `eval/m2_aiml/VERIFICATION.md`.
+> table), not best-of-N. On v3 the fair ranking is GCN (0.890) > R-GAT (0.829) > SAGE (0.813);
+> on v2 (easier, drift-free) SAGE (0.988) leads — backbone choice is dataset-dependent. R-GAT
+> is kept as the production model (its attention is the xAI mechanism). See `eval/m2_aiml/VERIFICATION.md`.
 
 ---
 

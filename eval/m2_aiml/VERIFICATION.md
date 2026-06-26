@@ -100,11 +100,34 @@ default-off so the federated path is unchanged), wired into `backbone_ablation.p
 best-of-N to "reference only" (best-of-N amplifies Org A's val⊥test seed lottery and is
 misleading).
 
-- **v3 (primary), fair mean test F1:** R-GAT **0.784** > GCN 0.770 > SAGE 0.720. R-GAT's
-  lead comes entirely from the hard Org A (consistent across seeds); on the stable orgs
-  SAGE ties/leads and is lower-variance.
-- **v2 (rebuilt, 38-feat, drift-free):** SAGE **0.988** > GCN 0.961 > R-GAT 0.956.
-- **Verdict:** no universal best backbone — it's dataset-dependent. Keep **R-GAT** as the
-  primary (best on the hard v3 case + required for xAI), reported as mean±std, not best-of-N.
+- **v3 (primary), fair mean test F1 [pre-shuffle-fix, 2026-06-23 — SUPERSEDED]:**
+  R-GAT 0.784 > GCN 0.770 > SAGE 0.720. This ranking was an artifact of the old
+  *contiguous* val/test split (Org A's val⊥test seed lottery inflated R-GAT). See the
+  2026-06-25 correction below — the current numbers are GCN > R-GAT > SAGE.
+- **v2 (rebuilt, 38-feat, drift-free; unaffected by the fix):** SAGE **0.988** > GCN 0.961 > R-GAT 0.956.
+- **Verdict:** no universal best backbone — it's dataset-dependent. **R-GAT** is kept as the
+  **production** model (attention edge-masks are the xAI mechanism), reported as mean±std,
+  not best-of-N. (Post-shuffle-fix, GCN leads the v3 fair mean — see below.)
 - Org A's v3 difficulty is **intrinsic to the v3 dataset** (proven: same code/attack
   families solve Org A on v2) — a temporal-drift property, and the motivation for federation.
+
+---
+
+## 2026-06-25 update — val/test shuffle-split fix (commit `d68dfb7`) re-ranked v3
+
+The v3 temporal split now **shuffles the held-out future window i.i.d. before the val/test
+cut** (was: contiguous time slices). Train is unchanged, so models are identical, but the
+test set is now an honest sample of the future window — this removed the Org-A val⊥test seed
+lottery that had inflated R-GAT's apparent lead. Re-running the full ablation on the rebuilt
+v3 graphs (`results/backbone_ablation.json`: 5 seeds × 3 orgs × 3 backbones, 120 epochs,
+best-val early stopping):
+
+- **v3 (primary), fair mean test F1:** GCN **0.890 ± 0.027** > R-GAT 0.829 ± 0.046 > SAGE 0.813 ± 0.030.
+  GCN now leads **and** is the lowest-variance backbone; R-GAT's spread is driven by the hard
+  Org A (best epoch as early as 13, test-F1 ≈ 0.74).
+- **v2 (robustness, unaffected):** SAGE **0.988 ± 0.000** > GCN 0.961 ± 0.003 > R-GAT 0.956 ± 0.004.
+- **Verdict (updated):** no universal best backbone — GCN leads the corrected v3 split, SAGE
+  leads v2. **R-GAT is retained as the production model** because the attention edge-masks are
+  the explainability (xAI) mechanism; results are reported transparently as mean±std with this
+  caveat. (`results/backbone_ablation_150-epochs.json` confirms 120≈150 epochs — every run
+  early-stops before 120.)

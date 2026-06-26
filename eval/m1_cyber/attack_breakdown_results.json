@@ -49,159 +49,159 @@
       "per_class": {
         "backdoor": {
           "code": 0,
-          "f1": 0.7772,
-          "precision": 0.6356,
+          "f1": 0.8395,
+          "precision": 0.7233,
           "recall": 1.0,
           "support": 1221
         },
         "benign": {
           "code": 1,
-          "f1": 0.9411,
-          "precision": 0.9962,
-          "recall": 0.8917,
+          "f1": 0.9494,
+          "precision": 0.9966,
+          "recall": 0.9065,
           "support": 100757
         },
         "ddos": {
           "code": 2,
-          "f1": 0.938,
-          "precision": 0.9987,
-          "recall": 0.8843,
+          "f1": 0.7224,
+          "precision": 0.9994,
+          "recall": 0.5657,
           "support": 24849
         },
         "dos": {
           "code": 3,
-          "f1": 0.4648,
-          "precision": 0.3424,
-          "recall": 0.7234,
+          "f1": 0.3474,
+          "precision": 0.2293,
+          "recall": 0.7169,
           "support": 1222
         },
         "injection": {
           "code": 4,
-          "f1": 0.4282,
-          "precision": 0.3376,
-          "recall": 0.5853,
+          "f1": 0.4376,
+          "precision": 0.3703,
+          "recall": 0.5347,
           "support": 2291
         },
         "mitm": {
           "code": 5,
-          "f1": 0.0599,
-          "precision": 0.0309,
-          "recall": 0.97,
-          "support": 100
-        },
-        "password": {
-          "code": 6,
-          "f1": 0.6273,
-          "precision": 0.8135,
-          "recall": 0.5104,
-          "support": 9570
-        },
-        "ransomware": {
-          "code": 7,
-          "f1": 0.4253,
-          "precision": 0.2749,
-          "recall": 0.94,
-          "support": 100
-        },
-        "scanning": {
-          "code": 8,
-          "f1": 0.7091,
-          "precision": 0.5631,
-          "recall": 0.9574,
-          "support": 8155
-        },
-        "xss": {
-          "code": 9,
-          "f1": 0.8888,
-          "precision": 0.7999,
-          "recall": 1.0,
-          "support": 17007
-        }
-      },
-      "macro_f1": 0.626,
-      "accuracy": 0.8783,
-      "best_round": 27,
-      "best_pooled_val_macro_f1": 0.7684,
-      "seconds": 2952.3
-    },
-    "focal": {
-      "per_class": {
-        "backdoor": {
-          "code": 0,
-          "f1": 0.7809,
-          "precision": 0.6406,
-          "recall": 1.0,
-          "support": 1221
-        },
-        "benign": {
-          "code": 1,
-          "f1": 0.7301,
-          "precision": 0.8903,
-          "recall": 0.6188,
-          "support": 100757
-        },
-        "ddos": {
-          "code": 2,
-          "f1": 0.5381,
-          "precision": 0.9946,
-          "recall": 0.3688,
-          "support": 24849
-        },
-        "dos": {
-          "code": 3,
-          "f1": 0.0766,
-          "precision": 0.0399,
-          "recall": 0.9787,
-          "support": 1222
-        },
-        "injection": {
-          "code": 4,
-          "f1": 0.4067,
-          "precision": 0.3213,
-          "recall": 0.5539,
-          "support": 2291
-        },
-        "mitm": {
-          "code": 5,
-          "f1": 0.0118,
-          "precision": 0.006,
+          "f1": 0.0156,
+          "precision": 0.0079,
           "recall": 0.96,
           "support": 100
         },
         "password": {
           "code": 6,
-          "f1": 0.572,
-          "precision": 0.5877,
-          "recall": 0.5572,
+          "f1": 0.7123,
+          "precision": 0.8586,
+          "recall": 0.6086,
           "support": 9570
         },
         "ransomware": {
           "code": 7,
-          "f1": 0.1436,
-          "precision": 0.0775,
-          "recall": 0.97,
+          "f1": 0.4222,
+          "precision": 0.2714,
+          "recall": 0.95,
           "support": 100
         },
         "scanning": {
           "code": 8,
-          "f1": 0.0564,
-          "precision": 0.1752,
-          "recall": 0.0336,
+          "f1": 0.8011,
+          "precision": 0.6951,
+          "recall": 0.9452,
           "support": 8155
         },
         "xss": {
           "code": 9,
-          "f1": 0.8681,
-          "precision": 0.7669,
+          "f1": 0.9108,
+          "precision": 0.8362,
           "recall": 1.0,
           "support": 17007
         }
       },
-      "macro_f1": 0.4184,
-      "accuracy": 0.593,
-      "best_round": 11,
-      "best_pooled_val_macro_f1": 0.6761,
-      "seconds": 1903.3
+      "macro_f1": 0.6158,
+      "accuracy": 0.8437,
+      "best_round": 28,
+      "best_pooled_val_macro_f1": 0.6123,
+      "seconds": 1824.3
+    },
+    "focal": {
+      "per_class": {
+        "backdoor": {
+          "code": 0,
+          "f1": 0.7283,
+          "precision": 0.5727,
+          "recall": 1.0,
+          "support": 1221
+        },
+        "benign": {
+          "code": 1,
+          "f1": 0.9225,
+          "precision": 0.9304,
+          "recall": 0.9148,
+          "support": 100757
+        },
+        "ddos": {
+          "code": 2,
+          "f1": 0.9526,
+          "precision": 0.9978,
+          "recall": 0.9113,
+          "support": 24849
+        },
+        "dos": {
+          "code": 3,
+          "f1": 0.3465,
+          "precision": 0.2284,
+          "recall": 0.7169,
+          "support": 1222
+        },
+        "injection": {
+          "code": 4,
+          "f1": 0.4688,
+          "precision": 0.3921,
+          "recall": 0.5827,
+          "support": 2291
+        },
+        "mitm": {
+          "code": 5,
+          "f1": 0.0743,
+          "precision": 0.0387,
+          "recall": 0.96,
+          "support": 100
+        },
+        "password": {
+          "code": 6,
+          "f1": 0.7155,
+          "precision": 0.868,
+          "recall": 0.6086,
+          "support": 9570
+        },
+        "ransomware": {
+          "code": 7,
+          "f1": 0.5976,
+          "precision": 0.4298,
+          "recall": 0.98,
+          "support": 100
+        },
+        "scanning": {
+          "code": 8,
+          "f1": 0.2303,
+          "precision": 0.3248,
+          "recall": 0.1784,
+          "support": 8155
+        },
+        "xss": {
+          "code": 9,
+          "f1": 0.9135,
+          "precision": 0.8407,
+          "recall": 1.0,
+          "support": 17007
+        }
+      },
+      "macro_f1": 0.595,
+      "accuracy": 0.8636,
+      "best_round": 30,
+      "best_pooled_val_macro_f1": 0.5978,
+      "seconds": 2047.7
     }
   },
   "local_only": {
@@ -217,9 +217,9 @@
           },
           "benign": {
             "code": 1,
-            "f1": 0.2095,
-            "precision": 0.9813,
-            "recall": 0.1173,
+            "f1": 0.5509,
+            "precision": 0.6697,
+            "recall": 0.4679,
             "support": 100757
           },
           "ddos": {
@@ -231,9 +231,9 @@
           },
           "dos": {
             "code": 3,
-            "f1": 0.0242,
-            "precision": 0.0123,
-            "recall": 0.7234,
+            "f1": 0.0259,
+            "precision": 0.0132,
+            "recall": 0.7537,
             "support": 1222
           },
           "injection": {
@@ -266,9 +266,9 @@
           },
           "scanning": {
             "code": 8,
-            "f1": 0.177,
-            "precision": 0.0974,
-            "recall": 0.9716,
+            "f1": 0.4032,
+            "precision": 0.2671,
+            "recall": 0.8219,
             "support": 8155
           },
           "xss": {
@@ -279,29 +279,29 @@
             "support": 17007
           }
         },
-        "macro_f1": 0.0411
+        "macro_f1": 0.098
       },
       "B": {
         "per_class": {
           "backdoor": {
             "code": 0,
-            "f1": 0.5623,
-            "precision": 0.3911,
+            "f1": 0.5924,
+            "precision": 0.4209,
             "recall": 1.0,
             "support": 1221
           },
           "benign": {
             "code": 1,
-            "f1": 0.832,
-            "precision": 0.8943,
-            "recall": 0.7778,
+            "f1": 0.8993,
+            "precision": 0.9054,
+            "recall": 0.8934,
             "support": 100757
           },
           "ddos": {
             "code": 2,
-            "f1": 0.451,
-            "precision": 0.5804,
-            "recall": 0.3688,
+            "f1": 0.6661,
+            "precision": 0.5061,
+            "recall": 0.974,
             "support": 24849
           },
           "dos": {
@@ -320,9 +320,9 @@
           },
           "mitm": {
             "code": 5,
-            "f1": 0.0033,
-            "precision": 0.0017,
-            "recall": 0.96,
+            "f1": 0.0108,
+            "precision": 0.0054,
+            "recall": 0.82,
             "support": 100
           },
           "password": {
@@ -354,7 +354,7 @@
             "support": 17007
           }
         },
-        "macro_f1": 0.1849
+        "macro_f1": 0.2169
       },
       "C": {
         "per_class": {
@@ -367,9 +367,9 @@
           },
           "benign": {
             "code": 1,
-            "f1": 0.598,
-            "precision": 0.9999,
-            "recall": 0.4266,
+            "f1": 0.5109,
+            "precision": 0.9991,
+            "recall": 0.3432,
             "support": 100757
           },
           "ddos": {
@@ -388,9 +388,9 @@
           },
           "injection": {
             "code": 4,
-            "f1": 0.1186,
-            "precision": 0.0665,
-            "recall": 0.5443,
+            "f1": 0.1655,
+            "precision": 0.093,
+            "recall": 0.7525,
             "support": 2291
           },
           "mitm": {
@@ -402,16 +402,16 @@
           },
           "password": {
             "code": 6,
-            "f1": 0.2335,
-            "precision": 0.14,
-            "recall": 0.7022,
+            "f1": 0.1668,
+            "precision": 0.0959,
+            "recall": 0.6409,
             "support": 9570
           },
           "ransomware": {
             "code": 7,
-            "f1": 0.0204,
-            "precision": 0.0103,
-            "recall": 0.97,
+            "f1": 0.0596,
+            "precision": 0.0307,
+            "recall": 0.98,
             "support": 100
           },
           "scanning": {
@@ -423,180 +423,180 @@
           },
           "xss": {
             "code": 9,
-            "f1": 0.5384,
-            "precision": 0.3684,
+            "f1": 0.5488,
+            "precision": 0.3782,
             "recall": 1.0,
             "support": 17007
           }
         },
-        "macro_f1": 0.1509
+        "macro_f1": 0.1452
       }
     },
     "best_local_per_class": {
       "backdoor": {
-        "f1": 0.5623,
-        "precision": 0.3911,
+        "f1": 0.5924,
+        "precision": 0.4209,
         "recall": 1.0,
         "support": 1221,
         "org": "B"
       },
       "benign": {
-        "f1": 0.832,
-        "precision": 0.8943,
-        "recall": 0.7778,
+        "f1": 0.8993,
+        "precision": 0.9054,
+        "recall": 0.8934,
         "support": 100757,
         "org": "B"
       },
       "ddos": {
-        "f1": 0.451,
-        "precision": 0.5804,
-        "recall": 0.3688,
+        "f1": 0.6661,
+        "precision": 0.5061,
+        "recall": 0.974,
         "support": 24849,
         "org": "B"
       },
       "dos": {
-        "f1": 0.0242,
-        "precision": 0.0123,
-        "recall": 0.7234,
+        "f1": 0.0259,
+        "precision": 0.0132,
+        "recall": 0.7537,
         "support": 1222,
         "org": "A"
       },
       "injection": {
-        "f1": 0.1186,
-        "precision": 0.0665,
-        "recall": 0.5443,
+        "f1": 0.1655,
+        "precision": 0.093,
+        "recall": 0.7525,
         "support": 2291,
         "org": "C"
       },
       "mitm": {
-        "f1": 0.0033,
-        "precision": 0.0017,
-        "recall": 0.96,
+        "f1": 0.0108,
+        "precision": 0.0054,
+        "recall": 0.82,
         "support": 100,
         "org": "B"
       },
       "password": {
-        "f1": 0.2335,
-        "precision": 0.14,
-        "recall": 0.7022,
+        "f1": 0.1668,
+        "precision": 0.0959,
+        "recall": 0.6409,
         "support": 9570,
         "org": "C"
       },
       "ransomware": {
-        "f1": 0.0204,
-        "precision": 0.0103,
-        "recall": 0.97,
+        "f1": 0.0596,
+        "precision": 0.0307,
+        "recall": 0.98,
         "support": 100,
         "org": "C"
       },
       "scanning": {
-        "f1": 0.177,
-        "precision": 0.0974,
-        "recall": 0.9716,
+        "f1": 0.4032,
+        "precision": 0.2671,
+        "recall": 0.8219,
         "support": 8155,
         "org": "A"
       },
       "xss": {
-        "f1": 0.5384,
-        "precision": 0.3684,
+        "f1": 0.5488,
+        "precision": 0.3782,
         "recall": 1.0,
         "support": 17007,
         "org": "C"
       },
-      "__macro__": 0.2961
+      "__macro__": 0.3538
     }
   },
   "federation_uplift": {
     "note": "uplift = federated(CE) per-class F1 - best local typer per-class F1",
     "per_class": {
-      "backdoor": 0.2149,
-      "benign": 0.1091,
-      "ddos": 0.487,
-      "dos": 0.4406,
-      "injection": 0.3096,
-      "mitm": 0.0566,
-      "password": 0.3938,
-      "ransomware": 0.4049,
-      "scanning": 0.5321,
-      "xss": 0.3504
+      "backdoor": 0.2471,
+      "benign": 0.0501,
+      "ddos": 0.0563,
+      "dos": 0.3215,
+      "injection": 0.2721,
+      "mitm": 0.0048,
+      "password": 0.5455,
+      "ransomware": 0.3626,
+      "scanning": 0.3979,
+      "xss": 0.362
     },
     "ranked": [
       [
+        "password",
+        0.5455
+      ],
+      [
         "scanning",
-        0.5321
-      ],
-      [
-        "ddos",
-        0.487
-      ],
-      [
-        "dos",
-        0.4406
+        0.3979
       ],
       [
         "ransomware",
-        0.4049
-      ],
-      [
-        "password",
-        0.3938
+        0.3626
       ],
       [
         "xss",
-        0.3504
+        0.362
+      ],
+      [
+        "dos",
+        0.3215
       ],
       [
         "injection",
-        0.3096
+        0.2721
       ],
       [
         "backdoor",
-        0.2149
+        0.2471
+      ],
+      [
+        "ddos",
+        0.0563
       ],
       [
         "benign",
-        0.1091
+        0.0501
       ],
       [
         "mitm",
-        0.0566
+        0.0048
       ]
     ],
-    "macro_f1_fed_ce": 0.626,
-    "macro_f1_best_local": 0.2961,
-    "macro_f1_uplift": 0.3299
+    "macro_f1_fed_ce": 0.6158,
+    "macro_f1_best_local": 0.3538,
+    "macro_f1_uplift": 0.262
   },
   "focal_validation": {
     "note": "delta = federated(focal gamma) per-class F1 - federated(CE) per-class F1",
     "per_class_delta": {
-      "backdoor": 0.0037,
-      "benign": -0.211,
-      "ddos": -0.3999,
-      "dos": -0.3882,
-      "injection": -0.0215,
-      "mitm": -0.0481,
-      "password": -0.0553,
-      "ransomware": -0.2817,
-      "scanning": -0.6527,
-      "xss": -0.0207
+      "backdoor": -0.1112,
+      "benign": -0.0269,
+      "ddos": 0.2302,
+      "dos": -0.0009,
+      "injection": 0.0312,
+      "mitm": 0.0587,
+      "password": 0.0032,
+      "ransomware": 0.1754,
+      "scanning": -0.5708,
+      "xss": 0.0027
     },
     "rare_classes": {
       "mitm": {
         "support": 100,
-        "fed_ce_f1": 0.0599,
-        "fed_focal_f1": 0.0118,
-        "delta": -0.0481
+        "fed_ce_f1": 0.0156,
+        "fed_focal_f1": 0.0743,
+        "delta": 0.0587
       },
       "ransomware": {
         "support": 100,
-        "fed_ce_f1": 0.4253,
-        "fed_focal_f1": 0.1436,
-        "delta": -0.2817
+        "fed_ce_f1": 0.4222,
+        "fed_focal_f1": 0.5976,
+        "delta": 0.1754
       }
     },
-    "macro_f1_ce": 0.626,
-    "macro_f1_focal": 0.4184,
-    "macro_f1_delta": -0.2076,
+    "macro_f1_ce": 0.6158,
+    "macro_f1_focal": 0.595,
+    "macro_f1_delta": -0.0208,
     "caveat": "rare classes (mitm, ransomware) ~100 test rows -> noisy point estimates"
   }
 }

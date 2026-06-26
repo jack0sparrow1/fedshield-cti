@@ -1,0 +1,101 @@
+
+========================================================================
+  STAGE 1 / 5 — Graph construction
+========================================================================
+[pipeline] org A: flows=275437 flow_dim=46 ips=1262 edge_types=6 rev=True sidecar=ok
+[pipeline] org B: flows=275436 flow_dim=46 ips=986 edge_types=6 rev=True sidecar=ok
+[pipeline] org C: flows=275436 flow_dim=46 ips=903 edge_types=6 rev=True sidecar=ok
+[pipeline] graph stage OK
+
+========================================================================
+  STAGE 2 / 5 — PSI
+========================================================================
+[pipeline] published blooms to C:\Users\cherr\Documents\PROJECTS\summer-internship\fedshield-cti\privacy\blooms (local IPs: {'A': 1262, 'B': 986, 'C': 903})
+[pipeline] $ C:\Users\cherr\miniconda3\python.exe -m privacy.measure_intersections --dataset NF-ToN-IoT-v3
+Loading real IP indicators from C:\Users\cherr\Documents\PROJECTS\summer-internship\fedshield-cti\data\graphs\NF-ToN-IoT-v3
+
+================================================================
+PSI Intersection Sizes — FedShield-CTI (real IP indicators)
+================================================================
+
+  org_a_b  shared=496  jaccard=0.2831
+    e.g. ['0.0.0.0', '101.114.0.1', '101.119.11.11', '101.119.11.16', '101.119.11.17']
+
+  org_a_c  shared=520  jaccard=0.3161
+    e.g. ['0.0.0.0', '101.119.11.10', '101.119.11.11', '101.119.11.16', '101.119.11.17']
+
+  org_b_c  shared=460  jaccard=0.3219
+    e.g. ['0.0.0.0', '101.119.11.11', '101.119.11.16', '101.119.11.17', '103.126.53.123']
+
+  shared by ALL three orgs: 426
+================================================================
+
+  Updated → eval\m5_privacy\results\psi_results.json
+
+✓ Intersection measurement complete
+[pipeline] [psi] skipping offline F1 measurement (--skip-f1)
+
+========================================================================
+  STAGE 3 / 5 — Federated training (PSI, 20 rounds)
+========================================================================
+[pipeline] server listening on 127.0.0.1:8080; launching 3 clients (PSI)
+[pipeline] ...training (15s) | 2026-06-23 15:32:18,756 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (30s) | 2026-06-23 15:32:18,756 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (45s) | 2026-06-23 15:32:49,805 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (60s) | 2026-06-23 15:32:49,805 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (75s) | 2026-06-23 15:33:14,374 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (90s) | 2026-06-23 15:33:14,374 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (105s) | 2026-06-23 15:33:38,001 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (120s) | 2026-06-23 15:34:00,828 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (135s) | 2026-06-23 15:34:00,828 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (150s) | 2026-06-23 15:34:23,991 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (165s) | 2026-06-23 15:34:47,726 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (180s) | 2026-06-23 15:34:47,726 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (195s) | 2026-06-23 15:35:10,879 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (210s) | 2026-06-23 15:35:33,799 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (225s) | 2026-06-23 15:35:33,799 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (240s) | 2026-06-23 15:35:56,553 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (255s) | 2026-06-23 15:36:19,326 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (270s) | 2026-06-23 15:36:19,326 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (285s) | 2026-06-23 15:36:42,779 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (300s) | 2026-06-23 15:37:06,000 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (316s) | 2026-06-23 15:37:06,000 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (331s) | 2026-06-23 15:37:28,970 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (346s) | 2026-06-23 15:37:50,243 - configure_evaluate: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (361s) | 2026-06-23 15:37:52,155 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (376s) | 2026-06-23 15:38:15,825 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (391s) | 2026-06-23 15:38:36,290 - Round 16 complete [NF-ToN-IoT-v3]: {'org_C_f1': 0.9163687034608891, 'org_C_loss': 0.027685090899467468, 'org_B_f1': 0.8952870823401498
+[pipeline] ...training (406s) | 2026-06-23 15:38:38,440 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (421s) | 2026-06-23 15:39:01,006 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (436s) | 2026-06-23 15:39:21,530 - Round 18 complete [NF-ToN-IoT-v3]: {'org_C_f1': 0.918001265985446, 'org_C_loss': 0.029627643525600433, 'org_A_f1': 0.41259228772772705
+[pipeline] ...training (451s) | 2026-06-23 15:39:23,661 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (466s) | 2026-06-23 15:39:47,354 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] ...training (481s) | 2026-06-23 15:39:47,354 - configure_fit: strategy sampled 3 clients (out of 3)
+[pipeline] federated PSI done: rounds_logged=20 final_global_f1=0.7454117868044894
+
+========================================================================
+  STAGE 4 / 5 — Audit
+========================================================================
+[pipeline] audit: signed_log_verified=True | on-chain verified_all=True (20 rounds, 20 tx) tamper_detected=True chain_id=31337
+[pipeline] audit written -> C:\Users\cherr\Documents\PROJECTS\summer-internship\fedshield-cti\eval\m3_audit\audit_results.json
+
+========================================================================
+  STAGE 5 / 5 — Evaluation / consolidation
+========================================================================
+
+----- INTEGRATION SUMMARY -----
+dataset           : NF-ToN-IoT-v3
+fed client        : PSI (corroboration)
+fed rounds logged : 20
+final global F1   : 0.7454117868044894
+PSI intersections : {'org_a_b': 496, 'org_a_c': 520, 'org_b_c': 460}
+PSI offline uplift: 0.0009 (with=0.5307 without=0.5298)
+audit verified    : True (20 rounds, backend=signed_log+onchain)
+on-chain audit    : verified_all=True tx=20/20 tamper_detected=True chain_id=31337 verify_latency=141.448ms
+report written    : C:\Users\cherr\Documents\PROJECTS\summer-internship\fedshield-cti\results\integration_smoke_report.json
+-------------------------------
+
+
+========================================================================
+  PIPELINE COMPLETE in 509s
+========================================================================

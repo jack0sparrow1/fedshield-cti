@@ -19,99 +19,99 @@
   },
   "orgs": {
     "A": {
-      "f1": 0.47565641905264544,
-      "precision": 0.6235945338176786,
-      "recall": 0.3844513170523622,
-      "auc_roc": 0.6397956495039762,
-      "accuracy": 0.8557296110072425,
+      "f1": 0.5851534061362454,
+      "precision": 0.7492924920925587,
+      "recall": 0.48000426575663857,
+      "auc_roc": 0.7967581653922609,
+      "accuracy": 0.8841553066744114,
       "train_n": 192804,
       "val_n": 27542,
       "test_n": 55091,
       "best_epoch": 4,
       "train_benign": 159994,
       "train_attack": 32810,
-      "seconds": 14.4
+      "seconds": 14.8
     },
     "B": {
-      "f1": 0.9262014361995949,
-      "precision": 0.8937810945273632,
-      "recall": 0.9610622850592281,
-      "auc_roc": 0.9878180968838239,
-      "accuracy": 0.9272476448058666,
+      "f1": 0.9532633466581986,
+      "precision": 0.9324660137406812,
+      "recall": 0.9750095529231945,
+      "auc_roc": 0.9957250336742113,
+      "accuracy": 0.9545842333593509,
       "train_n": 192803,
       "val_n": 27542,
       "test_n": 55091,
-      "best_epoch": 15,
+      "best_epoch": 41,
       "train_benign": 101217,
       "train_attack": 91586,
-      "seconds": 23.3
+      "seconds": 38.9
     },
     "C": {
-      "f1": 0.9341849486253818,
-      "precision": 0.8866631523458092,
-      "recall": 0.9870892018779343,
-      "auc_roc": 0.9407602248798318,
-      "accuracy": 0.9268651297876203,
+      "f1": 0.9529950845621928,
+      "precision": 0.9210873836441524,
+      "recall": 0.9871927644297156,
+      "auc_roc": 0.960105927868343,
+      "accuracy": 0.9487928843710293,
       "train_n": 192804,
       "val_n": 27542,
       "test_n": 55090,
-      "best_epoch": 78,
+      "best_epoch": 80,
       "train_benign": 91424,
       "train_attack": 101380,
-      "seconds": 74.7
+      "seconds": 59.5
     }
   },
   "macro_avg": {
-    "f1": 0.7787,
-    "precision": 0.8013,
-    "recall": 0.7775,
-    "auc_roc": 0.8561,
-    "accuracy": 0.9033
+    "f1": 0.8305,
+    "precision": 0.8676,
+    "recall": 0.8141,
+    "auc_roc": 0.9175,
+    "accuracy": 0.9292
   },
   "comparison_vs_gat": {
     "note": "delta = GAT_metric - MLP_metric (positive => graph structure helps)",
     "gat_macro_avg": {
-      "f1": 0.8735,
-      "precision": 0.803,
-      "recall": 0.9843,
-      "auc_roc": 0.9655,
-      "accuracy": 0.9213
+      "f1": 0.9002,
+      "precision": 0.844,
+      "recall": 0.9889,
+      "auc_roc": 0.9744,
+      "accuracy": 0.9472
     },
     "mlp_macro_avg": {
-      "f1": 0.7787,
-      "precision": 0.8013,
-      "recall": 0.7775,
-      "auc_roc": 0.8561,
-      "accuracy": 0.9033
+      "f1": 0.8305,
+      "precision": 0.8676,
+      "recall": 0.8141,
+      "auc_roc": 0.9175,
+      "accuracy": 0.9292
     },
     "macro_delta": {
-      "f1": 0.0948,
-      "precision": 0.0017,
-      "recall": 0.2068,
-      "auc_roc": 0.1094,
+      "f1": 0.0697,
+      "precision": -0.0236,
+      "recall": 0.1748,
+      "auc_roc": 0.0569,
       "accuracy": 0.018
     },
     "per_org_delta": {
       "A": {
-        "f1": 0.2394,
-        "precision": -0.0595,
-        "recall": 0.5918,
-        "auc_roc": 0.3141,
-        "accuracy": 0.0118
+        "f1": 0.1553,
+        "precision": -0.1557,
+        "recall": 0.5037,
+        "auc_roc": 0.1467,
+        "accuracy": -0.0016
       },
       "B": {
-        "f1": 0.054,
-        "precision": 0.0897,
-        "recall": 0.0158,
-        "auc_roc": 0.0091,
-        "accuracy": 0.054
+        "f1": 0.0327,
+        "precision": 0.0562,
+        "recall": 0.0084,
+        "auc_roc": 0.003,
+        "accuracy": 0.0321
       },
       "C": {
-        "f1": -0.0088,
-        "precision": -0.0253,
+        "f1": 0.0212,
+        "precision": 0.0288,
         "recall": 0.0126,
-        "auc_roc": 0.005,
-        "accuracy": -0.0116
+        "auc_roc": 0.0209,
+        "accuracy": 0.0233
       }
     }
   }
