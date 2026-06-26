@@ -48,7 +48,10 @@ for round_id in range(1, NUM_ROUNDS + 1):
 
     start = time.perf_counter()
 
-    
+    tx_hash = audit.commit_round(
+        round_id=round_id,
+        aggregated_model=mock_model,
+    )
 
     end = time.perf_counter()
 
