@@ -34,4 +34,4 @@ Although the signed log achieves considerably lower latency (0.12 ms commit and 
 
 The performance trade-off is justified by the significantly stronger trust guarantees provided by blockchain technology. Unlike a centralized signed log, solution enables immutable, decentralized, and independently verifiable aggregation records, making it better aligned with the security and transparency requirements of collaborative federated learning environments involving multiple organizations.
 
-Therefore, **blockchain based solution is adopted as the primary auditing mechanism in FedShield-CTI**, while the HMAC-SHA256 signed log serves as a lightweight baseline for performance comparison and local integrity verification.
+Therefore, **blockchain based solution is adopted as the primary auditing mechanism in FedShield-CTI**
