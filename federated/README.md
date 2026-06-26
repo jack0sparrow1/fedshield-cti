@@ -135,21 +135,21 @@ After training completes, check `eval/m4_server/training_log.json` for:
 
 ### FedProx $\mu$ Regularization Sweep (Day 7)
 
-We conducted a sweep over the FedProx proximal regularization coefficient $\mu \in \{0.001, 0.01, 0.1, 1.0\}$ to find the optimal constraint strength under the highly non-IID class distributions of `NF-ToN-IoT-v3`.
+We conducted a sweep over the FedProx proximal regularization coefficient $\mu \in \{0.001, 0.01, 0.1, 1.0\}$ to find the optimal constraint strength under the highly non-IID class distributions of `NF-ToN-IoT-v3`. (Re-run on the post-shuffle-fix val/test partition, commit `d68dfb7`.)
 
 | $\mu$ Value | Final Global F1 | Best Global F1 | Best Round | Org A F1 | Org B F1 | Org C F1 | Final Avg Loss |
 |-------------|-----------------|----------------|------------|----------|----------|----------|----------------|
-| **0.001**   | 0.7871          | 0.7892         | 19         | 0.4394   | 0.9482   | 0.9738   | 0.0338         |
-| **0.01** (Optimal) | **0.7892** | **0.7920** | **17** | **0.4600**| **0.9407**| **0.9670**| **0.0379** |
-| **0.1**     | 0.7826          | 0.7859         | 19         | 0.4434   | 0.9418   | 0.9627   | 0.0400         |
-| **1.0**     | 0.7745          | 0.7746         | 19         | 0.4226   | 0.9377   | 0.9633   | 0.0476         |
+| **0.001**   | 0.7654          | 0.7746         | 17         | 0.5090   | 0.8708   | 0.9164   | 0.0337         |
+| **0.01**    | 0.7669          | 0.7669         | 20         | 0.4840   | 0.8979   | 0.9187   | 0.0324         |
+| **0.1** (Optimal) | **0.7783** | **0.7783** | **20** | **0.5248**| **0.9003**| **0.9098**| **0.0351** |
+| **1.0**     | 0.7363          | 0.7473         | 17         | 0.4634   | 0.8546   | 0.8909   | 0.0396         |
 
 ![FedProx \mu Regularization Sweep Results](images/mu_sweep_results.png)
 
 #### Key Observations
-1. **Convergence Performance**: $\mu = 0.01$ reaches the highest Global F1 of **0.7920** in round 17 and also achieves the highest F1 score for Org A (**0.4600**).
-2. **Underfitting**: Setting $\mu \ge 0.1$ penalizes divergence from the global model too strongly, leading to slower convergence and underfitting.
-3. **Overfitting**: Setting $\mu = 0.001$ is too weak, causing the client models to drift and underperform compared to the balanced $\mu = 0.01$.
+1. **Convergence Performance**: $\mu = 0.1$ reaches the highest Global F1 (**0.7783**) and the highest Org A F1 (**0.5248**) — moderate proximal regularization best balances the non-IID orgs on the shuffled partition. (The server default stays $\mu = 0.01$; $\mu = 0.1$ edges it out by ~0.01.)
+2. **Over-regularization**: Setting $\mu = 1.0$ penalizes divergence from the global model too strongly, giving the slowest convergence and the lowest Global F1 (**0.7363**).
+3. **Weak constraint**: At $\mu \le 0.01$ the client models drift more; F1 lands within ~0.01 of the $\mu = 0.1$ optimum but consistently below it — the sweep is flat across $\mu \le 0.1$, with the drop-off only at $\mu = 1.0$.
 
 ---
 
