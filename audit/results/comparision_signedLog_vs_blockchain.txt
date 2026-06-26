@@ -1,0 +1,463 @@
+(.venv) d4r3-w0lf@Nandeesh:~/fedshield-cti/audit$ python testing/compare_signed_vs_chain.py
+======================================================================
+SIGNED LOG vs BLOCKCHAIN
+======================================================================
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 1
+Model Hash      : 0x95b33366ff06841ef7d6d36593bd741d06418b04eda5394eb51dd345fda0c9cb
+Gradient Hash   : 0x95b33366ff06841ef7d6d36593bd741d06418b04eda5394eb51dd345fda0c9cb
+Commitment Hash : 0x96aebbca69fa6e2cbc0a9a404784c8fda984830d029f7a5762ecc277ac95847a
+Receipt Status: 1
+Transaction Hash: ffb190141f3f4341f530addd95e8f7bbea26a717aa82395ada46ebe6b11c1871
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 2
+Model Hash      : 0xaba38b8433cb37b5da9d530bc951750343a2b19ca31cd807c9265bff5e9aa7ac
+Gradient Hash   : 0xaba38b8433cb37b5da9d530bc951750343a2b19ca31cd807c9265bff5e9aa7ac
+Commitment Hash : 0x2f1a42d703f96d5c10712dbf4269f52c5ca53892558be18d246fce08f0752539
+Receipt Status: 1
+Transaction Hash: 7e23d68109ffa688a47a77240cac55cb371d874f67b33decdbc673d3177a1875
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 3
+Model Hash      : 0x122fbb6dc680694752b62253f2d71e1ed2a493fac36cd9b0f2203ff6af24f268
+Gradient Hash   : 0x122fbb6dc680694752b62253f2d71e1ed2a493fac36cd9b0f2203ff6af24f268
+Commitment Hash : 0xb7f204b584f827eea188a56cac90a2d7d780adc47aee448384b3f7d519853dac
+Receipt Status: 1
+Transaction Hash: 0868b995991b79b080f1dfc635f94dfbcbaf14042eee7e6d019933aa10d7640e
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 4
+Model Hash      : 0x6a9765afef0879a667ca0ffc6d3dc06f794ae8c88eb47d64d1a40914c86dca99
+Gradient Hash   : 0x6a9765afef0879a667ca0ffc6d3dc06f794ae8c88eb47d64d1a40914c86dca99
+Commitment Hash : 0xfcb13bd6901fcf58e89184cf28bb1c68f9c2f53653e8c5673cc1b9d5b4490557
+Receipt Status: 1
+Transaction Hash: 9c186c6bd699cb45c56f39a54945b1a5845484730ca4d9667e6b52ac8a8bbd3f
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 5
+Model Hash      : 0xfa6721e6bab9f0397fcd403ebbbf9050b1e2655cde6f44b260ce8ea257d21e32
+Gradient Hash   : 0xfa6721e6bab9f0397fcd403ebbbf9050b1e2655cde6f44b260ce8ea257d21e32
+Commitment Hash : 0xdfd545ace275a43cfb9e0803cf21fdc96e07cf1202f40a3b3f9e7fd8213515d7
+Receipt Status: 1
+Transaction Hash: c0102cff26634f13d7e01189015500d4f47ff32cc4fe168a911601109c02273b
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 6
+Model Hash      : 0x0df3325248c498837513019eb4d2a79931b4afb1c1c79d948c4c077b9687b19a
+Gradient Hash   : 0x0df3325248c498837513019eb4d2a79931b4afb1c1c79d948c4c077b9687b19a
+Commitment Hash : 0x7df5c0841f1448228764965dac8a6762ca00a081cca320cf441bf40f3c7dd8cd
+Receipt Status: 1
+Transaction Hash: fb3d08598f24462cea4cea31d62b9e829a2b4f05e452968bda7cb54332080d4b
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 7
+Model Hash      : 0x908399e0862f99842f3d81d1bce9299f41069a7b1e5b8af02f06e97d6c0ccd93
+Gradient Hash   : 0x908399e0862f99842f3d81d1bce9299f41069a7b1e5b8af02f06e97d6c0ccd93
+Commitment Hash : 0x0bbcd2a848a410ecf67669e89f82fb28214df6f37ccde8c3fcff2ddcfbe100a2
+Receipt Status: 1
+Transaction Hash: 82ebc4fdd7d3fca0d7a116e0a1c86692d07285a46a553dbf821973a37862f0e7
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 8
+Model Hash      : 0x459ab4395b4af909efaa8875704893c624947cec6b7e7af88a6ca2620d189332
+Gradient Hash   : 0x459ab4395b4af909efaa8875704893c624947cec6b7e7af88a6ca2620d189332
+Commitment Hash : 0xdaf78b4b7b5c30abffd36f91652392a45c5c12b4f803e85821d72c82dfdc0912
+Receipt Status: 1
+Transaction Hash: 3c536883acf55668c3d07c6b7e7eb8d95ee98a5981a5d430a973fbf846447637
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 9
+Model Hash      : 0xde13829ecf50b32e10eda110e61222ff45df0c8c5c1f6d2cb75708f1790b4476
+Gradient Hash   : 0xde13829ecf50b32e10eda110e61222ff45df0c8c5c1f6d2cb75708f1790b4476
+Commitment Hash : 0x464c6272b4949166f496c66a7c4edd269e0048ffd7f063bcf2990a4b82468507
+Receipt Status: 1
+Transaction Hash: 6009b4d1f41012b0327748a7e0d2a4adc9154deed621fa26cb3b1e87659377e5
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 10
+Model Hash      : 0x0c0a7ec6255d1c032cb6e217791682efdb3e1c36f4f4ed58e47156fc39f6f9a8
+Gradient Hash   : 0x0c0a7ec6255d1c032cb6e217791682efdb3e1c36f4f4ed58e47156fc39f6f9a8
+Commitment Hash : 0x07536357e3484a41d1f02207b6fc6a8ddf71056ec0ecd6f43a53c6b2ab26a6a6
+Receipt Status: 1
+Transaction Hash: 30728d821bf8cd789abbd893508c7be2d6eee2d933ab9f92364a7d5375de29b3
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 11
+Model Hash      : 0xb6d0d266b0d60d98bb7ff5170aaed5d5df37e6a92d400cab27d08856836c68a4
+Gradient Hash   : 0xb6d0d266b0d60d98bb7ff5170aaed5d5df37e6a92d400cab27d08856836c68a4
+Commitment Hash : 0xaefe2bd293f3a1cfec6ca4722dd8ad617d10564359a74b633269ff025b01288d
+Receipt Status: 1
+Transaction Hash: ab1e2dc4e40bf0b8c3eaa4b2d5a66961028bb11c11abe6ea4ca14e8b6eff63a0
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 12
+Model Hash      : 0x020412aad4f980aceb9776c0e6a91e82a56b0d4d22e5a735c40e005c3a96b029
+Gradient Hash   : 0x020412aad4f980aceb9776c0e6a91e82a56b0d4d22e5a735c40e005c3a96b029
+Commitment Hash : 0x20df5813ef7c7b55afc72550fe1cabf9f7d0303fe3b2995f0b2b678f75ca3279
+Receipt Status: 1
+Transaction Hash: 76ac3744c3c99deb62fdcaa898c77bdc4a5348240efb25041f1c5741e5b00e81
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 13
+Model Hash      : 0x66d284d2756b70b451647df506448a4dc621550ddf3bf1c6c52102403a9a1f03
+Gradient Hash   : 0x66d284d2756b70b451647df506448a4dc621550ddf3bf1c6c52102403a9a1f03
+Commitment Hash : 0x3ad752f2664205d2b6893a9740daa220396a9b6c781d9fb7ea0897a045a77c78
+Receipt Status: 1
+Transaction Hash: 92d90aa02ed288e44c28ccff85a17563683cbf9f132ebfe327f599a998bbaba4
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 14
+Model Hash      : 0x295f33094811d0762d9003851cb16a0b67e767d064bcba42fac83876c3eee044
+Gradient Hash   : 0x295f33094811d0762d9003851cb16a0b67e767d064bcba42fac83876c3eee044
+Commitment Hash : 0x73c1deed8314d4c1400e396596f6acb2cda70cc33a9bc272d51298242329ce42
+Receipt Status: 1
+Transaction Hash: 896df75778eff1e49a511b51c3e8aa923e9c19bf6fbcfb9b4ec3c3c851a21620
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 15
+Model Hash      : 0x933bab739cb2c58d64d4674e2582e16709aeb9cfa0324435647040f60ddbbb37
+Gradient Hash   : 0x933bab739cb2c58d64d4674e2582e16709aeb9cfa0324435647040f60ddbbb37
+Commitment Hash : 0xe7aa4659b10c09ea8a691683d62300c541db866c2cc1cb9a36c0aa52600b7c05
+Receipt Status: 1
+Transaction Hash: e1842d544235e2f37a26d02ab9ccd5fef290167b3cc664d127687acf67d30cd7
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 16
+Model Hash      : 0x7c07e5d527b5a134d45ce04da6723d88caef37da54c5908d6dc9d918ba02972a
+Gradient Hash   : 0x7c07e5d527b5a134d45ce04da6723d88caef37da54c5908d6dc9d918ba02972a
+Commitment Hash : 0x18f485f8c97fdd2f828a9d7aacdbfac6b166800a1492ee9834b8f9bf5b603902
+Receipt Status: 1
+Transaction Hash: 12b6bd1612a4e2b572e1547b4b068f18c1d5ddbc8a40d1ab86b825ef8a6bb578
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 17
+Model Hash      : 0xa97a64ec64fb1d3f412f58e7d88a5dae759b045219da9ee33e40558a01cf0647
+Gradient Hash   : 0xa97a64ec64fb1d3f412f58e7d88a5dae759b045219da9ee33e40558a01cf0647
+Commitment Hash : 0xa3f59d4f6eeb8eea656d31e8c0cb1ec58c8a2205379d14796752c03dadc14303
+Receipt Status: 1
+Transaction Hash: f3b96b4ebb3f9f1720ef17bc8b0870d7c8c9c8cd68d379b0af87cb233470eb4f
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 18
+Model Hash      : 0xc941c09a4b2b875d599d928db13b7e7758828b55c593f57ec831438160d8745f
+Gradient Hash   : 0xc941c09a4b2b875d599d928db13b7e7758828b55c593f57ec831438160d8745f
+Commitment Hash : 0x8d81e0a179cb06bb74942a0db8029687a4fcce850494ec14a4570d991dce0864
+Receipt Status: 1
+Transaction Hash: ba91308d78e50342a018d0921df712546c06fe3394ae2dc7f298c7991366c4f1
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 19
+Model Hash      : 0xdf9396322a4a7e340b26c2d33229962b8bc35f537d219af154db5f87b39fd12e
+Gradient Hash   : 0xdf9396322a4a7e340b26c2d33229962b8bc35f537d219af154db5f87b39fd12e
+Commitment Hash : 0x5d9f93986c64e860e3dcc640155278f7eaba132365702c7fd22f77d11ca20556
+Receipt Status: 1
+Transaction Hash: 385bd71cf92fc5c856a0de0d62d019eb4b6b6ac12529a2d98cb964ba58ab7e46
+===================================
+
+
+===================================
+AUDIT COMMIT
+===================================
+Round ID        : 20
+Model Hash      : 0x885b6818b28dbab7509e24fc4f44bc78b9164b6886f256b80289b1121805be1a
+Gradient Hash   : 0x885b6818b28dbab7509e24fc4f44bc78b9164b6886f256b80289b1121805be1a
+Commitment Hash : 0x62a1fcb3608d66b9b6c659413d9cc351248d971a4a6189e7c450f7f15825f236
+Receipt Status: 1
+Transaction Hash: 6cb02436f43d54aa5cec7a458aa3f4daff9cc7e51118cde70b593796831bb036
+===================================
+
+
+Commit Benchmark Finished
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 1
+Model Hash      : 0x95b33366ff06841ef7d6d36593bd741d06418b04eda5394eb51dd345fda0c9cb
+Commitment Hash : 0x96aebbca69fa6e2cbc0a9a404784c8fda984830d029f7a5762ecc277ac95847a
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 2
+Model Hash      : 0xaba38b8433cb37b5da9d530bc951750343a2b19ca31cd807c9265bff5e9aa7ac
+Commitment Hash : 0x2f1a42d703f96d5c10712dbf4269f52c5ca53892558be18d246fce08f0752539
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 3
+Model Hash      : 0x122fbb6dc680694752b62253f2d71e1ed2a493fac36cd9b0f2203ff6af24f268
+Commitment Hash : 0xb7f204b584f827eea188a56cac90a2d7d780adc47aee448384b3f7d519853dac
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 4
+Model Hash      : 0x6a9765afef0879a667ca0ffc6d3dc06f794ae8c88eb47d64d1a40914c86dca99
+Commitment Hash : 0xfcb13bd6901fcf58e89184cf28bb1c68f9c2f53653e8c5673cc1b9d5b4490557
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 5
+Model Hash      : 0xfa6721e6bab9f0397fcd403ebbbf9050b1e2655cde6f44b260ce8ea257d21e32
+Commitment Hash : 0xdfd545ace275a43cfb9e0803cf21fdc96e07cf1202f40a3b3f9e7fd8213515d7
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 6
+Model Hash      : 0x0df3325248c498837513019eb4d2a79931b4afb1c1c79d948c4c077b9687b19a
+Commitment Hash : 0x7df5c0841f1448228764965dac8a6762ca00a081cca320cf441bf40f3c7dd8cd
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 7
+Model Hash      : 0x908399e0862f99842f3d81d1bce9299f41069a7b1e5b8af02f06e97d6c0ccd93
+Commitment Hash : 0x0bbcd2a848a410ecf67669e89f82fb28214df6f37ccde8c3fcff2ddcfbe100a2
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 8
+Model Hash      : 0x459ab4395b4af909efaa8875704893c624947cec6b7e7af88a6ca2620d189332
+Commitment Hash : 0xdaf78b4b7b5c30abffd36f91652392a45c5c12b4f803e85821d72c82dfdc0912
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 9
+Model Hash      : 0xde13829ecf50b32e10eda110e61222ff45df0c8c5c1f6d2cb75708f1790b4476
+Commitment Hash : 0x464c6272b4949166f496c66a7c4edd269e0048ffd7f063bcf2990a4b82468507
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 10
+Model Hash      : 0x0c0a7ec6255d1c032cb6e217791682efdb3e1c36f4f4ed58e47156fc39f6f9a8
+Commitment Hash : 0x07536357e3484a41d1f02207b6fc6a8ddf71056ec0ecd6f43a53c6b2ab26a6a6
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 11
+Model Hash      : 0xb6d0d266b0d60d98bb7ff5170aaed5d5df37e6a92d400cab27d08856836c68a4
+Commitment Hash : 0xaefe2bd293f3a1cfec6ca4722dd8ad617d10564359a74b633269ff025b01288d
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 12
+Model Hash      : 0x020412aad4f980aceb9776c0e6a91e82a56b0d4d22e5a735c40e005c3a96b029
+Commitment Hash : 0x20df5813ef7c7b55afc72550fe1cabf9f7d0303fe3b2995f0b2b678f75ca3279
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 13
+Model Hash      : 0x66d284d2756b70b451647df506448a4dc621550ddf3bf1c6c52102403a9a1f03
+Commitment Hash : 0x3ad752f2664205d2b6893a9740daa220396a9b6c781d9fb7ea0897a045a77c78
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 14
+Model Hash      : 0x295f33094811d0762d9003851cb16a0b67e767d064bcba42fac83876c3eee044
+Commitment Hash : 0x73c1deed8314d4c1400e396596f6acb2cda70cc33a9bc272d51298242329ce42
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 15
+Model Hash      : 0x933bab739cb2c58d64d4674e2582e16709aeb9cfa0324435647040f60ddbbb37
+Commitment Hash : 0xe7aa4659b10c09ea8a691683d62300c541db866c2cc1cb9a36c0aa52600b7c05
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 16
+Model Hash      : 0x7c07e5d527b5a134d45ce04da6723d88caef37da54c5908d6dc9d918ba02972a
+Commitment Hash : 0x18f485f8c97fdd2f828a9d7aacdbfac6b166800a1492ee9834b8f9bf5b603902
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 17
+Model Hash      : 0xa97a64ec64fb1d3f412f58e7d88a5dae759b045219da9ee33e40558a01cf0647
+Commitment Hash : 0xa3f59d4f6eeb8eea656d31e8c0cb1ec58c8a2205379d14796752c03dadc14303
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 18
+Model Hash      : 0xc941c09a4b2b875d599d928db13b7e7758828b55c593f57ec831438160d8745f
+Commitment Hash : 0x8d81e0a179cb06bb74942a0db8029687a4fcce850494ec14a4570d991dce0864
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 19
+Model Hash      : 0xdf9396322a4a7e340b26c2d33229962b8bc35f537d219af154db5f87b39fd12e
+Commitment Hash : 0x5d9f93986c64e860e3dcc640155278f7eaba132365702c7fd22f77d11ca20556
+Verification    : True
+===================================
+
+
+===================================
+AUDIT VERIFY
+===================================
+Round ID        : 20
+Model Hash      : 0x885b6818b28dbab7509e24fc4f44bc78b9164b6886f256b80289b1121805be1a
+Commitment Hash : 0x62a1fcb3608d66b9b6c659413d9cc351248d971a4a6189e7c450f7f15825f236
+Verification    : True
+===================================
+
+
+Verification Benchmark Finished
+
+======================================================================
+RESULTS
+======================================================================
+Blockchain Commit Avg : 25.18 ms
+Signed Log Commit Avg : 0.12 ms
+
+Blockchain Verify Avg : 11.27 ms
+Signed Log Verify Avg : 0.96 ms
+
+======================================================================
+✓ Signed Log commit is faster.
+✓ Signed Log verification is faster.
+======================================================================
+(.venv) d4r3-w0lf@Nandeesh:~/fedshield-cti/audit$ 
