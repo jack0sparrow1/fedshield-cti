@@ -18,12 +18,19 @@ Usage in server.py:
     if should_stop:
         # Signal Flower to stop: raise StopIteration or return None from configure_fit
         ...
+
+Day-8 additions (minimal, backward-compatible):
+  - `dataset` parameter on __init__() (default "NF-ToN-IoT-v3").
+  - _save_checkpoint() writes best_model_round{N}_{dataset}_{timestamp}.pt
+    (was best_model_round{N}.pt) so checkpoints across datasets/runs don't clobber.
+  - `last_checkpoint_path` property exposes the most recent checkpoint path.
 """
 
 from __future__ import annotations
 
 import logging
 import math
+from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
@@ -42,6 +49,8 @@ class EarlyStopping:
     min_delta : float Minimum change to count as improvement (default 1e-3).
     verbose   : bool  Log every round's status.
     checkpoint_dir : str | None  If set, save best model params here.
+    dataset   : str   Dataset name embedded in the checkpoint filename
+                      (default "NF-ToN-IoT-v3"). Added Day-8.
     """
 
     def __init__(
@@ -50,17 +59,20 @@ class EarlyStopping:
         min_delta: float = 1e-3,
         verbose: bool = True,
         checkpoint_dir: Optional[str] = None,
+        dataset: str = "NF-ToN-IoT-v3",        # ← Day-8 addition
     ):
         self.patience = patience
         self.min_delta = min_delta
         self.verbose = verbose
         self.checkpoint_dir = Path(checkpoint_dir) if checkpoint_dir else None
+        self.dataset = dataset                   # ← Day-8 addition
 
         self._best_f1: float = -math.inf
         self._best_round: int = -1
         self._counter: int = 0
         self._stopped: bool = False
         self._best_params: Optional[dict] = None   # in-memory best state_dict
+        self._last_ckpt_path: Optional[Path] = None   # ← Day-8 addition
 
     # ------------------------------------------------------------------
     def step(
@@ -122,8 +134,15 @@ class EarlyStopping:
         if self.checkpoint_dir is None:
             return
         self.checkpoint_dir.mkdir(parents=True, exist_ok=True)
-        path = self.checkpoint_dir / f"best_model_round{round_id}.pt"
+
+        # Day-8 fix: include dataset + timestamp in filename
+        # Before: best_model_round1.pt
+        # After:  best_model_round1_NF-ToN-IoT-v3_20260625_143021.pt
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        path = self.checkpoint_dir / f"best_model_round{round_id}_{self.dataset}_{timestamp}.pt"
+
         torch.save(params, path)
+        self._last_ckpt_path = path              # ← Day-8 addition
         logger.info("[EarlyStopping] Best model saved → %s", path)
 
     # ------------------------------------------------------------------
@@ -158,3 +177,8 @@ class EarlyStopping:
     @property
     def counter(self) -> int:
         return self._counter
+
+    @property
+    def last_checkpoint_path(self) -> Optional[Path]:
+        """Path of the most recently saved checkpoint. Added Day-8."""
+        return self._last_ckpt_path

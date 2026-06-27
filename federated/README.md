@@ -3,7 +3,7 @@
 **Owner:** Flower Server · FedProx Aggregator · Client Integration (M4 · M5)  
 **Status:** Integrated (Day 8). Runs via the repo orchestrator `python main.py`
 (graph → PSI → 20-round federated → audit → eval). µ ablation done (µ=0.01 selected);
-audit hook commits every round to signed-log + on-chain (verified 20/20).
+audit hook commits every round on-chain (primary) + signed-log mirror (verified 20/20).
 
 ---
 
@@ -146,6 +146,10 @@ We conducted a sweep over the FedProx proximal regularization coefficient $\mu \
 
 ![FedProx \mu Regularization Sweep Results](images/mu_sweep_results.png)
 
+> **Note:** the chart above is the pre-shuffle-fix render (µ=0.01 era); the **table is
+> authoritative** — it reflects the post-shuffle-fix (`d68dfb7`) re-run where µ=0.1 is optimal.
+> No in-repo generator exists yet to re-plot it.
+
 #### Key Observations
 1. **Convergence Performance**: $\mu = 0.1$ reaches the highest Global F1 (**0.7783**) and the highest Org A F1 (**0.5248**) — moderate proximal regularization best balances the non-IID orgs on the shuffled partition. (The server default stays $\mu = 0.01$; $\mu = 0.1$ edges it out by ~0.01.)
 2. **Over-regularization**: Setting $\mu = 1.0$ penalizes divergence from the global model too strongly, giving the slowest convergence and the lowest Global F1 (**0.7363**).
@@ -236,7 +240,7 @@ Clients operate on PSI-extended graphs after integration.
 * M2's `model.py` and `local_train.py` must be importable from the `model/` package
 * Flower 1.31.0: `start_server()` and `start_client()` are deprecated but functional
 * Training logs: `eval/m4_server/training_log.json`
-* Flower audit hook: **live** — calls `audit.backend.contract_wrapper.commit_round()` each round (signed-log always; on-chain when a local Anvil chain is up). Verified 20/20 rounds.
+* Flower audit hook: **live** — calls `audit.backend.contract_wrapper.commit_round()` each round. **On-chain `AuditChain` is the primary record** (source of truth) when a local Anvil chain is up; the HMAC signed-log is the local mirror + automatic fallback. Verified 20/20 rounds.
 
 ---
 

@@ -2,15 +2,24 @@
 
 Per-round audit of the federated aggregation. The server's audit hook calls
 `commit_round(round_id, aggregated_model)` after each round; verification recomputes
-the commitment and checks it. **Dual backend:**
+the commitment and checks it.
 
-| Backend | File | Always on? | Trust model | Verify latency |
+**Blockchain is the primary audit mechanism** (the source of truth), per the C4 design
+decision in [`results/C4_Evaluation_and_Final_Design_Decision.md`](results/C4_Evaluation_and_Final_Design_Decision.md):
+the on-chain `AuditChain` ledger gives decentralized, immutable, independently verifiable
+aggregation records that a centralized signed log cannot. The HMAC signed-log is kept as a
+**local mirror + automatic fallback**.
+
+| Backend | File | Role | Trust model | Commit / verify latency |
 |---|---|---|---|---|
-| HMAC signed-log | `backend/signed_log.py` | yes | trusted log location | ~2 ms |
-| On-chain `AuditChain` | `src/AuditChain.sol` + `backend/contract_wrapper.py` | when a local chain is reachable | tamper-evident ledger | ~140 ms (local Anvil) |
+| On-chain `AuditChain` | `src/AuditChain.sol` + `backend/contract_wrapper.py` | **PRIMARY — source of truth** | decentralized, immutable, tamper-evident ledger | ~25 ms / ~11 ms (C4 benchmark, native WSL) |
+| HMAC signed-log | `backend/signed_log.py` | local mirror + fallback | trusted log location (shared secret) | ~0.1 ms / ~1 ms |
 
-The on-chain path is **best-effort**: if no chain is configured/reachable, the wrapper
-logs a warning and the signed-log remains the source of truth (training never breaks).
+The blockchain's per-round overhead (~25 ms commit) is negligible against a federated round
+(seconds–minutes of training) and buys the stronger trust guarantees. The wrapper is
+**integration-hardened**: the chain is built lazily (never at import) inside try/except, so if
+no chain is configured/reachable it logs a warning and **degrades gracefully to the signed-log
+fallback** — training never breaks.
 
 ## Layout
 ```
@@ -47,10 +56,12 @@ python main.py --mode psi --rounds 20 --warmup-rounds 0 --local-epochs 5 --skip-
 ```
 
 ## Verified
-End-to-end on local Anvil (chain 31337): **20/20 rounds committed and `verifyRound`-True**
-on-chain *and* signed-log; **tamper test** (flipped commitment → `False`) detected.
-Per-round results (verified flag, tx hash, on-chain timestamp, latency) are written to
-`eval/m3_audit/audit_results.json` (`backend: "signed_log+onchain"`).
+End-to-end on local Anvil (chain 31337): **20/20 rounds committed on-chain (primary) and
+`verifyRound`-True** (20 tx hashes + on-chain timestamps), mirrored to the signed-log;
+**tamper test** (flipped commitment → `False`) detected. Per-round results (verified flag,
+tx hash, on-chain timestamp, latency) are written to `eval/m3_audit/audit_results.json`
+(`backend: "onchain+signed_log"`). The integrated run measures ~147 ms/round verify because
+the host's Python reaches Anvil across the WSL2 boundary; the ~11 ms C4 figure is native-WSL.
 
 ## Forge (contract dev)
 ```bash

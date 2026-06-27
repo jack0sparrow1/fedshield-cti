@@ -1,18 +1,28 @@
 """FedShield-CTI audit commit/verify wrapper (M3).
 
-Dual backend, integration-hardened:
+**Blockchain-primary, integration-hardened.**
 
-  * The HMAC **signed-log** (`signed_log.py`) is the always-on backend and the
-    source of truth for the offline/end-to-end smoke test. `commit_round` always
-    writes a signed-log entry; it never needs a blockchain.
-  * The **on-chain** backend (Base Sepolia `AuditChain`) is attempted only when it
-    is fully configured (`.env` + ABI present) AND reachable. The Web3 wrapper is
-    built **lazily** on first use inside a try/except — never at import time — so
-    importing this module can never crash the Flower server, even with no RPC.
+Per the C4 design decision (`audit/results/C4_Evaluation_and_Final_Design_Decision.md`),
+the **on-chain `AuditChain`** ledger is the *primary* audit mechanism and the source of
+truth: every aggregation commitment is recorded on an immutable, independently verifiable
+distributed ledger. The modest per-round overhead (~25 ms commit / ~11 ms verify on a
+local chain) is negligible against a federated round, and it buys decentralized,
+tamper-evident, independently auditable records that a centralized signed log cannot.
+
+  * The **on-chain** backend (`AuditChain` via Web3) is attempted first on every commit
+    and is the record of record whenever a chain is configured (`.env` + ABI present)
+    AND reachable. Its tx hash + receipt + on-chain timestamp are the audit evidence.
+  * The HMAC **signed-log** (`signed_log.py`) is kept as a **local mirror** of every
+    commitment and as an **automatic fallback**: if no chain is configured/reachable the
+    wrapper logs a warning and degrades to signed-log-only so the Flower server *never*
+    crashes and training never breaks. It is the secondary, not the source of truth.
+
+The Web3 wrapper is built **lazily** on first use inside a try/except — never at import
+time — so importing this module can never crash the Flower server, even with no RPC.
 
 This satisfies Interface Contract 7/8: the server calls
 `commit_round(round_id, aggregated_model)` after aggregation and may call
-`verify_round(...)`; both degrade gracefully to the signed-log backend.
+`verify_round(...)`; on-chain is primary, signed-log is the graceful fallback.
 """
 
 import json
@@ -21,8 +31,8 @@ import logging
 from pathlib import Path
 
 # Work both as a package (`audit.backend.contract_wrapper`, used by the server) and
-# as a top-level module (`import contract_wrapper`, used by M3's standalone test
-# that appends `audit/backend` to sys.path).
+# as a top-level module (`import contract_wrapper`, used by M3's standalone tests
+# that append `audit/backend` to sys.path).
 try:  # package import
     from .signed_log import log_round, verify_log
     from .config import RPC_URL, CONTRACT_ADDRESS, PRIVATE_KEY, SENDER_ADDRESS
@@ -122,7 +132,10 @@ _chain_unavailable = False
 
 
 def _get_chain():
-    """Return a connected AuditChainWrapper, or None if unconfigured/unreachable."""
+    """Return a connected AuditChainWrapper, or None if unconfigured/unreachable.
+
+    On-chain is the primary backend; this is where it is brought up. When it returns
+    None the caller degrades to the signed-log fallback (and warns)."""
     global _audit_chain, _chain_unavailable
 
     if _audit_chain is not None:
@@ -131,9 +144,9 @@ def _get_chain():
         return None
 
     if not _onchain_configured():
-        logger.info(
-            "On-chain audit not configured (need .env RPC/contract/key + ABI at %s); "
-            "using signed-log backend only.",
+        logger.warning(
+            "PRIMARY on-chain audit backend not configured (need .env RPC/contract/key "
+            "+ ABI at %s). Falling back to the signed-log mirror for this run.",
             ABI_PATH,
         )
         _chain_unavailable = True
@@ -146,12 +159,15 @@ def _get_chain():
         except Exception:
             _chain_id = "?"
         logger.info(
-            "On-chain audit backend connected (RPC=%s, chain_id=%s).",
+            "PRIMARY on-chain audit backend connected (RPC=%s, chain_id=%s).",
             RPC_URL, _chain_id,
         )
         return _audit_chain
     except Exception as exc:  # ConnectionError, ABI errors, web3 issues, ...
-        logger.warning("On-chain audit unavailable (%s); using signed-log only.", exc)
+        logger.warning(
+            "PRIMARY on-chain audit backend unavailable (%s); falling back to the "
+            "signed-log mirror for this run.", exc,
+        )
         _chain_unavailable = True
         return None
 
@@ -191,17 +207,15 @@ def _append_onchain_log(record: dict) -> None:
 # =====================================================
 
 def commit_round(round_id, aggregated_model):
-    """Commit a round. Always signed-log; additionally on-chain when available.
+    """Commit a round. **On-chain is primary**; signed-log mirrors every commit and is
+    the automatic fallback when no chain is available.
 
-    Returns the on-chain tx hash when committed on-chain, else None.
+    Returns the on-chain tx hash when committed on-chain, else None (fallback path).
     """
     model_hash = _hash_model(aggregated_model)
     gradient_hash = model_hash
 
-    # 1) Signed-log backend — always, never fails on a missing chain.
-    log_round(round_id, gradient_hash, model_hash)
-
-    # 2) On-chain backend — best effort.
+    # 1) PRIMARY backend — on-chain AuditChain (source of truth when reachable).
     tx_hash = None
     chain = _get_chain()
     if chain is not None:
@@ -209,7 +223,7 @@ def commit_round(round_id, aggregated_model):
             commitment_bytes, commitment_hex = _commitment_hash(chain, model_hash)
             tx_hash = chain.commit_round_onchain(round_id, commitment_bytes)
             logger.info(
-                "AUDIT round %s on-chain: model=%s commitment=%s tx=%s",
+                "AUDIT round %s committed ON-CHAIN (primary): model=%s commitment=%s tx=%s",
                 round_id, model_hash, commitment_hex, tx_hash,
             )
             _append_onchain_log({
@@ -220,15 +234,21 @@ def commit_round(round_id, aggregated_model):
             })
         except Exception as exc:
             logger.warning(
-                "On-chain commit failed for round %s (%s); signed-log retained.",
+                "PRIMARY on-chain commit failed for round %s (%s); the signed-log "
+                "mirror below becomes the fallback record for this round.",
                 round_id, exc,
             )
+
+    # 2) Signed-log — local mirror of every commitment, and the fallback record when the
+    #    primary chain is down. Always written; never fails on a missing chain.
+    log_round(round_id, gradient_hash, model_hash)
 
     return tx_hash
 
 
 def verify_round(round_id, aggregated_model) -> bool:
-    """Verify a round on-chain when available; else verify signed-log integrity."""
+    """Verify a round. **On-chain is primary**: recompute the commitment and check it
+    against the ledger. Falls back to signed-log integrity when no chain is available."""
     chain = _get_chain()
     if chain is not None:
         try:
@@ -237,8 +257,8 @@ def verify_round(round_id, aggregated_model) -> bool:
             return bool(chain.verify_round(round_id, commitment_bytes))
         except Exception as exc:
             logger.warning(
-                "On-chain verify failed for round %s (%s); falling back to signed-log.",
-                round_id, exc,
+                "PRIMARY on-chain verify failed for round %s (%s); falling back to "
+                "signed-log integrity check.", round_id, exc,
             )
     return verify_log()
 

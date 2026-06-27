@@ -358,7 +358,7 @@ def stage_audit() -> dict:
     banner("STAGE 4 / 5 — Audit")
     from audit.backend.signed_log import verify_log, LOG_FILE
 
-    # --- Signed-log backend (always on) ---
+    # --- Signed-log backend (local mirror + automatic fallback) ---
     t0 = time.time()
     ok = verify_log()
     verify_ms = (time.time() - t0) * 1000.0
@@ -377,10 +377,10 @@ def stage_audit() -> dict:
         "mean_signed_verify_latency_ms": round(verify_ms / max(1, len(entries)), 3),
     }
 
-    # --- On-chain backend (best effort) ---
+    # --- On-chain backend (PRIMARY — source of truth per the C4 decision) ---
     onchain = _audit_onchain(entries)
     if onchain is not None:
-        res["backend"] = "signed_log+onchain"
+        res["backend"] = "onchain+signed_log"
         res["onchain"] = onchain
         res["verified_all"] = bool(ok) and bool(onchain.get("verified_all"))
         res["rounds"] = onchain["rounds"]

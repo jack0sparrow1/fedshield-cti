@@ -43,4 +43,7 @@ echo "[*] forge build ..."
 ) &
 
 echo "[*] starting Anvil on $RPC (Ctrl-C to stop) ..."
-exec anvil
+# Bind 0.0.0.0 so the Windows-side federated server (base python) can reach this
+# Anvil across the WSL2 network boundary at 127.0.0.1:8545. Throwaway dev chain,
+# public Anvil test keys — safe to expose on the local loopback bridge.
+exec anvil --host 0.0.0.0

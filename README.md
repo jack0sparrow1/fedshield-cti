@@ -17,7 +17,7 @@ FedShield-CTI addresses this with four core, independently evaluable contributio
 | **C1 — Heterogeneous CTI Graph** | Converts raw telemetry into typed threat graphs (4 node types, 3 relation types + reverse edges) from NF-ToN-IoT-v3 (v2 for robustness) |
 | **C2 — PSI Cross-Org Privacy** | Bloom-filter PSI over hashed node IDs extends local subgraphs without disclosing any edge/topology |
 | **C3 — Federated R-GAT + FedProx** | Edge-typed relational GAT trained across orgs via FedProx; SecAgg+ masks all gradients from the server |
-| **C4 — Verifiable Aggregation** | SHA-256 hash commitment per round (blockchain or signed log); orgs verify before installing global model |
+| **C4 — Verifiable Aggregation** | SHA-256 hash commitment per round committed **on-chain** to `AuditChain` (primary, immutable ledger; HMAC signed-log as mirror/fallback); orgs verify before installing global model |
 | **xAI — Explainable Alerts** *(conditional)* | GNNExplainer on high-confidence detections outputs top-3 edge masks + feature importances per alert |
 
 ---
@@ -32,8 +32,10 @@ Verified on a clean end-to-end run (NF-ToN-IoT-v3):
 - **C2 PSI:** real cross-org intersections **496 / 520 / 460** (426 shared by all 3 orgs).
   Offline corroboration **ΔF1 ≈ 0** (+0.0005, corroboration) — set membership crosses orgs but
   does not by itself lift F1.
-- **C4 audit:** **20/20 rounds committed + verified via signed-log** (~1.3 ms/round); the
-  dual backend additionally commits on-chain to `AuditChain` when a local Anvil node is reachable.
+- **C4 audit:** **20/20 rounds committed + verified on-chain** to `AuditChain` (primary; local
+  Anvil, chain 31337; 20 tx hashes + on-chain timestamps in `eval/m3_audit/audit_results.json`),
+  with a tamper test (flipped commitment → `False`) detected. The HMAC signed-log mirrors every
+  round as the automatic fallback.
 
 See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the day-by-day mapping and the
 latest `results/integration_smoke_report.json`.
@@ -90,7 +92,7 @@ fedshield-cti/
 ├── eval/                    # Evaluation scripts + results, per member
 │   ├── m1_cyber/            # Baseline + federated eval, attack breakdown (M1)
 │   ├── m2_aiml/             # Backbone ablation (Table 2), figures (M2)
-│   ├── m3_audit/            # audit_results.json: signed-log + on-chain (M3)
+│   ├── m3_audit/            # audit_results.json: on-chain (primary) + signed-log mirror (M3)
 │   ├── m4_server/           # Training logs, µ-sweep (M4)
 │   └── m5_privacy/          # PSI intersections + ΔF1 (M5)
 │
@@ -141,7 +143,7 @@ pip install -r requirements.txt   # run in the conda `base` env (torch 2.6, PyG,
 ### 2. Run the whole pipeline end-to-end (one command)
 
 ```bash
-# graph → PSI → 20-round federated R-GAT+FedProx → signed-log audit → eval
+# graph → PSI → 20-round federated R-GAT+FedProx → on-chain audit → eval
 python main.py --mode psi --rounds 20 --local-epochs 5
 ```
 
@@ -152,10 +154,12 @@ needed), commits every round to the audit layer, and writes a consolidated repor
 Useful flags: `--mode plain`, `--skip-f1`, `--rounds N`,
 `--stages graph,psi,fed,audit,eval`.
 
-### 3. (Optional) live on-chain audit
+### 3. Live on-chain audit (primary backend)
 
-The audit layer always writes an HMAC signed-log; it *additionally* commits on-chain
-when a local chain is running. Foundry/Anvil run in WSL/Ubuntu:
+On-chain `AuditChain` is the **primary** audit backend (the source of truth). Bring the
+chain up first; every round is then committed on-chain and the audit stage cross-verifies
+each commitment. If no chain is running the audit layer **degrades gracefully** to the HMAC
+signed-log mirror so training never breaks. Foundry/Anvil run in WSL/Ubuntu:
 
 ```bash
 # in WSL: start Anvil + deploy AuditChain to the audit/.env address
@@ -205,24 +209,32 @@ go to `eval/m4_server/training_log.json`.
 
 ---
 
-## C4 — Verifiable Aggregation (dual backend)
+## C4 — Verifiable Aggregation (blockchain-primary)
 
 After each aggregation round the server's audit hook commits a per-round commitment
-(`keccak(SHA-256(model))`) to the audit layer. The **HMAC signed-log always runs**; the
-**on-chain `AuditChain` runs additionally** when a local chain is reachable, with
-graceful fallback so a missing/flaky chain never breaks training.
+(`keccak(SHA-256(model))`) to the audit layer. **On-chain `AuditChain` is the primary
+backend and the source of truth** — chosen for decentralized, immutable, independently
+verifiable records (see [`audit/results/C4_Evaluation_and_Final_Design_Decision.md`](audit/results/C4_Evaluation_and_Final_Design_Decision.md)).
+The **HMAC signed-log is a local mirror + automatic fallback**: the wrapper builds the
+chain lazily inside try/except, so a missing/flaky chain degrades gracefully to the
+signed-log and never breaks training.
 
-| | On-chain (`AuditChain.sol`) | Signed Log |
+| | On-chain (`AuditChain.sol`) — **primary** | Signed Log — mirror / fallback |
 |---|---|---|
 | **Mechanism** | Solidity contract on a local **Anvil** node (Foundry) | HMAC-SHA256 append-only chain |
-| **Trust model** | Decentralized / tamper-evident ledger | Centralized (trusted log location) |
-| **Verify latency** | ~140 ms (measured, local Anvil) | ~2 ms (file I/O) |
+| **Trust model** | Decentralized, immutable, tamper-evident ledger; independently verifiable | Centralized (trusted log location, shared secret) |
+| **Commit / verify latency** | ~25 ms / ~11 ms (C4 benchmark, native WSL) | ~0.1 ms / ~1 ms (file I/O) |
 | **Toolchain** | Foundry (`forge`/`anvil`/`cast`) + Web3.py | Python only |
 | **GDPR** | Hash-only — compatible | Hash-only — compatible |
 
-Verified end-to-end: 20/20 rounds committed and `verifyRound`-True on-chain, with a
-tamper test (flipped hash → `False`) detected. Foundry lives in WSL/Ubuntu; `audit/.env`
-holds the RPC / contract address / key (git-ignored). Bring the chain up with:
+The blockchain's per-round overhead (~25 ms commit) is negligible against a federated
+round (seconds–minutes), so the trade buys the stronger trust guarantees. Verified
+end-to-end: **20/20 rounds committed and `verifyRound`-True on-chain** (20 tx hashes +
+on-chain timestamps), with a tamper test (flipped hash → `False`) detected. (The
+integrated run measures ~147 ms/round verify because the host's Python reaches Anvil
+across the WSL2 boundary; the C4 benchmark's ~11 ms is the native-WSL figure.) Foundry
+lives in WSL/Ubuntu; `audit/.env` holds the RPC / contract address / key (git-ignored).
+Bring the chain up with:
 
 ```bash
 bash scripts/start_local_chain.sh   # in WSL: starts Anvil + deploys AuditChain
