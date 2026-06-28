@@ -266,7 +266,7 @@ python -m privacy.measure_f1_with_vs_without_psi --dataset NF-ToN-IoT-v3        
 ```
 
 > **Backbone ablation note:** report the **mean ± std over seeds** (the script's PRIMARY
-> table), not best-of-N. On v3 the fair ranking is GCN (0.890) > R-GAT (0.829) > SAGE (0.813);
+> table), not best-of-N. On v3 the fair ranking is GCN (0.884) > R-GAT (0.829) > SAGE (0.813);
 > on v2 (easier, drift-free) SAGE (0.988) leads — backbone choice is dataset-dependent. R-GAT
 > is kept as the production model (its attention is the xAI mechanism). See `eval/m2_aiml/VERIFICATION.md`.
 

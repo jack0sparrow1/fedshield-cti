@@ -122,7 +122,7 @@ lottery that had inflated R-GAT's apparent lead. Re-running the full ablation on
 v3 graphs (`results/backbone_ablation.json`: 5 seeds × 3 orgs × 3 backbones, 120 epochs,
 best-val early stopping):
 
-- **v3 (primary), fair mean test F1:** GCN **0.890 ± 0.027** > R-GAT 0.829 ± 0.046 > SAGE 0.813 ± 0.030.
+- **v3 (primary), fair mean test F1:** GCN **0.884 ± 0.025** > R-GAT 0.829 ± 0.046 > SAGE 0.813 ± 0.030.
   GCN now leads **and** is the lowest-variance backbone; R-GAT's spread is driven by the hard
   Org A (best epoch as early as 13, test-F1 ≈ 0.74).
 - **v2 (robustness, unaffected):** SAGE **0.988 ± 0.000** > GCN 0.961 ± 0.003 > R-GAT 0.956 ± 0.004.

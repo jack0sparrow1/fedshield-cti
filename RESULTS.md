@@ -121,9 +121,13 @@ R-GAT vs GCN vs GraphSAGE, fair mean test F1 (5 seeds, 120 epochs, best-val earl
 
 | Backbone | Mean test F1 | Std | Best-of-N | Params |
 |---|---|---|---|---|
-| **GCN** | **0.8904** | 0.0271 | 0.9136 | 86 146 |
+| **GCN** | **0.8839** | 0.0251 | 0.9136 | 86 146 |
 | R-GAT (GAT) | 0.8286 | 0.0461 | 0.8991 | 87 874 |
 | GraphSAGE | 0.8127 | 0.0301 | 0.8772 | 86 146 |
+
+Per-org (GCN, 5 seeds): Org A 0.7105 ± 0.0750 · Org B 0.9709 ± 0.0069 · Org C 0.9703 ± 0.0040.
+GCN leads on the hard Org A (R-GAT 0.5402 there, std 0.14 — attention is seed-sensitive on the
+temporally-drifting org); B/C are near-identical across backbones.
 
 **v2 (robustness):** SAGE **0.9883** ± 0.0004 > GCN 0.9609 ± 0.0029 > GAT 0.9563 ± 0.0039.
 
@@ -132,26 +136,33 @@ R-GAT vs GCN vs GraphSAGE, fair mean test F1 (5 seeds, 120 epochs, best-val earl
 mechanism (§1.7); reported transparently as mean ± std. See `eval/m2_aiml/VERIFICATION.md`.
 
 ### 2.2 Layer-depth ablation (Table 3) — `results/layer_ablation.json`
-R-GAT at depths {1, 2, 3}, local-only, single seed (42), best-val early stop. Tests whether
-2 layers is optimal and whether oversmoothing appears at depth 3.
+R-GAT at depths {1, 2, 3}, local-only, **5 seeds (42–46)**, best-val early stop. Tests whether
+2 layers is optimal and whether oversmoothing appears at depth 3. (Org-level columns are the
+per-org 5-seed mean; macro column carries the seed std.)
 
 | Depth | Org A | Org B | Org C | Fair macro F1 | Embedding var | Params |
 |---|---|---|---|---|---|---|
-| 1-layer | 0.4806 | 0.9284 | 0.9356 | 0.7815 | 0.4866 | 37,186 |
-| 2-layer | 0.6019 | 0.9513 | 0.9586 | 0.8373 | 1.1256 | 87,874 |
-| **3-layer** | 0.7838 | 0.9362 | 0.9498 | **0.8899** | 0.9864 | 138,562 |
+| 1-layer | 0.4373 | 0.9538 | 0.9446 | 0.7786 ± 0.0086 | 0.9449 | 37,186 |
+| **2-layer** | 0.5347 | 0.9586 | 0.9638 | **0.8191 ± 0.0268** | 2.0204 | 87,874 |
+| 3-layer | 0.5401 | 0.9256 | 0.9576 | 0.8078 ± 0.0533 | 0.7563 | 138,562 |
 
-**Verdict: 2-layer recommended.** 3-layer wins on raw F1 (+0.0526 vs 2-layer) but its
-**embedding variance collapses** (1.1256 → 0.9864) — the structural signature of early
-oversmoothing — at ~1.6× the parameters. F1 has not yet degraded (early-stage), so 2 layers
-is the stable production choice. 0/9 runs collapsed. *(Single-seed; the 5-seed run is
-available via `python eval/m2_aiml/layer_ablation.py --seeds 5`.)*
+**Verdict: 2-layer is optimal; 3-layer is oversmoothed (both signals confirmed).** Going
+2→3 layers, *both* oversmoothing signatures fire together: macro F1 **drops** (0.8191 → 0.8078,
+−0.0113) and mean flow_session embedding variance **collapses** (2.0204 → 0.7563, −1.2640 —
+the structural definition of oversmoothing, Li et al. 2018) — all at ~1.6× the parameters.
+1-layer underfits (no 2-hop ip→flow→service path). 2-layer wins on F1 *and* holds the highest
+embedding variance, so it is the production depth. 0/45 runs collapsed across all 45 (3 depths
+× 3 orgs × 5 seeds). *(Replaces the earlier single-seed smoke run, whose seed-42 noise had
+3-layer spuriously leading on raw F1; the full 5-seed sweep resolves it cleanly to 2-layer.)*
 
 ### 2.3 Model integrity verification (Day-8) — `eval/m2_aiml/verify_model_bugs_d8.py`
 **11/11 checks pass** on the real v3 graph: 6 edge relations built + `maps_to` excluded,
 param count 87 874 (reverse edges contributing), GATv2 backbone, train/test-mask discipline
 (no leakage), weighted-CE loss, no NaN/Inf, Flower serialization round-trip exact, `predict()`
-contract. (Companion scripts: `f1_stability_d8.py`, `retrain_check_d8.py`.)
+contract. Companion Day-8 checks both pass: **`f1_stability_d8.py`** — 3-seed round-to-round
+stability on Org A, 0/3 collapses, std F1 0.009 / mean AUC 0.800 (above floor), `all_ok`;
+**`retrain_check_d8.py`** — checkpoint save→reload is bit-exact (`logit_max_diff = 0.0`), param
+count 87 874 consistent, no stale/missing arch keys.
 
 ---
 
