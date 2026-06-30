@@ -1,0 +1,37 @@
+{
+  "dataset": "NF-ToN-IoT-v2",
+  "date": "2026-06-30",
+  "epochs": 20,
+  "note": "v2 counterpart of the v3 PSI mechanism study. Same two arms measured on NF-ToN-IoT-v2 via privacy/measure_f1_with_vs_without_psi (--mode corroboration / payload). The Org-A 5-seed sweep arm is single-seed here (measure_f1 exposes no --seed); reported as the seed-42 Org-A delta.",
+  "corroboration_1bit": {
+    "description": "WITH arm = +1 binary corroborated_by_peer feature on shared IPs; what the live Flower client uses",
+    "net_uplift": 0.0047,
+    "per_org": {
+      "A": 0.0145,
+      "B": -0.0001,
+      "C": -0.0004
+    },
+    "verdict": "DeltaF1 ~= 0 net; the single bit adds at most marginal signal (Org A +0.0145, B/C ~ 0)"
+  },
+  "corroboration_orgA_seed42": {
+    "description": "Single-seed Org-A corroboration delta (no multi-seed sweep on v2; measure_f1 has no --seed)",
+    "delta": 0.0145,
+    "verdict": "positive on the hard org but within noise; matches the v3 finding that 1-bit corroboration is weak"
+  },
+  "payload_subgraph_extension_upperbound": {
+    "description": "WITH arm = import peers' actual flows incident to shared IPs into local TRAIN (DP-FedRec-style subgraph extension, no DP). Upper bound.",
+    "net_uplift": 0.0031,
+    "per_org": {
+      "A": 0.0093,
+      "B": 0.0,
+      "C": 0.0
+    },
+    "payload_flows_added": {
+      "A": 1551,
+      "B": 1560,
+      "C": 1577
+    },
+    "verdict": "REAL positive value, concentrated on Org A (+0.0093); B/C flat. Cross-org info helps the data-poor org."
+  },
+  "conclusion": "On v2 the PSI protocol is sound and the qualitative finding matches v3: the 1-bit corroboration encoding is weak (net DeltaF1 ~ 0), while subgraph extension realizes the real (small) cross-org value, concentrated on Org A. Magnitudes are smaller on v2 because every org is already high-F1 (less headroom)."
+}

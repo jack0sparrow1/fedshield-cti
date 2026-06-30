@@ -1,0 +1,117 @@
+{
+  "dataset": "NF-ToN-IoT-v2",
+  "partition_mode": "dirichlet",
+  "dirichlet_alpha": 1.0,
+  "dirichlet_benign_alpha": 5.0,
+  "random_seed": 42,
+  "stratified_sample_frac": 0.03,
+  "min_class_rows": 500,
+  "split_ratios": {
+    "train": 0.7,
+    "val": 0.1,
+    "test": 0.2
+  },
+  "total_sampled": 508885,
+  "orgs": {
+    "A": {
+      "rows": 155685,
+      "label_distribution": {
+        "1": 111199,
+        "0": 44486
+      },
+      "attack_distribution": {
+        "Benign": 44486,
+        "scanning": 42935,
+        "password": 32830,
+        "xss": 14240,
+        "ddos": 8564,
+        "injection": 7855,
+        "dos": 4439,
+        "mitm": 130,
+        "ransomware": 116,
+        "backdoor": 90
+      },
+      "split_counts": {
+        "train": 108976,
+        "test": 31144,
+        "val": 15565
+      },
+      "binary_class_weights": {
+        "1": 0.7,
+        "0": 1.7498
+      },
+      "unique_src_ips": 206,
+      "unique_dst_ips": 720
+    },
+    "B": {
+      "rows": 204420,
+      "label_distribution": {
+        "1": 149186,
+        "0": 55234
+      },
+      "attack_distribution": {
+        "scanning": 65695,
+        "Benign": 55234,
+        "xss": 30068,
+        "ddos": 27720,
+        "dos": 12808,
+        "injection": 12190,
+        "ransomware": 295,
+        "mitm": 172,
+        "backdoor": 151,
+        "password": 87
+      },
+      "split_counts": {
+        "train": 143089,
+        "test": 40893,
+        "val": 20438
+      },
+      "binary_class_weights": {
+        "0": 1.8505,
+        "1": 0.6851
+      },
+      "unique_src_ips": 252,
+      "unique_dst_ips": 802
+    },
+    "C": {
+      "rows": 148780,
+      "label_distribution": {
+        "0": 83265,
+        "1": 65515
+      },
+      "attack_distribution": {
+        "Benign": 83265,
+        "xss": 29344,
+        "ddos": 24505,
+        "scanning": 4812,
+        "dos": 4133,
+        "password": 1682,
+        "injection": 490,
+        "backdoor": 263,
+        "mitm": 197,
+        "ransomware": 89
+      },
+      "split_counts": {
+        "train": 104142,
+        "test": 29764,
+        "val": 14874
+      },
+      "binary_class_weights": {
+        "0": 0.8934,
+        "1": 1.1355
+      },
+      "unique_src_ips": 406,
+      "unique_dst_ips": 979
+    }
+  },
+  "attack_class_jsd": {
+    "A_vs_B": 0.3569,
+    "A_vs_C": 0.494,
+    "B_vs_C": 0.4143
+  },
+  "binary_label_jsd": {
+    "A_vs_B": 0.0147,
+    "A_vs_C": 0.2372,
+    "B_vs_C": 0.2516
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "experiment": "gnn_vs_mlp_ablation",
+  "role": "structure_attribution",
+  "dataset": "NF-ToN-IoT-v2",
+  "partition_mode": "attack_family",
+  "dirichlet_alpha": null,
+  "model": "MLP (no edges, flow_session.x only)",
+  "hyperparams": {
+    "epochs": 80,
+    "patience": 12,
+    "hidden": 64,
+    "heads": 4,
+    "dropout": 0.5,
+    "lr": 0.005,
+    "weight_decay": 0.0005,
+    "loss": "per-org class-weighted cross-entropy",
+    "seed": 42,
+    "device": "cpu"
+  },
+  "orgs": {
+    "A": {
+      "f1": 0.9187910121296481,
+      "precision": 0.9905247813411079,
+      "recall": 0.8567455314099236,
+      "auc_roc": 0.9485818115607498,
+      "accuracy": 0.8796309941348109,
+      "train_n": 118738,
+      "val_n": 16962,
+      "test_n": 33929,
+      "best_epoch": 61,
+      "train_benign": 24364,
+      "train_attack": 94374,
+      "seconds": 69.2
+    },
+    "B": {
+      "f1": 0.9751343546963985,
+      "precision": 0.9669901368119631,
+      "recall": 0.9834169228280214,
+      "auc_roc": 0.9982334816882839,
+      "accuracy": 0.981727085175361,
+      "train_n": 118738,
+      "val_n": 16960,
+      "test_n": 33930,
+      "best_epoch": 80,
+      "train_benign": 75485,
+      "train_attack": 43253,
+      "seconds": 72.8
+    },
+    "C": {
+      "f1": 0.9807452932939162,
+      "precision": 0.9865784942870559,
+      "recall": 0.9749806651198762,
+      "auc_roc": 0.9915475543161808,
+      "accuracy": 0.9708214212031006,
+      "train_n": 118738,
+      "val_n": 16961,
+      "test_n": 33929,
+      "best_epoch": 80,
+      "train_benign": 28239,
+      "train_attack": 90499,
+      "seconds": 74.7
+    }
+  },
+  "macro_avg": {
+    "f1": 0.9582,
+    "precision": 0.9814,
+    "recall": 0.9384,
+    "auc_roc": 0.9795,
+    "accuracy": 0.9441
+  },
+  "comparison_vs_gat": {
+    "note": "delta = GAT_metric - MLP_metric (positive => graph structure helps)",
+    "gat_macro_avg": {
+      "f1": 0.9507,
+      "precision": 0.9453,
+      "recall": 0.9561,
+      "auc_roc": 0.9293,
+      "accuracy": 0.9338
+    },
+    "mlp_macro_avg": {
+      "f1": 0.9582,
+      "precision": 0.9814,
+      "recall": 0.9384,
+      "auc_roc": 0.9795,
+      "accuracy": 0.9441
+    },
+    "macro_delta": {
+      "f1": -0.0075,
+      "precision": -0.0361,
+      "recall": 0.0177,
+      "auc_roc": -0.0502,
+      "accuracy": -0.0103
+    },
+    "per_org_delta": {
+      "A": {
+        "f1": -0.0128,
+        "precision": -0.0827,
+        "recall": 0.0475,
+        "auc_roc": -0.1296,
+        "accuracy": -0.0287
+      },
+      "B": {
+        "f1": -0.0169,
+        "precision": -0.0166,
+        "recall": -0.0171,
+        "auc_roc": -0.0175,
+        "accuracy": -0.0124
+      },
+      "C": {
+        "f1": 0.007,
+        "precision": -0.0087,
+        "recall": 0.0229,
+        "auc_roc": -0.0035,
+        "accuracy": 0.0103
+      }
+    }
+  }
+}

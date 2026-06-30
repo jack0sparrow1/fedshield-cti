@@ -1,0 +1,113 @@
+{
+  "dataset": "NF-ToN-IoT-v2",
+  "partition_mode": "dirichlet",
+  "dirichlet_alpha": 0.1,
+  "dirichlet_benign_alpha": 5.0,
+  "random_seed": 42,
+  "stratified_sample_frac": 0.03,
+  "min_class_rows": 500,
+  "split_ratios": {
+    "train": 0.7,
+    "val": 0.1,
+    "test": 0.2
+  },
+  "total_sampled": 508885,
+  "orgs": {
+    "A": {
+      "rows": 97585,
+      "label_distribution": {
+        "1": 53099,
+        "0": 44486
+      },
+      "attack_distribution": {
+        "Benign": 44486,
+        "scanning": 23273,
+        "injection": 20076,
+        "password": 9340,
+        "xss": 373,
+        "backdoor": 19,
+        "dos": 13,
+        "ddos": 2,
+        "ransomware": 2,
+        "mitm": 1
+      },
+      "split_counts": {
+        "train": 68307,
+        "test": 19523,
+        "val": 9755
+      },
+      "binary_class_weights": {
+        "0": 1.0968,
+        "1": 0.9189
+      },
+      "unique_src_ips": 206,
+      "unique_dst_ips": 706
+    },
+    "B": {
+      "rows": 193562,
+      "label_distribution": {
+        "1": 138328,
+        "0": 55234
+      },
+      "attack_distribution": {
+        "ddos": 60721,
+        "Benign": 55234,
+        "xss": 50255,
+        "password": 25117,
+        "scanning": 753,
+        "ransomware": 498,
+        "mitm": 498,
+        "backdoor": 485,
+        "dos": 1
+      },
+      "split_counts": {
+        "train": 135488,
+        "test": 38722,
+        "val": 19352
+      },
+      "binary_class_weights": {
+        "1": 0.6996,
+        "0": 1.7522
+      },
+      "unique_src_ips": 252,
+      "unique_dst_ips": 754
+    },
+    "C": {
+      "rows": 217738,
+      "label_distribution": {
+        "1": 134473,
+        "0": 83265
+      },
+      "attack_distribution": {
+        "scanning": 89416,
+        "Benign": 83265,
+        "xss": 23024,
+        "dos": 21366,
+        "injection": 459,
+        "password": 142,
+        "ddos": 66
+      },
+      "split_counts": {
+        "train": 152414,
+        "test": 43554,
+        "val": 21770
+      },
+      "binary_class_weights": {
+        "0": 1.3075,
+        "1": 0.8096
+      },
+      "unique_src_ips": 407,
+      "unique_dst_ips": 980
+    }
+  },
+  "attack_class_jsd": {
+    "A_vs_B": 0.7094,
+    "A_vs_C": 0.5012,
+    "B_vs_C": 0.7014
+  },
+  "binary_label_jsd": {
+    "A_vs_B": 0.1504,
+    "A_vs_C": 0.0633,
+    "B_vs_C": 0.0875
+  }
+}

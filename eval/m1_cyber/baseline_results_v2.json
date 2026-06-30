@@ -1,0 +1,103 @@
+{
+  "experiment": "non_federated_local_baseline",
+  "role": "lower_bound",
+  "dataset": "NF-ToN-IoT-v2",
+  "partition_mode": "attack_family",
+  "dirichlet_alpha": null,
+  "model": "HeteroGATv2 (to_hetero, 2 layers)",
+  "edge_types_used": [
+    [
+      "ip",
+      "communicates_with",
+      "ip"
+    ],
+    [
+      "ip",
+      "generates",
+      "flow_session"
+    ],
+    [
+      "flow_session",
+      "uses",
+      "service"
+    ],
+    [
+      "ip",
+      "rev_communicates_with",
+      "ip"
+    ],
+    [
+      "flow_session",
+      "rev_generates",
+      "ip"
+    ],
+    [
+      "service",
+      "rev_uses",
+      "flow_session"
+    ]
+  ],
+  "hyperparams": {
+    "epochs": 80,
+    "patience": 12,
+    "hidden": 64,
+    "heads": 4,
+    "dropout": 0.5,
+    "lr": 0.005,
+    "weight_decay": 0.0005,
+    "loss": "per-org class-weighted cross-entropy",
+    "seed": 42,
+    "device": "cpu"
+  },
+  "orgs": {
+    "A": {
+      "f1": 0.9060305428603277,
+      "precision": 0.9078183172002978,
+      "recall": 0.9042497960394571,
+      "auc_roc": 0.8190190036061069,
+      "accuracy": 0.8509239883285685,
+      "train_n": 118738,
+      "val_n": 16962,
+      "test_n": 33929,
+      "best_epoch": 12,
+      "train_benign": 24364,
+      "train_attack": 94374,
+      "seconds": 112.9
+    },
+    "B": {
+      "f1": 0.9582447555252497,
+      "precision": 0.9503540456679131,
+      "recall": 0.9662675942404142,
+      "auc_roc": 0.9807363425751453,
+      "accuracy": 0.9693191865605659,
+      "train_n": 118738,
+      "val_n": 16960,
+      "test_n": 33930,
+      "best_epoch": 12,
+      "train_benign": 75485,
+      "train_attack": 43253,
+      "seconds": 115.0
+    },
+    "C": {
+      "f1": 0.9877507273005666,
+      "precision": 0.9778687282097923,
+      "recall": 0.9978344934261407,
+      "auc_roc": 0.9880890884374398,
+      "accuracy": 0.9811370803737216,
+      "train_n": 118738,
+      "val_n": 16961,
+      "test_n": 33929,
+      "best_epoch": 6,
+      "train_benign": 28239,
+      "train_attack": 90499,
+      "seconds": 125.3
+    }
+  },
+  "macro_avg": {
+    "f1": 0.9507,
+    "precision": 0.9453,
+    "recall": 0.9561,
+    "auc_roc": 0.9293,
+    "accuracy": 0.9338
+  }
+}

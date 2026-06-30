@@ -1,0 +1,885 @@
+{
+  "dataset": "NF-ToN-IoT-v2",
+  "psi_client": true,
+  "federated": {
+    "rounds_logged": 20,
+    "final_global_f1": 0.7445523230492989,
+    "per_round_global_f1": [
+      0.5557861222258716,
+      0.7061258604770301,
+      0.6721030466760247,
+      0.6568853568221903,
+      0.6975912255102324,
+      0.714776001351454,
+      0.766325599529735,
+      0.7423663785246665,
+      0.7355356338672375,
+      0.7870307569662357,
+      0.7908662640230735,
+      0.7426327755613656,
+      0.848972308849408,
+      0.7724588879443938,
+      0.8346376472858964,
+      0.8241697305132089,
+      0.8812480909075431,
+      0.8281703699378804,
+      0.8761337043133647,
+      0.7445523230492989
+    ]
+  },
+  "audit": {
+    "backend": "onchain+signed_log",
+    "signed_log_verified_all": true,
+    "num_rounds_logged": 20,
+    "mean_signed_verify_latency_ms": 1.026,
+    "onchain": {
+      "rpc_url": "http://127.0.0.1:8545",
+      "chain_id": 31337,
+      "contract_address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "verified_all": true,
+      "num_rounds_onchain": 20,
+      "num_tx_captured": 20,
+      "tamper_test_detected": true,
+      "mean_verify_latency_ms": 143.387,
+      "rounds": [
+        {
+          "round_id": 1,
+          "onchain_verified": true,
+          "commitment": "0x248e867f077a3ecf65f5e5f547ce47e5d76b1090296616803506b8a6fe210b11",
+          "onchain_hash": "0x248e867f077a3ecf65f5e5f547ce47e5d76b1090296616803506b8a6fe210b11",
+          "onchain_timestamp": 1782814641,
+          "tx_hash": "dfad0f6f294ed00f055b5a9afdd0fd92650e7810776fff964176a935266407ca"
+        },
+        {
+          "round_id": 2,
+          "onchain_verified": true,
+          "commitment": "0xf2d861559b8772efeb9e3c0fd8cd460648d4ff20296bb9189ac81a2f0035f44e",
+          "onchain_hash": "0xf2d861559b8772efeb9e3c0fd8cd460648d4ff20296bb9189ac81a2f0035f44e",
+          "onchain_timestamp": 1782814657,
+          "tx_hash": "cab724ec5da8fe137b6ce5afdf44b1ede5e34224ea16f376c8391e745b8d7c4e"
+        },
+        {
+          "round_id": 3,
+          "onchain_verified": true,
+          "commitment": "0xdd5a328161b78813ad5c6002144b2551bd1ab56e0c02b15b011292e415f76a8c",
+          "onchain_hash": "0xdd5a328161b78813ad5c6002144b2551bd1ab56e0c02b15b011292e415f76a8c",
+          "onchain_timestamp": 1782814670,
+          "tx_hash": "294778b546c8f3d5d025aa803daaca687dd1054ecb7155d9c49932a0a3356833"
+        },
+        {
+          "round_id": 4,
+          "onchain_verified": true,
+          "commitment": "0x2efc06403192c13b984ca7b07db1c9f4f84e780aa3abffb90276b74790da7494",
+          "onchain_hash": "0x2efc06403192c13b984ca7b07db1c9f4f84e780aa3abffb90276b74790da7494",
+          "onchain_timestamp": 1782814683,
+          "tx_hash": "03b0673377975e5ca4519cdf3d00900d89c9e0867598b59cc6425cb7f98be52f"
+        },
+        {
+          "round_id": 5,
+          "onchain_verified": true,
+          "commitment": "0x42269eb64cb04ea78c5a839de1a7e55fbb2b9536cab715449412917e22e7c67e",
+          "onchain_hash": "0x42269eb64cb04ea78c5a839de1a7e55fbb2b9536cab715449412917e22e7c67e",
+          "onchain_timestamp": 1782814696,
+          "tx_hash": "b3ab7900ec09460a26660be015db3147f7b205210e34fe9fcc0d808b4f575a32"
+        },
+        {
+          "round_id": 6,
+          "onchain_verified": true,
+          "commitment": "0x721f56e92eb450fb8614c5e9d38cdaf701e2bce7207ba0b75fe5adbad4798016",
+          "onchain_hash": "0x721f56e92eb450fb8614c5e9d38cdaf701e2bce7207ba0b75fe5adbad4798016",
+          "onchain_timestamp": 1782814709,
+          "tx_hash": "9a6de58038c219eafe90ad85d2ef394d500a0f0daa6b57c752e712f727ee7673"
+        },
+        {
+          "round_id": 7,
+          "onchain_verified": true,
+          "commitment": "0xe5f4a2c5bca55846399295a289ec6c02ac418b154b48b76db07ee5fcceda81fa",
+          "onchain_hash": "0xe5f4a2c5bca55846399295a289ec6c02ac418b154b48b76db07ee5fcceda81fa",
+          "onchain_timestamp": 1782814722,
+          "tx_hash": "5dd992b8262c64cd93854f4c1e2627162e5e0f379058d1b814a5e35984e4ad08"
+        },
+        {
+          "round_id": 8,
+          "onchain_verified": true,
+          "commitment": "0x1161f19b350e9ab9d44fa58f83c52d6543eabee7a8a1e1eb944f8b27830c3846",
+          "onchain_hash": "0x1161f19b350e9ab9d44fa58f83c52d6543eabee7a8a1e1eb944f8b27830c3846",
+          "onchain_timestamp": 1782814735,
+          "tx_hash": "568d375c814886c495f1ca71f20e93aceea08ea26470324ef46eed82642a5e09"
+        },
+        {
+          "round_id": 9,
+          "onchain_verified": true,
+          "commitment": "0xf081bf46d2783fe691ec7f640333f9f8740fa35621ec54e3357f9ddfea99458f",
+          "onchain_hash": "0xf081bf46d2783fe691ec7f640333f9f8740fa35621ec54e3357f9ddfea99458f",
+          "onchain_timestamp": 1782814748,
+          "tx_hash": "115d1f8b5f13472293d4dd4d35e8a5920f0e3031e216f63c07b4370df0892fdb"
+        },
+        {
+          "round_id": 10,
+          "onchain_verified": true,
+          "commitment": "0xd2f7b29229706a1402a705f3273a6f66b78f38d5bc43493cfc877532de7f1fa5",
+          "onchain_hash": "0xd2f7b29229706a1402a705f3273a6f66b78f38d5bc43493cfc877532de7f1fa5",
+          "onchain_timestamp": 1782814761,
+          "tx_hash": "5be84711cd3c2f59088e04b3ed166cf5525241ae3284ebfff8453073cd2df458"
+        },
+        {
+          "round_id": 11,
+          "onchain_verified": true,
+          "commitment": "0x60f8e6ed7674995071a817011456f5ec9dba3bc1bddd208083222aedf5a51a9c",
+          "onchain_hash": "0x60f8e6ed7674995071a817011456f5ec9dba3bc1bddd208083222aedf5a51a9c",
+          "onchain_timestamp": 1782814774,
+          "tx_hash": "cb416094f3fcf9b0afc109347bd158a5fdb64435bf1ffc50160ae28f53de66b8"
+        },
+        {
+          "round_id": 12,
+          "onchain_verified": true,
+          "commitment": "0xcde334b7e4536a60b11f6edb2cbd3d9d106cf29eb4c30ab1492ab1f0a6c6e8fc",
+          "onchain_hash": "0xcde334b7e4536a60b11f6edb2cbd3d9d106cf29eb4c30ab1492ab1f0a6c6e8fc",
+          "onchain_timestamp": 1782814787,
+          "tx_hash": "237ff20aa91292c0d614a3f2acbd284f1d4c053ed261ac13b7041c845b97b660"
+        },
+        {
+          "round_id": 13,
+          "onchain_verified": true,
+          "commitment": "0x06b37a4d2866f262aac12f1deeca5dc2296d55e18e5f430e969f608509c03ad0",
+          "onchain_hash": "0x06b37a4d2866f262aac12f1deeca5dc2296d55e18e5f430e969f608509c03ad0",
+          "onchain_timestamp": 1782814800,
+          "tx_hash": "30f95be111eda837dc814586946f9112b4a4f47dd094862fe2d3d88c1da3caa2"
+        },
+        {
+          "round_id": 14,
+          "onchain_verified": true,
+          "commitment": "0xae5d6cd41c52bbd93eb3c341f1daedd8aeadf4908ec5fc8029dc22856678c2ee",
+          "onchain_hash": "0xae5d6cd41c52bbd93eb3c341f1daedd8aeadf4908ec5fc8029dc22856678c2ee",
+          "onchain_timestamp": 1782814812,
+          "tx_hash": "b8c9d3ddcbe2a35a3989f5072a1e543b0115410083c897297654ec4a867f7747"
+        },
+        {
+          "round_id": 15,
+          "onchain_verified": true,
+          "commitment": "0xa91e79db8b1ef100d7bdcce850040ad92dd944ad51ef54a2c48a93014deecdf6",
+          "onchain_hash": "0xa91e79db8b1ef100d7bdcce850040ad92dd944ad51ef54a2c48a93014deecdf6",
+          "onchain_timestamp": 1782814825,
+          "tx_hash": "1b4f1072bebfaa6326b67b365c25e1a5820401ee79263de832f17938e7ce0e64"
+        },
+        {
+          "round_id": 16,
+          "onchain_verified": true,
+          "commitment": "0x795cb33d5127937ddf50a3d540f9bf27796cc8d73d246f9f88e96ab197a24d3c",
+          "onchain_hash": "0x795cb33d5127937ddf50a3d540f9bf27796cc8d73d246f9f88e96ab197a24d3c",
+          "onchain_timestamp": 1782814838,
+          "tx_hash": "2e5e95c949508973098799a616ef593b8ef269d90b70a28855013a37c5b1be38"
+        },
+        {
+          "round_id": 17,
+          "onchain_verified": true,
+          "commitment": "0x1e125a28b74a2b4898474631e9d5ad515a85480eac36a9a6fef4380e8620f436",
+          "onchain_hash": "0x1e125a28b74a2b4898474631e9d5ad515a85480eac36a9a6fef4380e8620f436",
+          "onchain_timestamp": 1782814851,
+          "tx_hash": "2dd823e4620bf1a9e96df976b3fdf256573dd7bc0d18d1e34e942cc93f79a784"
+        },
+        {
+          "round_id": 18,
+          "onchain_verified": true,
+          "commitment": "0xaff276d7e71e93bbb03f90ad1fd0aed369190ff98106dc9cedb61070a5316440",
+          "onchain_hash": "0xaff276d7e71e93bbb03f90ad1fd0aed369190ff98106dc9cedb61070a5316440",
+          "onchain_timestamp": 1782814863,
+          "tx_hash": "a5a2a6dbd7f0df35dbb477a027e0036c449156f202adf41cccf5ea4d300c2956"
+        },
+        {
+          "round_id": 19,
+          "onchain_verified": true,
+          "commitment": "0x1e619d962b5408ccc8a0d3aced13f28d3725db11a75863d4c3272fbfd1b7be9c",
+          "onchain_hash": "0x1e619d962b5408ccc8a0d3aced13f28d3725db11a75863d4c3272fbfd1b7be9c",
+          "onchain_timestamp": 1782814876,
+          "tx_hash": "e2d4d5cedcd5962754576bd208211d2c27cace1662296894854be3049c955d10"
+        },
+        {
+          "round_id": 20,
+          "onchain_verified": true,
+          "commitment": "0x90d6e0f5aae4ebd9fc5d9d1d850348ea5e7439a93e5a76bb451a9e30a15b320d",
+          "onchain_hash": "0x90d6e0f5aae4ebd9fc5d9d1d850348ea5e7439a93e5a76bb451a9e30a15b320d",
+          "onchain_timestamp": 1782814889,
+          "tx_hash": "41e3f64cf66ed2d26301138955b4a404cf8b8a695d20375cc38316bcfa4e80fa"
+        }
+      ]
+    },
+    "verified_all": true,
+    "rounds": [
+      {
+        "round_id": 1,
+        "onchain_verified": true,
+        "commitment": "0x248e867f077a3ecf65f5e5f547ce47e5d76b1090296616803506b8a6fe210b11",
+        "onchain_hash": "0x248e867f077a3ecf65f5e5f547ce47e5d76b1090296616803506b8a6fe210b11",
+        "onchain_timestamp": 1782814641,
+        "tx_hash": "dfad0f6f294ed00f055b5a9afdd0fd92650e7810776fff964176a935266407ca"
+      },
+      {
+        "round_id": 2,
+        "onchain_verified": true,
+        "commitment": "0xf2d861559b8772efeb9e3c0fd8cd460648d4ff20296bb9189ac81a2f0035f44e",
+        "onchain_hash": "0xf2d861559b8772efeb9e3c0fd8cd460648d4ff20296bb9189ac81a2f0035f44e",
+        "onchain_timestamp": 1782814657,
+        "tx_hash": "cab724ec5da8fe137b6ce5afdf44b1ede5e34224ea16f376c8391e745b8d7c4e"
+      },
+      {
+        "round_id": 3,
+        "onchain_verified": true,
+        "commitment": "0xdd5a328161b78813ad5c6002144b2551bd1ab56e0c02b15b011292e415f76a8c",
+        "onchain_hash": "0xdd5a328161b78813ad5c6002144b2551bd1ab56e0c02b15b011292e415f76a8c",
+        "onchain_timestamp": 1782814670,
+        "tx_hash": "294778b546c8f3d5d025aa803daaca687dd1054ecb7155d9c49932a0a3356833"
+      },
+      {
+        "round_id": 4,
+        "onchain_verified": true,
+        "commitment": "0x2efc06403192c13b984ca7b07db1c9f4f84e780aa3abffb90276b74790da7494",
+        "onchain_hash": "0x2efc06403192c13b984ca7b07db1c9f4f84e780aa3abffb90276b74790da7494",
+        "onchain_timestamp": 1782814683,
+        "tx_hash": "03b0673377975e5ca4519cdf3d00900d89c9e0867598b59cc6425cb7f98be52f"
+      },
+      {
+        "round_id": 5,
+        "onchain_verified": true,
+        "commitment": "0x42269eb64cb04ea78c5a839de1a7e55fbb2b9536cab715449412917e22e7c67e",
+        "onchain_hash": "0x42269eb64cb04ea78c5a839de1a7e55fbb2b9536cab715449412917e22e7c67e",
+        "onchain_timestamp": 1782814696,
+        "tx_hash": "b3ab7900ec09460a26660be015db3147f7b205210e34fe9fcc0d808b4f575a32"
+      },
+      {
+        "round_id": 6,
+        "onchain_verified": true,
+        "commitment": "0x721f56e92eb450fb8614c5e9d38cdaf701e2bce7207ba0b75fe5adbad4798016",
+        "onchain_hash": "0x721f56e92eb450fb8614c5e9d38cdaf701e2bce7207ba0b75fe5adbad4798016",
+        "onchain_timestamp": 1782814709,
+        "tx_hash": "9a6de58038c219eafe90ad85d2ef394d500a0f0daa6b57c752e712f727ee7673"
+      },
+      {
+        "round_id": 7,
+        "onchain_verified": true,
+        "commitment": "0xe5f4a2c5bca55846399295a289ec6c02ac418b154b48b76db07ee5fcceda81fa",
+        "onchain_hash": "0xe5f4a2c5bca55846399295a289ec6c02ac418b154b48b76db07ee5fcceda81fa",
+        "onchain_timestamp": 1782814722,
+        "tx_hash": "5dd992b8262c64cd93854f4c1e2627162e5e0f379058d1b814a5e35984e4ad08"
+      },
+      {
+        "round_id": 8,
+        "onchain_verified": true,
+        "commitment": "0x1161f19b350e9ab9d44fa58f83c52d6543eabee7a8a1e1eb944f8b27830c3846",
+        "onchain_hash": "0x1161f19b350e9ab9d44fa58f83c52d6543eabee7a8a1e1eb944f8b27830c3846",
+        "onchain_timestamp": 1782814735,
+        "tx_hash": "568d375c814886c495f1ca71f20e93aceea08ea26470324ef46eed82642a5e09"
+      },
+      {
+        "round_id": 9,
+        "onchain_verified": true,
+        "commitment": "0xf081bf46d2783fe691ec7f640333f9f8740fa35621ec54e3357f9ddfea99458f",
+        "onchain_hash": "0xf081bf46d2783fe691ec7f640333f9f8740fa35621ec54e3357f9ddfea99458f",
+        "onchain_timestamp": 1782814748,
+        "tx_hash": "115d1f8b5f13472293d4dd4d35e8a5920f0e3031e216f63c07b4370df0892fdb"
+      },
+      {
+        "round_id": 10,
+        "onchain_verified": true,
+        "commitment": "0xd2f7b29229706a1402a705f3273a6f66b78f38d5bc43493cfc877532de7f1fa5",
+        "onchain_hash": "0xd2f7b29229706a1402a705f3273a6f66b78f38d5bc43493cfc877532de7f1fa5",
+        "onchain_timestamp": 1782814761,
+        "tx_hash": "5be84711cd3c2f59088e04b3ed166cf5525241ae3284ebfff8453073cd2df458"
+      },
+      {
+        "round_id": 11,
+        "onchain_verified": true,
+        "commitment": "0x60f8e6ed7674995071a817011456f5ec9dba3bc1bddd208083222aedf5a51a9c",
+        "onchain_hash": "0x60f8e6ed7674995071a817011456f5ec9dba3bc1bddd208083222aedf5a51a9c",
+        "onchain_timestamp": 1782814774,
+        "tx_hash": "cb416094f3fcf9b0afc109347bd158a5fdb64435bf1ffc50160ae28f53de66b8"
+      },
+      {
+        "round_id": 12,
+        "onchain_verified": true,
+        "commitment": "0xcde334b7e4536a60b11f6edb2cbd3d9d106cf29eb4c30ab1492ab1f0a6c6e8fc",
+        "onchain_hash": "0xcde334b7e4536a60b11f6edb2cbd3d9d106cf29eb4c30ab1492ab1f0a6c6e8fc",
+        "onchain_timestamp": 1782814787,
+        "tx_hash": "237ff20aa91292c0d614a3f2acbd284f1d4c053ed261ac13b7041c845b97b660"
+      },
+      {
+        "round_id": 13,
+        "onchain_verified": true,
+        "commitment": "0x06b37a4d2866f262aac12f1deeca5dc2296d55e18e5f430e969f608509c03ad0",
+        "onchain_hash": "0x06b37a4d2866f262aac12f1deeca5dc2296d55e18e5f430e969f608509c03ad0",
+        "onchain_timestamp": 1782814800,
+        "tx_hash": "30f95be111eda837dc814586946f9112b4a4f47dd094862fe2d3d88c1da3caa2"
+      },
+      {
+        "round_id": 14,
+        "onchain_verified": true,
+        "commitment": "0xae5d6cd41c52bbd93eb3c341f1daedd8aeadf4908ec5fc8029dc22856678c2ee",
+        "onchain_hash": "0xae5d6cd41c52bbd93eb3c341f1daedd8aeadf4908ec5fc8029dc22856678c2ee",
+        "onchain_timestamp": 1782814812,
+        "tx_hash": "b8c9d3ddcbe2a35a3989f5072a1e543b0115410083c897297654ec4a867f7747"
+      },
+      {
+        "round_id": 15,
+        "onchain_verified": true,
+        "commitment": "0xa91e79db8b1ef100d7bdcce850040ad92dd944ad51ef54a2c48a93014deecdf6",
+        "onchain_hash": "0xa91e79db8b1ef100d7bdcce850040ad92dd944ad51ef54a2c48a93014deecdf6",
+        "onchain_timestamp": 1782814825,
+        "tx_hash": "1b4f1072bebfaa6326b67b365c25e1a5820401ee79263de832f17938e7ce0e64"
+      },
+      {
+        "round_id": 16,
+        "onchain_verified": true,
+        "commitment": "0x795cb33d5127937ddf50a3d540f9bf27796cc8d73d246f9f88e96ab197a24d3c",
+        "onchain_hash": "0x795cb33d5127937ddf50a3d540f9bf27796cc8d73d246f9f88e96ab197a24d3c",
+        "onchain_timestamp": 1782814838,
+        "tx_hash": "2e5e95c949508973098799a616ef593b8ef269d90b70a28855013a37c5b1be38"
+      },
+      {
+        "round_id": 17,
+        "onchain_verified": true,
+        "commitment": "0x1e125a28b74a2b4898474631e9d5ad515a85480eac36a9a6fef4380e8620f436",
+        "onchain_hash": "0x1e125a28b74a2b4898474631e9d5ad515a85480eac36a9a6fef4380e8620f436",
+        "onchain_timestamp": 1782814851,
+        "tx_hash": "2dd823e4620bf1a9e96df976b3fdf256573dd7bc0d18d1e34e942cc93f79a784"
+      },
+      {
+        "round_id": 18,
+        "onchain_verified": true,
+        "commitment": "0xaff276d7e71e93bbb03f90ad1fd0aed369190ff98106dc9cedb61070a5316440",
+        "onchain_hash": "0xaff276d7e71e93bbb03f90ad1fd0aed369190ff98106dc9cedb61070a5316440",
+        "onchain_timestamp": 1782814863,
+        "tx_hash": "a5a2a6dbd7f0df35dbb477a027e0036c449156f202adf41cccf5ea4d300c2956"
+      },
+      {
+        "round_id": 19,
+        "onchain_verified": true,
+        "commitment": "0x1e619d962b5408ccc8a0d3aced13f28d3725db11a75863d4c3272fbfd1b7be9c",
+        "onchain_hash": "0x1e619d962b5408ccc8a0d3aced13f28d3725db11a75863d4c3272fbfd1b7be9c",
+        "onchain_timestamp": 1782814876,
+        "tx_hash": "e2d4d5cedcd5962754576bd208211d2c27cace1662296894854be3049c955d10"
+      },
+      {
+        "round_id": 20,
+        "onchain_verified": true,
+        "commitment": "0x90d6e0f5aae4ebd9fc5d9d1d850348ea5e7439a93e5a76bb451a9e30a15b320d",
+        "onchain_hash": "0x90d6e0f5aae4ebd9fc5d9d1d850348ea5e7439a93e5a76bb451a9e30a15b320d",
+        "onchain_timestamp": 1782814889,
+        "tx_hash": "41e3f64cf66ed2d26301138955b4a404cf8b8a695d20375cc38316bcfa4e80fa"
+      }
+    ]
+  },
+  "psi": {
+    "intersection_sizes": {
+      "org_a_b": 407,
+      "org_a_c": 277,
+      "org_b_c": 325
+    },
+    "extended_node_counts": {
+      "org_a": 14,
+      "org_b": 14,
+      "org_c": 12
+    },
+    "seed_node_counts": {
+      "org_a": 10,
+      "org_b": 13,
+      "org_c": 8
+    },
+    "f1_with_psi": 0.5942,
+    "f1_without_psi": 0.5937,
+    "psi_uplift": 0.0005,
+    "intersection_detail": [
+      {
+        "pair": "org_a_b",
+        "node_type": "ip",
+        "total_shared": 407,
+        "org_a_total": 754,
+        "org_b_total": 1525,
+        "overlap_org_a": 54.0,
+        "overlap_org_b": 26.7,
+        "jaccard": 0.2174,
+        "shared_sample": [
+          "0.0.0.0",
+          "101.119.11.11",
+          "101.119.11.16",
+          "101.119.11.17",
+          "103.126.53.53",
+          "103.38.120.36",
+          "104.98.19.136",
+          "111.221.29.193",
+          "111.221.29.253",
+          "111.221.29.40"
+        ]
+      },
+      {
+        "pair": "org_a_c",
+        "node_type": "ip",
+        "total_shared": 277,
+        "org_a_total": 754,
+        "org_c_total": 701,
+        "overlap_org_a": 36.7,
+        "overlap_org_c": 39.5,
+        "jaccard": 0.2351,
+        "shared_sample": [
+          "0.0.0.0",
+          "101.119.11.11",
+          "101.119.11.16",
+          "101.119.11.17",
+          "104.116.199.36",
+          "111.221.29.193",
+          "111.221.29.253",
+          "111.221.29.40",
+          "117.18.237.29",
+          "127.0.0.1"
+        ]
+      },
+      {
+        "pair": "org_b_c",
+        "node_type": "ip",
+        "total_shared": 325,
+        "org_b_total": 1525,
+        "org_c_total": 701,
+        "overlap_org_b": 21.3,
+        "overlap_org_c": 46.4,
+        "jaccard": 0.171,
+        "shared_sample": [
+          "0.0.0.0",
+          "101.119.11.11",
+          "101.119.11.16",
+          "101.119.11.17",
+          "104.116.163.47",
+          "104.116.163.60",
+          "104.130.209.159",
+          "109.234.111.200",
+          "109.75.176.254",
+          "111.221.29.193"
+        ]
+      }
+    ],
+    "_missing_sections": {
+      "f1_with_psi": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py",
+      "f1_without_psi": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py",
+      "psi_uplift": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py",
+      "f1_per_org": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py"
+    },
+    "f1_per_org": {
+      "org_a": {
+        "mode": "corroboration",
+        "shared_ips": 590,
+        "corroborated_ips_flagged": 590,
+        "payload_flows_added": 0,
+        "f1_without_psi": 0.052052533865089734,
+        "f1_with_psi": 0.056217180904005216,
+        "f1_uplift": 0.0042,
+        "auc_without_psi": 0.5487768343622532,
+        "auc_with_psi": 0.5539211633976413
+      },
+      "org_b": {
+        "mode": "corroboration",
+        "shared_ips": 530,
+        "corroborated_ips_flagged": 530,
+        "payload_flows_added": 0,
+        "f1_without_psi": 0.7693534423839249,
+        "f1_with_psi": 0.7666401906274821,
+        "f1_uplift": -0.0027,
+        "auc_without_psi": 0.9660828081378102,
+        "auc_with_psi": 0.9668072580204355
+      },
+      "org_c": {
+        "mode": "corroboration",
+        "shared_ips": 554,
+        "corroborated_ips_flagged": 554,
+        "payload_flows_added": 0,
+        "f1_without_psi": 0.9596985310056192,
+        "f1_with_psi": 0.9596665277198833,
+        "f1_uplift": -0.0,
+        "auc_without_psi": 0.9770643247960555,
+        "auc_with_psi": 0.9782143572918027
+      }
+    },
+    "f1_model_is_real": true,
+    "f1_graph_is_real": true,
+    "f1_flow_nodes_capped_at": null,
+    "intersection_summary": {
+      "all_three_shared": 232,
+      "node_type": "ip (real IP indicators; other node types are org-local)",
+      "dataset": "NF-ToN-IoT-v2"
+    },
+    "f1_mode": "corroboration",
+    "dlg_attack": {
+      "attack": "DLG analytic (Zhu 2019 / Zhao 2020 iDLG)",
+      "dataset": "NF-ToN-IoT-v3 (46 features)",
+      "orgs": [
+        "a",
+        "b",
+        "c"
+      ],
+      "secagg_simulation": {
+        "n_clients": 3,
+        "sigma": 1.0
+      },
+      "n_trials": 3,
+      "n_dummy_nodes": 8,
+      "raw": {
+        "mean_mse": 0.44018,
+        "mean_psnr_db": -0.2135,
+        "reconstruction_success_rate_pct": 100.0,
+        "trials": [
+          {
+            "trial": 1,
+            "mse": 0.157191,
+            "psnr_db": 4.8644,
+            "cosine_sim": 1.0,
+            "feat_cosine": -0.5117,
+            "success": true
+          },
+          {
+            "trial": 2,
+            "mse": 0.115288,
+            "psnr_db": 6.2109,
+            "cosine_sim": 1.0,
+            "feat_cosine": 0.1419,
+            "success": true
+          },
+          {
+            "trial": 3,
+            "mse": 0.766709,
+            "psnr_db": -2.0176,
+            "cosine_sim": 1.0,
+            "feat_cosine": -0.8475,
+            "success": true
+          },
+          {
+            "trial": 1,
+            "mse": 0.190912,
+            "psnr_db": 2.6728,
+            "cosine_sim": 1.0,
+            "feat_cosine": -0.2044,
+            "success": true
+          },
+          {
+            "trial": 2,
+            "mse": 0.172256,
+            "psnr_db": 3.1193,
+            "cosine_sim": 1.0,
+            "feat_cosine": 0.535,
+            "success": true
+          },
+          {
+            "trial": 3,
+            "mse": 0.135292,
+            "psnr_db": 4.1684,
+            "cosine_sim": 1.0,
+            "feat_cosine": 0.4397,
+            "success": true
+          },
+          {
+            "trial": 1,
+            "mse": 0.884242,
+            "psnr_db": -7.3811,
+            "cosine_sim": 1.0,
+            "feat_cosine": -0.0196,
+            "success": true
+          },
+          {
+            "trial": 2,
+            "mse": 0.77653,
+            "psnr_db": -6.817,
+            "cosine_sim": 1.0,
+            "feat_cosine": -0.0249,
+            "success": true
+          },
+          {
+            "trial": 3,
+            "mse": 0.763197,
+            "psnr_db": -6.7418,
+            "cosine_sim": 1.0,
+            "feat_cosine": -0.026,
+            "success": true
+          }
+        ]
+      },
+      "secagg": {
+        "mean_mse": 0.069563,
+        "mean_psnr_db": 6.4904,
+        "mean_cosine_sim": -0.003,
+        "reconstruction_success_rate_pct": 0.0,
+        "trials": [
+          {
+            "trial": 1,
+            "mse": 0.092693,
+            "psnr_db": 7.1582,
+            "cosine_sim": 0.0065,
+            "feat_cosine": -0.0671,
+            "success": false
+          },
+          {
+            "trial": 2,
+            "mse": 0.079495,
+            "psnr_db": 7.8253,
+            "cosine_sim": 0.0038,
+            "feat_cosine": 0.1147,
+            "success": false
+          },
+          {
+            "trial": 3,
+            "mse": 0.095961,
+            "psnr_db": 7.0077,
+            "cosine_sim": 0.024,
+            "feat_cosine": -0.1259,
+            "success": false
+          },
+          {
+            "trial": 1,
+            "mse": 0.068338,
+            "psnr_db": 7.1345,
+            "cosine_sim": -0.0278,
+            "feat_cosine": 0.1794,
+            "success": false
+          },
+          {
+            "trial": 2,
+            "mse": 0.064937,
+            "psnr_db": 7.3562,
+            "cosine_sim": -0.0043,
+            "feat_cosine": 0.2182,
+            "success": false
+          },
+          {
+            "trial": 3,
+            "mse": 0.066819,
+            "psnr_db": 7.2321,
+            "cosine_sim": -0.0184,
+            "feat_cosine": 0.2009,
+            "success": false
+          },
+          {
+            "trial": 1,
+            "mse": 0.060912,
+            "psnr_db": 4.2376,
+            "cosine_sim": -0.0296,
+            "feat_cosine": -0.0903,
+            "success": false
+          },
+          {
+            "trial": 2,
+            "mse": 0.048606,
+            "psnr_db": 5.2177,
+            "cosine_sim": 0.0151,
+            "feat_cosine": 0.1296,
+            "success": false
+          },
+          {
+            "trial": 3,
+            "mse": 0.048306,
+            "psnr_db": 5.2446,
+            "cosine_sim": 0.0037,
+            "feat_cosine": 0.1635,
+            "success": false
+          }
+        ]
+      },
+      "per_org": {
+        "a": {
+          "raw": {
+            "mean_mse": 0.346396,
+            "mean_psnr_db": 3.0192,
+            "reconstruction_success_rate_pct": 100.0,
+            "trials": [
+              {
+                "trial": 1,
+                "mse": 0.157191,
+                "psnr_db": 4.8644,
+                "cosine_sim": 1.0,
+                "feat_cosine": -0.5117,
+                "success": true
+              },
+              {
+                "trial": 2,
+                "mse": 0.115288,
+                "psnr_db": 6.2109,
+                "cosine_sim": 1.0,
+                "feat_cosine": 0.1419,
+                "success": true
+              },
+              {
+                "trial": 3,
+                "mse": 0.766709,
+                "psnr_db": -2.0176,
+                "cosine_sim": 1.0,
+                "feat_cosine": -0.8475,
+                "success": true
+              }
+            ]
+          },
+          "secagg": {
+            "mean_mse": 0.089383,
+            "mean_psnr_db": 7.3304,
+            "mean_cosine_sim": 0.0114,
+            "reconstruction_success_rate_pct": 0.0,
+            "trials": [
+              {
+                "trial": 1,
+                "mse": 0.092693,
+                "psnr_db": 7.1582,
+                "cosine_sim": 0.0065,
+                "feat_cosine": -0.0671,
+                "success": false
+              },
+              {
+                "trial": 2,
+                "mse": 0.079495,
+                "psnr_db": 7.8253,
+                "cosine_sim": 0.0038,
+                "feat_cosine": 0.1147,
+                "success": false
+              },
+              {
+                "trial": 3,
+                "mse": 0.095961,
+                "psnr_db": 7.0077,
+                "cosine_sim": 0.024,
+                "feat_cosine": -0.1259,
+                "success": false
+              }
+            ]
+          }
+        },
+        "b": {
+          "raw": {
+            "mean_mse": 0.166153,
+            "mean_psnr_db": 3.3202,
+            "reconstruction_success_rate_pct": 100.0,
+            "trials": [
+              {
+                "trial": 1,
+                "mse": 0.190912,
+                "psnr_db": 2.6728,
+                "cosine_sim": 1.0,
+                "feat_cosine": -0.2044,
+                "success": true
+              },
+              {
+                "trial": 2,
+                "mse": 0.172256,
+                "psnr_db": 3.1193,
+                "cosine_sim": 1.0,
+                "feat_cosine": 0.535,
+                "success": true
+              },
+              {
+                "trial": 3,
+                "mse": 0.135292,
+                "psnr_db": 4.1684,
+                "cosine_sim": 1.0,
+                "feat_cosine": 0.4397,
+                "success": true
+              }
+            ]
+          },
+          "secagg": {
+            "mean_mse": 0.066698,
+            "mean_psnr_db": 7.2409,
+            "mean_cosine_sim": -0.0168,
+            "reconstruction_success_rate_pct": 0.0,
+            "trials": [
+              {
+                "trial": 1,
+                "mse": 0.068338,
+                "psnr_db": 7.1345,
+                "cosine_sim": -0.0278,
+                "feat_cosine": 0.1794,
+                "success": false
+              },
+              {
+                "trial": 2,
+                "mse": 0.064937,
+                "psnr_db": 7.3562,
+                "cosine_sim": -0.0043,
+                "feat_cosine": 0.2182,
+                "success": false
+              },
+              {
+                "trial": 3,
+                "mse": 0.066819,
+                "psnr_db": 7.2321,
+                "cosine_sim": -0.0184,
+                "feat_cosine": 0.2009,
+                "success": false
+              }
+            ]
+          }
+        },
+        "c": {
+          "raw": {
+            "mean_mse": 0.80799,
+            "mean_psnr_db": -6.98,
+            "reconstruction_success_rate_pct": 100.0,
+            "trials": [
+              {
+                "trial": 1,
+                "mse": 0.884242,
+                "psnr_db": -7.3811,
+                "cosine_sim": 1.0,
+                "feat_cosine": -0.0196,
+                "success": true
+              },
+              {
+                "trial": 2,
+                "mse": 0.77653,
+                "psnr_db": -6.817,
+                "cosine_sim": 1.0,
+                "feat_cosine": -0.0249,
+                "success": true
+              },
+              {
+                "trial": 3,
+                "mse": 0.763197,
+                "psnr_db": -6.7418,
+                "cosine_sim": 1.0,
+                "feat_cosine": -0.026,
+                "success": true
+              }
+            ]
+          },
+          "secagg": {
+            "mean_mse": 0.052608,
+            "mean_psnr_db": 4.9,
+            "mean_cosine_sim": -0.0036,
+            "reconstruction_success_rate_pct": 0.0,
+            "trials": [
+              {
+                "trial": 1,
+                "mse": 0.060912,
+                "psnr_db": 4.2376,
+                "cosine_sim": -0.0296,
+                "feat_cosine": -0.0903,
+                "success": false
+              },
+              {
+                "trial": 2,
+                "mse": 0.048606,
+                "psnr_db": 5.2177,
+                "cosine_sim": 0.0151,
+                "feat_cosine": 0.1296,
+                "success": false
+              },
+              {
+                "trial": 3,
+                "mse": 0.048306,
+                "psnr_db": 5.2446,
+                "cosine_sim": 0.0037,
+                "feat_cosine": 0.1635,
+                "success": false
+              }
+            ]
+          }
+        }
+      },
+      "verdict": "SecAgg drops reconstruction success from 100% to 0%. Mean PSNR: -0.21 dB (raw) vs 6.49 dB (SecAgg), -6.7 dB degradation. Gradient cosine: -0.0030."
+    },
+    "dlg_mse": 0.069563,
+    "dlg_psnr": 6.4904,
+    "dlg_reconstruction_pct": 0.0,
+    "topology_leakage": false
+  }
+}

@@ -1,0 +1,564 @@
+{
+  "attack": "DLG analytic (Zhu 2019 / Zhao 2020 iDLG)",
+  "dataset": "NF-ToN-IoT-v2 (38 features)",
+  "orgs": [
+    "a",
+    "b",
+    "c"
+  ],
+  "secagg_simulation": {
+    "n_clients": 3,
+    "sigma": 1.0
+  },
+  "n_trials": 5,
+  "n_dummy_nodes": 8,
+  "raw": {
+    "mean_mse": 0.592658,
+    "mean_psnr_db": 5.7437,
+    "reconstruction_success_rate_pct": 100.0,
+    "trials": [
+      {
+        "trial": 1,
+        "mse": 0.22243,
+        "psnr_db": 13.9449,
+        "cosine_sim": 1.0,
+        "feat_cosine": 0.832,
+        "success": true
+      },
+      {
+        "trial": 2,
+        "mse": 1.757033,
+        "psnr_db": 4.969,
+        "cosine_sim": 1.0,
+        "feat_cosine": -0.9726,
+        "success": true
+      },
+      {
+        "trial": 3,
+        "mse": 0.000904,
+        "psnr_db": 37.8533,
+        "cosine_sim": 1.0,
+        "feat_cosine": 0.9993,
+        "success": true
+      },
+      {
+        "trial": 4,
+        "mse": 0.312936,
+        "psnr_db": 12.4623,
+        "cosine_sim": 1.0,
+        "feat_cosine": 0.6924,
+        "success": true
+      },
+      {
+        "trial": 5,
+        "mse": 1.822553,
+        "psnr_db": 4.81,
+        "cosine_sim": 1.0,
+        "feat_cosine": -0.9847,
+        "success": true
+      },
+      {
+        "trial": 1,
+        "mse": 0.155157,
+        "psnr_db": 4.3614,
+        "cosine_sim": 1.0,
+        "feat_cosine": 0.1313,
+        "success": true
+      },
+      {
+        "trial": 2,
+        "mse": 0.436664,
+        "psnr_db": -0.1324,
+        "cosine_sim": 1.0,
+        "feat_cosine": -0.3607,
+        "success": true
+      },
+      {
+        "trial": 3,
+        "mse": 0.348014,
+        "psnr_db": 0.8531,
+        "cosine_sim": 1.0,
+        "feat_cosine": -0.5526,
+        "success": true
+      },
+      {
+        "trial": 4,
+        "mse": 0.100307,
+        "psnr_db": 6.2558,
+        "cosine_sim": 1.0,
+        "feat_cosine": 0.47,
+        "success": true
+      },
+      {
+        "trial": 5,
+        "mse": 0.195392,
+        "psnr_db": 3.36,
+        "cosine_sim": 1.0,
+        "feat_cosine": 0.5211,
+        "success": true
+      },
+      {
+        "trial": 1,
+        "mse": 0.923494,
+        "psnr_db": -2.4139,
+        "cosine_sim": 1.0,
+        "feat_cosine": 0.2529,
+        "success": true
+      },
+      {
+        "trial": 2,
+        "mse": 0.56698,
+        "psnr_db": -0.2952,
+        "cosine_sim": 1.0,
+        "feat_cosine": 0.6358,
+        "success": true
+      },
+      {
+        "trial": 3,
+        "mse": 1.373661,
+        "psnr_db": -4.1383,
+        "cosine_sim": 1.0,
+        "feat_cosine": 0.4745,
+        "success": true
+      },
+      {
+        "trial": 4,
+        "mse": 0.244451,
+        "psnr_db": 3.3586,
+        "cosine_sim": 1.0,
+        "feat_cosine": -0.4189,
+        "success": true
+      },
+      {
+        "trial": 5,
+        "mse": 0.429888,
+        "psnr_db": 0.9069,
+        "cosine_sim": 1.0,
+        "feat_cosine": 0.2151,
+        "success": true
+      }
+    ]
+  },
+  "secagg": {
+    "mean_mse": 0.240832,
+    "mean_psnr_db": 8.1639,
+    "mean_cosine_sim": 0.0051,
+    "reconstruction_success_rate_pct": 0.0,
+    "trials": [
+      {
+        "trial": 1,
+        "mse": 0.529099,
+        "psnr_db": 10.1815,
+        "cosine_sim": 0.0278,
+        "feat_cosine": 0.2024,
+        "success": false
+      },
+      {
+        "trial": 2,
+        "mse": 0.564719,
+        "psnr_db": 9.8985,
+        "cosine_sim": -0.002,
+        "feat_cosine": 0.0213,
+        "success": false
+      },
+      {
+        "trial": 3,
+        "mse": 0.512996,
+        "psnr_db": 10.3157,
+        "cosine_sim": 0.0339,
+        "feat_cosine": 0.2797,
+        "success": false
+      },
+      {
+        "trial": 4,
+        "mse": 0.517237,
+        "psnr_db": 10.2799,
+        "cosine_sim": -0.0359,
+        "feat_cosine": 0.2604,
+        "success": false
+      },
+      {
+        "trial": 5,
+        "mse": 0.573851,
+        "psnr_db": 9.8288,
+        "cosine_sim": 0.0169,
+        "feat_cosine": 0.0094,
+        "success": false
+      },
+      {
+        "trial": 1,
+        "mse": 0.106862,
+        "psnr_db": 5.9808,
+        "cosine_sim": 0.029,
+        "feat_cosine": -0.0356,
+        "success": false
+      },
+      {
+        "trial": 2,
+        "mse": 0.098955,
+        "psnr_db": 6.3147,
+        "cosine_sim": 0.0212,
+        "feat_cosine": 0.0256,
+        "success": false
+      },
+      {
+        "trial": 3,
+        "mse": 0.084387,
+        "psnr_db": 7.0063,
+        "cosine_sim": -0.0125,
+        "feat_cosine": 0.235,
+        "success": false
+      },
+      {
+        "trial": 4,
+        "mse": 0.082403,
+        "psnr_db": 7.1097,
+        "cosine_sim": 0.002,
+        "feat_cosine": 0.2548,
+        "success": false
+      },
+      {
+        "trial": 5,
+        "mse": 0.105993,
+        "psnr_db": 6.0163,
+        "cosine_sim": 0.0283,
+        "feat_cosine": 0.0229,
+        "success": false
+      },
+      {
+        "trial": 1,
+        "mse": 0.078641,
+        "psnr_db": 8.284,
+        "cosine_sim": -0.0345,
+        "feat_cosine": 0.0909,
+        "success": false
+      },
+      {
+        "trial": 2,
+        "mse": 0.068023,
+        "psnr_db": 8.9139,
+        "cosine_sim": -0.0022,
+        "feat_cosine": 0.2119,
+        "success": false
+      },
+      {
+        "trial": 3,
+        "mse": 0.113152,
+        "psnr_db": 6.7039,
+        "cosine_sim": 0.0159,
+        "feat_cosine": -0.392,
+        "success": false
+      },
+      {
+        "trial": 4,
+        "mse": 0.096669,
+        "psnr_db": 7.3876,
+        "cosine_sim": 0.0094,
+        "feat_cosine": -0.1782,
+        "success": false
+      },
+      {
+        "trial": 5,
+        "mse": 0.079496,
+        "psnr_db": 8.237,
+        "cosine_sim": -0.0208,
+        "feat_cosine": 0.124,
+        "success": false
+      }
+    ]
+  },
+  "per_org": {
+    "a": {
+      "raw": {
+        "mean_mse": 0.823171,
+        "mean_psnr_db": 14.8079,
+        "reconstruction_success_rate_pct": 100.0,
+        "trials": [
+          {
+            "trial": 1,
+            "mse": 0.22243,
+            "psnr_db": 13.9449,
+            "cosine_sim": 1.0,
+            "feat_cosine": 0.832,
+            "success": true
+          },
+          {
+            "trial": 2,
+            "mse": 1.757033,
+            "psnr_db": 4.969,
+            "cosine_sim": 1.0,
+            "feat_cosine": -0.9726,
+            "success": true
+          },
+          {
+            "trial": 3,
+            "mse": 0.000904,
+            "psnr_db": 37.8533,
+            "cosine_sim": 1.0,
+            "feat_cosine": 0.9993,
+            "success": true
+          },
+          {
+            "trial": 4,
+            "mse": 0.312936,
+            "psnr_db": 12.4623,
+            "cosine_sim": 1.0,
+            "feat_cosine": 0.6924,
+            "success": true
+          },
+          {
+            "trial": 5,
+            "mse": 1.822553,
+            "psnr_db": 4.81,
+            "cosine_sim": 1.0,
+            "feat_cosine": -0.9847,
+            "success": true
+          }
+        ]
+      },
+      "secagg": {
+        "mean_mse": 0.53958,
+        "mean_psnr_db": 10.1009,
+        "mean_cosine_sim": 0.0081,
+        "reconstruction_success_rate_pct": 0.0,
+        "trials": [
+          {
+            "trial": 1,
+            "mse": 0.529099,
+            "psnr_db": 10.1815,
+            "cosine_sim": 0.0278,
+            "feat_cosine": 0.2024,
+            "success": false
+          },
+          {
+            "trial": 2,
+            "mse": 0.564719,
+            "psnr_db": 9.8985,
+            "cosine_sim": -0.002,
+            "feat_cosine": 0.0213,
+            "success": false
+          },
+          {
+            "trial": 3,
+            "mse": 0.512996,
+            "psnr_db": 10.3157,
+            "cosine_sim": 0.0339,
+            "feat_cosine": 0.2797,
+            "success": false
+          },
+          {
+            "trial": 4,
+            "mse": 0.517237,
+            "psnr_db": 10.2799,
+            "cosine_sim": -0.0359,
+            "feat_cosine": 0.2604,
+            "success": false
+          },
+          {
+            "trial": 5,
+            "mse": 0.573851,
+            "psnr_db": 9.8288,
+            "cosine_sim": 0.0169,
+            "feat_cosine": 0.0094,
+            "success": false
+          }
+        ]
+      }
+    },
+    "b": {
+      "raw": {
+        "mean_mse": 0.247107,
+        "mean_psnr_db": 2.9396,
+        "reconstruction_success_rate_pct": 100.0,
+        "trials": [
+          {
+            "trial": 1,
+            "mse": 0.155157,
+            "psnr_db": 4.3614,
+            "cosine_sim": 1.0,
+            "feat_cosine": 0.1313,
+            "success": true
+          },
+          {
+            "trial": 2,
+            "mse": 0.436664,
+            "psnr_db": -0.1324,
+            "cosine_sim": 1.0,
+            "feat_cosine": -0.3607,
+            "success": true
+          },
+          {
+            "trial": 3,
+            "mse": 0.348014,
+            "psnr_db": 0.8531,
+            "cosine_sim": 1.0,
+            "feat_cosine": -0.5526,
+            "success": true
+          },
+          {
+            "trial": 4,
+            "mse": 0.100307,
+            "psnr_db": 6.2558,
+            "cosine_sim": 1.0,
+            "feat_cosine": 0.47,
+            "success": true
+          },
+          {
+            "trial": 5,
+            "mse": 0.195392,
+            "psnr_db": 3.36,
+            "cosine_sim": 1.0,
+            "feat_cosine": 0.5211,
+            "success": true
+          }
+        ]
+      },
+      "secagg": {
+        "mean_mse": 0.09572,
+        "mean_psnr_db": 6.4856,
+        "mean_cosine_sim": 0.0136,
+        "reconstruction_success_rate_pct": 0.0,
+        "trials": [
+          {
+            "trial": 1,
+            "mse": 0.106862,
+            "psnr_db": 5.9808,
+            "cosine_sim": 0.029,
+            "feat_cosine": -0.0356,
+            "success": false
+          },
+          {
+            "trial": 2,
+            "mse": 0.098955,
+            "psnr_db": 6.3147,
+            "cosine_sim": 0.0212,
+            "feat_cosine": 0.0256,
+            "success": false
+          },
+          {
+            "trial": 3,
+            "mse": 0.084387,
+            "psnr_db": 7.0063,
+            "cosine_sim": -0.0125,
+            "feat_cosine": 0.235,
+            "success": false
+          },
+          {
+            "trial": 4,
+            "mse": 0.082403,
+            "psnr_db": 7.1097,
+            "cosine_sim": 0.002,
+            "feat_cosine": 0.2548,
+            "success": false
+          },
+          {
+            "trial": 5,
+            "mse": 0.105993,
+            "psnr_db": 6.0163,
+            "cosine_sim": 0.0283,
+            "feat_cosine": 0.0229,
+            "success": false
+          }
+        ]
+      }
+    },
+    "c": {
+      "raw": {
+        "mean_mse": 0.707695,
+        "mean_psnr_db": -0.5164,
+        "reconstruction_success_rate_pct": 100.0,
+        "trials": [
+          {
+            "trial": 1,
+            "mse": 0.923494,
+            "psnr_db": -2.4139,
+            "cosine_sim": 1.0,
+            "feat_cosine": 0.2529,
+            "success": true
+          },
+          {
+            "trial": 2,
+            "mse": 0.56698,
+            "psnr_db": -0.2952,
+            "cosine_sim": 1.0,
+            "feat_cosine": 0.6358,
+            "success": true
+          },
+          {
+            "trial": 3,
+            "mse": 1.373661,
+            "psnr_db": -4.1383,
+            "cosine_sim": 1.0,
+            "feat_cosine": 0.4745,
+            "success": true
+          },
+          {
+            "trial": 4,
+            "mse": 0.244451,
+            "psnr_db": 3.3586,
+            "cosine_sim": 1.0,
+            "feat_cosine": -0.4189,
+            "success": true
+          },
+          {
+            "trial": 5,
+            "mse": 0.429888,
+            "psnr_db": 0.9069,
+            "cosine_sim": 1.0,
+            "feat_cosine": 0.2151,
+            "success": true
+          }
+        ]
+      },
+      "secagg": {
+        "mean_mse": 0.087196,
+        "mean_psnr_db": 7.9053,
+        "mean_cosine_sim": -0.0064,
+        "reconstruction_success_rate_pct": 0.0,
+        "trials": [
+          {
+            "trial": 1,
+            "mse": 0.078641,
+            "psnr_db": 8.284,
+            "cosine_sim": -0.0345,
+            "feat_cosine": 0.0909,
+            "success": false
+          },
+          {
+            "trial": 2,
+            "mse": 0.068023,
+            "psnr_db": 8.9139,
+            "cosine_sim": -0.0022,
+            "feat_cosine": 0.2119,
+            "success": false
+          },
+          {
+            "trial": 3,
+            "mse": 0.113152,
+            "psnr_db": 6.7039,
+            "cosine_sim": 0.0159,
+            "feat_cosine": -0.392,
+            "success": false
+          },
+          {
+            "trial": 4,
+            "mse": 0.096669,
+            "psnr_db": 7.3876,
+            "cosine_sim": 0.0094,
+            "feat_cosine": -0.1782,
+            "success": false
+          },
+          {
+            "trial": 5,
+            "mse": 0.079496,
+            "psnr_db": 8.237,
+            "cosine_sim": -0.0208,
+            "feat_cosine": 0.124,
+            "success": false
+          }
+        ]
+      }
+    }
+  },
+  "verdict": "SecAgg drops reconstruction success from 100% to 0%. Mean PSNR: 5.74 dB (raw) vs 8.16 dB (SecAgg), -2.4 dB degradation. Gradient cosine: 0.0051."
+}

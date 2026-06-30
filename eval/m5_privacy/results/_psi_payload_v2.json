@@ -1,0 +1,44 @@
+{
+  "f1_with_psi": 0.8185,
+  "f1_without_psi": 0.8154,
+  "psi_uplift": 0.0031,
+  "f1_per_org": {
+    "org_a": {
+      "mode": "payload",
+      "shared_ips": 452,
+      "corroborated_ips_flagged": 0,
+      "payload_flows_added": 1551,
+      "f1_without_psi": 0.5119951909940433,
+      "f1_with_psi": 0.5212588241633884,
+      "f1_uplift": 0.0093,
+      "auc_without_psi": 0.812780201757035,
+      "auc_with_psi": 0.7991276566597674
+    },
+    "org_b": {
+      "mode": "payload",
+      "shared_ips": 500,
+      "corroborated_ips_flagged": 0,
+      "payload_flows_added": 1560,
+      "f1_without_psi": 0.9470096310094724,
+      "f1_with_psi": 0.9470096310094724,
+      "f1_uplift": 0.0,
+      "auc_without_psi": 0.9672956164543203,
+      "auc_with_psi": 0.9672731428261778
+    },
+    "org_c": {
+      "mode": "payload",
+      "shared_ips": 370,
+      "corroborated_ips_flagged": 0,
+      "payload_flows_added": 1577,
+      "f1_without_psi": 0.98710102262163,
+      "f1_with_psi": 0.98710102262163,
+      "f1_uplift": 0.0,
+      "auc_without_psi": 0.9937065504340608,
+      "auc_with_psi": 0.9946033304013518
+    }
+  },
+  "f1_mode": "payload",
+  "f1_model_is_real": true,
+  "f1_graph_is_real": true,
+  "f1_flow_nodes_capped_at": null
+}

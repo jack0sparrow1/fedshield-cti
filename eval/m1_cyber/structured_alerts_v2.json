@@ -1,0 +1,456 @@
+{
+  "experiment": "structured_alerts_figure3",
+  "role": "explainability_validation",
+  "note": "M1 validation of M2's GNNExplainer outputs. Each flagged flow's top-3 feature importances + edge masks are mapped to known CTI indicator categories and checked against the attack family's expected indicators (scanning/dos => high packet rate + port entropy). The 3 selected alerts are the Figure-3 examples.",
+  "dataset": "NF-ToN-IoT-v2",
+  "org": "A",
+  "model": "FedShieldRGAT (backbone=gat, R-GAT) \u2014 local specialist",
+  "xai_method": "GNNExplainer (torch_geometric.explain)",
+  "num_flagged_nodes": 5,
+  "validation_summary": {
+    "nodes_validated": 5,
+    "match": 5,
+    "partial": 0,
+    "no_match": 0
+  },
+  "validation": [
+    {
+      "node_id": 57776,
+      "attack_label": "dos",
+      "confidence": 0.919588,
+      "top3_features": [
+        {
+          "name": "MIN_IP_PKT_LEN",
+          "feature_index": 14,
+          "importance": 0.832427,
+          "indicator": "packet_rate_volume"
+        },
+        {
+          "name": "SRC_TO_DST_AVG_THROUGHPUT",
+          "feature_index": 18,
+          "importance": 0.816039,
+          "indicator": "packet_rate_volume"
+        },
+        {
+          "name": "FLOW_DURATION_MILLISECONDS",
+          "feature_index": 9,
+          "importance": 0.790878,
+          "indicator": "timing_burstiness"
+        }
+      ],
+      "feature_indicators": [
+        "packet_rate_volume",
+        "packet_rate_volume",
+        "timing_burstiness"
+      ],
+      "edge_indicators": [
+        "source_host",
+        "port_behavior",
+        "port_behavior"
+      ],
+      "expected_indicators": [
+        "packet_rate_volume",
+        "tcp_flag_signature",
+        "timing_burstiness"
+      ],
+      "matched_indicators": [
+        "packet_rate_volume",
+        "port_behavior",
+        "source_host",
+        "timing_burstiness"
+      ],
+      "indicator_hits": [
+        "packet_rate_volume",
+        "timing_burstiness"
+      ],
+      "verdict": "MATCH",
+      "verdict_detail": "top-3 explanation surfaces [high packet rate / volume, burst timing / inter-arrival] \u2014 consistent with known dos indicators"
+    },
+    {
+      "node_id": 75395,
+      "attack_label": "scanning",
+      "confidence": 0.889736,
+      "top3_features": [
+        {
+          "name": "SHORTEST_FLOW_PKT",
+          "feature_index": 13,
+          "importance": 0.789173,
+          "indicator": "packet_rate_volume"
+        },
+        {
+          "name": "OUT_PKTS",
+          "feature_index": 3,
+          "importance": 0.784969,
+          "indicator": "packet_rate_volume"
+        },
+        {
+          "name": "RETRANSMITTED_IN_PKTS",
+          "feature_index": 21,
+          "importance": 0.763347,
+          "indicator": "packet_rate_volume"
+        }
+      ],
+      "feature_indicators": [
+        "packet_rate_volume",
+        "packet_rate_volume",
+        "packet_rate_volume"
+      ],
+      "edge_indicators": [
+        "host_fanout",
+        "port_behavior",
+        "source_host"
+      ],
+      "expected_indicators": [
+        "host_fanout",
+        "packet_rate_volume",
+        "port_behavior",
+        "timing_burstiness"
+      ],
+      "matched_indicators": [
+        "host_fanout",
+        "packet_rate_volume",
+        "port_behavior",
+        "source_host"
+      ],
+      "indicator_hits": [
+        "host_fanout",
+        "packet_rate_volume",
+        "port_behavior"
+      ],
+      "verdict": "MATCH",
+      "verdict_detail": "top-3 explanation surfaces [host fan-out, high packet rate / volume, suspicious port behavior (port entropy)] \u2014 consistent with known scanning indicators"
+    },
+    {
+      "node_id": 113484,
+      "attack_label": "scanning",
+      "confidence": 0.889204,
+      "top3_features": [
+        {
+          "name": "TCP_WIN_MAX_OUT",
+          "feature_index": 8,
+          "importance": 0.865409,
+          "indicator": "tcp_flag_signature"
+        },
+        {
+          "name": "LONGEST_FLOW_PKT",
+          "feature_index": 12,
+          "importance": 0.858128,
+          "indicator": "packet_rate_volume"
+        },
+        {
+          "name": "RETRANSMITTED_IN_PKTS",
+          "feature_index": 21,
+          "importance": 0.831956,
+          "indicator": "packet_rate_volume"
+        }
+      ],
+      "feature_indicators": [
+        "tcp_flag_signature",
+        "packet_rate_volume",
+        "packet_rate_volume"
+      ],
+      "edge_indicators": [
+        "host_fanout",
+        "host_fanout",
+        "port_behavior"
+      ],
+      "expected_indicators": [
+        "host_fanout",
+        "packet_rate_volume",
+        "port_behavior",
+        "timing_burstiness"
+      ],
+      "matched_indicators": [
+        "host_fanout",
+        "packet_rate_volume",
+        "port_behavior",
+        "tcp_flag_signature"
+      ],
+      "indicator_hits": [
+        "host_fanout",
+        "packet_rate_volume",
+        "port_behavior"
+      ],
+      "verdict": "MATCH",
+      "verdict_detail": "top-3 explanation surfaces [host fan-out, high packet rate / volume, suspicious port behavior (port entropy)] \u2014 consistent with known scanning indicators"
+    },
+    {
+      "node_id": 123021,
+      "attack_label": "scanning",
+      "confidence": 0.889204,
+      "top3_features": [
+        {
+          "name": "TCP_WIN_MAX_OUT",
+          "feature_index": 8,
+          "importance": 0.867437,
+          "indicator": "tcp_flag_signature"
+        },
+        {
+          "name": "LONGEST_FLOW_PKT",
+          "feature_index": 12,
+          "importance": 0.864686,
+          "indicator": "packet_rate_volume"
+        },
+        {
+          "name": "RETRANSMITTED_IN_PKTS",
+          "feature_index": 21,
+          "importance": 0.823511,
+          "indicator": "packet_rate_volume"
+        }
+      ],
+      "feature_indicators": [
+        "tcp_flag_signature",
+        "packet_rate_volume",
+        "packet_rate_volume"
+      ],
+      "edge_indicators": [
+        "host_fanout",
+        "host_fanout",
+        "port_behavior"
+      ],
+      "expected_indicators": [
+        "host_fanout",
+        "packet_rate_volume",
+        "port_behavior",
+        "timing_burstiness"
+      ],
+      "matched_indicators": [
+        "host_fanout",
+        "packet_rate_volume",
+        "port_behavior",
+        "tcp_flag_signature"
+      ],
+      "indicator_hits": [
+        "host_fanout",
+        "packet_rate_volume",
+        "port_behavior"
+      ],
+      "verdict": "MATCH",
+      "verdict_detail": "top-3 explanation surfaces [host fan-out, high packet rate / volume, suspicious port behavior (port entropy)] \u2014 consistent with known scanning indicators"
+    },
+    {
+      "node_id": 14645,
+      "attack_label": "scanning",
+      "confidence": 0.881519,
+      "top3_features": [
+        {
+          "name": "LONGEST_FLOW_PKT",
+          "feature_index": 12,
+          "importance": 0.844114,
+          "indicator": "packet_rate_volume"
+        },
+        {
+          "name": "TCP_WIN_MAX_OUT",
+          "feature_index": 8,
+          "importance": 0.82868,
+          "indicator": "tcp_flag_signature"
+        },
+        {
+          "name": "L4_SRC_PORT",
+          "feature_index": 37,
+          "importance": 0.814613,
+          "indicator": "port_behavior"
+        }
+      ],
+      "feature_indicators": [
+        "packet_rate_volume",
+        "tcp_flag_signature",
+        "port_behavior"
+      ],
+      "edge_indicators": [
+        "host_fanout",
+        "port_behavior",
+        "source_host"
+      ],
+      "expected_indicators": [
+        "host_fanout",
+        "packet_rate_volume",
+        "port_behavior",
+        "timing_burstiness"
+      ],
+      "matched_indicators": [
+        "host_fanout",
+        "packet_rate_volume",
+        "port_behavior",
+        "source_host",
+        "tcp_flag_signature"
+      ],
+      "indicator_hits": [
+        "host_fanout",
+        "packet_rate_volume",
+        "port_behavior"
+      ],
+      "verdict": "MATCH",
+      "verdict_detail": "top-3 explanation surfaces [host fan-out, high packet rate / volume, suspicious port behavior (port entropy)] \u2014 consistent with known scanning indicators"
+    }
+  ],
+  "alerts": [
+    {
+      "node_id": 57776,
+      "node_type": "flow_session",
+      "source_ip": "192.168.1.39",
+      "attack_label": "dos",
+      "confidence": 0.919588,
+      "top3_explanation": {
+        "features": [
+          {
+            "name": "MIN_IP_PKT_LEN",
+            "importance": 0.832427,
+            "indicator": "packet_rate_volume"
+          },
+          {
+            "name": "SRC_TO_DST_AVG_THROUGHPUT",
+            "importance": 0.816039,
+            "indicator": "packet_rate_volume"
+          },
+          {
+            "name": "FLOW_DURATION_MILLISECONDS",
+            "importance": 0.790878,
+            "indicator": "timing_burstiness"
+          }
+        ],
+        "edges": [
+          {
+            "edge_type": "ip--generates-->flow_session",
+            "src": "ip[13]=192.168.1.39",
+            "dst": "flow_session[57776]",
+            "weight": 0.927563
+          },
+          {
+            "edge_type": "flow_session--uses-->service",
+            "src": "flow_session[115656]",
+            "dst": "service[978]",
+            "weight": 0.927464
+          },
+          {
+            "edge_type": "flow_session--uses-->service",
+            "src": "flow_session[91435]",
+            "dst": "service[978]",
+            "weight": 0.926332
+          }
+        ]
+      },
+      "indicator_match": {
+        "verdict": "MATCH",
+        "hits": [
+          "packet_rate_volume",
+          "timing_burstiness"
+        ],
+        "detail": "top-3 explanation surfaces [high packet rate / volume, burst timing / inter-arrival] \u2014 consistent with known dos indicators"
+      },
+      "xai_method": "gnnexplainer"
+    },
+    {
+      "node_id": 75395,
+      "node_type": "flow_session",
+      "source_ip": "192.168.1.31",
+      "attack_label": "scanning",
+      "confidence": 0.889736,
+      "top3_explanation": {
+        "features": [
+          {
+            "name": "SHORTEST_FLOW_PKT",
+            "importance": 0.789173,
+            "indicator": "packet_rate_volume"
+          },
+          {
+            "name": "OUT_PKTS",
+            "importance": 0.784969,
+            "indicator": "packet_rate_volume"
+          },
+          {
+            "name": "RETRANSMITTED_IN_PKTS",
+            "importance": 0.763347,
+            "indicator": "packet_rate_volume"
+          }
+        ],
+        "edges": [
+          {
+            "edge_type": "ip--communicates_with-->ip",
+            "src": "ip[27]=192.168.1.49",
+            "dst": "ip[4]=192.168.1.31",
+            "weight": 0.929296
+          },
+          {
+            "edge_type": "service--rev_uses-->flow_session",
+            "src": "service[6]",
+            "dst": "flow_session[75395]",
+            "weight": 0.899571
+          },
+          {
+            "edge_type": "flow_session--rev_generates-->ip",
+            "src": "flow_session[84282]",
+            "dst": "ip[4]=192.168.1.31",
+            "weight": 0.151179
+          }
+        ]
+      },
+      "indicator_match": {
+        "verdict": "MATCH",
+        "hits": [
+          "host_fanout",
+          "packet_rate_volume",
+          "port_behavior"
+        ],
+        "detail": "top-3 explanation surfaces [host fan-out, high packet rate / volume, suspicious port behavior (port entropy)] \u2014 consistent with known scanning indicators"
+      },
+      "xai_method": "gnnexplainer"
+    },
+    {
+      "node_id": 113484,
+      "node_type": "flow_session",
+      "source_ip": "192.168.1.32",
+      "attack_label": "scanning",
+      "confidence": 0.889204,
+      "top3_explanation": {
+        "features": [
+          {
+            "name": "TCP_WIN_MAX_OUT",
+            "importance": 0.865409,
+            "indicator": "tcp_flag_signature"
+          },
+          {
+            "name": "LONGEST_FLOW_PKT",
+            "importance": 0.858128,
+            "indicator": "packet_rate_volume"
+          },
+          {
+            "name": "RETRANSMITTED_IN_PKTS",
+            "importance": 0.831956,
+            "indicator": "packet_rate_volume"
+          }
+        ],
+        "edges": [
+          {
+            "edge_type": "ip--communicates_with-->ip",
+            "src": "ip[20]=192.168.1.28",
+            "dst": "ip[0]=192.168.1.32",
+            "weight": 0.92905
+          },
+          {
+            "edge_type": "ip--communicates_with-->ip",
+            "src": "ip[27]=192.168.1.49",
+            "dst": "ip[0]=192.168.1.32",
+            "weight": 0.928793
+          },
+          {
+            "edge_type": "service--rev_uses-->flow_session",
+            "src": "service[993]",
+            "dst": "flow_session[113484]",
+            "weight": 0.90273
+          }
+        ]
+      },
+      "indicator_match": {
+        "verdict": "MATCH",
+        "hits": [
+          "host_fanout",
+          "packet_rate_volume",
+          "port_behavior"
+        ],
+        "detail": "top-3 explanation surfaces [host fan-out, high packet rate / volume, suspicious port behavior (port entropy)] \u2014 consistent with known scanning indicators"
+      },
+      "xai_method": "gnnexplainer"
+    }
+  ]
+}
