@@ -12,6 +12,7 @@ build/
 develop-eggs/
 dist/
 downloads/
+docs/
 eggs/
 .eggs/
 lib/
@@ -195,6 +196,18 @@ audit/backend/onchain_log.jsonl
 results/pipeline_logs/
 results/checkpoints/
 federated_training.log
+
+# Node / web frontend (web/) — companion website source is tracked, build output + deps are not
+node_modules/
+web/dist/
+web/.vite/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
 
 # Pyre type checker
 .pyre/
