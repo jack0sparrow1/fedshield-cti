@@ -351,10 +351,10 @@ def print_summary(s: dict) -> None:
     print(f"  {'POOLED':<8} {det['pooled_local_f1']:>10.4f} {det['pooled_fed_f1']:>10.4f} "
           f"{det['pooled_f1_uplift']:>+8.4f}")
 
-    print(f"\n  [Training — {trn.get('figure_ref','Figure 2')}]")
+    print(f"\n  [Training - {trn.get('figure_ref','Figure 2')}]")
     print(f"  Rounds: {trn.get('total_rounds')}  "
           f"Best round: {trn.get('best_round')} (global F1={trn.get('best_global_f1')})  "
-          f"Converged @ round {trn.get('convergence_round')} (F1≥0.70)")
+          f"Converged @ round {trn.get('convergence_round')} (F1>=0.70)")
 
     print(f"\n  [Ablation — {abl['table_ref']} / {abl['figure_ref']}]")
     print(f"  GNN macro F1: {abl['gat_macro_f1']}  MLP macro F1: {abl['mlp_macro_f1']}  "
@@ -417,10 +417,15 @@ def main() -> None:
     summary = build_summary(baseline, federated, ablation, audit,
                             training_log, psi, table3)
 
-    print_summary(summary)
-
+    # Write the artifact FIRST so a console-encoding hiccup can never block it
+    # (Windows stdout is cp1252; some pretty-print glyphs are not encodable).
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+
+    try:
+        print_summary(summary)
+    except UnicodeEncodeError:
+        pass
     print(f"\n  Saved -> {args.out}")
 
 

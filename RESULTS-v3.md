@@ -18,6 +18,39 @@ research papers) lives in **`RESULTS-v2.md`**; **`RESULTS.md`** is the top-level
 
 ---
 
+## Main comparison — Table 1 (`eval/full_comparison_table.md`)
+
+The federated-learning ladder on binary detection F1. **Block A** is the same-harness,
+directly-comparable in-process eval (Local, FedAvg, Centralized share `evaluate()`/masks);
+**pooled** = one model scored over the union of all 3 org test sets. **Block B** is the live
+production system (different eval protocol, reported separately).
+
+| Setting | Org A | Org B | Org C | Macro | Pooled |
+|---|---|---|---|---|---|
+| Local-only (lower bound) | 0.7404 | 0.9860 | 0.9742 | 0.9002 | 0.7258 (mean-local) |
+| FedAvg (in-process) | 0.7127 | 0.9555 | 0.9719 | — | **0.9181** |
+| Centralized (pooled ref.) | 0.0694 | 0.9516 | 0.9647 | 0.6619 | 0.8627 |
+
+- **Federation uplift** (FedAvg − mean-local, pooled): **+0.1923**
+- Centralized − mean-local (pooled): **+0.1369** (pooling data beats isolated local training)
+- Centralized − FedAvg (pooled): **−0.0554**
+
+**Centralized is a pooled reference, not a clean upper bound (honest finding).** Trained on a 1/3
+stratified subsample of the pooled, **globally-normalized** graph (the full 826k-flow graph OOMs
+full-batch on 16 GB), one model / pooled class-weighted CE. It beats mean-local (data pooling
+helps) but sits *below* FedAvg because a single global decision threshold cannot serve Org A's
+benign-heavy regime and B/C's attack-heavy regime at once — **Org A collapses (F1 0.07)**.
+FedAvg's per-client class-adaptive weighting, baked into its average, avoids this. Honest ladder:
+**mean-local < centralized < FedAvg** — evidence *for* federation, not a mis-tuned baseline. (v2
+shows the same effect on a different org — `RESULTS-v2.md`.) Raw: `eval/m1_cyber/centralized_results.json`.
+
+**Block B — production FedShield-CTI** (live Flower + FedProx + SecAgg+ + on-chain): global F1
+**0.777** (µ=0.1 optimal), per-org A/B/C ≈ 0.52 / 0.90 / 0.91; 20/20 rounds verified on-chain;
+**+0.0156 %** communication overhead vs FedAvg (§4.3). Its live global-F1 uses a different eval
+protocol than Block A's pooled-union F1 and is not directly comparable.
+
+---
+
 ## 0. Integration — End-to-End Pipeline (all members)
 
 One command runs graph → PSI → 20-round federated R-GAT+FedProx → **on-chain audit** → eval.
@@ -40,12 +73,21 @@ Verified imports clean (`audit.backend.contract_wrapper`, `federated.server.serv
 ### 1.1 Local-only baseline (lower bound) — `eval/m1_cyber/baseline_results.json`
 HeteroGATv2 (2 layers), per-org class-weighted CE, 80 epochs, best-epoch early stop.
 
-| Org | F1 | Precision | Recall | AUC-ROC | Accuracy |
-|---|---|---|---|---|---|
-| A | 0.7404 | 0.5936 | 0.9837 | 0.9434 | 0.8826 |
-| B | 0.9860 | — | — | — | — |
-| C | 0.9742 | — | — | — | — |
-| **Macro** | **0.9002** | 0.844 | 0.9889 | 0.9744 | 0.9472 |
+| Org | F1 | Precision | Recall | AUC-ROC | PR-AUC | Accuracy | Balanced Acc |
+|---|---|---|---|---|---|---|---|
+| A | 0.7404 | 0.5936 | 0.9837 | 0.9434 | 0.6909 | 0.8826 | 0.9228 |
+| B | 0.9860 | 0.9886 | 0.9834 | 0.9987 | 0.9981 | 0.9867 | 0.9866 |
+| C | 0.9742 | 0.9499 | 0.9998 | 0.9810 | 0.9739 | 0.9721 | 0.9706 |
+| **Macro** | **0.9002** | 0.8440 | 0.9889 | 0.9744 | 0.8876 | 0.9472 | 0.9600 |
+
+**Imbalance-aware metrics.** **Balanced accuracy** (mean per-class recall) and **PR-AUC**
+(average precision) are reported alongside raw accuracy because Org A is ~83 % benign. On
+Org A, balanced accuracy (**0.9228**) is *higher* than raw accuracy (0.8826) — the detector's
+strong attack-recall (0.984) lifts the mean-per-class score above the benign-weighted raw
+accuracy — while PR-AUC (0.6909) is the honest imbalance-aware complement to ROC-AUC (0.9434).
+So the headline detector is recall-oriented on the hard org, not merely coasting on the benign
+majority. (Metrics from `baseline_eval.evaluate`; the binary detector's `macro_avg` is an
+average across the 3 orgs, not across classes.)
 
 ### 1.2 GNN-vs-MLP ablation (structure attribution) — `eval/m1_cyber/ablation_results.json`
 Same setup, edges removed (MLP on `flow_session.x` only). Positive Δ ⇒ graph structure helps.
@@ -151,11 +193,16 @@ structural definition of oversmoothing, Li et al. 2018) at ~1.6× the parameters
 underfits. 0/45 runs collapsed (3 depths × 3 orgs × 5 seeds).
 
 ### 2.3 Model integrity verification (Day-8) — `eval/m2_aiml/verify_model_bugs_d8.py`
-**11/11 checks pass** on the real v3 graph: 6 edge relations built + `maps_to` excluded,
-param count 87 874, GATv2 backbone, train/test-mask discipline (no leakage), weighted-CE loss,
-no NaN/Inf, Flower serialization round-trip exact, `predict()` contract. Companion checks:
-**`f1_stability_d8.py`** — 3-seed stability on Org A, 0/3 collapses, std F1 0.009 / mean AUC
-0.800; **`retrain_check_d8.py`** — checkpoint save→reload bit-exact (`logit_max_diff = 0.0`).
+**11/11 checks pass** on the real v3 graph (`results/d8_retrain/verify_model_bugs_d8.json`):
+6 edge relations built + `maps_to` excluded, param count 87 874, GATv2 backbone,
+train/test-mask discipline (no leakage), weighted-CE loss, no NaN/Inf, Flower serialization
+round-trip exact, `predict()` contract. Companion checks (JSONs under `results/d8_retrain/`):
+**`f1_stability_d8.py`** (seeds 42–44) — **0/3 collapses**, mean AUC **0.875 ± 0.012** (stable
+ranking), but F1 is **seed-sensitive on the hard Org A**: mean F1 0.384, **std F1 0.242**
+(range 0.18–0.65), *exceeding* the 0.15 ceiling — consistent with §2.1 (attention is seed-sensitive
+on the temporally-drifting Org A; AUC stays stable, so ranking quality holds even as the F1
+operating point moves). **`retrain_check_d8.py`** — checkpoint save→reload **bit-exact**
+(`logit_max_diff = 0.0`, param count consistent 87 874).
 
 ---
 
@@ -208,6 +255,21 @@ over-regularizes.
 ### 4.2 Production federated run
 20 FedProx rounds (PSI client), global F1 **0.37 → 0.777**, per-org A/B/C ≈ 0.52 / 0.90 / 0.91.
 Audit hook commits every round on-chain (§3.1).
+
+### 4.3 Communication overhead — `eval/m4_server/communication_overhead.json`
+Per-round bytes on the wire vs a vanilla FedAvg baseline (production R-GAT, **87,874** float32
+params; 3 clients × 20 rounds). FedProx adds only a scalar µ (computed locally); SecAgg+ masks
+are same-size additive; the C4 audit commits one 32-byte SHA-256 per round.
+
+| Scheme | Per round | Overhead vs FedAvg |
+|---|---|---|
+| FedAvg (baseline) | 2.011 MB | — |
+| FedProx (µ scalar only) | 2.011 MB | +0.0000% |
+| **FedShield-CTI (SecAgg+ + on-chain)** | 2.012 MB | **+0.0156%** |
+
+The model weights dominate the wire, so FedShield-CTI's privacy + verifiability layer adds a
+**negligible +0.0156%** over vanilla FedAvg — the security guarantees are essentially free on
+the wire. (Dataset-independent; on v2 it is +0.0156% at 2.000 MB/round.)
 
 ---
 

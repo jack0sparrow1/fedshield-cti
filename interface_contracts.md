@@ -205,25 +205,24 @@ Owner: M5
 Producer/consumer: `privacy/psi.py`, `federated/flower_client.py`  
 Graph input producer: M1 `graph_builder.py`
 
-### Node ID Convention
+### Node ID Convention — **corrected to shipped M5**
 
-Node IDs passed into `hash_nodes()` are strings scoped by node type:
+PSI hashes **real IP identities**, not positional indices. Positional IDs (`ip:0`,
+`flow_session:142`, …) were found to produce **spurious ~100% overlap** across orgs (every
+org has an `ip:0`), so they are **not** used. Only real IP strings participate; the
+positional-only node types (`flow_session`, `service`, `mitre_technique`) are **excluded**.
+See `privacy/interface.md` and RESULTS §5.1.
 
 ```python
-node_ids: list[str] = [
-    f"{node_type}:{i}"
-    for node_type in graph.node_types
-    for i in range(graph[node_type].num_nodes)
-]
+# shipped: real IP identifiers exported via graph/export_ip_index.py
+node_ids: list[str] = [f"ip:{real_ip}" for real_ip in org_ip_index]
 ```
 
 Examples:
 
 ```text
-ip:0
-flow_session:142
-service:7
-mitre_technique:3
+ip:192.168.1.10
+ip:10.0.0.42
 ```
 
 ### Adjacency List

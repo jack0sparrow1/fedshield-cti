@@ -822,13 +822,13 @@ def main() -> None:
         var_2 = summary[2]["macro_emb_var"]
         var_3 = summary[3]["macro_emb_var"]
         delta_f1  = f1_3 - f1_2
-        f1_signal = "F1 DROP ✓" if delta_f1 < -0.01 else ("F1 tie/gain — no F1 signal" if delta_f1 >= 0 else "F1 marginal drop")
+        f1_signal = "F1 DROP (ok)" if delta_f1 < -0.01 else ("F1 tie/gain - no F1 signal" if delta_f1 >= 0 else "F1 marginal drop")
 
-        print(f"  F1  : 2-layer={f1_2:.4f}  3-layer={f1_3:.4f}  Δ={delta_f1:+.4f}  → {f1_signal}")
+        print(f"  F1  : 2-layer={f1_2:.4f}  3-layer={f1_3:.4f}  d={delta_f1:+.4f}  -> {f1_signal}")
         if var_2 is not None and var_3 is not None:
             delta_var = var_3 - var_2
-            var_signal = "VAR DROP ✓ (structural oversmoothing)" if delta_var < 0 else "VAR up (no structural collapse)"
-            print(f"  Var : 2-layer={var_2:.6f}  3-layer={var_3:.6f}  Δ={delta_var:+.6f}  → {var_signal}")
+            var_signal = "VAR DROP (ok) (structural oversmoothing)" if delta_var < 0 else "VAR up (no structural collapse)"
+            print(f"  Var : 2-layer={var_2:.6f}  3-layer={var_3:.6f}  d={delta_var:+.6f}  -> {var_signal}")
             if delta_f1 < -0.01 and delta_var < 0:
                 print("\n  VERDICT: 3-layer is OVERSMOOTHED — both F1 drop and embedding variance collapse confirmed.")
                 print("           2-layer is the optimal depth for this CTI graph topology.")

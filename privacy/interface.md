@@ -135,7 +135,7 @@ augmented_graph: HeteroData   # Same type as org_a.pt / org_b.pt / org_c.pt
 
 ## PSI Results Schema
 
-Written to `eval/results/psi_results.json` on **Day 6**:
+Written to `eval/m5_privacy/results/psi_results.json` (and `psi_results_v2.json` for v2):
 
 ```json
 {
@@ -154,11 +154,15 @@ Written to `eval/results/psi_results.json` on **Day 6**:
 
 ## Node Type Quick-Reference
 
-| Node Type | Format | Feature Dim | Notes |
-|-----------|--------|-------------|-------|
-| `ip` | `"ip:{i}"` | 2 | `in_degree`, `out_degree` |
-| `flow_session` | `"flow_session:{i}"` | 46 | see `graph_schema.FLOW_FEATURE_COLS` |
-| `service` | `"service:{i}"` | 3 | `L4_DST_PORT`, `PROTOCOL`, `L7_PROTO` |
-| `mitre_technique` | `"mitre_technique:{i}"` | 1 | integer technique index (embedded by model) |
+The **Format** column is the PSI hash identity. Only `ip` participates in PSI (hashed by
+**real IP string**); the other node types are model-schema only and are **not** PSI-hashed
+(positional indices would alias across orgs — see the Node ID Convention note above).
+
+| Node Type | PSI Format | Feature Dim | Notes |
+|-----------|-----------|-------------|-------|
+| `ip` | `"ip:{real_ip}"` (PSI) | 2 | `in_degree`, `out_degree` |
+| `flow_session` | not in PSI | 46 (v3) / 38 (v2) | see `graph_schema.FLOW_FEATURE_COLS` |
+| `service` | not in PSI | 3 | `L4_DST_PORT`, `PROTOCOL`, `L7_PROTO` |
+| `mitre_technique` | not in PSI | 1 | integer technique index (embedded by model) |
 
 > **Important:** If `FLOW_FEATURE_COLS` length changes, update this table immediately and notify **M2** (model owner) and **M4** (Flower client owner) to avoid dimension mismatch errors.

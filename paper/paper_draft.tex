@@ -1,0 +1,122 @@
+%% FedShield-CTI — ICDCN 2027 draft skeleton (Day 14)
+%% IEEE double-column (ACM ICPS venue uses IEEE-style; swap class if the CFP mandates acmart).
+%% This is a SKELETON: section bodies are stubs to be filled from paper/*.md.
+%% Numbers in tables are final (from RESULTS-v3.md); prose is placeholder.
+%% Build: pdflatex paper_draft.tex  (needs IEEEtran.cls; add refs.bib + \bibliography before submit)
+
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite,amsmath,amssymb,graphicx,booktabs,array,url}
+\usepackage[T1]{fontenc}
+
+\title{FedShield-CTI: Federated Intrusion Detection over Heterogeneous
+Cyber-Threat-Intelligence Graphs with Cryptographic Privacy and Verifiable Aggregation}
+
+\author{\IEEEauthorblockN{M1, M2, M3, M4, M5}
+\IEEEauthorblockA{Affiliation \\ \{emails\}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+%% From paper/abstract.md — tighten to venue limit.
+Organizations defending large networks each see only a fragment of the global threat landscape yet
+cannot pool raw telemetry. Existing federated intrusion detection systems discard relational CTI
+structure, leak graph topology, and assume an honest aggregator. We present FedShield-CTI, which
+builds a heterogeneous CTI graph, trains an edge-typed relational GAT across three non-IID
+organizations with FedProx and secure aggregation, corroborates indicators via Private Set
+Intersection (zero topology disclosure), and commits per-round hashes to an on-chain audit ledger
+for trustless verification. Federation lifts pooled F1 by $+0.19$; secure aggregation drops
+gradient-inversion success from $100\%$ to $0\%$; $20/20$ rounds are verified on-chain at
+$+0.0156\%$ communication overhead.
+\end{abstract}
+
+\begin{IEEEkeywords}
+federated learning, intrusion detection, graph neural networks, private set intersection,
+secure aggregation, blockchain audit, cyber-threat intelligence
+\end{IEEEkeywords}
+
+\section{Introduction}
+%% From paper/problem_statement.md + paper/contributions.md.
+\label{sec:intro}
+% Motivation: fragmented threat visibility; three FL-IDS failures (structure, topology, trust).
+% Contributions C1--C4 + xAI (see contributions.md).
+
+\section{Related Work}
+%% From paper/related_work.md (gap table -> Table~\ref{tab:gap}). VERIFY citations.
+\label{sec:related}
+
+\section{System Design}
+%% From paper/methodology.md. Subsections per contribution.
+\label{sec:method}
+\subsection{C1: Heterogeneous CTI Graph}
+\subsection{C2: PSI Cross-Org Corroboration}
+\subsection{C3: Federated Relational GAT (FedProx + SecAgg+)}
+\subsection{C4: Verifiable Aggregation Layer}
+\subsection{xAI: GNNExplainer Alerts}
+
+\section{Evaluation}
+%% From paper/evaluation.md. v3 primary, v2 comparison.
+\label{sec:eval}
+
+\begin{table}[t]
+\caption{Main comparison ladder, binary detection F1 (NF-ToN-IoT-v3).
+Pooled = one model over the union of all three org test sets.}
+\label{tab:main}
+\centering
+\begin{tabular}{lccccc}
+\toprule
+Setting & Org A & Org B & Org C & Macro & Pooled \\
+\midrule
+Local-only (lower bound) & 0.740 & 0.986 & 0.974 & 0.900 & 0.726 \\
+FedAvg (in-process)      & 0.713 & 0.956 & 0.972 & --    & \textbf{0.918} \\
+Centralized (pooled ref.)& 0.069 & 0.952 & 0.965 & 0.662 & 0.863 \\
+\textbf{FedShield-CTI} (prod.) & 0.52 & 0.90 & 0.91 & -- & \textbf{0.777}$^{\dagger}$ \\
+\bottomrule
+\end{tabular}
+\\[2pt]
+\footnotesize $^{\dagger}$Live Flower global-F1 (FedProx $\mu{=}0.1$, on-chain audit);
+different eval protocol from the pooled-union column. Federation uplift (FedAvg$-$mean-local,
+pooled) $=+0.192$. Centralized is a pooled reference, \emph{not} a clean upper bound: a single
+global threshold collapses the opposite-balance org (Org~A here).
+\end{table}
+
+\begin{table}[t]
+\caption{Contribution vs.\ prior work (condensed gap table). $\checkmark$ = provided.}
+\label{tab:gap}
+\centering
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Capability & Prior FL-IDS & FedShield-CTI \\
+\midrule
+Heterogeneous CTI graph            & $\times$ & $\checkmark$ (C1) \\
+Cryptographic topology privacy     & $\times$ & $\checkmark$ PSI (C2) \\
+Relational edge-typed GNN          & $\times$ & $\checkmark$ R-GAT (C3) \\
+No server decryption of updates    & $\times$ & $\checkmark$ SecAgg+ (C3) \\
+Trustless verifiable aggregation   & $\times$ & $\checkmark$ on-chain (C4) \\
+SOC-facing explainability          & $\times$ & $\checkmark$ xAI \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Detection and federation uplift}
+% Table~\ref{tab:main}; GNN vs MLP +0.070 (v3) / -0.008 (v2); attack-typing +0.262.
+\subsection{Privacy (C2, C3)}
+% PSI intersections real, dF1~0 (corroboration); DLG 100%->0% under SecAgg+.
+\subsection{Verifiability (C4)}
+% 20/20 on-chain, tamper detected, +0.0156% comm overhead; integrity != Byzantine detection (0/20).
+\subsection{Explainability (xAI)}
+% Scanning explained by host fan-out + packet volume, not port entropy (Fig.~\ref{fig:xai}).
+
+% \begin{figure}[t]\centering\includegraphics[width=\columnwidth]{../eval/m2_aiml/fig1_f1_per_round}
+% \caption{Federated F1 per round.}\label{fig:f1round}\end{figure}
+
+\section{Conclusion}
+%% Summary + honest limitations (single-seed headline numbers; C4-v2 per-client commitment;
+%% centralized under extreme non-IID; larger client counts).
+
+\bibliographystyle{IEEEtran}
+% \bibliography{refs}   % add refs.bib
+
+\end{document}

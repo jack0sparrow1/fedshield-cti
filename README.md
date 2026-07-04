@@ -4,6 +4,21 @@
 
 > Targeting ICDCN 2027 — 28th International Conference on Distributed Computing and Networking, NITK Surathkal, Jan 4–7, 2027
 
+![status](https://img.shields.io/badge/status-results%20complete%20(Day%201--11)-brightgreen)
+![python](https://img.shields.io/badge/python-3.10-blue)
+![pytorch](https://img.shields.io/badge/PyTorch-2.6-ee4c2c)
+![pyg](https://img.shields.io/badge/PyG-2.8-3c8dbc)
+![flower](https://img.shields.io/badge/Flower-1.31-orange)
+![audit](https://img.shields.io/badge/audit-on--chain%20(Foundry%2FAnvil)-627eea)
+![datasets](https://img.shields.io/badge/data-NF--ToN--IoT%20v3%20%2B%20v2-informational)
+![license](https://img.shields.io/badge/license-MIT-green)
+
+**Headline:** federation uplift **+0.19** pooled F1 · gradient-inversion defense **100%→0%** ·
+**20/20** rounds verified on-chain at **+0.0156%** comms overhead. Results:
+[`RESULTS-v3.md`](RESULTS-v3.md) (primary) · [`RESULTS-v2.md`](RESULTS-v2.md) (comparison) ·
+[`eval/full_comparison_table.md`](eval/full_comparison_table.md) (Table 1) · paper drafts in
+[`paper/`](paper/).
+
 ---
 
 ## Overview
@@ -16,7 +31,7 @@ FedShield-CTI addresses this with four core, independently evaluable contributio
 |---|---|
 | **C1 — Heterogeneous CTI Graph** | Converts raw telemetry into typed threat graphs (4 node types, 3 relation types + reverse edges) from NF-ToN-IoT-v3 (v2 for robustness) |
 | **C2 — PSI Cross-Org Privacy** | Bloom-filter PSI over hashed node IDs extends local subgraphs without disclosing any edge/topology |
-| **C3 — Federated R-GAT + FedProx** | Edge-typed relational GAT trained across orgs via FedProx; SecAgg+ masks all gradients from the server |
+| **C3 — Federated R-GAT + FedProx** | Edge-typed relational GAT trained across orgs via FedProx; SecAgg+ gradient masking defends against gradient-inversion (DLG) |
 | **C4 — Verifiable Aggregation** | SHA-256 hash commitment per round committed **on-chain** to `AuditChain` (primary, immutable ledger; HMAC signed-log as mirror/fallback); orgs verify before installing global model |
 | **xAI — Explainable Alerts** *(conditional)* | GNNExplainer on high-confidence detections outputs top-3 edge masks + feature importances per alert |
 
@@ -24,11 +39,12 @@ FedShield-CTI addresses this with four core, independently evaluable contributio
 
 ## Status (integration milestone)
 
-All five members' **Day 1–7** deliverables are integrated into one runnable tree and
-exercised by `python main.py` (graph → PSI → 20-round federated → audit → eval).
-Verified on a clean end-to-end run (NF-ToN-IoT-v3):
+All five members' **Day 1–11** deliverables (implementation + results, both datasets) are
+integrated into one runnable tree and exercised by `python main.py`
+(graph → PSI → 20-round federated → audit → eval). Verified on a clean end-to-end run
+(NF-ToN-IoT-v3):
 
-- **C3 federated:** 20 FedProx rounds, global F1 **0.37 → 0.76**; per-org A/B/C ≈ 0.47 / 0.90 / 0.91.
+- **C3 federated:** 20 FedProx rounds, global F1 **0.37 → 0.777**; per-org A/B/C ≈ 0.52 / 0.90 / 0.91.
 - **C2 PSI:** real cross-org intersections **496 / 520 / 460** (426 shared by all 3 orgs).
   Offline corroboration **ΔF1 ≈ 0** (+0.0005, corroboration) — set membership crosses orgs but
   does not by itself lift F1.
@@ -202,8 +218,8 @@ go to `eval/m4_server/training_log.json`.
 | Parameter | Value |
 |-----------|-------|
 | Framework | Flower `flwr` 1.31 (real socket server + 3 client processes; no Ray) |
-| Aggregation | FedProx (µ ∈ {0.001, 0.01, 0.1, 1} — swept; µ=0.01 selected) |
-| Privacy | PSI cross-org corroboration (C2) integrated; SecAgg+ gradient masking planned |
+| Aggregation | FedProx (µ ∈ {0.001, 0.01, 0.1, 1} — swept; server default µ=0.01; dataset-optimal µ=0.1 on v3, µ=1.0 on v2) |
+| Privacy | PSI cross-org corroboration (C2) integrated; SecAgg+ gradient masking evaluated as a DLG defense (reconstruction 100%→0%, RESULTS §5.4) |
 | Rounds | 20 federated rounds, 5 local epochs per round |
 | Clients | 3 Flower processes (one per org) |
 

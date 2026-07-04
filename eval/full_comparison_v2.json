@@ -1,0 +1,63 @@
+{
+  "table": "Table 1 - Main comparison (federated learning ladder)",
+  "dataset": "NF-ToN-IoT-v2",
+  "block_A_same_harness_ladder": {
+    "note": "Same in-process harness (evaluate()/masks) -> pooled F1 is apples-to-apples.",
+    "pooled_f1": {
+      "local_only_mean": 0.7675,
+      "local_only_best_specialist": 0.8371297864594052,
+      "fedavg": 0.9476433224395246,
+      "centralized": 0.8900800826659778
+    },
+    "per_org_f1": {
+      "local_only": {
+        "A": 0.9060305428603277,
+        "B": 0.9582447555252497,
+        "C": 0.9877507273005666
+      },
+      "fedavg": {
+        "A": 0.8984441493888946,
+        "B": 0.9623300036105428,
+        "C": 0.996299009213925
+      },
+      "centralized": {
+        "A": 0.9012567324955116,
+        "B": 0.7685089612461293,
+        "C": 0.9510878637805353
+      }
+    },
+    "macro_f1": {
+      "local_only": 0.9507,
+      "centralized": 0.8736
+    },
+    "gaps": {
+      "federation_uplift_fedavg_minus_localmean": 0.1801,
+      "headroom_centralized_minus_fedavg": -0.0576,
+      "centralized_minus_localmean": 0.1226
+    }
+  },
+  "block_B_production_fedshield": {
+    "note": "Live Flower + FedProx + SecAgg+ + on-chain. Global-F1 is the server metric; NOT numerically comparable to block-A pooled-union F1.",
+    "global_f1": 0.7445523230492989,
+    "optimal_mu": "1.0",
+    "mu_sweep_final_global_f1": 0.8500331811182527,
+    "per_org_f1": {
+      "A": 0.830988105001903,
+      "B": 0.83934541615344,
+      "C": 0.879766022199415
+    },
+    "audit_backend": "onchain+signed_log",
+    "onchain_rounds_verified": 20
+  },
+  "communication_overhead": {
+    "fedshield_overhead_vs_fedavg_pct": 0.0156,
+    "fedavg_mb_per_round": 2.0
+  },
+  "source_files": {
+    "local": "eval/m1_cyber/baseline_results_v2.json",
+    "fedavg": "eval/m1_cyber/federated_results_v2.json",
+    "centralized": "eval/m1_cyber/centralized_results_v2.json",
+    "production": "results/integration_smoke_report_v2.json",
+    "comm": "eval/m4_server/communication_overhead_v2.json"
+  }
+}

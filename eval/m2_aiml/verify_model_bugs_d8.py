@@ -1,9 +1,9 @@
 """
 eval/m2_aiml/verify_model_bugs_d8.py
-FedShield-CTI — Day 8: Model Bug Verification (post-integration)
+FedShield-CTI - Day 8: Model Bug Verification (post-integration)
 
 Checks:
-  1. Edge wiring — model builds all 6 edge types, excludes maps_to
+  1. Edge wiring - model builds all 6 edge types, excludes maps_to
   2. Param count jumped from ~30k to ~88k (reverse edges now contributing)
   3. GATv2Conv backbone (not the old GATConv)
   4. train_one_round uses train_mask (no leakage)
@@ -96,7 +96,7 @@ def make_synthetic_v3(
     data["ip", "rev_communicates_with", "ip"].edge_index = comm_ei.flip(0)
     data["flow_session", "rev_generates", "ip"].edge_index = gen_ei.flip(0)
     data["service", "rev_uses", "flow_session"].edge_index = uses_ei.flip(0)
-    # NOTE: NO maps_to edge — mirrors the fixed v3 graph
+    # NOTE: NO maps_to edge - mirrors the fixed v3 graph
 
     # Split masks (70/10/20 stratified-style)
     perm = torch.randperm(n_flow)
@@ -120,8 +120,8 @@ def make_synthetic_v3(
 # Individual checks
 # ---------------------------------------------------------------------------
 
-PASS = "  ✓"
-FAIL = "  ✗"
+PASS = "  [OK]"
+FAIL = "  [X]"
 
 
 def check_edge_wiring(model: FedShieldRGAT, data: HeteroData) -> bool:
@@ -157,7 +157,7 @@ def check_param_count(model: FedShieldRGAT, data: HeteroData) -> bool:
     # Allow a range: anything above 50k is definitely the fixed version
     ok = n > 50_000
     mark = PASS if ok else FAIL
-    print(f"{mark} Param count: {n:,}  ({'OK — reverse edges contributing' if ok else 'TOO LOW — likely missing rev_* edges'})")
+    print(f"{mark} Param count: {n:,}  ({'OK - reverse edges contributing' if ok else 'TOO LOW - likely missing rev_* edges'})")
     return ok
 
 
@@ -168,9 +168,9 @@ def check_gatv2conv_backbone(model: FedShieldRGAT, data: HeteroData) -> bool:
     for mod in model.modules():
         if isinstance(mod, GATv2Conv):
             conv_layers.append(mod)
-    ok = len(conv_layers) >= 6  # 6 edge types × at least conv1; conv2 may share
+    ok = len(conv_layers) >= 6  # 6 edge types x at least conv1; conv2 may share
     mark = PASS if ok else FAIL
-    print(f"{mark} GATv2Conv backbone: found {len(conv_layers)} GATv2Conv instances ({'OK' if ok else 'EXPECTED ≥6'})")
+    print(f"{mark} GATv2Conv backbone: found {len(conv_layers)} GATv2Conv instances ({'OK' if ok else 'EXPECTED >=6'})")
     return ok
 
 
@@ -185,7 +185,7 @@ def check_train_mask_used(data: HeteroData) -> bool:
     n_train = int(data["flow_session"].train_mask.sum())
     ok = result["num_examples"] == n_train
     mark = PASS if ok else FAIL
-    print(f"{mark} train_mask used: num_examples={result['num_examples']} == train_n={n_train}  ({'OK' if ok else 'MISMATCH — probably using all nodes'})")
+    print(f"{mark} train_mask used: num_examples={result['num_examples']} == train_n={n_train}  ({'OK' if ok else 'MISMATCH - probably using all nodes'})")
     return ok
 
 
@@ -199,14 +199,14 @@ def check_evaluate_uses_test_mask(data: HeteroData) -> bool:
     n_test = int(data["flow_session"].test_mask.sum())
     ok = result["num_examples"] == n_test
     mark = PASS if ok else FAIL
-    print(f"{mark} evaluate test_mask: num_examples={result['num_examples']} == test_n={n_test}  ({'OK' if ok else 'MISMATCH — probably evaluating all nodes'})")
+    print(f"{mark} evaluate test_mask: num_examples={result['num_examples']} == test_n={n_test}  ({'OK' if ok else 'MISMATCH - probably evaluating all nodes'})")
     return ok
 
 
 def check_loss_is_weighted_ce(data: HeteroData) -> bool:
     """Default loss must be per-org class-weighted CE, not fixed-alpha focal."""
     # Inspect train_one_round: if loss_fn=None (default), it should use
-    # CrossEntropyLoss internally — verify by checking the result dict has a
+    # CrossEntropyLoss internally - verify by checking the result dict has a
     # finite loss and that a custom FocalLoss passed explicitly gives a different
     # (but also finite) value.
     torch.manual_seed(13)
@@ -229,7 +229,7 @@ def check_loss_is_weighted_ce(data: HeteroData) -> bool:
     ok = default_finite
     mark = PASS if ok else FAIL
     print(f"{mark} Default loss (weighted CE): loss={r1['loss']:.4f}  focal_loss={r2['loss']:.4f}  "
-          f"{'differ (expected)' if different else 'SAME (unexpected — check implementation)'}")
+          f"{'differ (expected)' if different else 'SAME (unexpected - check implementation)'}")
     return ok
 
 
@@ -248,7 +248,7 @@ def check_no_nan_inf(model: FedShieldRGAT, data: HeteroData) -> bool:
 
 
 def check_flower_serialization(model: FedShieldRGAT, data: HeteroData) -> bool:
-    """Contract 5: state_dict → numpy → state_dict round-trip must be lossless."""
+    """Contract 5: state_dict -> numpy -> state_dict round-trip must be lossless."""
     ensure_initialized(model, data)
     model.eval()
 
@@ -284,24 +284,24 @@ def check_predict_contract(model: FedShieldRGAT, data: HeteroData) -> bool:
         "preds shape": out["preds"].shape == (n_flow,),
         "conf shape": out["conf"].shape == (n_flow,),
         "probs sum 1": torch.allclose(out["probs"].sum(dim=1), torch.ones(n_flow), atol=1e-5),
-        "preds ∈ {0,1}": (out["preds"].min() >= 0) and (out["preds"].max() <= 1),
-        "conf ∈ [0,1]": (out["conf"].min() >= 0.0) and (out["conf"].max() <= 1.0),
+        "preds in {0,1}": (out["preds"].min() >= 0) and (out["preds"].max() <= 1),
+        "conf in [0,1]": (out["conf"].min() >= 0.0) and (out["conf"].max() <= 1.0),
     }
 
     all_ok = all(checks.values())
     mark = PASS if all_ok else FAIL
     failed = [k for k, v in checks.items() if not v]
-    print(f"{mark} predict() Contract 4:  {dict((k, '✓') for k in checks if checks[k])}  "
+    print(f"{mark} predict() Contract 4:  {dict((k, 'ok') for k in checks if checks[k])}  "
           f"{'FAILED: ' + str(failed) if failed else ''}")
     return all_ok
 
 
 def check_maps_to_absent(data: HeteroData) -> bool:
-    """The synthetic (or real) graph must NOT carry maps_to — verify before model tests."""
+    """The synthetic (or real) graph must NOT carry maps_to - verify before model tests."""
     has_maps_to = any(et[1] == "maps_to" for et in data.edge_types)
     ok = not has_maps_to
     mark = PASS if ok else FAIL
-    print(f"{mark} maps_to edge absent from graph: {'OK' if ok else 'PRESENT — label leak!'}")
+    print(f"{mark} maps_to edge absent from graph: {'OK' if ok else 'PRESENT - label leak!'}")
     return ok
 
 
@@ -330,6 +330,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--use-real-graph", action="store_true",
                    help="Use data/graphs/NF-ToN-IoT-v3/org_a.pt instead of synthetic")
     p.add_argument("--graph", default="data/graphs/NF-ToN-IoT-v3/org_a.pt")
+    p.add_argument("--out", default="results/d8_retrain/verify_model_bugs_d8.json",
+                   help="persist the pass/fail results as JSON")
     return p.parse_args()
 
 
@@ -338,7 +340,7 @@ def main() -> int:
 
     print()
     print("=" * 70)
-    print("  FedShield-CTI | Day 8 — Model Bug Verification (post-integration)")
+    print("  FedShield-CTI | Day 8 - Model Bug Verification (post-integration)")
     print("=" * 70)
 
     if args.use_real_graph:
@@ -375,7 +377,7 @@ def main() -> int:
         ("param count > 50k",        lambda: check_param_count(model, data)),
         ("GATv2Conv backbone",       lambda: check_gatv2conv_backbone(model, data)),
         ("train_mask used",          lambda: check_train_mask_used(data)),
-        ("evaluate → test_mask",     lambda: check_evaluate_uses_test_mask(data)),
+        ("evaluate -> test_mask",     lambda: check_evaluate_uses_test_mask(data)),
         ("default loss = weighted CE", lambda: check_loss_is_weighted_ce(data)),
         ("no NaN/Inf in forward",    lambda: check_no_nan_inf(model, data)),
         ("Flower serialization",     lambda: check_flower_serialization(model, data)),
@@ -389,7 +391,7 @@ def main() -> int:
         try:
             results[name] = fn()
         except Exception as exc:
-            print(f"{FAIL} {name}: EXCEPTION — {exc}")
+            print(f"{FAIL} {name}: EXCEPTION - {exc}")
             traceback.print_exc()
             results[name] = False
 
@@ -399,14 +401,29 @@ def main() -> int:
     print()
     print("=" * 70)
     if n_fail == 0:
-        print(f"  ✅  ALL {n_pass} CHECKS PASSED — model integration is clean (Day 8 Task 1)")
+        print(f"  [OK]  ALL {n_pass} CHECKS PASSED - model integration is clean (Day 8 Task 1)")
     else:
-        print(f"  ❌  {n_fail} CHECK(S) FAILED  |  {n_pass} passed")
+        print(f"  [FAIL]  {n_fail} CHECK(S) FAILED  |  {n_pass} passed")
         for name, ok in results.items():
             if not ok:
                 print(f"      FAILED: {name}")
     print("=" * 70)
     print()
+
+    import json
+    from pathlib import Path
+    out_path = Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps({
+        "experiment": "model_integrity_d8",
+        "graph_source": source,
+        "n_checks": len(results),
+        "n_pass": n_pass,
+        "n_fail": n_fail,
+        "all_pass": n_fail == 0,
+        "checks": results,
+    }, indent=2), encoding="utf-8")
+    print(f"  Wrote {out_path}")
 
     return 0 if n_fail == 0 else 1
 

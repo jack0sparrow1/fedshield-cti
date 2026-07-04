@@ -1,0 +1,63 @@
+{
+  "table": "Table 1 - Main comparison (federated learning ladder)",
+  "dataset": "NF-ToN-IoT-v3",
+  "block_A_same_harness_ladder": {
+    "note": "Same in-process harness (evaluate()/masks) -> pooled F1 is apples-to-apples.",
+    "pooled_f1": {
+      "local_only_mean": 0.7258,
+      "local_only_best_specialist": 0.8200290382730335,
+      "fedavg": 0.9181133990408326,
+      "centralized": 0.8627450980392157
+    },
+    "per_org_f1": {
+      "local_only": {
+        "A": 0.7404077701075614,
+        "B": 0.9859964368498688,
+        "C": 0.9741830230250433
+      },
+      "fedavg": {
+        "A": 0.712659861551097,
+        "B": 0.9554877714661456,
+        "C": 0.9719271750985822
+      },
+      "centralized": {
+        "A": 0.06943231441048035,
+        "B": 0.9516039516039516,
+        "C": 0.9646869983948636
+      }
+    },
+    "macro_f1": {
+      "local_only": 0.9002,
+      "centralized": 0.6619
+    },
+    "gaps": {
+      "federation_uplift_fedavg_minus_localmean": 0.1923,
+      "headroom_centralized_minus_fedavg": -0.0554,
+      "centralized_minus_localmean": 0.1369
+    }
+  },
+  "block_B_production_fedshield": {
+    "note": "Live Flower + FedProx + SecAgg+ + on-chain. Global-F1 is the server metric; NOT numerically comparable to block-A pooled-union F1.",
+    "global_f1": 0.7774254740459648,
+    "optimal_mu": "0.1",
+    "mu_sweep_final_global_f1": 0.7782944246071549,
+    "per_org_f1": {
+      "A": 0.5248014386332983,
+      "B": 0.9002729582334988,
+      "C": 0.9098088769546675
+    },
+    "audit_backend": "onchain+signed_log",
+    "onchain_rounds_verified": 20
+  },
+  "communication_overhead": {
+    "fedshield_overhead_vs_fedavg_pct": 0.0156,
+    "fedavg_mb_per_round": 2.011
+  },
+  "source_files": {
+    "local": "eval/m1_cyber/baseline_results.json",
+    "fedavg": "eval/m1_cyber/federated_results.json",
+    "centralized": "eval/m1_cyber/centralized_results.json",
+    "production": "results/integration_smoke_report.json",
+    "comm": "eval/m4_server/communication_overhead.json"
+  }
+}

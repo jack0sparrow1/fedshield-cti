@@ -20,6 +20,32 @@ used to compare against existing NF-ToN-IoT-v2 research papers (v3 remains prima
 
 ---
 
+## Main comparison — Table 1 (`eval/full_comparison_table_v2.md`)
+
+Same layout as v3's Table 1. **Block A** = same-harness in-process eval (pooled = one model over
+the union of all 3 org test sets); **Block B** = live production system.
+
+| Setting | Org A | Org B | Org C | Macro | Pooled |
+|---|---|---|---|---|---|
+| Local-only (lower bound) | 0.9060 | 0.9582 | 0.9878 | 0.9507 | 0.7675 (mean-local) |
+| FedAvg (in-process) | 0.8984 | 0.9623 | 0.9963 | — | **0.9476** |
+| Centralized (pooled ref.) | 0.9013 | 0.7685 | 0.9511 | 0.8736 | 0.8901 |
+
+- **Federation uplift** (FedAvg − mean-local, pooled): **+0.1801**
+- Centralized − mean-local (pooled): **+0.1226** · Centralized − FedAvg (pooled): **−0.0576**
+
+**Same honest finding as v3, different org.** The single-threshold centralized model (1/3
+subsample of the pooled global-norm graph, memory fit) beats mean-local but sits below FedAvg;
+here **Org B collapses (F1 0.77)** rather than Org A — because on v2 Org A is attack-heavy (so it
+survives the pooled threshold) while the org whose balance most opposes the pool takes the hit.
+Ladder holds: **mean-local < centralized < FedAvg**. Raw: `eval/m1_cyber/centralized_results_v2.json`.
+
+**Block B — production FedShield-CTI**: as-run PSI client global F1 **0.745** (default µ=0.01;
+the v2-optimal µ=1.0 reaches 0.850, §4.1); per-org (µ=1.0) A/B/C 0.83 / 0.84 / 0.88; 20/20 rounds
+verified on-chain; +0.0156 % communication overhead (§4.3).
+
+---
+
 ## 0. Integration — End-to-End Pipeline (all members)
 
 `python main.py --dataset NF-ToN-IoT-v2 --mode psi --rounds 20 --local-epochs 5`
@@ -47,14 +73,19 @@ the v2-optimal µ=1.0, and (b) the 1-bit corroboration feature adds no signal on
 ### 1.1 Local-only baseline (lower bound) — `eval/m1_cyber/baseline_results_v2.json`
 HeteroGATv2 (2 layers), per-org class-weighted CE, 80 epochs, best-epoch early stop.
 
-| Org | F1 | Precision | Recall | AUC-ROC | Accuracy |
-|---|---|---|---|---|---|
-| A | 0.9060 | 0.9078 | 0.9042 | 0.8190 | 0.8509 |
-| B | 0.9582 | 0.9504 | 0.9663 | 0.9807 | 0.9693 |
-| C | 0.9878 | 0.9779 | 0.9978 | 0.9881 | 0.9811 |
-| **Macro** | **0.9507** | 0.9453 | 0.9561 | 0.9293 | 0.9338 |
+| Org | F1 | Precision | Recall | AUC-ROC | PR-AUC | Accuracy | Balanced Acc |
+|---|---|---|---|---|---|---|---|
+| A | 0.9060 | 0.9078 | 0.9042 | 0.8190 | 0.9307 | 0.8509 | 0.7743 |
+| B | 0.9582 | 0.9504 | 0.9663 | 0.9807 | 0.9659 | 0.9693 | 0.9687 |
+| C | 0.9878 | 0.9779 | 0.9978 | 0.9881 | 0.9954 | 0.9811 | 0.9627 |
+| **Macro** | **0.9507** | 0.9453 | 0.9561 | 0.9293 | 0.9640 | 0.9338 | 0.9019 |
 
 Org A is already strong on v2 (F1 0.906; 79 % attack in train) — the v3 hard-org gap is absent.
+**Imbalance-aware metrics** (added for parity with v3 §1.1): note the contrast — on **v2** Org A,
+balanced accuracy (**0.7743**) is *lower* than raw accuracy (0.8509), because v2's Org A is
+attack-heavy so the benign class has weaker recall; on **v3** Org A the relation flips (balanced
+0.923 > raw 0.883). PR-AUC stays high on all v2 orgs (macro 0.964), consistent with v2's near-linear
+separability (§1.2).
 
 ### 1.2 GNN-vs-MLP ablation (structure attribution) — `eval/m1_cyber/ablation_results_v2.json`
 Same setup, edges removed (MLP on `flow_session.x` only). Positive Δ ⇒ graph structure helps.
@@ -237,6 +268,19 @@ round — the deployed model — favors strong µ. Single run per µ, matched co
 0.44 / 0.86 / 0.93. Audit hook commits every round on-chain (§3.1). Using the v2-optimal µ=1.0
 (§4.1) and/or the plain client would raise this (the PSI corroboration feature is noise-level on
 v2, §5.2); reported here as the as-run integrated-pipeline result for parity with v3's §4.2.
+
+### 4.3 Communication overhead — `eval/m4_server/communication_overhead_v2.json`
+Per-round bytes vs a FedAvg baseline (production R-GAT, **87,362** float32 params on v2's 38
+features; 3 clients × 20 rounds). Same accounting as v3 §4.3:
+
+| Scheme | Per round | Overhead vs FedAvg |
+|---|---|---|
+| FedAvg (baseline) | 2.000 MB | — |
+| FedProx (µ scalar only) | 2.000 MB | +0.0000% |
+| **FedShield-CTI (SecAgg+ + on-chain)** | 2.000 MB | **+0.0156%** |
+
+Same conclusion as v3: FedShield-CTI's privacy + verifiability layer adds a **negligible
++0.0156%** over FedAvg (the model weights dominate the wire).
 
 ---
 

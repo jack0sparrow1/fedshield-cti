@@ -1,0 +1,21 @@
+{
+  "experiment": "model_integrity_d8",
+  "graph_source": "C:\\Users\\cherr\\Documents\\PROJECTS\\summer-internship\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_a.pt",
+  "n_checks": 11,
+  "n_pass": 11,
+  "n_fail": 0,
+  "all_pass": true,
+  "checks": {
+    "maps_to absent": true,
+    "edge wiring": true,
+    "param count > 50k": true,
+    "GATv2Conv backbone": true,
+    "train_mask used": true,
+    "evaluate -> test_mask": true,
+    "default loss = weighted CE": true,
+    "no NaN/Inf in forward": true,
+    "Flower serialization": true,
+    "predict() Contract 4": true,
+    "_last_embeddings dim=32": true
+  }
+}

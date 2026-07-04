@@ -1,0 +1,76 @@
+{
+  "experiment": "centralized_upper_bound",
+  "role": "upper_bound",
+  "dataset": "NF-ToN-IoT-v2",
+  "model": "HeteroGATv2 (to_hetero, 2 layers), pooled global-normalized graph",
+  "pooled_graph": "C:\\Users\\cherr\\Documents\\PROJECTS\\summer-internship\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v2-centralized\\org_custom.pt",
+  "hyperparams": {
+    "epochs": 80,
+    "patience": 12,
+    "hidden": 64,
+    "heads": 4,
+    "dropout": 0.5,
+    "lr": 0.005,
+    "weight_decay": 0.0005,
+    "seed": 42,
+    "device": "cpu",
+    "loss": "pooled class-weighted cross-entropy"
+  },
+  "best_epoch": 17,
+  "seconds": 108.0,
+  "subsample_frac": 0.334,
+  "pooled_flow_nodes": 169968,
+  "org_flow_sizes": {
+    "A": 56656,
+    "B": 56656,
+    "C": 56656
+  },
+  "orgs": {
+    "A": {
+      "f1": 0.9012567324955116,
+      "precision": 0.9094202898550725,
+      "recall": 0.8932384341637011,
+      "auc_roc": 0.8036733491842156,
+      "pr_auc": 0.9256324505936325,
+      "accuracy": 0.8441650433858686,
+      "balanced_accuracy": 0.7728572709480539
+    },
+    "B": {
+      "f1": 0.7685089612461293,
+      "precision": 0.6241426611796982,
+      "recall": 0.999755859375,
+      "auc_roc": 0.9852157240893605,
+      "pr_auc": 0.9574531331610963,
+      "accuracy": 0.7807306017242912,
+      "balanced_accuracy": 0.8275508856623428
+    },
+    "C": {
+      "f1": 0.9510878637805353,
+      "precision": 0.906737400530504,
+      "recall": 1.0,
+      "auc_roc": 0.9955204697375767,
+      "pr_auc": 0.9982260742759855,
+      "accuracy": 0.9217135732098326,
+      "balanced_accuracy": 0.8361297539149888
+    }
+  },
+  "pooled": {
+    "f1": 0.8900800826659778,
+    "precision": 0.8329841244258199,
+    "recall": 0.9555791809189239,
+    "auc_roc": 0.9134402505817583,
+    "pr_auc": 0.9450801292137347,
+    "accuracy": 0.8488141414739585,
+    "balanced_accuracy": 0.807058887765665
+  },
+  "macro_avg": {
+    "f1": 0.8736,
+    "precision": 0.8134,
+    "recall": 0.9643,
+    "auc_roc": 0.9281,
+    "pr_auc": 0.9604,
+    "accuracy": 0.8489,
+    "balanced_accuracy": 0.8122
+  },
+  "note": "Centralized (data-pooled, globally normalized) upper bound: one model on all 3 orgs' flows. Per-org rows are slices of the pooled test mask by flow node range. Compare via full_comparison.py against local-only and federated."
+}

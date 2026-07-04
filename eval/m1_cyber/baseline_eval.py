@@ -109,6 +109,8 @@ def evaluate(model, data, mask, device):
     torch, _, _ = _import_torch()
     from sklearn.metrics import (
         accuracy_score,
+        average_precision_score,
+        balanced_accuracy_score,
         f1_score,
         precision_score,
         recall_score,
@@ -125,17 +127,20 @@ def evaluate(model, data, mask, device):
     y_pred = preds[mask].cpu().numpy()
     y_prob = probs[mask].cpu().numpy()
 
-    auc = (
-        float(roc_auc_score(y_true, y_prob))
-        if len(np.unique(y_true)) > 1
-        else None
-    )
+    both_classes = len(np.unique(y_true)) > 1
+    auc = float(roc_auc_score(y_true, y_prob)) if both_classes else None
+    # PR-AUC (average precision) is the imbalance-aware complement to ROC-AUC;
+    # balanced accuracy = mean(recall_benign, recall_attack) corrects the
+    # accuracy paradox on benign-dominated orgs (e.g. v3 Org A ~83% benign).
+    pr_auc = float(average_precision_score(y_true, y_prob)) if both_classes else None
     return {
         "f1": float(f1_score(y_true, y_pred, pos_label=1, zero_division=0)),
         "precision": float(precision_score(y_true, y_pred, pos_label=1, zero_division=0)),
         "recall": float(recall_score(y_true, y_pred, pos_label=1, zero_division=0)),
         "auc_roc": auc,
+        "pr_auc": pr_auc,
         "accuracy": float(accuracy_score(y_true, y_pred)),
+        "balanced_accuracy": float(balanced_accuracy_score(y_true, y_pred)),
     }
 
 
@@ -282,7 +287,9 @@ def main() -> None:
             "precision": macro("precision"),
             "recall": macro("recall"),
             "auc_roc": macro("auc_roc"),
+            "pr_auc": macro("pr_auc"),
             "accuracy": macro("accuracy"),
+            "balanced_accuracy": macro("balanced_accuracy"),
         },
     }
 

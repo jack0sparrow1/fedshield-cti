@@ -1,0 +1,19 @@
+{
+  "params": 87874,
+  "n_clients": 3,
+  "rounds": 20,
+  "bytes_per_float32": 4,
+  "model_payload_bytes_one_direction": 351496,
+  "per_client_per_round_bytes": 702992,
+  "fedavg_per_round_bytes": 2108976,
+  "fedprox_per_round_bytes": 2108976,
+  "secagg_seed_bytes_per_round": 96,
+  "onchain_commit_bytes_per_round": 232,
+  "fedshield_per_round_bytes": 2109304,
+  "overhead_vs_fedavg_bytes_per_round": 328,
+  "overhead_vs_fedavg_pct": 0.0156,
+  "fedavg_total_bytes": 42179520,
+  "fedshield_total_bytes": 42186080,
+  "dataset": "NF-ToN-IoT-v3",
+  "param_source": "results/backbone_ablation.json (measured production R-GAT)"
+}

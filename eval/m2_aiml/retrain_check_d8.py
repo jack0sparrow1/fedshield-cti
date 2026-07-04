@@ -1,6 +1,6 @@
 """
 eval/m2_aiml/retrain_check_d8.py
-FedShield-CTI — Day 8: Re-run Training & Weight Corruption Check
+FedShield-CTI - Day 8: Re-run Training & Weight Corruption Check
 
 Addresses:
   "Re-run training if weights were corrupted during merge"
@@ -42,7 +42,7 @@ OUT_DIR = ROOT / "results" / "d8_retrain"
 
 
 # ---------------------------------------------------------------------------
-# Synthetic graph (same as verify script — mirrors v3 schema)
+# Synthetic graph (same as verify script - mirrors v3 schema)
 # ---------------------------------------------------------------------------
 
 def make_synthetic_v3(n_flow: int = 300, flow_dim: int = 46, seed: int = 42) -> HeteroData:
@@ -180,7 +180,7 @@ def retrain_and_verify(
     # ---- Save checkpoint ------------------------------------------------
     ckpt_path = out_dir / "model_d8_retrain.pt"
     torch.save(model.state_dict(), ckpt_path)
-    print(f"\n  Checkpoint saved → {ckpt_path}")
+    print(f"\n  Checkpoint saved -> {ckpt_path}")
 
     # ---- Architecture key check -----------------------------------------
     sd = model.state_dict()
@@ -189,12 +189,12 @@ def retrain_and_verify(
     results["checks"]["stale_keys"] = stale_keys
     results["checks"]["missing_prefixes"] = missing_pfx
     if arch_ok:
-        print(f"  ✓ State-dict keys: post-fix architecture ({len(sd)} keys, no stale BN keys)")
+        print(f"  [ok] State-dict keys: post-fix architecture ({len(sd)} keys, no stale BN keys)")
     else:
         if stale_keys:
-            print(f"  ✗ State-dict keys: STALE keys found {stale_keys[:3]}")
+            print(f"  [x] State-dict keys: STALE keys found {stale_keys[:3]}")
         if missing_pfx:
-            print(f"  ✗ State-dict keys: MISSING prefixes {missing_pfx}")
+            print(f"  [x] State-dict keys: MISSING prefixes {missing_pfx}")
 
     # ---- Reload and verify logits are identical -------------------------
     logits_before = model(data).detach().clone()
@@ -212,9 +212,9 @@ def retrain_and_verify(
     results["checks"]["logit_max_diff"] = float(max_diff)
 
     if logits_match:
-        print(f"  ✓ Checkpoint reload: logits identical (max_diff={max_diff:.2e})")
+        print(f"  [ok] Checkpoint reload: logits identical (max_diff={max_diff:.2e})")
     else:
-        print(f"  ✗ Checkpoint reload: logits DIFFER (max_diff={max_diff:.2e}) — CORRUPTED")
+        print(f"  [x] Checkpoint reload: logits DIFFER (max_diff={max_diff:.2e}) - CORRUPTED")
 
     # ---- Param count consistency ----------------------------------------
     param_count_reloaded = model2.count_parameters()
@@ -222,9 +222,9 @@ def retrain_and_verify(
     results["checks"]["param_count_consistent"] = count_ok
 
     if count_ok:
-        print(f"  ✓ Param count consistent: {param_count:,} == {param_count_reloaded:,}")
+        print(f"  [ok] Param count consistent: {param_count:,} == {param_count_reloaded:,}")
     else:
-        print(f"  ✗ Param count MISMATCH: original={param_count:,}  reloaded={param_count_reloaded:,}")
+        print(f"  [x] Param count MISMATCH: original={param_count:,}  reloaded={param_count_reloaded:,}")
 
     # ---- Final training metrics summary ----------------------------------
     final = results["rounds"][-1]
@@ -235,7 +235,7 @@ def retrain_and_verify(
     json_path = out_dir / "retrain_check_d8.json"
     with open(json_path, "w") as f:
         json.dump(results, f, indent=2)
-    print(f"  Results JSON → {json_path}")
+    print(f"  Results JSON -> {json_path}")
 
     return results
 
@@ -262,7 +262,7 @@ def main() -> int:
 
     print()
     print("=" * 70)
-    print("  FedShield-CTI | Day 8 — Retrain & Weight Corruption Check")
+    print("  FedShield-CTI | Day 8 - Retrain & Weight Corruption Check")
     print("=" * 70)
 
     if args.use_real_graph:
@@ -296,11 +296,11 @@ def main() -> int:
     print()
     print("=" * 70)
     if n_fail == 0:
-        print(f"  ✅  ALL {n_pass} WEIGHT CHECKS PASSED (Day 8 Task 2)")
+        print(f"  [OK]  ALL {n_pass} WEIGHT CHECKS PASSED (Day 8 Task 2)")
         print(f"      final_test_f1={results['final_test_f1']:.4f}  "
               f"final_test_auc={results['final_test_auc']:.4f}")
     else:
-        print(f"  ❌  {n_fail} CHECK(S) FAILED — possible merge corruption")
+        print(f"  [FAIL]  {n_fail} CHECK(S) FAILED - possible merge corruption")
         for k, v in all_checks.items():
             if isinstance(v, bool) and not v:
                 print(f"      FAILED: {k}")

@@ -4,11 +4,11 @@ verify_psi_per_round.py
 Task 1 (Day 6) — Verify PSI runs before EACH federated round.
 
 flower_client.py calls _refresh_psi_context() as the first line of fit().
-Flower calls fit() once per round automatically. Since the real server/client
-loop isn't wired up yet (org_client.py training is still a placeholder and
-M2's model isn't ready), this test simulates N rounds by calling fit()
-repeatedly on a mock client and checks that PSI actually re-runs every time
-— not just on the first call, not cached, not skipped.
+Flower calls fit() once per round automatically. The real server/client loop is
+now integrated (org_client.py + M2's model run the live 20-round pipeline), but
+this remains a fast, dependency-free unit check: it simulates N rounds by calling
+fit() repeatedly on a mock client and verifies that PSI actually re-runs every
+time -- not just on the first call, not cached, not skipped.
 
 This matters because a subtle bug would be: PSI computed once at __init__
 and reused — which would silently break correctness once node sets evolve

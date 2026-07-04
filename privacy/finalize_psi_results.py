@@ -122,9 +122,9 @@ def print_summary(data: Dict[str, Any]) -> None:
         print(f"PSI uplift     : {data['psi_uplift']:+}")
 
     if data.get("f1_graph_is_synthetic"):
-        print("\n⚠ F1 numbers used synthetic graph data — not yet real org_a/b/c.pt")
+        print("\n[WARN] F1 numbers used synthetic graph data - not real org_a/b/c.pt")
     if data.get("_missing_sections"):
-        print(f"\n⚠ Incomplete sections: {list(data['_missing_sections'].keys())}")
+        print(f"\n[WARN] Incomplete sections: {list(data['_missing_sections'].keys())}")
 
     print("=" * 68)
 

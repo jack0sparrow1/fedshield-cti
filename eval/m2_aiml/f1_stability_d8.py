@@ -1,6 +1,6 @@
 """
 eval/m2_aiml/f1_stability_d8.py
-FedShield-CTI — Day 8: F1 Stability Check (3 Repeated Runs)
+FedShield-CTI - Day 8: F1 Stability Check (3 Repeated Runs)
 
 Addresses:
   "Confirm final F1 stability across 3 repeated runs"
@@ -10,7 +10,7 @@ What this does:
   measures test-F1 mean ± std, and asserts the std is below a threshold.
 
   A HIGH std (> 0.15) is the seed-dependent collapse pattern documented in
-  VERIFICATION.md — warmup + weighted CE should have fixed it. This script
+  VERIFICATION.md - warmup + weighted CE should have fixed it. This script
   confirms the fix holds.
 
   A ZERO-F1 run means the model collapsed to predicting all-one-class.
@@ -142,7 +142,7 @@ def run_one_seed(
 # Stability analysis
 # ---------------------------------------------------------------------------
 
-# Thresholds — based on VERIFICATION.md smoke run (mean ~0.71 on v3)
+# Thresholds - based on VERIFICATION.md smoke run (mean ~0.71 on v3)
 MEAN_AUC_FLOOR = 0.65
 STD_AUC_CEIL   = 0.10
 COLLAPSE_AUC   = 0.55
@@ -218,7 +218,7 @@ def main() -> int:
 
     print()
     print("=" * 70)
-    print("  FedShield-CTI | Day 8 — F1 Stability Check (3 Repeated Runs)")
+    print("  FedShield-CTI | Day 8 - F1 Stability Check (3 Repeated Runs)")
     print("=" * 70)
 
     if args.use_real_graph:
@@ -236,13 +236,13 @@ def main() -> int:
 
     print(f"\n  Graph  : {source}")
     print(f"  Seeds  : {args.seeds}")
-    print(f"  Rounds : {args.rounds}  Epochs/round : {args.epochs}  µ : {args.mu}")
-    print(f"  Thresholds: mean_f1 ≥ {args.mean_floor}  std_f1 ≤ {args.std_ceil}  collapse < {COLLAPSE_F1}")
+    print(f"  Rounds : {args.rounds}  Epochs/round : {args.epochs}  mu : {args.mu}")
+    print(f"  Thresholds: mean_f1 >= {args.mean_floor}  std_f1 <= {args.std_ceil}  collapse < {COLLAPSE_F1}")
     print()
 
     seed_results = []
     for i, seed in enumerate(args.seeds, 1):
-        print(f"  ─── Run {i}/{len(args.seeds)}  seed={seed} ─────────────────────────────")
+        print(f"  --- Run {i}/{len(args.seeds)}  seed={seed} -----------------------------")
         result = run_one_seed(
             data, seed=seed,
             rounds=args.rounds,
@@ -256,7 +256,7 @@ def main() -> int:
             print(f"  {row['round']:>3}  {row['train_loss']:>10.4f}  {row['train_f1']:>8.4f}  "
                   f"{row['test_f1']:>8.4f}  {row['test_auc']:>8.4f}  {row['elapsed_s']:>5.1f}s")
         collapsed = "  *** COLLAPSED ***" if result["collapsed"] else ""
-        print(f"\n  → final test_f1={result['final_test_f1']:.4f}  "
+        print(f"\n  -> final test_f1={result['final_test_f1']:.4f}  "
               f"test_auc={result['final_test_auc']:.4f}{collapsed}\n")
         seed_results.append(result)
 
@@ -271,8 +271,8 @@ def main() -> int:
     print("=" * 70)
     print(f"  Seeds tested : {args.seeds}")
     print(f"  Per-seed F1  : {[r['final_test_f1'] for r in seed_results]}")
-    print(f"  Mean  F1     : {analysis['mean_f1']:.4f}  (threshold ≥ {args.mean_floor})")
-    print(f"  Std   F1     : {analysis['std_f1']:.4f}  (threshold ≤ {args.std_ceil})")
+    print(f"  Mean  F1     : {analysis['mean_f1']:.4f}  (threshold >= {args.mean_floor})")
+    print(f"  Std   F1     : {analysis['std_f1']:.4f}  (threshold <= {args.std_ceil})")
     print(f"  Min/Max F1   : {analysis['min_f1']:.4f} / {analysis['max_f1']:.4f}")
     print(f"  Mean AUC     : {analysis['mean_auc']:.4f}")
     print(f"  Collapses    : {analysis['n_collapses']}/{len(args.seeds)}"
@@ -287,7 +287,7 @@ def main() -> int:
     print()
     if analysis["all_ok"]:
         if args.use_real_graph:
-            print(f"  ✅ MODEL STABLE across {len(args.seeds)} seeds (Day 8 Task 3)")
+            print(f"  [OK] MODEL STABLE across {len(args.seeds)} seeds (Day 8 Task 3)")
             print(
                 f"      mean_auc={analysis['mean_auc']:.4f} ± "
                 f"{analysis['std_auc']:.4f}"
@@ -301,14 +301,14 @@ def main() -> int:
                 "(83% benign, threshold=0.5 bias)."
             )
         else:
-            print(f"  ✅ F1 STABLE across {len(args.seeds)} seeds (Day 8 Task 3)")
+            print(f"  [OK] F1 STABLE across {len(args.seeds)} seeds (Day 8 Task 3)")
             print(
                 f"      mean_f1={analysis['mean_f1']:.4f} ± "
                 f"{analysis['std_f1']:.4f}"
             )
 
     else:
-        print("  ❌ STABILITY CHECKS FAILED")
+        print("  [FAIL] STABILITY CHECKS FAILED")
 
         failed = [k for k, v in checks.items() if not v]
         for f in failed:
@@ -329,7 +329,7 @@ def main() -> int:
                     f"(F1 < {COLLAPSE_F1})"
                 )
                 print(
-                    "      → warmup or weighted-CE fix may not be effective. "
+                    "      -> warmup or weighted-CE fix may not be effective. "
                     "Check grad_norm_history."
                 )
 
@@ -352,7 +352,7 @@ def main() -> int:
     }
     with open(args.out, "w") as f:
         json.dump(output, f, indent=2)
-    print(f"\n  Results → {args.out}")
+    print(f"\n  Results -> {args.out}")
     print()
 
     return 0 if analysis["all_ok"] else 1

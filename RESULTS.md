@@ -10,6 +10,8 @@ separate but parallel. **Every result section exists in both documents.**
 
 Both documents carry the same section layout:
 
+- **Table 1** Main comparison ladder — Local < FedAvg < Centralized (pooled ref.) with the live
+  production FedShield-CTI run (`eval/full_comparison_table*.md`)
 - **§0** Integration end-to-end pipeline (graph → PSI → 20-round FedProx → on-chain audit → eval)
 - **§1** M1 Cyber/Graph (C1): baseline, GNN-vs-MLP, in-process FedAvg, 10-class typing,
   Dirichlet non-IID sweep, Byzantine red-team, xAI structured alerts

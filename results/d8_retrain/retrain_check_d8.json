@@ -1,0 +1,39 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "train_loss": 0.8837,
+      "train_f1": 0.2719,
+      "test_f1": 0.3007,
+      "test_auc": 0.8953,
+      "elapsed_s": 10.96
+    },
+    {
+      "round": 2,
+      "train_loss": 0.8934,
+      "train_f1": 0.2938,
+      "test_f1": 0.3026,
+      "test_auc": 0.8826,
+      "elapsed_s": 10.24
+    },
+    {
+      "round": 3,
+      "train_loss": 0.645,
+      "train_f1": 0.357,
+      "test_f1": 0.0894,
+      "test_auc": 0.3208,
+      "elapsed_s": 10.37
+    }
+  ],
+  "checks": {
+    "arch_keys_ok": true,
+    "stale_keys": [],
+    "missing_prefixes": [],
+    "checkpoint_reload_ok": true,
+    "logit_max_diff": 0.0,
+    "param_count_consistent": true
+  },
+  "param_count": 87874,
+  "final_test_f1": 0.0894,
+  "final_test_auc": 0.3208
+}

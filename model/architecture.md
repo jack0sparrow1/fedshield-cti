@@ -39,36 +39,42 @@
 
 ---
 
-## Node Schema (Updated Jun 14)
+## Node Schema — **corrected to shipped build** (authoritative: `interface_contracts.md`, `graph/NF-ToN-IoT-v3_graph_handoff.md`)
 
-| Node Type | Feature Dim | Features |
+The Day-1 dims below were replaced. In the shipped graph, `label` is **not** a node feature.
+
+| Node Type | Feature Dim (shipped) | Notes |
 |---|---|---|
-| `ip` | 6 | packet_rate, byte_rate, port_entropy, protocol_id, flow_count, alert_history |
-| `flow_session` | 6 | duration_ms, byte_count, packet_count, flag_bits, protocol_id, label |
-| `service` | 4 | port_number, protocol_type, known_malicious_flag, traffic_volume |
-| `mitre_technique` | 4 | technique_id_encoded, tactic_id, detection_difficulty, prevalence_score |
+| `ip` | 2 | log1p degree + z-scored aggregates (host-level) |
+| `flow_session` | **46 (v3) / 38 (v2)** | NetFlow features, log1p + train-mask z-scored; **classification target** |
+| `service` | 3 | `[port, protocol, L7_PROTO]`, z-scored |
+| `mitre_technique` | aux | edge-less at model time; dropped before `to_hetero` |
 
 ---
 
-## Edge Schema (Updated Jun 14)
+## Edge Schema — **corrected to shipped build**
 
-| Edge | Src → Dst | Meaning |
+The model message-passes over **3 relations + their 3 `rev_*` reverses**. `maps_to` is
+**excluded as a label leak**; the Day-1 `triggers` edge was never built.
+
+| Edge | Src → Dst | In model? |
 |---|---|---|
-| `communicates_with` | ip → ip | Network flow observed between two IPs |
-| `generates` | ip → flow_session | IP generated this flow session |
-| `uses` | flow_session → service | Flow session used this port/service |
-| `maps_to` | flow_session → mitre_technique | Flow maps to MITRE ATT&CK technique |
-| `triggers` | ip → mitre_technique | IP directly triggers a technique |
+| `communicates_with` (+ `rev_`) | ip ↔ ip | yes |
+| `generates` (+ `rev_`) | ip ↔ flow_session | yes |
+| `uses` (+ `rev_`) | flow_session ↔ service | yes |
+| `maps_to` | flow_session → mitre_technique | **excluded (label leak)** |
+| ~~`triggers`~~ | ~~ip → mitre_technique~~ | not built |
 
 ---
 
-## Datasets
+## Datasets — **corrected to shipped build**
 
 | Role | Dataset |
 |---|---|
-| Primary | NF-ToN-IoT-v3 |
-| Secondary | NF-CSE-CIC-IDS2018-v3 |
-| Validation | PDNS-Net |
+| Primary | NF-ToN-IoT-v3 (46 flow features) |
+| Comparison / robustness | NF-ToN-IoT-v2 (38 features) |
+
+*(The Day-1 "NF-CSE-CIC-IDS2018-v3 / PDNS-Net" plan was not used; v2 is the robustness dataset.)*
 
 ---
 
@@ -89,42 +95,43 @@ Layer 1 output (256 dims) is projected to 32 and added to Layer 2 output.
 Prevents oversmoothing — without residual, 2-layer GNNs tend to push all
 node embeddings toward the same value.
 
-**Focal Loss over CrossEntropy**  
-NF-ToN-IoT-v3 class distribution ~64% attack / 36% benign. Focal loss
-down-weights easy examples via (1 - p_t)^γ, forcing the model to focus
-on hard misclassified rare attack types (scanning, fuzzing).
+**Loss — class-weighted CrossEntropy (focal tested & rejected)**  
+The Day-1 plan proposed focal loss, but it was empirically tested (D7) and **rejected**
+— class-balanced focal collapses the mid-frequency scanning class and did not beat
+per-org class-weighted CE. The shipped default is **per-org class-weighted cross-entropy**;
+focal α/γ are retained in code but not the default.
 
-**Classification on IP nodes only**  
-flow_session, service, mitre_technique act as context nodes — they enrich
-IP embeddings via message passing but are not classified directly.
-The IDS task is: is this IP address malicious?
+**Classification on `flow_session` nodes**  
+The IDS task classifies **flow sessions** (is this flow malicious?). `ip`, `service`, and
+`mitre_technique` are context nodes that enrich flow embeddings via message passing but are
+not classified. `y` and the train/val/test masks live on `flow_session`.
+*(The Day-1 "classify IP nodes" framing is superseded.)*
 
 ---
 
 ## Interface Contract (for M1 and M4)
 
-### Input expected from M1 (graph_builder.py)
+### Input expected from M1 (graph_builder.py) — **shipped**
 ```python
-data['ip'].x               # Tensor (N_ip, 6)
-data['flow_session'].x     # Tensor (N_fs, 6)
-data['service'].x          # Tensor (N_svc, 4)
-data['mitre_technique'].x  # Tensor (N_mit, 4)
-data['ip'].y               # Tensor (N_ip,)  labels {0,1}
+data['ip'].x               # Tensor (N_ip, 2)
+data['flow_session'].x     # Tensor (N_fs, 46)   # 38 on v2
+data['service'].x          # Tensor (N_svc, 3)
+data['flow_session'].y     # Tensor (N_fs,)  labels {0,1}  # target lives here
+data['flow_session'].{train,val,test}_mask
 
 data['ip', 'communicates_with', 'ip'].edge_index
 data['ip', 'generates', 'flow_session'].edge_index
 data['flow_session', 'uses', 'service'].edge_index
-data['flow_session', 'maps_to', 'mitre_technique'].edge_index
-data['ip', 'triggers', 'mitre_technique'].edge_index
+# + rev_* reverses of the above; maps_to is EXCLUDED (label leak)
 ```
 
-### Output provided to M4 (server.py / org_client.py)
+### Output provided to M4 (server.py / org_client.py) — **shipped**
 ```python
 # forward() returns:
-{'ip': Tensor(N_ip, 2)}   # raw logits
+Tensor(N_fs, 2)            # raw logits over flow_session nodes
 
-# loss() returns:
-Tensor(scalar)             # focal loss value
+# loss:
+# per-org class-weighted cross-entropy (scalar)
 ```
 
 ---

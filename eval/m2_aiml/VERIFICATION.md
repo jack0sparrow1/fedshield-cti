@@ -46,7 +46,7 @@ effects and a metric-key contract (`org_a_f1`) that didn't match `server.py`
 | `model/train_local_full.py` | Removed `reset_bn_stats()` + BatchNorm history; warmup is now a plain lazy-init forward. Loss → weighted CE. Default `--graph` → v3. **Auto full-batch fallback** when `pyg-lib`/`torch-sparse` (NeighborLoader's sampler) is missing — exact full-graph training like M1's `baseline_eval.py`. |
 | `federated/server/server_integration.py` | No import-time side effects (factory `build_server_monitors()`, imports inside). Pseudo-code keys aligned to `server.py` (`global_f1`/`org_{a,b,c}_f1`). |
 | `federated/server/server.py` *(M4's — needs M4 sign-off)* | `fit`/`evaluate` metric aggregation now **num_examples-weighted** with per-org keys; added `evaluate_metrics_aggregation_fn`; `on_fit_config_fn` sends `round` + `local_epochs`; `min_fit/evaluate_clients`=3 (fixed 3-org run). |
-| `results/_archive_v2_stale/` | Quarantined the stale v2 results + unloadable day5 checkpoints (see its README). |
+| `results/archive/pre-shuffle-fix/` | Quarantined the pre-`d68dfb7` (pre-shuffle-fix) results + the old e2e run (see its README). Never overwrite a regenerated new-split file from here. |
 
 ---
 
