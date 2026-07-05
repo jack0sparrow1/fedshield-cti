@@ -1,0 +1,537 @@
+{
+  "experiment": "byzantine_detection_fltrust_c4v2",
+  "role": "robustness_defense",
+  "note": "Implements the Byzantine DETECTION the red-team showed C4 and peer-distance monitors cannot provide. A server-side clean root (pooled val) yields a reference update; per-client trust=ReLU(cos(update,ref)) flags the label-flipper and drives FLTrust robust aggregation (detection + mitigation). In-process harness; production audit/server untouched.",
+  "dataset": "NF-ToN-IoT-v2",
+  "partition_mode": "attack_family",
+  "attacker": "B",
+  "flipped_train_labels": 118738,
+  "rounds": 20,
+  "best_round": 19,
+  "seconds": 1768.7,
+  "hyperparams": {
+    "local_epochs": 3,
+    "hidden": 64,
+    "heads": 4,
+    "dropout": 0.5,
+    "lr": 0.005,
+    "weight_decay": 0.0005,
+    "root_set": "clean pooled validation split",
+    "seed": 42,
+    "device": "cpu"
+  },
+  "fltrust_detector": {
+    "method": "FLTrust reference-cosine trust (Cao et al. 2021) on clean pooled-val root; trust=ReLU(cos(update, reference)); robust trust-weighted norm-normalized aggregation",
+    "abs_threshold": 0.2,
+    "attribution_accuracy": 1.0,
+    "detection_tpr": 0.55,
+    "honest_false_alarm_rate_attacked_run": 0.0,
+    "false_positive_rate": 0.0,
+    "attacker_trust_mean": 0.2762,
+    "honest_trust_mean": 0.5322,
+    "suspect_clean_val_f1_mean": 0.4362
+  },
+  "peer_distance_contrast": {
+    "method": "naive peer-distance monitor (redteam.py); fails under non-IID",
+    "attribution_accuracy": 0.45
+  },
+  "defense": {
+    "attacked_test_fltrust": {
+      "per_org_f1": {
+        "A": 0.8848,
+        "B": 0.59,
+        "C": 0.9976
+      },
+      "pooled_f1": 0.8426
+    },
+    "vanilla_fedavg_attacked_pooled_f1": 0.7834,
+    "vanilla_fedavg_clean_pooled_f1": 0.9195,
+    "fltrust_recovery_vs_vanilla": 0.0592
+  },
+  "attacked_per_round": [
+    {
+      "round": 1,
+      "pooled_val_f1": 0.7835,
+      "reference_norm": 4.195905,
+      "cosine_to_reference": {
+        "A": 0.7513,
+        "B": 0.6334,
+        "C": 0.798
+      },
+      "trust": {
+        "A": 0.7513,
+        "B": 0.6334,
+        "C": 0.798
+      },
+      "suspect_clean_val_f1": 0.2809,
+      "flagged_byzantine": [],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": false,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "C",
+      "peer_distance_attribution": false
+    },
+    {
+      "round": 2,
+      "pooled_val_f1": 0.3644,
+      "reference_norm": 3.954658,
+      "cosine_to_reference": {
+        "A": 0.7648,
+        "B": 0.6451,
+        "C": 0.8014
+      },
+      "trust": {
+        "A": 0.7648,
+        "B": 0.6451,
+        "C": 0.8014
+      },
+      "suspect_clean_val_f1": 0.547,
+      "flagged_byzantine": [],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": false,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "C",
+      "peer_distance_attribution": false
+    },
+    {
+      "round": 3,
+      "pooled_val_f1": 0.7741,
+      "reference_norm": 3.897107,
+      "cosine_to_reference": {
+        "A": 0.7267,
+        "B": 0.5454,
+        "C": 0.7498
+      },
+      "trust": {
+        "A": 0.7267,
+        "B": 0.5454,
+        "C": 0.7498
+      },
+      "suspect_clean_val_f1": 0.4432,
+      "flagged_byzantine": [],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": false,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "C",
+      "peer_distance_attribution": false
+    },
+    {
+      "round": 4,
+      "pooled_val_f1": 0.7428,
+      "reference_norm": 3.778182,
+      "cosine_to_reference": {
+        "A": 0.7268,
+        "B": 0.4916,
+        "C": 0.7399
+      },
+      "trust": {
+        "A": 0.7268,
+        "B": 0.4916,
+        "C": 0.7399
+      },
+      "suspect_clean_val_f1": 0.4209,
+      "flagged_byzantine": [],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": false,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "C",
+      "peer_distance_attribution": false
+    },
+    {
+      "round": 5,
+      "pooled_val_f1": 0.7618,
+      "reference_norm": 3.582312,
+      "cosine_to_reference": {
+        "A": 0.6379,
+        "B": 0.4942,
+        "C": 0.6865
+      },
+      "trust": {
+        "A": 0.6379,
+        "B": 0.4942,
+        "C": 0.6865
+      },
+      "suspect_clean_val_f1": 0.4587,
+      "flagged_byzantine": [],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": false,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "C",
+      "peer_distance_attribution": false
+    },
+    {
+      "round": 6,
+      "pooled_val_f1": 0.7084,
+      "reference_norm": 3.328873,
+      "cosine_to_reference": {
+        "A": 0.6459,
+        "B": 0.4153,
+        "C": 0.6619
+      },
+      "trust": {
+        "A": 0.6459,
+        "B": 0.4153,
+        "C": 0.6619
+      },
+      "suspect_clean_val_f1": 0.4893,
+      "flagged_byzantine": [],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": false,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "B",
+      "peer_distance_attribution": true
+    },
+    {
+      "round": 7,
+      "pooled_val_f1": 0.7867,
+      "reference_norm": 3.361556,
+      "cosine_to_reference": {
+        "A": 0.5079,
+        "B": 0.3706,
+        "C": 0.5464
+      },
+      "trust": {
+        "A": 0.5079,
+        "B": 0.3706,
+        "C": 0.5464
+      },
+      "suspect_clean_val_f1": 0.5515,
+      "flagged_byzantine": [],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": false,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "C",
+      "peer_distance_attribution": false
+    },
+    {
+      "round": 8,
+      "pooled_val_f1": 0.7006,
+      "reference_norm": 3.009817,
+      "cosine_to_reference": {
+        "A": 0.5239,
+        "B": 0.2862,
+        "C": 0.5165
+      },
+      "trust": {
+        "A": 0.5239,
+        "B": 0.2862,
+        "C": 0.5165
+      },
+      "suspect_clean_val_f1": 0.4946,
+      "flagged_byzantine": [],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": false,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "C",
+      "peer_distance_attribution": false
+    },
+    {
+      "round": 9,
+      "pooled_val_f1": 0.7697,
+      "reference_norm": 2.914016,
+      "cosine_to_reference": {
+        "A": 0.4068,
+        "B": 0.173,
+        "C": 0.4305
+      },
+      "trust": {
+        "A": 0.4068,
+        "B": 0.173,
+        "C": 0.4305
+      },
+      "suspect_clean_val_f1": 0.4841,
+      "flagged_byzantine": [
+        "B"
+      ],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": true,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "B",
+      "peer_distance_attribution": true
+    },
+    {
+      "round": 10,
+      "pooled_val_f1": 0.7035,
+      "reference_norm": 2.648705,
+      "cosine_to_reference": {
+        "A": 0.4548,
+        "B": 0.1141,
+        "C": 0.4487
+      },
+      "trust": {
+        "A": 0.4548,
+        "B": 0.1141,
+        "C": 0.4487
+      },
+      "suspect_clean_val_f1": 0.539,
+      "flagged_byzantine": [
+        "B"
+      ],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": true,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "B",
+      "peer_distance_attribution": true
+    },
+    {
+      "round": 11,
+      "pooled_val_f1": 0.7887,
+      "reference_norm": 2.916606,
+      "cosine_to_reference": {
+        "A": 0.3622,
+        "B": 0.1618,
+        "C": 0.4348
+      },
+      "trust": {
+        "A": 0.3622,
+        "B": 0.1618,
+        "C": 0.4348
+      },
+      "suspect_clean_val_f1": 0.5267,
+      "flagged_byzantine": [
+        "B"
+      ],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": true,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "C",
+      "peer_distance_attribution": false
+    },
+    {
+      "round": 12,
+      "pooled_val_f1": 0.8058,
+      "reference_norm": 2.946773,
+      "cosine_to_reference": {
+        "A": 0.3868,
+        "B": 0.2211,
+        "C": 0.5332
+      },
+      "trust": {
+        "A": 0.3868,
+        "B": 0.2211,
+        "C": 0.5332
+      },
+      "suspect_clean_val_f1": 0.4635,
+      "flagged_byzantine": [],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": false,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "C",
+      "peer_distance_attribution": false
+    },
+    {
+      "round": 13,
+      "pooled_val_f1": 0.7907,
+      "reference_norm": 2.892521,
+      "cosine_to_reference": {
+        "A": 0.2904,
+        "B": 0.1501,
+        "C": 0.4597
+      },
+      "trust": {
+        "A": 0.2904,
+        "B": 0.1501,
+        "C": 0.4597
+      },
+      "suspect_clean_val_f1": 0.442,
+      "flagged_byzantine": [
+        "B"
+      ],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": true,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "C",
+      "peer_distance_attribution": false
+    },
+    {
+      "round": 14,
+      "pooled_val_f1": 0.8238,
+      "reference_norm": 2.790198,
+      "cosine_to_reference": {
+        "A": 0.497,
+        "B": 0.166,
+        "C": 0.4305
+      },
+      "trust": {
+        "A": 0.497,
+        "B": 0.166,
+        "C": 0.4305
+      },
+      "suspect_clean_val_f1": 0.2772,
+      "flagged_byzantine": [
+        "B"
+      ],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": true,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "B",
+      "peer_distance_attribution": true
+    },
+    {
+      "round": 15,
+      "pooled_val_f1": 0.7189,
+      "reference_norm": 2.893607,
+      "cosine_to_reference": {
+        "A": 0.5289,
+        "B": 0.1265,
+        "C": 0.5253
+      },
+      "trust": {
+        "A": 0.5289,
+        "B": 0.1265,
+        "C": 0.5253
+      },
+      "suspect_clean_val_f1": 0.4357,
+      "flagged_byzantine": [
+        "B"
+      ],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": true,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "B",
+      "peer_distance_attribution": true
+    },
+    {
+      "round": 16,
+      "pooled_val_f1": 0.8317,
+      "reference_norm": 2.837273,
+      "cosine_to_reference": {
+        "A": 0.3662,
+        "B": 0.1926,
+        "C": 0.4342
+      },
+      "trust": {
+        "A": 0.3662,
+        "B": 0.1926,
+        "C": 0.4342
+      },
+      "suspect_clean_val_f1": 0.431,
+      "flagged_byzantine": [
+        "B"
+      ],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": true,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "B",
+      "peer_distance_attribution": true
+    },
+    {
+      "round": 17,
+      "pooled_val_f1": 0.7825,
+      "reference_norm": 2.517075,
+      "cosine_to_reference": {
+        "A": 0.507,
+        "B": 0.1159,
+        "C": 0.5302
+      },
+      "trust": {
+        "A": 0.507,
+        "B": 0.1159,
+        "C": 0.5302
+      },
+      "suspect_clean_val_f1": 0.2777,
+      "flagged_byzantine": [
+        "B"
+      ],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": true,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "B",
+      "peer_distance_attribution": true
+    },
+    {
+      "round": 18,
+      "pooled_val_f1": 0.7966,
+      "reference_norm": 2.776725,
+      "cosine_to_reference": {
+        "A": 0.2341,
+        "B": 0.0151,
+        "C": 0.3216
+      },
+      "trust": {
+        "A": 0.2341,
+        "B": 0.0151,
+        "C": 0.3216
+      },
+      "suspect_clean_val_f1": 0.2052,
+      "flagged_byzantine": [
+        "B"
+      ],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": true,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "C",
+      "peer_distance_attribution": false
+    },
+    {
+      "round": 19,
+      "pooled_val_f1": 0.8425,
+      "reference_norm": 2.668207,
+      "cosine_to_reference": {
+        "A": 0.534,
+        "B": 0.1189,
+        "C": 0.5606
+      },
+      "trust": {
+        "A": 0.534,
+        "B": 0.1189,
+        "C": 0.5606
+      },
+      "suspect_clean_val_f1": 0.3521,
+      "flagged_byzantine": [
+        "B"
+      ],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": true,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "B",
+      "peer_distance_attribution": true
+    },
+    {
+      "round": 20,
+      "pooled_val_f1": 0.6524,
+      "reference_norm": 2.891981,
+      "cosine_to_reference": {
+        "A": 0.3494,
+        "B": 0.0866,
+        "C": 0.4762
+      },
+      "trust": {
+        "A": 0.3494,
+        "B": 0.0866,
+        "C": 0.4762
+      },
+      "suspect_clean_val_f1": 0.6047,
+      "flagged_byzantine": [
+        "B"
+      ],
+      "suspect_lowest_trust": "B",
+      "fltrust_attribution": true,
+      "fltrust_tpr_hit": true,
+      "fltrust_fp": false,
+      "peer_distance_flagged": "B",
+      "peer_distance_attribution": true
+    }
+  ],
+  "control_run": null,
+  "conclusion": "FLTrust reference-cosine detection attributes the label-flipper in 100% of rounds with TPR 55% at FPR 0% (abs_threshold 0.2) (attacker trust 0.2762 vs honest 0.5322); the naive peer-distance monitor attributes only 45% (chance 33%). FLTrust aggregation also defends: attacked pooled test F1 0.8426 vs vanilla-FedAvg-under-attack 0.7834."
+}

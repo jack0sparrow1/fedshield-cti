@@ -33,8 +33,14 @@ organizations verify before installing the global model. *Gap:* prior FL-IDS ass
 aggregator or use expensive/GDPR-conflicting on-chain computation. *Demonstrated:* **20/20** rounds
 committed + verified on-chain, tamper **detected**, at **O(1) / ~25 ms** commit and **+0.0156 %**
 communication overhead; only hashes are stored (GDPR-compatible). We honestly delimit the guarantee:
-hash-commitment provides tamper-evident **integrity**, not Byzantine anomaly detection
-(detection 0/20 by design), motivating per-client on-chain commitment as future work.
+hash-commitment provides tamper-evident **integrity**, not Byzantine anomaly detection (0/20 by
+design). We then *close that gap* with **C4-v2**: an FLTrust-style server-referenced trust score
+(trust = ReLU(cos(update, clean-reference))) that **detects** a 1-of-3 label-flipper with **0.90–1.00
+attribution in 5 of 6 attacker×dataset cases** and low FPR where naive peer-distance fails (chance),
+and whose robust aggregation **defends** — recovering pooled F1 from 0.585 to 0.894 (+0.31). We
+report the honest boundary: the one weak case (v2 attacker-A, 0.55) is where the compromised org is
+already attack-heavy so its flipped update barely anti-aligns with the reference. Per-client on-chain
+commitment of the trust score is the natural C4 integration.
 
 **xAI (utility layer) — explainable alerts.** Post-hoc GNNExplainer on high-confidence detections
 emits top-3 edge/feature attributions per alert. *Gap:* prior FL-IDS give no SOC-facing

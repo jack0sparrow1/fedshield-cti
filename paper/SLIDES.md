@@ -91,11 +91,15 @@ clean upper bound — a single global threshold collapses the opposite-balance o
 
 ---
 
-## 9. Future work (1 min)
-- Error bars on headline numbers (multi-seed).
-- **C4-v2:** per-client on-chain commitment + update-distance monitor (robust Byzantine).
-- PSI K-hop subgraph extension in the live path.
-- Larger client counts; temporal / streaming graphs.
+## 9. Byzantine detection + defense (C4-v2, done)
+- Naive peer-distance fails under non-IID (honest Org A is the outlier).
+- **FLTrust** server-reference trust: **0.90–1.00 attribution in 5/6 attacker cases**, low FPR
+  (honest boundary: v2 attacker-A 0.55, an already-easy org).
+- Robust aggregation **defends**: attacked F1 **0.585 → 0.894** (+0.31 recovery).
+
+## Future work
+- Error bars on headline numbers (multi-seed); **live SecAgg+** wiring; per-client on-chain trust.
+- PSI K-hop subgraph extension in the live path; larger client counts; temporal graphs.
 
 ---
 

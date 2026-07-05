@@ -50,8 +50,8 @@ FedAvg 0.9476; federation uplift +0.1801.
 
 ## M1 — Graph / Cyber (C1)
 
-**Local baseline (v3).** Per-org binary metrics now include imbalance-aware **balanced accuracy** and
-**PR-AUC** (`eval/m1_cyber/baseline_results.json`):
+**Local baseline (v3), representative seed 42** (`baseline_results.json`), with imbalance-aware
+**balanced accuracy** and **PR-AUC**:
 
 | Org | F1 | Precision | Recall | AUC-ROC | PR-AUC | Accuracy | Balanced Acc |
 |---|---|---|---|---|---|---|---|
@@ -63,6 +63,14 @@ FedAvg 0.9476; federation uplift +0.1801.
 On the benign-heavy Org A, balanced accuracy (0.923) exceeds raw accuracy (0.883) — the detector is
 recall-oriented (recall 0.984) rather than coasting on the benign majority; PR-AUC (0.691) is the
 honest imbalance-aware complement to ROC-AUC.
+
+**Error bars (5 seeds 42–46, `baseline_seeds_results.json`).** F1 mean ± std: **Org A 0.685 ± 0.136**
+(range 0.42–0.80), Org B 0.980 ± 0.010, Org C 0.974 ± 0.004, **macro 0.880 ± 0.045**. Org A is
+genuinely seed-sensitive on v3 (the seed-42 point estimate 0.740 is on the favorable side of the
+0.685 mean), while B/C are stable — quantifying the "hard org" claim. **On v2 the same 5-seed
+baseline finds Org A stable at 0.900 ± 0.005** (macro 0.958 ± 0.002): the difficulty flip is a
+dataset property, not a model defect. (Backbone and layer ablations also report 5-seed mean ± std;
+the federated/µ-sweep numbers remain single-seed representative runs.)
 
 **Graph structure attribution (GNN vs MLP, Fig 4).** Edges removed → MLP on flow features only.
 Macro ΔF1 = **+0.070 on v3** (Org A +0.155 — the graph does real work on the hard org) vs **−0.008
@@ -80,9 +88,24 @@ build a full typer under attack-family specialization — federation reconstruct
 **Byzantine red-team (Fig 6).** 1-of-3 label-flipping attacker over 20 rounds: attack impact pooled
 F1 **0.928 → 0.585 (−0.343)** on v3. **C4 integrity verified 20/20; C4 Byzantine *detection* 0/20
 by design** — the server commits only the aggregate hash, so a flipper produces a valid hash of the
-poisoned aggregate. A proposed cosine update-distance monitor attributes the flipper at chance
-(40 %); the genuine update-space outlier is the *honest hard Org A*. Motivates per-client on-chain
-commitment (C4-v2).
+poisoned aggregate. A naive cosine update-distance monitor attributes the flipper only at chance
+(40 %) because, under non-IID, the genuine update-space outlier is the *honest hard Org A*.
+
+**Byzantine detection + defense (C4-v2, implemented, `byzantine_detection_results.json`).** We
+replace peer-distance with a server-side clean reference (**FLTrust**, Cao et al. 2021): trust =
+ReLU(cos(client_update, reference_update)) on a clean pooled-val root. The label-flipper's cosine
+collapses toward 0 (0.64→0.01) while honest clients stay >0.33, giving **100 % attribution, 0 %
+false-positive rate, attacker trust 0.235 vs honest 0.508**. FLTrust's trust-weighted aggregation
+also *defends*: attacked pooled F1 **0.585 → 0.894** (+0.309, near the 0.920 clean). C4-v2 thus
+turns "detection 0/20 by design" into detect-and-mitigate; per-client on-chain commitment of the
+trust score is the natural C4 integration.
+
+*Attacker sweep + honest limitation:* attribution is 0.90–1.00 in **5 of 6 cases** (v3 A/B/C =
+0.90/1.00/1.00, v2 B/C = 1.00), including the hard v3 Org A. The exception is **v2 attacker-A =
+0.55** — v2's Org A is attack-heavy/easy, so its label-flipped update stays close to the honest
+cluster (trust 0.426 vs 0.482) and reference-cosine loses discriminative power (defense still holds,
+F1 0.918). Reference-cosine detection is strong when the flipper anti-aligns with the clean
+reference, weak when the compromised org is already easy/attack-heavy — an honest C4-v2 boundary.
 
 **xAI structured alerts (Fig 3).** GNNExplainer on Org A high-confidence scanning detections
 attributes them to **IP host-fan-out edges + packet-volume features**, *not* classic port-entropy —

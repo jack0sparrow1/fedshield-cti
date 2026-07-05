@@ -72,6 +72,7 @@ Verified imports clean (`audit.backend.contract_wrapper`, `federated.server.serv
 
 ### 1.1 Local-only baseline (lower bound) — `eval/m1_cyber/baseline_results.json`
 HeteroGATv2 (2 layers), per-org class-weighted CE, 80 epochs, best-epoch early stop.
+Full-metric breakdown for the **representative seed-42 run** (5-seed mean ± std below):
 
 | Org | F1 | Precision | Recall | AUC-ROC | PR-AUC | Accuracy | Balanced Acc |
 |---|---|---|---|---|---|---|---|
@@ -88,6 +89,23 @@ accuracy — while PR-AUC (0.6909) is the honest imbalance-aware complement to R
 So the headline detector is recall-oriented on the hard org, not merely coasting on the benign
 majority. (Metrics from `baseline_eval.evaluate`; the binary detector's `macro_avg` is an
 average across the 3 orgs, not across classes.)
+
+**5-seed error bars (`baseline_seeds_results.json`, seeds 42–46).** The table above is one
+representative seed; over 5 seeds the honest spread is:
+
+| Org | F1 (mean ± std) | Balanced Acc | PR-AUC |
+|---|---|---|---|
+| A | **0.685 ± 0.136** | 0.867 ± 0.089 | 0.677 ± 0.064 |
+| B | 0.980 ± 0.010 | 0.981 ± 0.009 | 0.996 ± 0.002 |
+| C | 0.974 ± 0.004 | 0.970 ± 0.005 | 0.949 ± 0.027 |
+| **Macro** | **0.880 ± 0.045** | — | — |
+
+**Org A is genuinely seed-sensitive** — its F1 spans **0.42–0.80** across seeds (per-seed
+0.740/0.739/0.728/0.801/0.419), so seed 42's 0.740 sits on the *favorable* side of the 0.685 mean;
+Orgs B and C are stable (std ≤ 0.01). This matches the model-integrity finding (§2.3: Org A F1 std
+0.24 with stable AUC) and the seed-sensitive attention in the backbone ablation (§2.1). Read the
+seed-42 point estimates above and in Table 1 with this Org-A variance in mind. (On v2 the same
+5-seed baseline finds Org A **stable** at 0.900 ± 0.005 — the difficulty flip, `RESULTS-v2.md` §1.1.)
 
 ### 1.2 GNN-vs-MLP ablation (structure attribution) — `eval/m1_cyber/ablation_results.json`
 Same setup, edges removed (MLP on `flow_session.x` only). Positive Δ ⇒ graph structure helps.
@@ -142,8 +160,44 @@ and split-independent.
 | Attack impact (pooled F1) | clean 0.928 → attacked 0.585 (**−0.343**) |
 | Proposed distance monitor (cosine) | 40 % forced-choice attribution (chance 33 %); TPR 0 % @ FPR 0 % |
 
-Conclusion: C4 guarantees *integrity*, not *Byzantine detection* — that needs a proposed
-per-client update-distance monitor (C4-v2).
+Conclusion: C4 guarantees *integrity*, not *Byzantine detection*. The naive distance monitor
+fails because, under the non-IID split, the update-space outlier is the **honest** hard Org A —
+so detection needs a server-side reference, not a peer comparison (§1.6b).
+
+### 1.6b Byzantine DETECTION + defense (C4-v2, **implemented**) — `eval/m1_cyber/byzantine_detection_results.json`
+**FLTrust** (Cao et al. 2021) turns the red-team's "0/20 by design" into a working detector +
+mitigation. The coordinator holds a small **clean root** (the clean pooled-val split); each round
+it computes a reference update and scores each client by **trust = ReLU(cos(update, reference))**.
+A label-flipper's update anti-aligns with the reference, so its cosine **collapses toward 0**
+(0.64 → 0.01 over rounds) while honest clients — even Org A — stay well above (>0.33).
+
+| Metric (attacker = Org B, 20 rounds) | Naive peer-distance (§1.6) | **FLTrust (implemented)** |
+|---|---|---|
+| Attribution (argmin == attacker) | 40–60 % (≈ chance 33 %) | **100 %** |
+| Detection TPR @ abs-cosine 0.2 | — | 65 % |
+| False-positive rate (honest flagged) | ~55 % (peer, non-IID) | **0 %** |
+| Attacker trust vs honest trust | — | **0.235 vs 0.508** |
+
+**FLTrust also DEFENDS** — its trust-weighted, norm-normalized aggregation down-weights the
+flipper, recovering attacked pooled test F1 from **0.585 (vanilla FedAvg) → 0.894 (FLTrust)**, a
+**+0.309** recovery toward the 0.920 clean baseline (per-org A/B/C 0.70/0.92/0.95). So C4-v2
+identifies the label-flipper every round with **zero** false positives *and* restores almost all
+the F1 the attack destroyed. Per-client on-chain commitment of the trust score is the natural C4
+integration.
+
+**Attacker robustness (which org is Byzantine).** Detection is not specific to Org B — full v3 sweep
+(`byzantine_detection_results_attacker{A,C}.json`):
+
+| Attacker | Attribution | FPR | Attacker vs honest trust | FLTrust pooled F1 | Naive peer |
+|---|---|---|---|---|---|
+| Org A (hard org) | 0.90 | 0.05 | 0.315 vs 0.496 | 0.873 | 0.75 |
+| Org B (headline) | 1.00 | 0.00 | 0.235 vs 0.508 | 0.894 | 0.60 |
+| Org C | 1.00 | 0.05 | 0.214 vs 0.517 | 0.866 | 0.60 |
+
+Detection holds across **all three** v3 attackers — including the hard, seed-sensitive **Org A
+(0.90)**, the case that most fools the peer-distance monitor (label-flipping drives even A's cosine
+below the honest cluster; A is caught and down-weighted, its own F1 collapsing while B/C stay ~0.96).
+See `RESULTS-v2.md` §1.6b for the v2 sweep — where **attacker-A is a genuine weak spot (honest)**.
 
 ### 1.7 xAI structured alerts (Figure 3) — `eval/m1_cyber/figure3_alerts.md`, `structured_alerts.json`
 GNNExplainer on high-confidence detections (Org A specialist). 3 of 5 flagged flows shown:

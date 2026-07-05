@@ -72,6 +72,7 @@ the v2-optimal µ=1.0, and (b) the 1-bit corroboration feature adds no signal on
 
 ### 1.1 Local-only baseline (lower bound) — `eval/m1_cyber/baseline_results_v2.json`
 HeteroGATv2 (2 layers), per-org class-weighted CE, 80 epochs, best-epoch early stop.
+Full-metric breakdown for the **representative seed-42 run** (5-seed mean ± std below):
 
 | Org | F1 | Precision | Recall | AUC-ROC | PR-AUC | Accuracy | Balanced Acc |
 |---|---|---|---|---|---|---|---|
@@ -86,6 +87,21 @@ balanced accuracy (**0.7743**) is *lower* than raw accuracy (0.8509), because v2
 attack-heavy so the benign class has weaker recall; on **v3** Org A the relation flips (balanced
 0.923 > raw 0.883). PR-AUC stays high on all v2 orgs (macro 0.964), consistent with v2's near-linear
 separability (§1.2).
+
+**5-seed error bars (`baseline_seeds_results_v2.json`, seeds 42–46).**
+
+| Org | F1 (mean ± std) | Balanced Acc | PR-AUC |
+|---|---|---|---|
+| A | **0.900 ± 0.005** | 0.618 ± 0.084 | 0.867 ± 0.053 |
+| B | 0.976 ± 0.002 | 0.983 ± 0.002 | 0.988 ± 0.002 |
+| C | 0.998 ± 0.000 | 0.993 ± 0.001 | 0.999 ± 0.000 |
+| **Macro** | **0.958 ± 0.002** | — | — |
+
+**The difficulty flip, quantified.** On v2 **Org A is stable** (F1 0.900 ± 0.005, range 0.895–0.907)
+because it is attack-heavy/easy here — the *opposite* of v3, where the same 5-seed baseline finds Org
+A **unstable** at 0.685 ± 0.136 (`RESULTS-v3.md` §1.1). So the seed-sensitivity is a v3-Org-A
+property, not a model defect. (Org A's *balanced* accuracy is the one variable v2 metric, 0.618 ±
+0.084 — its benign-class recall wobbles because benign is the minority on v2's Org A.)
 
 ### 1.2 GNN-vs-MLP ablation (structure attribution) — `eval/m1_cyber/ablation_results_v2.json`
 Same setup, edges removed (MLP on `flow_session.x` only). Positive Δ ⇒ graph structure helps.
@@ -152,6 +168,39 @@ skew (α=0.1) to a ~0.81–0.82 plateau for α≥0.5 — but the curve is noisie
 
 Same conclusion as v3 — C4 guarantees *integrity*, not *Byzantine detection*. The attack does
 less damage on v2 (−0.136 vs v3's −0.343) because every org is already high-F1.
+
+### 1.6b Byzantine DETECTION + defense (C4-v2, **implemented**) — `eval/m1_cyber/byzantine_detection_results_v2.json`
+Same **FLTrust** detector as v3 §1.6b (server-side clean-val reference; trust = ReLU(cos(update,
+reference))), attacker Org B:
+
+| Metric (attacker = Org B, 20 rounds) | Naive peer-distance (§1.6) | **FLTrust (implemented)** |
+|---|---|---|
+| Attribution (argmin == attacker) | 30–45 % (≈ chance 33 %) | **100 %** |
+| Detection TPR @ abs-cosine 0.2 | — | 55 % |
+| False-positive rate (honest flagged) | — | **0 %** |
+| Attacker trust vs honest trust | — | **0.276 vs 0.532** |
+
+Robust FLTrust aggregation defends: attacked pooled test F1 **0.783 (vanilla FedAvg) → 0.843
+(FLTrust)**, **+0.059** recovery (per-org A/B/C 0.88/0.59/1.00). The recovery is smaller than v3's
++0.31 because v2's attack does less damage to begin with (§1.6, −0.136 vs v3's −0.343) — but
+detection is identically strong (100 % attribution, 0 % FPR). Same C4-v2 method on both datasets.
+
+**Attacker robustness — v2 sweep** (`byzantine_detection_results_v2_attacker{A,C}.json`):
+
+| Attacker | Attribution | FPR | Attacker vs honest trust | FLTrust pooled F1 | Naive peer |
+|---|---|---|---|---|---|
+| Org A | **0.55** | 0.00 | 0.426 vs 0.482 | 0.918 | 0.65 |
+| Org B (headline) | 1.00 | 0.00 | 0.276 vs 0.532 | 0.843 | 0.45 |
+| Org C | 1.00 | 0.10 | 0.255 vs 0.484 | 0.811 | 0.25 |
+
+**Honest limitation (a real C4-v2 scope boundary).** On v2, **attacker-A is only weakly detected —
+0.55 attribution, barely above chance (0.33)** — because v2's Org A is attack-heavy/easy, so its
+label-flipped update stays *close* to the honest cluster (trust 0.426 vs honest 0.482, weak
+separation). Detection is strong for B/C here (1.00) and for **all three v3 attackers (0.90–1.00,
+§1.6b there)**; v2-A is the one case where a flipped attack-heavy org evades the reference-cosine
+test. The **defense still holds** (FLTrust pooled F1 0.918, FPR 0). Reference-cosine detection works
+when the flipper's update anti-aligns with the clean reference; when the org is already easy/attack-
+heavy, that anti-alignment is weak — a limitation worth stating in the paper.
 
 ### 1.7 xAI structured alerts (Figure 3) — `eval/m1_cyber/figure3_alerts_v2.md`, `structured_alerts_v2.json`
 GNNExplainer on high-confidence detections (Org A specialist; R-GAT best-val F1 0.908). Org A on
