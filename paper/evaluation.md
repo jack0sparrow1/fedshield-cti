@@ -3,8 +3,8 @@
 > **Draft — Day 13 (M4).** Every number here is copied from `RESULTS-v3.md` / `RESULTS-v2.md` and
 > the JSONs under `eval/` and `results/`. **v3 (NF-ToN-IoT-v3) is the primary dataset; v2 is the
 > comparison dataset.** Figures referenced (Fig 1–6) exist as PNGs under `eval/m2_aiml/` and
-> `eval/m1_cyber/`. Single-seed unless a table states "5 seeds"; error bars on the headline detection
-> numbers are noted as future work.
+> `eval/m1_cyber/`. Single-seed unless a table states "5 seeds"; the headline detection numbers
+> (local baseline, FedAvg) and the backbone/layer ablations carry 5-seed (42–46) error bars.
 
 ## Experimental setup
 
@@ -35,6 +35,11 @@ Same-harness in-process eval (`evaluate()`/masks shared); *pooled* = one model o
 | **Production FedShield-CTI** (Flower + FedProx µ=0.1 + on-chain) | 0.52 | 0.90 | 0.91 | — | **0.777** (global) |
 
 - **Federation uplift** (FedAvg − mean-local, pooled): **+0.1923**.
+- **FedAvg 5-seed error bars** (seeds 42–46, `federated_seeds_results.json`): pooled
+  **0.9187 ± 0.0161**; Org A **0.711 ± 0.059**, B 0.955 ± 0.003, C 0.976 ± 0.001. Federation both
+  *lifts and stabilizes* the hard org — Org A's local-only 0.685 ± 0.136 tightens to 0.711 ± 0.059
+  under FedAvg (std more than halved). v2: pooled **0.9473 ± 0.0019**, Org A stable 0.899 ± 0.003
+  (`federated_seeds_results_v2.json`) — the v3↔v2 Org-A instability flip is a dataset property.
 - **Centralized is not a clean upper bound (honest finding):** ladder is
   **mean-local (0.726) < centralized (0.863) < FedAvg (0.918)**. A single global decision threshold
   cannot serve Org A's benign-heavy regime and B/C's attack-heavy regime simultaneously, so the
@@ -69,8 +74,8 @@ honest imbalance-aware complement to ROC-AUC.
 genuinely seed-sensitive on v3 (the seed-42 point estimate 0.740 is on the favorable side of the
 0.685 mean), while B/C are stable — quantifying the "hard org" claim. **On v2 the same 5-seed
 baseline finds Org A stable at 0.900 ± 0.005** (macro 0.958 ± 0.002): the difficulty flip is a
-dataset property, not a model defect. (Backbone and layer ablations also report 5-seed mean ± std;
-the federated/µ-sweep numbers remain single-seed representative runs.)
+dataset property, not a model defect. (Backbone, layer, and **FedAvg** experiments report 5-seed
+mean ± std; only the µ-sweep / production-Flower numbers remain single-seed representative runs.)
 
 **Graph structure attribution (GNN vs MLP, Fig 4).** Edges removed → MLP on flow features only.
 Macro ΔF1 = **+0.070 on v3** (Org A +0.155 — the graph does real work on the hard org) vs **−0.008

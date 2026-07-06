@@ -33,6 +33,9 @@ the union of all 3 org test sets); **Block B** = live production system.
 
 - **Federation uplift** (FedAvg − mean-local, pooled): **+0.1801**
 - Centralized − mean-local (pooled): **+0.1226** · Centralized − FedAvg (pooled): **−0.0576**
+- FedAvg over **5 seeds (42–46)**: pooled **0.9473 ± 0.0019**, Org A **0.899 ± 0.003** (§1.3). All
+  splits tight (F1 std ≤ 0.0035) — v2 is stable under federation, the difficulty flip vs v3's
+  seed-sensitive Org A.
 
 **Same honest finding as v3, different org.** The single-threshold centralized model (1/3
 subsample of the pooled global-norm graph, memory fit) beats mean-local but sits below FedAvg;
@@ -131,6 +134,23 @@ Size-weighted FedAvg over 3 org graphs (no Flower; M3/M4 replace with Flower+Fed
 On v2, naive FedAvg is roughly neutral-to-positive at the macro level (+0.0017; helps B/C,
 marginally hurts the already-strong Org A) — pooled F1 rises +0.18. Federation still motivates
 FedProx (§4) for the per-org non-IID drift.
+
+**5-seed error bars (`federated_seeds_results_v2.json`, seeds 42–46).** Over 5 seeds the FedAvg
+spread is:
+
+| Split | FedAvg F1 (mean ± std) | AUC-ROC (mean ± std) |
+|---|---|---|
+| **Pooled** | **0.9473 ± 0.0019** | 0.9421 ± 0.0186 |
+| Org A | 0.8985 ± 0.0030 | 0.7114 ± 0.0671 |
+| Org B | 0.9641 ± 0.0035 | 0.9946 ± 0.0024 |
+| Org C | 0.9935 ± 0.0032 | 0.9957 ± 0.0010 |
+
+Every split is tight (F1 std ≤ 0.0035) — v2 is stable under federation, including Org A
+(0.899 ± 0.003), which is the **difficulty flip** vs v3 where Org A is seed-sensitive
+(0.711 ± 0.059). The instability is a **dataset property, not a model defect** — the same code and
+seeds are stable here (cf. `RESULTS-v3.md` §1.3). Note Org A's AUC-ROC is both low and the widest
+(0.711 ± 0.067): v2's Org A is attack-heavy, so the threshold-free ranking is where its
+non-IID character shows, even as thresholded F1 stays high.
 
 ### 1.4 Attack-type typing (10-class) — `eval/m1_cyber/attack_breakdown_results_v2.json`
 Federated multi-class typer vs best local typer (pooled test set).

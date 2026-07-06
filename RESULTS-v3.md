@@ -34,6 +34,9 @@ production system (different eval protocol, reported separately).
 - **Federation uplift** (FedAvg − mean-local, pooled): **+0.1923**
 - Centralized − mean-local (pooled): **+0.1369** (pooling data beats isolated local training)
 - Centralized − FedAvg (pooled): **−0.0554**
+- FedAvg over **5 seeds (42–46)**: pooled **0.9187 ± 0.0161**, Org A **0.711 ± 0.059** (the row
+  above is the seed-42 point estimate; §1.3 has the full error-bar table). Org A tightens vs its
+  local-only 0.685 ± 0.136 — federation lifts *and* stabilizes the hard org.
 
 **Centralized is a pooled reference, not a clean upper bound (honest finding).** Trained on a 1/3
 stratified subsample of the pooled, **globally-normalized** graph (the full 826k-flow graph OOMs
@@ -130,6 +133,23 @@ Size-weighted FedAvg over 3 org graphs (no Flower; M3/M4 replace with Flower+Fed
 
 Naive FedAvg slightly *hurts* the easy orgs (non-IID drift) — this motivates FedProx (M4),
 where the production run reaches global F1 0.777.
+
+**5-seed error bars (`federated_seeds_results.json`, seeds 42–46).** The single-seed table above
+is one representative run; over 5 seeds the FedAvg spread is:
+
+| Split | FedAvg F1 (mean ± std) | AUC-ROC (mean ± std) |
+|---|---|---|
+| **Pooled** | **0.9187 ± 0.0161** | 0.9717 ± 0.0025 |
+| Org A (hard org) | 0.7109 ± 0.0588 | 0.8979 ± 0.0235 |
+| Org B | 0.9545 ± 0.0032 | 0.9881 ± 0.0010 |
+| Org C | 0.9761 ± 0.0010 | 0.9787 ± 0.0018 |
+
+**Federation stabilizes the hard org.** Org A's local-only baseline is **0.685 ± 0.136** (§1.1,
+range 0.42–0.80); under FedAvg it rises to **0.711 ± 0.059** — the std is more than halved (0.136
+→ 0.059) while the mean improves, so participating in the federation both lifts *and* de-risks the
+seed-sensitive org. The pooled **0.9187 ± 0.0161** confirms the headline FedAvg 0.918 is not a
+lucky-seed artifact. B and C are tight (std ≤ 0.003) as expected. (v2 counterpart: `RESULTS-v2.md`
+§1.3 — Org A stable at 0.899 ± 0.003, pooled 0.947 ± 0.002.)
 
 ### 1.4 Attack-type typing (10-class) — `eval/m1_cyber/attack_breakdown_results.json`
 Federated multi-class typer vs best local typer (pooled test set).

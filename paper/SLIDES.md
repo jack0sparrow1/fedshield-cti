@@ -50,11 +50,12 @@ Binary detection F1, pooled = one model over all 3 org test sets (v3):
 | Setting | Pooled F1 |
 |---|---|
 | Local-only (mean) | 0.726 |
-| **FedAvg** | **0.918** |
+| **FedAvg** (5 seeds) | **0.919 ± 0.016** |
 | Centralized (pooled ref.) | 0.863 |
 | Production FedShield-CTI (global) | 0.777 |
 
-**Federation uplift +0.19.** Graph helps on v3 (+0.070 GNN−MLP). Honest: centralized is *not* a
+**Federation uplift +0.19.** Graph helps on v3 (+0.070 GNN−MLP). Federation also *stabilizes* the
+hard org: Org A 0.685 ± 0.136 (local) → 0.711 ± 0.059 (FedAvg). Honest: centralized is *not* a
 clean upper bound — a single global threshold collapses the opposite-balance org (Org A → 0.07).
 
 ---
@@ -98,7 +99,7 @@ clean upper bound — a single global threshold collapses the opposite-balance o
 - Robust aggregation **defends**: attacked F1 **0.585 → 0.894** (+0.31 recovery).
 
 ## Future work
-- Error bars on headline numbers (multi-seed); **live SecAgg+** wiring; per-client on-chain trust.
+- **Live SecAgg+** wiring; per-client on-chain trust commitment.
 - PSI K-hop subgraph extension in the live path; larger client counts; temporal graphs.
 
 ---
