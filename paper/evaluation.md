@@ -30,7 +30,7 @@ Same-harness in-process eval (`evaluate()`/masks shared); *pooled* = one model o
 | Setting | Org A | Org B | Org C | Macro | Pooled |
 |---|---|---|---|---|---|
 | Local-only (lower bound) | 0.7404 | 0.9860 | 0.9742 | 0.9002 | 0.7258 (mean-local) |
-| FedAvg (in-process) | 0.7127 | 0.9555 | 0.9719 | — | **0.9181** |
+| FedAvg (in-process) | 0.7127 | 0.9555 | 0.9719 | 0.8800 | **0.9181** |
 | Centralized (pooled ref.) | 0.0694 | 0.9516 | 0.9647 | 0.6619 | 0.8627 |
 | **Production FedShield-CTI** (Flower + FedProx µ=0.1 + on-chain) | 0.52 | 0.90 | 0.91 | — | **0.777** (global) |
 

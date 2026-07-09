@@ -28,7 +28,7 @@ the union of all 3 org test sets); **Block B** = live production system.
 | Setting | Org A | Org B | Org C | Macro | Pooled |
 |---|---|---|---|---|---|
 | Local-only (lower bound) | 0.9060 | 0.9582 | 0.9878 | 0.9507 | 0.7675 (mean-local) |
-| FedAvg (in-process) | 0.8984 | 0.9623 | 0.9963 | — | **0.9476** |
+| FedAvg (in-process) | 0.8984 | 0.9623 | 0.9963 | 0.9523 | **0.9476** |
 | Centralized (pooled ref.) | 0.9013 | 0.7685 | 0.9511 | 0.8736 | 0.8901 |
 
 - **Federation uplift** (FedAvg − mean-local, pooled): **+0.1801**
@@ -91,6 +91,20 @@ attack-heavy so the benign class has weaker recall; on **v3** Org A the relation
 0.923 > raw 0.883). PR-AUC stays high on all v2 orgs (macro 0.964), consistent with v2's near-linear
 separability (§1.2).
 
+**Confusion matrix, detection rate & false-alarm rate (seed 42).** Per-org test set (attack =
+positive; `evaluate()` emits `confusion_matrix` + `false_alarm_rate` natively):
+
+| Org | TP | FN | FP | TN | Detection rate | False-alarm rate |
+|---|---|---|---|---|---|---|
+| A | 24 384 | 2 582 | 2 476 | 4 487 | 90.42 % | 35.56 % |
+| B | 11 945 | 417 | 624 | 20 944 | 96.63 % | **2.89 %** |
+| C | 25 804 | 56 | 584 | 7 485 | **99.78 %** | 7.24 % |
+
+The **difficulty flip vs v3 is visible in the FAR**: on v2 Org A is only 20.5 % benign, so the small
+benign class yields a high 35.6 % false-alarm rate (few benign samples, each misclassification
+costly) even though detection rate stays 90 %+. On v3 the pattern inverts (Org A FAR 13.8 % on an
+83 %-benign test set). B/C keep FAR ≤ 7.2 % on both datasets.
+
 **5-seed error bars (`baseline_seeds_results_v2.json`, seeds 42–46).**
 
 | Org | F1 (mean ± std) | Balanced Acc | PR-AUC |
@@ -98,7 +112,7 @@ separability (§1.2).
 | A | **0.900 ± 0.005** | 0.618 ± 0.084 | 0.867 ± 0.053 |
 | B | 0.976 ± 0.002 | 0.983 ± 0.002 | 0.988 ± 0.002 |
 | C | 0.998 ± 0.000 | 0.993 ± 0.001 | 0.999 ± 0.000 |
-| **Macro** | **0.958 ± 0.002** | — | — |
+| **Macro** | **0.958 ± 0.002** | 0.865 ± 0.029 | 0.951 ± 0.018 |
 
 **The difficulty flip, quantified.** On v2 **Org A is stable** (F1 0.900 ± 0.005, range 0.895–0.907)
 because it is attack-heavy/easy here — the *opposite* of v3, where the same 5-seed baseline finds Org

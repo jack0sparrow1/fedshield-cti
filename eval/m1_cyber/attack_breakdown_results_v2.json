@@ -120,9 +120,20 @@
       },
       "macro_f1": 0.7145,
       "accuracy": 0.8244,
+      "balanced_accuracy": 0.8094,
+      "binary_vs_benign": {
+        "confusion_matrix": {
+          "tp": 58981,
+          "tn": 33848,
+          "fp": 2752,
+          "fn": 6207
+        },
+        "fpr": 0.0752,
+        "fnr": 0.0952
+      },
       "best_round": 21,
       "best_pooled_val_macro_f1": 0.7119,
-      "seconds": 859.9
+      "seconds": 1256.2
     },
     "focal": {
       "per_class": {
@@ -199,9 +210,20 @@
       },
       "macro_f1": 0.7081,
       "accuracy": 0.8063,
+      "balanced_accuracy": 0.8228,
+      "binary_vs_benign": {
+        "confusion_matrix": {
+          "tp": 64618,
+          "tn": 28721,
+          "fp": 7879,
+          "fn": 570
+        },
+        "fpr": 0.2153,
+        "fnr": 0.0087
+      },
       "best_round": 13,
       "best_pooled_val_macro_f1": 0.7061,
-      "seconds": 858.7
+      "seconds": 1827.9
     }
   },
   "local_only": {

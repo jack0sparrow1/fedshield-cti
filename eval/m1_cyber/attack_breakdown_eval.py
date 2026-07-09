@@ -178,9 +178,40 @@ def macro_f1_present(y_true, y_pred) -> float:
     return _macro_f1(y_true, y_pred, present) if present else 0.0
 
 
+def _binary_vs_benign(y_true, y_pred, class_names: List[str]) -> Dict:
+    """Collapse the multi-class prediction to benign(negative) vs any-attack(positive)
+    and report the IDS-style confusion matrix + false-alarm/false-negative rates.
+
+    This mirrors the FP/FN/FPR/FNR definitions in ``baseline_eval.evaluate()`` so the
+    two evaluators stay consistent. It is the metric FedGATSage reports as its overall
+    "FPR/FNR" (Table 1) -- a benign-vs-attack view of a multi-class detector.
+    """
+    benign = class_names.index("benign")
+    yt_atk = (y_true != benign).astype(int)  # 1 = attack (positive)
+    yp_atk = (y_pred != benign).astype(int)
+    tp = int(((yp_atk == 1) & (yt_atk == 1)).sum())
+    tn = int(((yp_atk == 0) & (yt_atk == 0)).sum())
+    fp = int(((yp_atk == 1) & (yt_atk == 0)).sum())
+    fn = int(((yp_atk == 0) & (yt_atk == 1)).sum())
+    fpr = float(fp / (fp + tn)) if (fp + tn) else 0.0  # benign flagged as attack
+    fnr = float(fn / (fn + tp)) if (fn + tp) else 0.0  # attack missed (labelled benign)
+    return {
+        "confusion_matrix": {"tp": tp, "tn": tn, "fp": fp, "fn": fn},
+        "fpr": round(fpr, 4),
+        "fnr": round(fnr, 4),
+    }
+
+
 def per_class_metrics(y_true, y_pred, class_names: List[str]) -> Dict:
-    """Per-class F1/precision/recall/support + macro-F1 + accuracy on full label space."""
-    from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
+    """Per-class F1/precision/recall/support + macro-F1 + accuracy + balanced accuracy
+    + benign-vs-attack FPR/FNR on the full label space."""
+    from sklearn.metrics import (
+        accuracy_score,
+        balanced_accuracy_score,
+        f1_score,
+        precision_score,
+        recall_score,
+    )
 
     labels = list(range(len(class_names)))
     f1 = f1_score(y_true, y_pred, labels=labels, average=None, zero_division=0)
@@ -200,6 +231,10 @@ def per_class_metrics(y_true, y_pred, class_names: List[str]) -> Dict:
         "per_class": per_class,
         "macro_f1": round(float(f1_score(y_true, y_pred, labels=labels, average="macro", zero_division=0)), 4),
         "accuracy": round(float(accuracy_score(y_true, y_pred)), 4),
+        # balanced accuracy = mean per-class recall (over classes present in y_true);
+        # this is FedGATSage's headline "balanced accuracy" metric.
+        "balanced_accuracy": round(float(balanced_accuracy_score(y_true, y_pred)), 4),
+        "binary_vs_benign": _binary_vs_benign(y_true, y_pred, class_names),
     }
 
 
@@ -524,6 +559,8 @@ def main() -> None:
                 "per_class": fed_ce["per_class"],
                 "macro_f1": fed_ce["macro_f1"],
                 "accuracy": fed_ce["accuracy"],
+                "balanced_accuracy": fed_ce["balanced_accuracy"],
+                "binary_vs_benign": fed_ce["binary_vs_benign"],
                 "best_round": ce_round,
                 "best_pooled_val_macro_f1": ce_val,
                 "seconds": ce_seconds,
@@ -532,6 +569,8 @@ def main() -> None:
                 "per_class": fed_focal["per_class"],
                 "macro_f1": fed_focal["macro_f1"],
                 "accuracy": fed_focal["accuracy"],
+                "balanced_accuracy": fed_focal["balanced_accuracy"],
+                "binary_vs_benign": fed_focal["binary_vs_benign"],
                 "best_round": focal_round,
                 "best_pooled_val_macro_f1": focal_val,
                 "seconds": focal_seconds,

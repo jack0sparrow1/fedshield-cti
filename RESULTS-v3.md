@@ -28,7 +28,7 @@ production system (different eval protocol, reported separately).
 | Setting | Org A | Org B | Org C | Macro | Pooled |
 |---|---|---|---|---|---|
 | Local-only (lower bound) | 0.7404 | 0.9860 | 0.9742 | 0.9002 | 0.7258 (mean-local) |
-| FedAvg (in-process) | 0.7127 | 0.9555 | 0.9719 | — | **0.9181** |
+| FedAvg (in-process) | 0.7127 | 0.9555 | 0.9719 | 0.8800 | **0.9181** |
 | Centralized (pooled ref.) | 0.0694 | 0.9516 | 0.9647 | 0.6619 | 0.8627 |
 
 - **Federation uplift** (FedAvg − mean-local, pooled): **+0.1923**
@@ -93,6 +93,20 @@ So the headline detector is recall-oriented on the hard org, not merely coasting
 majority. (Metrics from `baseline_eval.evaluate`; the binary detector's `macro_avg` is an
 average across the 3 orgs, not across classes.)
 
+**Confusion matrix, detection rate & false-alarm rate (seed 42).** IDS papers report raw TP/TN/FP/FN,
+detection rate (DR = recall = TP/(TP+FN)) and false-alarm rate (FAR = FP/(FP+TN)); `evaluate()` now
+emits `confusion_matrix` + `false_alarm_rate` natively. Per-org test set (attack = positive):
+
+| Org | TP | FN | FP | TN | Detection rate | False-alarm rate |
+|---|---|---|---|---|---|---|
+| A (hard) | 9 224 | 153 | 6 315 | 39 399 | **98.37 %** | 13.81 % |
+| B | 25 735 | 435 | 296 | 28 625 | 98.34 % | **1.02 %** |
+| C | 28 961 | 7 | 1 528 | 24 594 | **99.98 %** | 5.85 % |
+
+The detector is **recall-first**: it catches ≥98 % of attacks in every org, and the precision/FAR
+cost concentrates on the benign-heavy hard Org A (FAR 13.8 % — the 83 %-benign regime makes each
+false positive cheap in F1 but visible in FAR). B/C keep FAR ≤ 5.9 %.
+
 **5-seed error bars (`baseline_seeds_results.json`, seeds 42–46).** The table above is one
 representative seed; over 5 seeds the honest spread is:
 
@@ -101,7 +115,7 @@ representative seed; over 5 seeds the honest spread is:
 | A | **0.685 ± 0.136** | 0.867 ± 0.089 | 0.677 ± 0.064 |
 | B | 0.980 ± 0.010 | 0.981 ± 0.009 | 0.996 ± 0.002 |
 | C | 0.974 ± 0.004 | 0.970 ± 0.005 | 0.949 ± 0.027 |
-| **Macro** | **0.880 ± 0.045** | — | — |
+| **Macro** | **0.880 ± 0.045** | 0.939 ± 0.029 | 0.874 ± 0.022 |
 
 **Org A is genuinely seed-sensitive** — its F1 spans **0.42–0.80** across seeds (per-seed
 0.740/0.739/0.728/0.801/0.419), so seed 42's 0.740 sits on the *favorable* side of the 0.685 mean;

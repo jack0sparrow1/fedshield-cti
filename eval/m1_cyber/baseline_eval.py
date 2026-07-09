@@ -133,6 +133,14 @@ def evaluate(model, data, mask, device):
     # balanced accuracy = mean(recall_benign, recall_attack) corrects the
     # accuracy paradox on benign-dominated orgs (e.g. v3 Org A ~83% benign).
     pr_auc = float(average_precision_score(y_true, y_prob)) if both_classes else None
+    # Raw confusion-matrix counts (attack = positive class) so downstream reports
+    # can quote TP/TN/FP/FN and the false-alarm rate (FAR = FP/(FP+TN)) that IDS
+    # papers use, not just the derived F1/precision/recall.
+    tp = int(((y_pred == 1) & (y_true == 1)).sum())
+    tn = int(((y_pred == 0) & (y_true == 0)).sum())
+    fp = int(((y_pred == 1) & (y_true == 0)).sum())
+    fn = int(((y_pred == 0) & (y_true == 1)).sum())
+    far = float(fp / (fp + tn)) if (fp + tn) else 0.0
     return {
         "f1": float(f1_score(y_true, y_pred, pos_label=1, zero_division=0)),
         "precision": float(precision_score(y_true, y_pred, pos_label=1, zero_division=0)),
@@ -141,6 +149,8 @@ def evaluate(model, data, mask, device):
         "pr_auc": pr_auc,
         "accuracy": float(accuracy_score(y_true, y_pred)),
         "balanced_accuracy": float(balanced_accuracy_score(y_true, y_pred)),
+        "confusion_matrix": {"tp": tp, "tn": tn, "fp": fp, "fn": fn},
+        "false_alarm_rate": far,
     }
 
 

@@ -4,7 +4,7 @@
 
 > Targeting ICDCN 2027 — 28th International Conference on Distributed Computing and Networking, NITK Surathkal, Jan 4–7, 2027
 
-![status](https://img.shields.io/badge/status-results%20complete%20(Day%201--11)-brightgreen)
+![status](https://img.shields.io/badge/status-paper--ready%20(5--seed%20error%20bars)-brightgreen)
 ![python](https://img.shields.io/badge/python-3.10-blue)
 ![pytorch](https://img.shields.io/badge/PyTorch-2.6-ee4c2c)
 ![pyg](https://img.shields.io/badge/PyG-2.8-3c8dbc)
@@ -16,8 +16,8 @@
 **Headline:** federation uplift **+0.19** pooled F1 · gradient-inversion defense **100%→0%** ·
 **20/20** rounds verified on-chain at **+0.0156%** comms overhead. Results:
 [`RESULTS-v3.md`](RESULTS-v3.md) (primary) · [`RESULTS-v2.md`](RESULTS-v2.md) (comparison) ·
-[`eval/full_comparison_table.md`](eval/full_comparison_table.md) (Table 1) · paper drafts in
-[`paper/`](paper/).
+[`eval/full_comparison_table.md`](eval/full_comparison_table.md) (Table 1) ·
+[`COMPARISON.md`](COMPARISON.md) (vs prior work) · paper drafts in [`paper/`](paper/).
 
 ---
 
