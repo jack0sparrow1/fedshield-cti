@@ -1,0 +1,514 @@
+{
+  "intersection_sizes": {
+    "org_a_b": 496,
+    "org_a_c": 520,
+    "org_b_c": 460
+  },
+  "extended_node_counts": {
+    "org_a": 14,
+    "org_b": 14,
+    "org_c": 12
+  },
+  "seed_node_counts": {
+    "org_a": 10,
+    "org_b": 13,
+    "org_c": 8
+  },
+  "f1_with_psi": 0.5942,
+  "f1_without_psi": 0.5937,
+  "psi_uplift": 0.0005,
+  "intersection_detail": [
+    {
+      "pair": "org_a_b",
+      "node_type": "ip",
+      "total_shared": 496,
+      "org_a_total": 1262,
+      "org_b_total": 986,
+      "overlap_org_a": 39.3,
+      "overlap_org_b": 50.3,
+      "jaccard": 0.2831,
+      "shared_sample": [
+        "0.0.0.0",
+        "101.114.0.1",
+        "101.119.11.11",
+        "101.119.11.16",
+        "101.119.11.17",
+        "103.126.53.123",
+        "103.13.80.89",
+        "103.214.220.220",
+        "103.242.70.7",
+        "103.38.120.36"
+      ]
+    },
+    {
+      "pair": "org_a_c",
+      "node_type": "ip",
+      "total_shared": 520,
+      "org_a_total": 1262,
+      "org_c_total": 903,
+      "overlap_org_a": 41.2,
+      "overlap_org_c": 57.6,
+      "jaccard": 0.3161,
+      "shared_sample": [
+        "0.0.0.0",
+        "101.119.11.10",
+        "101.119.11.11",
+        "101.119.11.16",
+        "101.119.11.17",
+        "103.102.166.224",
+        "103.126.53.123",
+        "103.13.80.89",
+        "103.214.220.220",
+        "103.242.68.70"
+      ]
+    },
+    {
+      "pair": "org_b_c",
+      "node_type": "ip",
+      "total_shared": 460,
+      "org_b_total": 986,
+      "org_c_total": 903,
+      "overlap_org_b": 46.7,
+      "overlap_org_c": 50.9,
+      "jaccard": 0.3219,
+      "shared_sample": [
+        "0.0.0.0",
+        "101.119.11.11",
+        "101.119.11.16",
+        "101.119.11.17",
+        "103.126.53.123",
+        "103.13.80.89",
+        "103.214.220.220",
+        "103.38.120.36",
+        "103.76.40.123",
+        "117.18.237.29"
+      ]
+    }
+  ],
+  "_missing_sections": {
+    "f1_with_psi": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py",
+    "f1_without_psi": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py",
+    "psi_uplift": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py",
+    "f1_per_org": "Not yet computed \u2014 run Day 6 \u2014 measure_f1_with_vs_without_psi.py"
+  },
+  "f1_per_org": {
+    "org_a": {
+      "mode": "corroboration",
+      "shared_ips": 590,
+      "corroborated_ips_flagged": 590,
+      "payload_flows_added": 0,
+      "f1_without_psi": 0.052052533865089734,
+      "f1_with_psi": 0.056217180904005216,
+      "f1_uplift": 0.0042,
+      "auc_without_psi": 0.5487768343622532,
+      "auc_with_psi": 0.5539211633976413
+    },
+    "org_b": {
+      "mode": "corroboration",
+      "shared_ips": 530,
+      "corroborated_ips_flagged": 530,
+      "payload_flows_added": 0,
+      "f1_without_psi": 0.7693534423839249,
+      "f1_with_psi": 0.7666401906274821,
+      "f1_uplift": -0.0027,
+      "auc_without_psi": 0.9660828081378102,
+      "auc_with_psi": 0.9668072580204355
+    },
+    "org_c": {
+      "mode": "corroboration",
+      "shared_ips": 554,
+      "corroborated_ips_flagged": 554,
+      "payload_flows_added": 0,
+      "f1_without_psi": 0.9596985310056192,
+      "f1_with_psi": 0.9596665277198833,
+      "f1_uplift": -0.0,
+      "auc_without_psi": 0.9770643247960555,
+      "auc_with_psi": 0.9782143572918027
+    }
+  },
+  "f1_model_is_real": true,
+  "f1_graph_is_real": true,
+  "f1_flow_nodes_capped_at": null,
+  "intersection_summary": {
+    "all_three_shared": 426,
+    "node_type": "ip (real IP indicators; other node types are org-local)",
+    "dataset": "NF-ToN-IoT-v3"
+  },
+  "f1_mode": "corroboration",
+  "dlg_attack": {
+    "attack": "DLG analytic (Zhu 2019 / Zhao 2020 iDLG)",
+    "dataset": "NF-ToN-IoT-v3 (46 features)",
+    "orgs": [
+      "a",
+      "b",
+      "c"
+    ],
+    "secagg_simulation": {
+      "n_clients": 3,
+      "sigma": 1.0
+    },
+    "n_trials": 3,
+    "n_dummy_nodes": 8,
+    "raw": {
+      "mean_mse": 0.44018,
+      "mean_psnr_db": -0.2135,
+      "reconstruction_success_rate_pct": 100.0,
+      "trials": [
+        {
+          "trial": 1,
+          "mse": 0.157191,
+          "psnr_db": 4.8644,
+          "cosine_sim": 1.0,
+          "feat_cosine": -0.5117,
+          "success": true
+        },
+        {
+          "trial": 2,
+          "mse": 0.115288,
+          "psnr_db": 6.2109,
+          "cosine_sim": 1.0,
+          "feat_cosine": 0.1419,
+          "success": true
+        },
+        {
+          "trial": 3,
+          "mse": 0.766709,
+          "psnr_db": -2.0176,
+          "cosine_sim": 1.0,
+          "feat_cosine": -0.8475,
+          "success": true
+        },
+        {
+          "trial": 1,
+          "mse": 0.190912,
+          "psnr_db": 2.6728,
+          "cosine_sim": 1.0,
+          "feat_cosine": -0.2044,
+          "success": true
+        },
+        {
+          "trial": 2,
+          "mse": 0.172256,
+          "psnr_db": 3.1193,
+          "cosine_sim": 1.0,
+          "feat_cosine": 0.535,
+          "success": true
+        },
+        {
+          "trial": 3,
+          "mse": 0.135292,
+          "psnr_db": 4.1684,
+          "cosine_sim": 1.0,
+          "feat_cosine": 0.4397,
+          "success": true
+        },
+        {
+          "trial": 1,
+          "mse": 0.884242,
+          "psnr_db": -7.3811,
+          "cosine_sim": 1.0,
+          "feat_cosine": -0.0196,
+          "success": true
+        },
+        {
+          "trial": 2,
+          "mse": 0.77653,
+          "psnr_db": -6.817,
+          "cosine_sim": 1.0,
+          "feat_cosine": -0.0249,
+          "success": true
+        },
+        {
+          "trial": 3,
+          "mse": 0.763197,
+          "psnr_db": -6.7418,
+          "cosine_sim": 1.0,
+          "feat_cosine": -0.026,
+          "success": true
+        }
+      ]
+    },
+    "secagg": {
+      "mean_mse": 0.069563,
+      "mean_psnr_db": 6.4904,
+      "mean_cosine_sim": -0.003,
+      "reconstruction_success_rate_pct": 0.0,
+      "trials": [
+        {
+          "trial": 1,
+          "mse": 0.092693,
+          "psnr_db": 7.1582,
+          "cosine_sim": 0.0065,
+          "feat_cosine": -0.0671,
+          "success": false
+        },
+        {
+          "trial": 2,
+          "mse": 0.079495,
+          "psnr_db": 7.8253,
+          "cosine_sim": 0.0038,
+          "feat_cosine": 0.1147,
+          "success": false
+        },
+        {
+          "trial": 3,
+          "mse": 0.095961,
+          "psnr_db": 7.0077,
+          "cosine_sim": 0.024,
+          "feat_cosine": -0.1259,
+          "success": false
+        },
+        {
+          "trial": 1,
+          "mse": 0.068338,
+          "psnr_db": 7.1345,
+          "cosine_sim": -0.0278,
+          "feat_cosine": 0.1794,
+          "success": false
+        },
+        {
+          "trial": 2,
+          "mse": 0.064937,
+          "psnr_db": 7.3562,
+          "cosine_sim": -0.0043,
+          "feat_cosine": 0.2182,
+          "success": false
+        },
+        {
+          "trial": 3,
+          "mse": 0.066819,
+          "psnr_db": 7.2321,
+          "cosine_sim": -0.0184,
+          "feat_cosine": 0.2009,
+          "success": false
+        },
+        {
+          "trial": 1,
+          "mse": 0.060912,
+          "psnr_db": 4.2376,
+          "cosine_sim": -0.0296,
+          "feat_cosine": -0.0903,
+          "success": false
+        },
+        {
+          "trial": 2,
+          "mse": 0.048606,
+          "psnr_db": 5.2177,
+          "cosine_sim": 0.0151,
+          "feat_cosine": 0.1296,
+          "success": false
+        },
+        {
+          "trial": 3,
+          "mse": 0.048306,
+          "psnr_db": 5.2446,
+          "cosine_sim": 0.0037,
+          "feat_cosine": 0.1635,
+          "success": false
+        }
+      ]
+    },
+    "per_org": {
+      "a": {
+        "raw": {
+          "mean_mse": 0.346396,
+          "mean_psnr_db": 3.0192,
+          "reconstruction_success_rate_pct": 100.0,
+          "trials": [
+            {
+              "trial": 1,
+              "mse": 0.157191,
+              "psnr_db": 4.8644,
+              "cosine_sim": 1.0,
+              "feat_cosine": -0.5117,
+              "success": true
+            },
+            {
+              "trial": 2,
+              "mse": 0.115288,
+              "psnr_db": 6.2109,
+              "cosine_sim": 1.0,
+              "feat_cosine": 0.1419,
+              "success": true
+            },
+            {
+              "trial": 3,
+              "mse": 0.766709,
+              "psnr_db": -2.0176,
+              "cosine_sim": 1.0,
+              "feat_cosine": -0.8475,
+              "success": true
+            }
+          ]
+        },
+        "secagg": {
+          "mean_mse": 0.089383,
+          "mean_psnr_db": 7.3304,
+          "mean_cosine_sim": 0.0114,
+          "reconstruction_success_rate_pct": 0.0,
+          "trials": [
+            {
+              "trial": 1,
+              "mse": 0.092693,
+              "psnr_db": 7.1582,
+              "cosine_sim": 0.0065,
+              "feat_cosine": -0.0671,
+              "success": false
+            },
+            {
+              "trial": 2,
+              "mse": 0.079495,
+              "psnr_db": 7.8253,
+              "cosine_sim": 0.0038,
+              "feat_cosine": 0.1147,
+              "success": false
+            },
+            {
+              "trial": 3,
+              "mse": 0.095961,
+              "psnr_db": 7.0077,
+              "cosine_sim": 0.024,
+              "feat_cosine": -0.1259,
+              "success": false
+            }
+          ]
+        }
+      },
+      "b": {
+        "raw": {
+          "mean_mse": 0.166153,
+          "mean_psnr_db": 3.3202,
+          "reconstruction_success_rate_pct": 100.0,
+          "trials": [
+            {
+              "trial": 1,
+              "mse": 0.190912,
+              "psnr_db": 2.6728,
+              "cosine_sim": 1.0,
+              "feat_cosine": -0.2044,
+              "success": true
+            },
+            {
+              "trial": 2,
+              "mse": 0.172256,
+              "psnr_db": 3.1193,
+              "cosine_sim": 1.0,
+              "feat_cosine": 0.535,
+              "success": true
+            },
+            {
+              "trial": 3,
+              "mse": 0.135292,
+              "psnr_db": 4.1684,
+              "cosine_sim": 1.0,
+              "feat_cosine": 0.4397,
+              "success": true
+            }
+          ]
+        },
+        "secagg": {
+          "mean_mse": 0.066698,
+          "mean_psnr_db": 7.2409,
+          "mean_cosine_sim": -0.0168,
+          "reconstruction_success_rate_pct": 0.0,
+          "trials": [
+            {
+              "trial": 1,
+              "mse": 0.068338,
+              "psnr_db": 7.1345,
+              "cosine_sim": -0.0278,
+              "feat_cosine": 0.1794,
+              "success": false
+            },
+            {
+              "trial": 2,
+              "mse": 0.064937,
+              "psnr_db": 7.3562,
+              "cosine_sim": -0.0043,
+              "feat_cosine": 0.2182,
+              "success": false
+            },
+            {
+              "trial": 3,
+              "mse": 0.066819,
+              "psnr_db": 7.2321,
+              "cosine_sim": -0.0184,
+              "feat_cosine": 0.2009,
+              "success": false
+            }
+          ]
+        }
+      },
+      "c": {
+        "raw": {
+          "mean_mse": 0.80799,
+          "mean_psnr_db": -6.98,
+          "reconstruction_success_rate_pct": 100.0,
+          "trials": [
+            {
+              "trial": 1,
+              "mse": 0.884242,
+              "psnr_db": -7.3811,
+              "cosine_sim": 1.0,
+              "feat_cosine": -0.0196,
+              "success": true
+            },
+            {
+              "trial": 2,
+              "mse": 0.77653,
+              "psnr_db": -6.817,
+              "cosine_sim": 1.0,
+              "feat_cosine": -0.0249,
+              "success": true
+            },
+            {
+              "trial": 3,
+              "mse": 0.763197,
+              "psnr_db": -6.7418,
+              "cosine_sim": 1.0,
+              "feat_cosine": -0.026,
+              "success": true
+            }
+          ]
+        },
+        "secagg": {
+          "mean_mse": 0.052608,
+          "mean_psnr_db": 4.9,
+          "mean_cosine_sim": -0.0036,
+          "reconstruction_success_rate_pct": 0.0,
+          "trials": [
+            {
+              "trial": 1,
+              "mse": 0.060912,
+              "psnr_db": 4.2376,
+              "cosine_sim": -0.0296,
+              "feat_cosine": -0.0903,
+              "success": false
+            },
+            {
+              "trial": 2,
+              "mse": 0.048606,
+              "psnr_db": 5.2177,
+              "cosine_sim": 0.0151,
+              "feat_cosine": 0.1296,
+              "success": false
+            },
+            {
+              "trial": 3,
+              "mse": 0.048306,
+              "psnr_db": 5.2446,
+              "cosine_sim": 0.0037,
+              "feat_cosine": 0.1635,
+              "success": false
+            }
+          ]
+        }
+      }
+    },
+    "verdict": "SecAgg drops reconstruction success from 100% to 0%. Mean PSNR: -0.21 dB (raw) vs 6.49 dB (SecAgg), -6.7 dB degradation. Gradient cosine: -0.0030."
+  },
+  "dlg_mse": 0.069563,
+  "dlg_psnr": 6.4904,
+  "dlg_reconstruction_pct": 0.0,
+  "topology_leakage": false
+}

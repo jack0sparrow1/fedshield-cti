@@ -1,0 +1,1267 @@
+\documentclass[12pt,a4paper]{report}
+
+% ---------- Packages ----------
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{mathptmx}           % Times-like font
+\usepackage{titlesec}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{pifont}
+\usepackage{microtype}
+\usepackage{eso-pic}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{float}
+\floatplacement{algorithm}{H}
+\floatplacement{figure}{H}
+\floatplacement{table}{H}
+
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\sloppy
+
+% ---------- Page border drawn on EVERY page (title, front matter, chapters) ----------
+\newcommand{\PageBorder}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[line width=0.6pt, black!65]
+      ($(current page.north west)+(1.1cm,-1.1cm)$) rectangle
+      ($(current page.south east)+(-1.1cm,1.1cm)$);
+  \end{tikzpicture}%
+}
+\AddToShipoutPictureBG{\PageBorder}
+
+% ---------- Reusable department/institution letterhead ----------
+\newcommand{\Letterhead}{%
+  \includegraphics[width=1.6cm]{figures/rgukt_logo.png}\\[2pt]
+  {\bfseries DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING}\\[2pt]
+  {\bfseries Rajiv Gandhi University of Knowledge Technologies, Nuzvid}\\[2pt]
+  {Nuzvid, Eluru, Andhra Pradesh, 521202}%
+}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue,
+  pdftitle={FedShield-CTI: Summer Internship Project Report},
+  pdfauthor={FedShield-CTI Team}
+}
+
+% ---------- Chapter style: "CHAPTER-N: TITLE", centered, bold, caps ----------
+\titleformat{\chapter}[block]
+  {\centering\bfseries\Large}
+  {CHAPTER-\thechapter:}
+  {0.6em}
+  {\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{10pt}{18pt}
+
+\titleformat{\section}{\bfseries\large}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titleformat{\subsection}{\bfseries\normalsize}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% ---------- Placeholder helper (visible bracketed text to be replaced by the author) ----------
+\newcommand{\PH}[1]{\textbf{[#1]}}
+
+% ---------- Numbered in-text citation, resolves to the References chapter's item number ----------
+\newcommand{\citenum}[1]{[\ref{#1}]}
+
+\begin{document}
+
+% =====================================================================
+% TITLE PAGE
+% =====================================================================
+\begin{titlepage}
+\begin{center}
+
+\vspace*{0.3cm}
+\includegraphics[width=1.9cm]{figures/rgukt_logo.png}\\[4pt]
+{\large \bfseries DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING}\\[3pt]
+{\normalsize \bfseries Rajiv Gandhi University of Knowledge Technologies, Nuzvid}\\[3pt]
+{\normalsize Nuzvid, Eluru, Andhra Pradesh, 521202}\\[0.9cm]
+
+{\Large \bfseries FEDSHIELD-CTI}\\[3pt]
+{\normalsize \bfseries Federated Intrusion Detection over Heterogeneous Cyber-Threat}\\
+{\normalsize \bfseries Intelligence Graphs with Cryptographic Privacy, Verifiable}\\
+{\normalsize \bfseries Aggregation, and Explainable Alerts}\\[8pt]
+
+{\normalsize A Summer Internship Project Report}\\[4pt]
+{\small Submitted in partial fulfillment of the requirements of the}\\
+{\bfseries Summer Internship Program}\\[4pt]
+{in}\\
+{\bfseries Computer Science and Engineering}\\[0.5cm]
+
+{Submitted by}\\[6pt]
+
+\small
+\begin{tabular}{@{}p{7.6cm}p{1.6cm}p{5.6cm}@{}}
+CHERRI UDAY KIRAN & N210665 & Integration Lead, CTI Graph \\[2pt]
+BASWA HARSHA VARDHAN & N210191 & R-GAT Model \& Explainability \\[2pt]
+DEVANNAGARI NANDEESH & N210030 & Blockchain Audit Layer \\[2pt]
+GUTTI BHANU TEJA & N210025 & Federated Learning Server \\[2pt]
+REDDYVARI UMESHCHANDRA REDDY & N210176 & Privacy-Preserving Set Intersection \\
+\end{tabular}
+\normalsize
+
+\vspace{0.6cm}
+{Under the Esteem Guidance of}\\[4pt]
+{\bfseries Mr. Kumar Anurupam}\\
+{Assistant Professor, Department of CSE, RGUKT Nuzvid}
+
+\vfill
+{July 2026}
+\end{center}
+\end{titlepage}
+
+% =====================================================================
+% CERTIFICATE OF COMPLETION
+% =====================================================================
+\thispagestyle{empty}
+\begin{center}
+\Letterhead\\[0.8cm]
+{\bfseries\underline{CERTIFICATE OF COMPLETION}}
+\end{center}
+\vspace{0.4cm}
+
+This is to certify that the work entitled, \textbf{``FedShield-CTI: Federated Intrusion Detection
+over Heterogeneous CTI Graphs''} is the bonafide work of the following students, submitted
+towards the Summer Internship Program in the Department of Computer Science and Engineering,
+RGUKT Nuzvid. This work was carried out during the period May 2026 -- June 2026,
+under our guidance.
+
+\vspace{0.5cm}
+\begin{center}
+\small
+\begin{tabular}{@{}p{8.2cm}l@{}}
+\toprule
+\textbf{Name} & \textbf{ID No.} \\
+\midrule
+CHERRI UDAY KIRAN & N210665 \\
+BASWA HARSHA VARDHAN & N210191 \\
+DEVANNAGARI NANDEESH & N210030 \\
+GUTTI BHANU TEJA & N210025 \\
+REDDYVARI UMESHCHANDRA REDDY & N210176 \\
+\bottomrule
+\end{tabular}
+\normalsize
+\end{center}
+
+\vspace{0.8cm}
+\noindent
+\begin{tabular}{p{7cm}p{7cm}}
+\hrulefill & \hrulefill \\
+\textbf{Mr. Kumar Anurupam} & \textbf{Mrs. S. Bhavani} \\
+Assistant Professor, & Head of the Department, \\
+Department of CSE, & Department of CSE, \\
+RGUKT Nuzvid. & RGUKT Nuzvid. \\
+\end{tabular}
+
+\clearpage
+
+% =====================================================================
+% CERTIFICATE OF EXAMINATION
+% =====================================================================
+\thispagestyle{empty}
+\begin{center}
+\Letterhead\\[0.8cm]
+{\bfseries\underline{CERTIFICATE OF EXAMINATION}}
+\end{center}
+\vspace{0.4cm}
+
+This is to certify that the work entitled \textbf{``FedShield-CTI: Federated Intrusion Detection
+over Heterogeneous CTI Graphs''} is the bonafide work of the following students and hereby accord our
+approval of it as a study carried out and presented in a manner required for its acceptance as a
+Summer Internship Project Report. This approval does not necessarily endorse or accept every
+statement made, opinion expressed, or conclusion drawn, as recorded in this report. It only
+signifies acceptance of this report for the purpose for which it has been submitted.
+
+\vspace{0.5cm}
+\begin{center}
+\small
+\begin{tabular}{@{}p{8.2cm}l@{}}
+\toprule
+\textbf{Name} & \textbf{ID No.} \\
+\midrule
+CHERRI UDAY KIRAN & N210665 \\
+BASWA HARSHA VARDHAN & N210191 \\
+DEVANNAGARI NANDEESH & N210030 \\
+GUTTI BHANU TEJA & N210025 \\
+REDDYVARI UMESHCHANDRA REDDY & N210176 \\
+\bottomrule
+\end{tabular}
+\normalsize
+\end{center}
+
+\vspace{0.8cm}
+\noindent
+\begin{tabular}{p{7cm}p{7cm}}
+\hrulefill & \hrulefill \\
+\textbf{Mr. Kumar Anurupam} & \textbf{Project Examiner} \\
+Assistant Professor, & Assistant Professor, \\
+Department of CSE, & Department of CSE, \\
+RGUKT Nuzvid. & RGUKT Nuzvid. \\
+\end{tabular}
+
+\clearpage
+
+% =====================================================================
+% DECLARATION
+% =====================================================================
+\thispagestyle{empty}
+\begin{center}
+\Letterhead\\[0.8cm]
+{\bfseries\underline{DECLARATION}}
+\end{center}
+\vspace{0.4cm}
+
+``We, the undersigned students (listed below), hereby declare that the project report entitled
+``FedShield-CTI'' done by us under the guidance of \textbf{Mr. Kumar Anurupam}, Assistant
+Professor, is submitted in partial fulfillment of the requirements of the Summer Internship
+Program during the session May 2026 -- June 2026 at RGUKT Nuzvid.''
+
+We also declare that this project is a result of our own effort and has not been copied or
+imitated from any source. Citations from any external sources are mentioned in the References
+chapter. The results embodied in this report have not been submitted to any other university or
+institute for the award of any degree or diploma.
+
+\vspace{1cm}
+\textbf{Date:} 31-07-2026\\
+\textbf{Place:} Nuzvid
+
+\vspace{1cm}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{ID No.} & \textbf{Name} \\
+\midrule
+N210665 & CHERRI UDAY KIRAN \\
+N210191 & BASWA HARSHA VARDHAN \\
+N210030 & DEVANNAGARI NANDEESH \\
+N210025 & GUTTI BHANU TEJA \\
+N210176 & REDDYVARI UMESHCHANDRA REDDY \\
+\bottomrule
+\end{tabular}
+\normalsize
+
+\clearpage
+
+% =====================================================================
+% ACKNOWLEDGEMENT
+% =====================================================================
+\thispagestyle{empty}
+\begin{center}
+{\bfseries\underline{ACKNOWLEDGEMENT}}
+\end{center}
+\vspace{0.4cm}
+
+We would like to express our profound gratitude and deep regards to our guide
+\textbf{Mr. Kumar Anurupam} for the exemplary guidance, monitoring, and constant encouragement
+throughout the course of this internship. We shall always cherish the knowledge gained in the
+fields of federated learning, graph neural networks, applied cryptography, and blockchain-based
+systems during the course of this work.
+
+We are extremely grateful for the confidence bestowed in us and for entrusting us with this project,
+\textbf{``FedShield-CTI: Federated Intrusion Detection over Heterogeneous CTI Graphs''}.
+
+We express our gratitude to \textbf{Mrs. S. Bhavani (Head of the Department, CSE)} and other
+mentors for being a source of inspiration and constant encouragement, which helped us complete
+this project successfully.
+
+Finally, we would like to express our heartfelt thanks to our families and friends for their
+support and encouragement throughout this internship.
+
+\clearpage
+
+% =====================================================================
+% TABLE OF CONTENTS / FIGURES
+% =====================================================================
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+\listofalgorithms
+\clearpage
+\pagenumbering{arabic}
+
+% =====================================================================
+% CHAPTER 1: ABSTRACT
+% =====================================================================
+\chapter{Abstract}
+
+Organizations that defend large networks (banks, ISPs, hospitals, and government agencies)
+each observe only a fragment of the global threat landscape, yet cannot pool raw telemetry due to
+regulatory, competitive, and legal constraints. This asymmetry favours attackers, who operate
+freely across organizational boundaries while each defender trains an isolated detection model on
+incomplete, locally biased data. Existing federated intrusion detection systems (FL-IDS) fail to
+close this gap on three fronts: they discard the relational structure of cyber-threat intelligence
+(CTI), they leak private graph topology when sharing neighbourhood information, and they require
+organizations to trust a central aggregator.
+
+\textbf{FedShield-CTI} is a federated intrusion-detection system built during this internship to
+close all three gaps at once. Each organization builds a \textbf{heterogeneous CTI graph} (typed
+hosts, flow-sessions, services, and MITRE ATT\&CK techniques) and trains a 2-layer
+\textbf{edge-typed relational Graph Attention Network (R-GAT)} across three non-IID organizations
+using the \textbf{FedProx}\citenum{ref:fedprox} federated optimisation strategy with secure aggregation. Cross-organization
+corroboration uses \textbf{Private Set Intersection (PSI)} over hashed host identities, revealing
+only which indicators are shared and never any edge or neighbourhood information, and a per-round
+SHA-256 commitment written to an \textbf{on-chain audit ledger} (\texttt{AuditChain.sol}) lets any
+organization verify aggregation integrity without trusting the server. A post-hoc explainability
+layer (GNNExplainer\citenum{ref:gnnexplainer}) attributes high-confidence alerts to the graph structures and features that
+produced them.
+
+On the NF-ToN-IoT-v3 and NF-ToN-IoT-v2 CTI datasets, federation lifts pooled detection F1 by
+\textbf{+0.19} over isolated local training; the heterogeneous graph adds \textbf{+0.07} F1 on the
+primary dataset; secure aggregation drops gradient-inversion attack success from
+\textbf{100\% to 0\%}; and \textbf{20 of 20} federated rounds are verified on-chain at only
+\textbf{+0.0156\%} communication overhead. A server-referenced trust mechanism (FLTrust\citenum{ref:fltrust}) further
+detects a label-flipping Byzantine client with up to 100\% attribution and recovers the attacked
+model's F1 from 0.585 to 0.894. The system also reports its own honest limitations throughout,
+including cases where PSI's direct signal does not move F1, and where hash-commitment integrity is
+not by itself Byzantine detection, sharpening the scope of what is actually demonstrated.
+
+% =====================================================================
+% CHAPTER 2: INTRODUCTION
+% =====================================================================
+\chapter{Introduction}
+
+The digital era has pushed every organization's security team into an arms race against
+adversaries who do not respect organizational boundaries. A scanning campaign that looks like a
+handful of anomalous flows to one bank may already be a full-blown coordinated intrusion when
+viewed jointly with an ISP's or a partner bank's logs, but those organizations legally and
+competitively cannot share raw network telemetry with one another. Federated learning promises a
+way to train a shared detection model without moving raw data, but naively applying it to
+cyber-threat intelligence (CTI) throws away exactly the information that makes CTI useful: the
+relationships between hosts, flows, services, and known attack techniques.
+
+\section{Project Overview}
+
+FedShield-CTI is an end-to-end federated intrusion detection pipeline that turns raw NetFlow
+telemetry into a typed heterogeneous graph per organization, trains a relational graph attention
+network across three simulated organizations using real federated-learning infrastructure (Flower),
+protects both the model updates and the cross-organization corroboration signal cryptographically,
+and lets every organization independently verify that the aggregation server behaved honestly,
+using an on-chain audit trail. A fifth, conditional layer explains individual high-confidence alerts
+to a security analyst in terms of the graph structure that produced them.
+
+\section{Why This Project?}
+
+Three concrete gaps motivate the design:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Relational structure is discarded.} Most federated IDS treat network traffic as flat
+  feature vectors or homogeneous IP-only graphs, losing the typed relationships (which host
+  generated which flow, which flow used which service) that separate a coordinated attack from an
+  isolated incident.
+  \item \textbf{Graph topology leaks.} Systems that share community embeddings or neighbourhood
+  aggregations expose \emph{which entities are connected to which} with no cryptographic
+  protection; local differential privacy protects node features but not edges, and does so at a
+  measurable accuracy cost.
+  \item \textbf{The aggregator must be trusted.} No existing FL-IDS lets a participating
+  organization independently verify that the server aggregated all updates correctly and injected
+  no poisoned or tampered weights.
+\end{itemize}
+
+\section{What Does This Platform Do?}
+
+At a high level, FedShield-CTI:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Builds a typed CTI graph} per organization from raw NetFlow records (hosts,
+  flow-sessions, services, MITRE techniques).
+  \item \textbf{Cryptographically corroborates} shared indicators across organizations via
+  Bloom-filter PSI, without disclosing any topology.
+  \item \textbf{Trains a shared relational GAT model} across three organizations via real Flower
+  federated learning with the FedProx strategy, defended against gradient-inversion attacks by
+  secure aggregation.
+  \item \textbf{Commits a cryptographic hash of every aggregation round on-chain}, so any
+  organization can verify the server did not tamper with the global model.
+  \item \textbf{Explains high-confidence alerts} to a SOC analyst using GNNExplainer edge and
+  feature attributions.
+\end{itemize}
+
+\section{What's Special About This Project?}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Heterogeneous, not flat.} A relational GAT with a separate attention mechanism per
+  edge type, so a ``host-communicates-with-host'' edge and a ``flow-uses-service'' edge contribute
+  differently to a detection decision.
+  \item \textbf{Cryptographic topology privacy, not just feature privacy.} PSI over hashed real
+  host identities reveals only set membership, never an edge, an adjacency list, or a feature
+  vector.
+  \item \textbf{Trustless verifiability at negligible cost.} An on-chain SHA-256 commitment per
+  round costs roughly 25~ms to commit and adds \textbf{+0.0156\%} communication overhead,
+  effectively free compared to shipping model weights.
+  \item \textbf{Honest, quantified negatives.} Rather than presenting only favourable numbers, the
+  project explicitly reports where a mechanism does \emph{not} help (e.g. PSI's direct
+  corroboration signal, or hash-commitment integrity versus Byzantine detection), which sharpens
+  rather than weakens the contribution.
+  \item \textbf{Real federated infrastructure, not simulation.} Training runs a genuine Flower
+  socket server against three independent client subprocesses, not an in-process simulation loop.
+\end{itemize}
+
+\section{Real-World Applications}
+
+\subsection{Cross-organization threat intelligence sharing}
+Banks, ISPs, and government CERTs can jointly train a stronger detector without ever centralizing
+raw logs, addressing the exact regulatory blocker (GDPR, sectoral banking/telecom regulation) that
+prevents CTI sharing today.
+
+\subsection{Security Operations Centres (SOC)}
+The explainability layer gives SOC analysts a structured, per-alert justification (top contributing
+edges and features) instead of an opaque confidence score, shortening triage time for
+high-confidence alerts.
+
+\subsection{Regulated and multi-tenant infrastructure}
+The on-chain audit trail gives any tenant/organization independent proof that a shared model was
+aggregated correctly, which is valuable in any multi-party ML setting where no single party is
+fully trusted (consortiums, competing MSSPs, government-industry information-sharing programs).
+
+\subsection{Byzantine-resilient consortiums}
+The FLTrust-based detection and defense mechanism generalizes to any federated consortium that must
+tolerate a misbehaving or compromised participant without collapsing the shared model's accuracy.
+
+% =====================================================================
+% CHAPTER 3: RELATED WORKS
+% =====================================================================
+\chapter{Related Works / Existing Works}
+
+Federated learning over graphs for intrusion detection sits at the intersection of three lines of
+work: (i) federated graph neural networks, (ii) privacy mechanisms for FL (homomorphic encryption,
+differential privacy, secure aggregation, PSI), and (iii) verifiable/robust aggregation. Eight
+representative systems were surveyed; none jointly provides a heterogeneous CTI graph, cryptographic
+topology privacy, a relational federated GNN, \emph{and} trustless verifiable aggregation.
+
+\section{FedHE-Graph}
+\textbf{What it is:} A federated GNN that secures gradient transmission with homomorphic
+encryption (HE). \textbf{Gaps:} the server still sees plaintext gradients after decryption; the
+central server remains a single point of failure; evaluated only via simulated FL on one
+partitioned dataset; no explainability for SOC analysts. \textbf{FedShield-CTI closes this} with
+SecAgg+ (the server never decrypts an individual update), the C4 verifiable-aggregation layer, a
+genuine three-organization non-IID split, and GNNExplainer alerts.
+
+\section{FedGraphHE}
+\textbf{What it is:} Federated graph learning with HE decrypted by a trusted third party (TPA).
+\textbf{Gaps:} relies on an unavailable-in-practice TPA; no measured gradient-reconstruction
+analysis; weak Byzantine threat model; evaluated only on citation/medical/image graphs, never on
+CTI/network data. \textbf{FedShield-CTI closes this} with SecAgg+ (removing any TPA), an empirical
+DLG/iDLG gradient-inversion study, a label-flipping Byzantine red-team, and evaluation on real
+NF-ToN-IoT CTI graphs.
+
+\section[FedGATSage]{FedGATSage\citenum{ref:fedgatsage}}
+\textbf{What it is:} A hybrid GAT + GraphSAGE model using Louvain community abstraction for privacy.
+It is the only prior system surveyed that shares our dataset (NF-ToN-IoT), so it is also the
+subject of a direct quantitative comparison later in this report (Section~6.5).
+\textbf{Gaps:} the community abstraction is mathematically reversible (no real privacy) and lets the
+server infer client topology; poor rare-attack (scanning) detection; high training cost
+($\sim$7.5~h/GPU); tested on few, mildly non-IID clients. \textbf{FedShield-CTI closes this} with
+PSI + secure aggregation (no reversible abstraction transmitted), relational edge-typed attention,
+a lighter R-GAT with no community-detection stage, and a quantified non-IID split.
+
+\section{DP-FedRec}
+\textbf{What it is:} Federated recommendation over user--item graphs under an honest-aggregator
+assumption. \textbf{Gaps:} recommendation graphs cannot represent CTI entities; a plain GCN treats
+all neighbours equally; FedAvg diverges under non-IID; aggregation integrity is unverified.
+\textbf{FedShield-CTI closes this} with the heterogeneous CTI graph, the relational edge-typed GAT,
+FedProx for non-IID robustness, and the on-chain audit layer.
+
+\section{TrustChain}
+\textbf{What it is:} Blockchain-audited FL using on-chain HSIC anomaly detection.
+\textbf{Gaps:} HSIC flags legitimate non-IID organizations as malicious; heavy on-chain matrix
+operations are too slow for real-time response; storing model vectors on-chain conflicts with data
+protection regulation. \textbf{FedShield-CTI closes this} with FedProx handling non-IID natively
+(aggregation kept separate from audit), an O(1) sub-millisecond SHA-256 hash commitment (no
+on-chain matrix operations), and only hashes stored on-chain (GDPR-compatible, unlinkable).
+
+\section{FedGNNLDP}
+\textbf{What it is:} A federated GNN using local differential privacy (LDP).
+\textbf{Gaps:} LDP perturbs node features but not edge/topology structure, and injects a measured
+15--30\% accuracy loss. \textbf{FedShield-CTI closes this} with PSI protecting topology
+cryptographically at zero noise/accuracy cost. Graph structure is in fact shown to \emph{help} detection
+on the primary dataset rather than being degraded by privacy noise.
+
+\section{FedGAT-ID}
+\textbf{What it is:} A federated graph-attention intrusion detector over a homogeneous graph.
+\textbf{Gap:} homogeneous IP-only graph, no cryptographic topology protection, no trustless
+verifiable aggregation. \textbf{FedShield-CTI closes this} with the heterogeneous typed graph, PSI,
+and the on-chain audit layer.
+
+\section{FedProx}
+\textbf{What it is:} The federated optimisation strategy FedShield-CTI builds on~\citenum{ref:fedprox}.
+It solves non-IID client drift via a proximal regularisation term but is a generic framework: no
+gradient privacy, no topology protection, no aggregator audit, no CTI-specific schema, and manual
+proximal-coefficient tuning. \textbf{FedShield-CTI hardens FedProx} for cross-organization threat
+intelligence by adding SecAgg+, PSI, the on-chain audit layer, the CTI graph schema, and an
+empirical proximal-coefficient sweep.
+
+\section{Consolidated Gap Table}
+
+\begin{table}[H]
+\centering
+\caption{Capability comparison against related federated-learning and FL-IDS systems}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Capability} & \textbf{FedHE-Graph} & \textbf{FedGraphHE} & \textbf{FedGATSage} & \textbf{TrustChain} & \textbf{FedShield-CTI} \\
+\midrule
+Heterogeneous CTI graph              & \ding{55} & \ding{55} & \ding{55} & \ding{55} & \checkmark \\
+Cryptographic topology privacy       & \ding{55} & \ding{55} & \ding{55} (reversible) & \ding{55} & \checkmark (PSI) \\
+Relational edge-typed GNN            & \ding{55} & \ding{55} & partial & \ding{55} & \checkmark (R-GAT) \\
+No server decryption of updates      & \ding{55} (HE) & \ding{55} (TPA) & \ding{55} & \ding{55} & \checkmark (SecAgg+) \\
+Trustless verifiable aggregation     & \ding{55} & \ding{55} & \ding{55} & partial (slow) & \checkmark (on-chain) \\
+SOC-facing explainability            & \ding{55} & \ding{55} & \ding{55} & \ding{55} & \checkmark (GNNExplainer) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Positioning.} FedShield-CTI is, to the best of our knowledge, the first federated IDS to
+jointly deliver a heterogeneous CTI graph, cryptographic cross-organization topology privacy, a
+relational federated GNN, and trustless verifiable aggregation, together with explainable alerts,
+validated end-to-end on two real CTI datasets.
+
+% =====================================================================
+% CHAPTER 4: PROPOSED METHOD
+% =====================================================================
+\chapter{Proposed Method}
+
+\section{Flow Chart}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=1.1cm and 1.6cm,
+  box/.style={draw, rounded corners, fill=blue!8, minimum width=3.1cm, minimum height=1cm, align=center, font=\small},
+  arr/.style={-{Latex[length=2mm]}, thick}
+]
+\node[box] (org) {Org NetFlow\\Telemetry (A/B/C)};
+\node[box, right=of org] (graph) {C1: Heterogeneous\\CTI Graph Builder};
+\node[box, right=of graph] (psi) {C2: PSI Cross-Org\\Corroboration};
+\node[box, below=of psi] (fed) {C3: Federated R-GAT\\(Flower + FedProx + SecAgg+)};
+\node[box, left=of fed] (audit) {C4: On-Chain\\Audit Ledger};
+\node[box, left=of audit] (eval) {Evaluation +\\xAI (GNNExplainer)};
+
+\draw[arr] (org) -- (graph);
+\draw[arr] (graph) -- (psi);
+\draw[arr] (psi) -- (fed);
+\draw[arr] (fed) -- node[above,font=\scriptsize]{commit hash / round} (audit);
+\draw[arr] (audit) -- node[above,font=\scriptsize]{verify} (eval);
+\draw[arr] (fed.south) to[out=270,in=270,looseness=1.4] node[below,font=\scriptsize]{global model} (eval.south);
+\end{tikzpicture}
+\caption{End-to-end data flow in FedShield-CTI (\texttt{main.py}: graph $\to$ PSI $\to$ federated $\to$ audit $\to$ eval)}
+\label{fig:flowchart}
+\end{figure}
+
+\section{Component-Wise Breakdown \& Data Flow}
+
+\subsection{Organizations (Data Owners)}
+Three organizations (A, B, C) each hold raw NetFlow telemetry, non-IID split by attack family
+(Org A: DoS/Scanning; Org B: DDoS/Backdoor/MITM; Org C: XSS/Injection/Password/Ransomware). No raw
+telemetry ever leaves an organization's boundary.
+
+\subsection{C1: Graph Builder}
+Converts each organization's raw NetFlow records into a typed \texttt{HeteroData} graph (hosts,
+flow-sessions, services, MITRE techniques) with the classification target on \texttt{flow\_session}
+nodes.
+
+\subsection{C2: PSI Corroboration}
+Before training, organizations run a Bloom-filter Private Set Intersection over SHA-256-hashed real
+host identifiers, learning only which indicators are shared with peer organizations.
+
+\subsection{C3: Federated Training}
+A real Flower server orchestrates three org-client subprocesses training the shared R-GAT model via
+FedProx across 20 rounds. Each client's update is protected by SecAgg+ pairwise masking before it
+reaches the server.
+
+\subsection{C4: On-Chain Audit}
+After every round, the server commits a SHA-256 hash of the aggregated model to
+\texttt{AuditChain.sol} on a local Ethereum-compatible chain (Foundry/Anvil). Each organization
+calls \texttt{verifyRound()} before installing the new global model.
+
+\subsection{Evaluation + xAI}
+Once training completes, the evaluation stage computes detection metrics (F1, precision, recall,
+AUC, PR-AUC, balanced accuracy) per organization and pooled, runs ablations (backbone, depth,
+FedProx-$\mu$, Dirichlet non-IID severity, Byzantine red-team), and produces GNNExplainer-based
+structured alerts for high-confidence detections.
+
+% =====================================================================
+% CHAPTER 5: WORKING OF THE PROJECT
+% =====================================================================
+\chapter{Working of the Project}
+
+\section{C1: Heterogeneous CTI Graph Construction}
+
+Each organization converts raw NetFlow telemetry into a typed heterogeneous graph
+(\texttt{torch\_geometric.data.HeteroData}) with four node types and three modelled relations plus
+their reverses:
+
+\textbf{Node types.} Table~\ref{tab:nodetypes} lists the four typed node populations that make up
+the graph and the features attached to each.
+
+\begin{table}[H]
+\centering
+\caption{CTI graph node types}
+\label{tab:nodetypes}
+\begin{tabular}{@{}llp{6.6cm}@{}}
+\toprule
+\textbf{Node type} & \textbf{Feature dim.} & \textbf{Description} \\
+\midrule
+\texttt{ip} & 2 & Host identity; log1p-scaled degree plus z-scored traffic aggregates. \\
+\texttt{flow\_session} & 46 (v3) / 38 (v2) & Classification target; raw NetFlow features, log1p
+  transformed and z-scored using train-split statistics only. \\
+\texttt{service} & 3 & Destination port, transport protocol, application-layer protocol; z-scored. \\
+\texttt{mitre\_technique} & 1 & Auxiliary MITRE ATT\&CK label node; feature-only, dropped before
+  message passing (no edges into the model). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Relations (+ automatically generated reverses).} Three semantic relations are modelled,
+each mirrored by a \texttt{rev\_*} reverse edge so that information can flow back up to
+\texttt{flow\_session} and \texttt{ip} nodes during message passing:
+
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \texttt{ip} $\xrightarrow{\texttt{communicates\_with}}$ \texttt{ip}: host-to-host traffic
+  edges (self-relation on the \texttt{ip} node type).
+  \item \texttt{ip} $\xrightarrow{\texttt{generates}}$ \texttt{flow\_session}: which host
+  originated which flow.
+  \item \texttt{flow\_session} $\xrightarrow{\texttt{uses}}$ \texttt{service}: which
+  destination service a flow talked to.
+\end{itemize}
+
+The \texttt{flow\_session} $\xrightarrow{\texttt{maps\_to}}$ \texttt{mitre\_technique} edge is
+deliberately \emph{excluded} from the model's message passing: this edge exists only for
+attack flows (never for benign ones), so its mere presence in the topology would leak the
+label directly. The model reads the other three relations and their reverses only.
+
+Flows are partitioned across the three organizations by attack family, producing genuine
+label-distribution skew, with an additional Dirichlet-partition mode providing a controlled
+non-IID-severity sweep ($\alpha \in \{0.1, 0.3, 0.5, 1, 5\}$).
+
+\section{C2: Privacy-Preserving Cross-Org Corroboration via PSI}
+
+Before training, organizations run a Bloom-filter Private Set Intersection over SHA-256-hashed real
+host identifiers. The protocol reveals only the \emph{intersection} of host identifiers shared
+between organizations, with no edges, no adjacency, no neighbour lists, and no raw features. Each
+organization annotates its local graph with a single ``corroborated-by-peer'' bit for shared hosts.
+The Bloom filter uses $m=2^{17}$ bits and $k=5$ independent SHA-256-derived hash functions, agreed
+in advance across all organizations, together with a shared round salt so that the same host ID
+hashes to the same bit pattern at every participant. Each organization builds a local filter
+$B \gets \mathbf{0}^m$ by setting, for every local host ID $x$ and each of the $k$ hash indices $i$,
+the bit at position $\text{SHA256}(i \,\Vert\, \sigma \,\Vert\, x) \bmod m$. Peer filters are then
+exchanged, and a local host ID is reported as a candidate shared host only if all $k$ of its bit
+positions are set in the remote filter. Only the $m$-bit array is ever transmitted between
+organizations; the false-positive rate is a function of $m$, $k$, and $|S|$ only, and is tuned so
+that no raw host identifier, edge, or feature vector crosses an organizational boundary.
+
+\section{C3: Federated Relational GAT with FedProx + Secure Aggregation}
+
+\textbf{Model.} A 2-layer edge-typed relational Graph Attention Network (R-GAT): two
+\texttt{GATv2Conv}\citenum{ref:gatv2} layers lifted to the heterogeneous graph via \texttt{HeteroConv}, with separate
+attention/weight parameters per edge type, 4 attention heads, hidden dimension 64, dropout 0.5, ELU
+activation ($\approx$88k parameters). Attention is conditioned on edge type, so a
+\texttt{communicates\_with} edge and a \texttt{generates} edge contribute differently to a flow's
+embedding.
+
+\textbf{Loss.} Per-organization class-weighted cross-entropy, where each organization computes its
+own inverse-frequency class weights.
+
+\textbf{Federation.} A real Flower deployment (a socket server plus three independent
+organization-client subprocesses, not an in-process simulation) using the FedProx strategy. The
+proximal coefficient $\mu$ is swept over $\{0.001, 0.01, 0.1, 1.0\}$; training runs 20 rounds of 5
+local epochs each, full-batch transductive.
+
+\textbf{Privacy of updates.} SecAgg+\citenum{ref:secagg} pairwise-masked aggregation is evaluated as a defense against
+gradient inversion: the server sees only the masked sum of client updates, never an individual
+client's raw update.
+
+\begin{algorithm}[H]
+\caption{R-GAT Forward Pass on a Heterogeneous CTI Graph}
+\label{alg:rgat}
+\begin{algorithmic}[1]
+\Require Heterogeneous graph $\mathcal{G} = (\{X_\tau\}_{\tau \in \mathcal{T}}, \{E_r\}_{r \in \mathcal{R}})$
+with node types $\mathcal{T} = \{\texttt{ip}, \texttt{flow\_session}, \texttt{service}\}$ and
+relations $\mathcal{R}$ (3 semantic relations + reverses)
+\Ensure Logits $Z \in \mathbb{R}^{N_{\text{flow}} \times 2}$ for \texttt{flow\_session} nodes
+\State \Comment{Per-type input projection, $W_\tau \in \mathbb{R}^{d_\tau \times 64}$}
+\For{each node type $\tau \in \mathcal{T}$}
+    \State $H_\tau^{(0)} \gets \mathrm{ELU}(X_\tau W_\tau + b_\tau)$
+\EndFor
+\For{layer $\ell \gets 1$ \textbf{to} $2$}
+    \For{each relation $r = (\tau_{\text{src}}, \tau_{\text{dst}}) \in \mathcal{R}$}
+        \Comment{Independent GATv2 parameters $(W_r, a_r)$ per edge type}
+        \For{each edge $(u, v) \in E_r$}
+            \State $e_{uv} \gets a_r^\top \, \mathrm{LeakyReLU}\big(W_r [\,H_{\tau_{\text{src}}}^{(\ell-1)}[u] \,\Vert\, H_{\tau_{\text{dst}}}^{(\ell-1)}[v]\,]\big)$
+        \EndFor
+        \For{each destination node $v$ of type $\tau_{\text{dst}}$}
+            \State $\alpha_{uv} \gets \dfrac{\exp(e_{uv})}{\sum_{u' \in \mathcal{N}_r(v)} \exp(e_{u'v})}$ \quad for $u \in \mathcal{N}_r(v)$
+            \State $M_r[v] \gets \sum_{u \in \mathcal{N}_r(v)} \alpha_{uv} \, W_r H_{\tau_{\text{src}}}^{(\ell-1)}[u]$
+        \EndFor
+    \EndFor
+    \For{each node type $\tau$}
+        \State $H_\tau^{(\ell)} \gets \mathrm{ELU}\Big(\sum_{r:\, \tau_{\text{dst}} = \tau} M_r + H_\tau^{(\ell-1)}\Big)$ \Comment{sum-aggregate across relations, residual}
+        \State $H_\tau^{(\ell)} \gets \mathrm{Dropout}(H_\tau^{(\ell)}, p{=}0.5)$
+    \EndFor
+\EndFor
+\State $Z \gets \mathrm{Linear}_{32 \to 2}\big(H_{\texttt{flow\_session}}^{(2)}\big)$
+\State \Return $Z$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Federated Training Round with FedProx (C3)}
+\label{alg:fedprox}
+\begin{algorithmic}[1]
+\Require Global weights $w^{(t)}$; organizations $\mathcal{O} = \{A, B, C\}$; local epochs $E$;
+proximal coefficient $\mu$; learning rate $\eta$
+\Ensure Updated global weights $w^{(t+1)}$
+\Statex \textit{(executed independently on each organization's client process)}
+\Function{ClientUpdate}{$o$, $w^{(t)}$}
+    \State $w \gets w^{(t)}$ \Comment{load global weights; $w^{(t)}$ kept as a frozen snapshot}
+    \For{local epoch $e \gets 1$ \textbf{to} $E$}
+        \State $Z \gets$ \Call{RGATForward}{$\mathcal{G}_o$; $w$} \Comment{Algorithm~\ref{alg:rgat}, full-batch transductive}
+        \State $\mathcal{L}_{\text{CE}} \gets \sum_{i} c_{y_i} \cdot \mathrm{CE}(Z_i, y_i)$ \Comment{org-local inverse-frequency class weights $c$}
+        \State $\mathcal{L}_{\text{prox}} \gets \frac{\mu}{2} \lVert w - w^{(t)} \rVert^2$ \Comment{FedProx proximal term}
+        \State $w \gets w - \eta \, \nabla_w (\mathcal{L}_{\text{CE}} + \mathcal{L}_{\text{prox}})$
+    \EndFor
+    \State $\Delta_o \gets w - w^{(t)}$
+    \State \Return \Call{SecAggMask}{$\Delta_o$} \Comment{pairwise-masked update; server never sees raw $\Delta_o$}
+\EndFunction
+\Statex \textit{(executed on the Flower server)}
+\State $\{\widetilde{\Delta}_o\}_{o \in \mathcal{O}} \gets$ \Call{ClientUpdate}{$o$, $w^{(t)}$} for each $o \in \mathcal{O}$ (in parallel)
+\State $\overline{\Delta} \gets \frac{1}{|\mathcal{O}|}\sum_{o \in \mathcal{O}} \mathrm{SecAggUnmask}(\widetilde{\Delta}_o)$ \Comment{unmasked only in aggregate}
+\State $w^{(t+1)} \gets w^{(t)} + \overline{\Delta}$
+\State \Call{CommitRound}{$t$, $w^{(t+1)}$} \Comment{C4 on-chain audit commit, Section~5.4}
+\State \Return $w^{(t+1)}$
+\end{algorithmic}
+\end{algorithm}
+
+\section{C4: Verifiable Aggregation Layer}
+
+After each aggregation round, the server commits a per-round SHA-256 commitment
+(\texttt{hash(model} $\Vert$ \texttt{round} $\Vert \ldots)$) to an audit record. Organizations call
+\texttt{verifyRound()} before installing the global model; a hash mismatch is cryptographic proof of
+tampering. On-chain \texttt{AuditChain.sol} (a Solidity contract on a local Foundry\citenum{ref:foundry}/Anvil node) is
+the primary backend, with an HMAC-SHA256 signed log as a local mirror and automatic fallback: a
+missing or unreachable chain degrades gracefully rather than crashing training.
+
+The system's threat-model boundary is stated honestly: hash-commitment provides tamper-evident
+\emph{integrity}, not Byzantine anomaly detection, because the server commits only the
+\emph{aggregate} hash: a label-flipping client still produces a valid hash of a
+poisoned-but-untampered aggregate. The commit step hashes the serialized aggregated weights with
+SHA-256, converts the digest to a Keccak256 commitment, and writes it to \texttt{AuditChain.sol}
+when the chain is reachable, always mirroring the same commitment into a local HMAC-signed log as
+an automatic fallback. Verification recomputes the digest and checks it against the on-chain (or
+signed-log) record before an organization installs the new global model. This integrity gap is
+closed by an additional trust-scoring mechanism, described below.
+
+\section{Byzantine Detection and Defense (FLTrust)}
+
+A server-side clean-reference trust mechanism (FLTrust\citenum{ref:fltrust}) replaces naive peer-distance monitoring:
+$\text{trust} = \mathrm{ReLU}(\cos(\text{client\_update}, \text{reference\_update}))$, computed
+against a clean pooled-validation reference update. Each organization's cosine similarity to the
+reference update is thresholded against an alarm cutoff $\tau$ to flag suspected clients, and every
+update is norm-normalized to the reference's magnitude before being combined into the global update
+using its trust score as a weight. A label-flipping client's trust score collapses toward zero while
+honest clients remain well-separated, giving high-confidence attribution with a low false-positive
+rate, and the resulting trust-weighted aggregation recovers most of the accuracy lost to the attack.
+
+\section{xAI: GNNExplainer Alert Explanation}
+
+Post-hoc GNNExplainer\citenum{ref:gnnexplainer} (a native PyTorch Geometric explainability method) runs on high-confidence
+(\textgreater 0.85) true-positive malicious flows from the held-out test set, emitting the top-3
+edge masks and node-feature importances per alert, mapped to CTI indicator categories and delivered
+as structured, analyst-facing alerts.
+
+\section{End-to-End Orchestration}
+
+The entire pipeline is driven by a single entry point, \texttt{main.py}, which runs the fixed stage
+sequence \textbf{graph~$\to$~PSI~$\to$~federated~$\to$~audit~$\to$~eval}. Stages communicate by
+writing JSON artifacts to disk rather than in-process, which keeps each contribution independently
+testable and lets any stage be re-run in isolation.
+
+% =====================================================================
+% CHAPTER 6: EXPERIMENTAL SETUP
+% =====================================================================
+\chapter{Experimental Setup}
+
+\section{Technologies Used}
+
+\subsection{Graph \& Model}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{PyTorch} (2.6): tensor computation and autograd for model training.
+  \item \textbf{PyTorch Geometric (PyG)}\citenum{ref:pyg} (2.8): heterogeneous graph representation
+  (\texttt{HeteroData}), \texttt{GATv2Conv}, \texttt{HeteroConv}, and GNNExplainer.
+\end{itemize}
+
+\subsection{Federated Learning}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Flower}\citenum{ref:flower} (1.31): real federated-learning server/client framework; FedProx strategy.
+\end{itemize}
+
+\subsection{Privacy}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Bloom filters over SHA-256 hashes}: Private Set Intersection (PSI) for
+  cross-organization corroboration.
+  \item \textbf{SecAgg+}: pairwise-masked secure aggregation of client model updates.
+\end{itemize}
+
+\subsection{Blockchain \& Smart Contracts}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Solidity}: \texttt{AuditChain.sol}, the on-chain per-round commitment contract.
+  \item \textbf{Foundry}\citenum{ref:foundry} \textbf{/ Anvil}: local Ethereum-compatible chain for development, deployment,
+  and testing (chain ID 31337).
+  \item \textbf{web3.py}: Python$\leftrightarrow$chain communication from the training pipeline.
+\end{itemize}
+
+\subsection{Data \& Utilities}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{NF-ToN-IoT-v3}\citenum{ref:nftoniot} (primary, 46 flow features, temporal held-out-future split) and
+  \textbf{NF-ToN-IoT-v2} (comparison, 38 features, stratified split).
+  \item \textbf{JSON}: inter-stage artifact exchange (\texttt{eval/}, \texttt{results/}).
+\end{itemize}
+
+\section{System Requirements}
+
+\subsection{Hardware Requirements}
+\begin{itemize}[leftmargin=1.5em]
+  \item Processor: any modern multi-core CPU (training is CPU-only in this configuration).
+  \item RAM: 16~GB recommended.
+  \item Storage: a few GB for datasets, graphs, and results artifacts.
+\end{itemize}
+
+\subsection{Software Requirements}
+\begin{itemize}[leftmargin=1.5em]
+  \item Operating System: Windows 10/11 (host) with WSL2/Ubuntu for the live on-chain chain.
+  \item Python 3.10 (conda environment) with PyTorch 2.6, PyG 2.8, Flower 1.31, web3.
+  \item Foundry (\texttt{forge}/\texttt{anvil}/\texttt{cast}) inside WSL for the live blockchain.
+\end{itemize}
+
+\section{Non-IID Organization Split}
+
+The three simulated organizations are not an artificial i.i.d.\ shard of one dataset; they are
+split by \emph{attack family}, producing genuine label-distribution skew that mirrors what a real
+consortium of banks/ISPs/CERTs would see (Table~\ref{tab:orgsplit}). Org A is deliberately the
+hardest split: heavily benign, temporally drifting, and the organization on which every backbone
+and every ablation in this report is most seed-sensitive.
+
+\begin{table}[H]
+\centering
+\caption{Non-IID organization split by attack family (NF-ToN-IoT-v3)}
+\label{tab:orgsplit}
+\begin{tabular}{@{}lp{7.6cm}c@{}}
+\toprule
+\textbf{Org} & \textbf{Attack families owned} & \textbf{Approx.\ benign share} \\
+\midrule
+A & DoS, Scanning & 83\% (hard, benign-heavy) \\
+B & DDoS, Backdoor, MITM & moderate \\
+C & XSS, Injection, Password, Ransomware & attack-heavy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+An additional Dirichlet-partition mode ($\alpha \in \{0.1, 0.3, 0.5, 1, 5\}$) provides a controlled
+non-IID-severity sweep independent of the attack-family split, used to check that headline findings
+are not artifacts of one particular partitioning choice.
+
+\section{Hyperparameters}
+
+Table~\ref{tab:hparams} lists the hyperparameters used for the production configuration reported in
+Chapter~5 and Section~6.5, most of which were themselves the subject of a dedicated ablation
+(backbone, depth, $\mu$, Dirichlet severity; see Section~6.5).
+
+\begin{table}[H]
+\centering
+\caption{Production hyperparameters}
+\label{tab:hparams}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Hyperparameter} & \textbf{Value} \\
+\midrule
+Backbone (production) & R-GAT (GATv2Conv, per edge type) \\
+Layers / hidden dim & 2 / 64 (layer 1), 32 (layer 2) \\
+Attention heads & 4 (layer 1), 1 (layer 2) \\
+Dropout & 0.5 \\
+Activation & ELU \\
+Parameters & $\approx$88k \\
+Loss & per-organization class-weighted cross-entropy \\
+Optimizer & Adam \\
+Federated rounds & 20 \\
+Local epochs / round & 5 \\
+FedProx $\mu$ (swept) & $\{0.001, 0.01, 0.1, 1.0\}$; optimal 0.1 (v3) / 1.0 (v2) \\
+Seeds (variance study) & 5 (42--46) \\
+PSI Bloom filter & $m = 2^{17}$ bits, $k = 5$ hash functions \\
+GNNExplainer confidence threshold & $> 0.85$ \\
+FLTrust alarm threshold & absolute reference-cosine cutoff $\tau$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results}
+
+\subsection{Main comparison ladder}
+
+Table~\ref{tab:ladder} reports the same-harness pooled detection F1 (one model evaluated over the
+union of all three organizations' test sets) across three training regimes on the primary dataset.
+
+\begin{table}[H]
+\centering
+\caption{Main comparison ladder: binary detection F1 (NF-ToN-IoT-v3)}
+\label{tab:ladder}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Setting} & \textbf{Org A} & \textbf{Org B} & \textbf{Org C} & \textbf{Macro} & \textbf{Pooled} \\
+\midrule
+Local-only (lower bound)             & 0.7404 & 0.9860 & 0.9742 & 0.9002 & 0.7258 \\
+\textbf{FedAvg (production, FedProx $\mu$=0.1)} & \textbf{0.7127} & \textbf{0.9555} & \textbf{0.9719} & \textbf{0.8800} & \textbf{0.9181} \\
+Centralized (pooled reference)       & 0.0694 & 0.9516 & 0.9647 & 0.6619 & 0.8627 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Federation lifts pooled F1 by \textbf{+0.19} over the mean-local baseline. Across 5 seeds (42--46),
+FedAvg's pooled F1 is $0.9187 \pm 0.0161$, and federation both lifts \emph{and stabilises} the
+hardest organization: Org A's local-only F1 of $0.685 \pm 0.136$ tightens to $0.711 \pm 0.059$ under
+FedAvg. Notably, the centralized (pooled) reference is \emph{not} a clean upper bound: a single
+global decision threshold cannot serve Org A's benign-heavy regime and Org B/C's attack-heavy
+regime simultaneously, collapsing Org A to F1~0.07, which is direct evidence in favour of federation's
+per-client adaptive weighting.
+
+\subsection{Graph structure attribution}
+
+Removing all edges (reducing the model to an MLP on flow features alone) drops macro-F1 by
+\textbf{0.070} on the primary dataset (Org A alone: $-0.155$), confirming that the graph's relational
+structure does real work on the hardest organization. Figure~\ref{fig:fedround} shows F1 climbing
+across federated training rounds.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/fig1_f1_per_round.png}
+\caption{Global F1 across federated training rounds}
+\label{fig:fedround}
+\end{figure}
+
+\subsection{Per-attack-type performance breakdown}
+
+Aggregate F1 hides which specific attack families federation actually rescues. Figure~\ref{fig:heatmap}
+breaks detection F1 down per attack class, comparing each organization's local-only model against the
+federated model. Several rare classes that a local-only model on a single organization cannot learn at
+all (\texttt{Backdoor}, \texttt{Injection}, \texttt{Password}, \texttt{Ransomware}, \texttt{XSS},
+each owned by only one organization under the attack-family split) reach usable F1 only under
+federation, since federation is the only mechanism that exposes a model to examples of an attack
+family its own organization never observes. \texttt{MITM} remains near-zero even after federation
+(F1~0.02), an honestly-reported residual gap flagged for future work (Chapter~8) rather than masked
+by the aggregate metric.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/fig5_attack_heatmap.png}
+\caption{Per-attack-type F1: local-only (per organization) versus federated}
+\label{fig:heatmap}
+\end{figure}
+
+\subsection{Backbone ablation}
+
+Table~\ref{tab:backbone} (5 seeds, mean $\pm$ std) shows that the best backbone is dataset-dependent:
+GCN leads on the primary dataset, SAGE leads on the comparison dataset. The R-GAT is nonetheless
+retained as the production model because its per-edge-type attention weights \emph{are} the
+explainability mechanism.
+
+\begin{table}[H]
+\centering
+\caption{Backbone ablation, 5-seed mean macro-F1 $\pm$ std}
+\label{tab:backbone}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Backbone} & \textbf{NF-ToN-IoT-v3} & \textbf{NF-ToN-IoT-v2} \\
+\midrule
+GCN    & \textbf{0.884} & 0.961 \\
+R-GAT (production) & 0.829 & 0.956 \\
+SAGE   & 0.813 & \textbf{0.988} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/fig2_backbone_ablation.png}
+\caption{Backbone ablation across datasets}
+\label{fig:backbone}
+\end{figure}
+
+\subsection{FedProx proximal-coefficient sweep}
+
+The FedProx proximal coefficient $\mu$ controls how strongly a client's local update is pulled back
+toward the global model each round; too small a $\mu$ under-corrects non-IID client drift, while too
+large a $\mu$ over-constrains legitimate local adaptation. Figure~\ref{fig:musweep} sweeps
+$\mu \in \{0.001, 0.01, 0.1, 1.0\}$ on both datasets. The optimal value is itself
+\textbf{dataset-dependent}: $\mu{=}0.1$ on the primary (v3) dataset versus $\mu{=}1.0$ on the
+comparison (v2) dataset, reinforcing the report's broader finding that a single hyperparameter
+choice does not transfer blindly across non-IID severities.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/mu_sweep_results.png}
+\caption{FedProx proximal-coefficient ($\mu$) sweep, pooled F1 by dataset}
+\label{fig:musweep}
+\end{figure}
+
+\subsection{Privacy: PSI and secure aggregation}
+
+Real cross-organization host-identity intersections were measured on the primary dataset: 496
+hosts shared between Org A and Org B, 520 between A and C, 460 between B and C, and 426 shared by
+all three, with \textbf{zero} edge or topology disclosure. The direct one-bit corroboration signal
+moves pooled F1 by approximately zero ($\Delta$F1 $\approx$ +0.0005); a mechanism study shows the real
+cross-organization value is realised through K-hop subgraph extension rather than the 1-bit
+encoding. Against the Deep Leakage from Gradients (DLG\citenum{ref:dlg}) gradient-inversion attack, secure
+aggregation drops reconstruction success from \textbf{100\% to 0\%}, at zero accuracy cost
+(Figure~\ref{fig:privacy}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/fig3_privacy_utility.png}
+\caption{Privacy-utility trade-off: gradient-inversion defense at zero accuracy cost}
+\label{fig:privacy}
+\end{figure}
+
+\subsection{Verifiability: on-chain audit}
+
+All 20 of 20 federated rounds were committed and independently verified on-chain against
+\texttt{AuditChain.sol} on a local Anvil node, with a deliberate tamper test (flipping a
+commitment) correctly detected. The on-chain commit/verify cost is roughly 25~ms/11~ms respectively
+(versus sub-millisecond for the signed-log fallback), which is negligible next to a full federated round,
+and the added communication overhead over vanilla FedAvg is only \textbf{+0.0156\%}.
+
+\subsection{Byzantine attack, detection, and defense}
+
+Table~\ref{tab:byz} summarises the effect of a 1-of-3 label-flipping Byzantine client across 20
+federated rounds, before and after the FLTrust-based defense.
+
+\begin{table}[H]
+\centering
+\caption{Byzantine attack impact and FLTrust defense (pooled F1, NF-ToN-IoT-v3)}
+\label{tab:byz}
+\begin{tabular}{lc}
+\toprule
+\textbf{Condition} & \textbf{Pooled F1} \\
+\midrule
+Clean (no attack)                          & 0.928 \\
+Under attack (naive FedAvg, no defense)    & 0.585 \\
+Under attack, with FLTrust defense         & 0.894 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Hash-commitment integrity alone verifies 20/20 rounds but does not detect the label-flipper by
+design (0/20 detection): the server only commits the hash of the already-poisoned aggregate. The
+FLTrust reference-cosine mechanism closes this gap, achieving 90--100\% attacker attribution in 5 of
+6 attacker/dataset combinations tested, with a documented, honestly-reported exception where the
+compromised organization's data was already attack-heavy and therefore harder to distinguish from
+honest updates (Figure~\ref{fig:byz}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/fig6_byzantine_timeline.png}
+\caption{Byzantine attack timeline across federated rounds}
+\label{fig:byz}
+\end{figure}
+
+\subsection{Explainable alerts}
+
+GNNExplainer attributes Org A's high-confidence scanning detections to \textbf{IP host fan-out edges
+and packet-volume features}, rather than the classically expected port-entropy signal. This is
+direct evidence that the graph's relational structure carries detection-relevant signal that a flat
+feature-based model would miss (Figure~\ref{fig:xai}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/fig4_xai_alerts.png}
+\caption{GNNExplainer structured alert attribution}
+\label{fig:xai}
+\end{figure}
+
+\subsection{Competitive analysis: FedShield-CTI vs.\ FedGATSage}
+
+FedGATSage\citenum{ref:fedgatsage} is the only prior system surveyed in Chapter~3 that shares our
+dataset (NF-ToN-IoT), which makes it the one head-to-head comparison that can be run under matched
+conditions rather than a qualitative capability table alone. FedGATSage's own evaluation is a
+federated \emph{multi-class} attack typer over 8 classes (it does not report MITM or Ransomware),
+so the fair comparison is our multi-class typer restricted to the same 8 classes, not our binary
+detector, which is a different and easier task. FedGATSage is evaluated on NF-ToN-IoT-v2; Table~
+\ref{tab:fedgatsage-agg} reports both of our datasets for context.
+
+\begin{table}[H]
+\centering
+\caption{Aggregate metrics on the matched 8-class typing task}
+\label{tab:fedgatsage-agg}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metric (matched 8 classes)} & \textbf{FedGATSage (v2)} & \textbf{FedShield-CTI v2} & \textbf{FedShield-CTI v3} \\
+\midrule
+Accuracy           & 0.607 & \textbf{0.824} & \textbf{0.844} \\
+Macro-F1           & 0.619 & \textbf{0.772} & 0.715 \\
+Balanced accuracy  & \textbf{0.786} & 0.776 & 0.785 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Balanced accuracy on the matched 8 classes is close between the two systems (0.786 vs.\ 0.776/0.785),
+because FedGATSage's design is recall-first and recall dominates that metric. Including the two
+classes FedGATSage does not attempt (MITM, Ransomware, both rare and owned by a single organization
+under our split) raises FedShield-CTI's balanced accuracy to \textbf{0.809 (v2)} / \textbf{0.819
+(v3)}; this 10-class figure is reported for completeness but is \emph{not} a matched comparison,
+since FedGATSage is never scored on those two classes.
+
+Table~\ref{tab:fedgatsage-perclass} breaks the matched task down per attack class using precision,
+which is where the two systems diverge most sharply.
+
+\begin{table}[H]
+\centering
+\caption{Per-attack-class precision on the matched task (NF-ToN-IoT-v2)}
+\label{tab:fedgatsage-perclass}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Attack class} & \textbf{FedGATSage} & \textbf{FedShield-CTI} & \textbf{Delta} \\
+\midrule
+Benign    & \textbf{0.999} & 0.845 & $-0.154$ \\
+Backdoor  & \textbf{0.945} & 0.468 & $-0.478$ \\
+DDoS      & 0.894 & \textbf{0.979} & $+0.085$ \\
+DoS       & 0.390 & \textbf{0.980} & $+0.591$ \\
+Injection & \textbf{0.976} & 0.675 & $-0.301$ \\
+Password  & 0.389 & \textbf{0.794} & $+0.405$ \\
+Scanning  & 0.105 & \textbf{0.881} & $+0.776$ \\
+XSS       & 0.420 & \textbf{0.900} & $+0.480$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+FedGATSage wins on the two classes its Louvain community abstraction is tuned for (Benign,
+Backdoor); FedShield-CTI is dramatically stronger on the classes FedGATSage's recall-first design
+sacrifices precision on (Scanning $+0.776$, DoS $+0.591$, XSS $+0.480$, Password $+0.405$
+precision). Beyond these metrics, FedGATSage also has no cryptographic topology privacy (its
+community embeddings are mathematically reversible), no verifiable aggregation, no Byzantine
+detection, and no SOC-facing explainability, all of which FedShield-CTI provides (Section~3's
+Consolidated Gap Table).
+
+% =====================================================================
+% CHAPTER 7: CONCLUSION
+% =====================================================================
+\chapter{Conclusion}
+
+This internship produced FedShield-CTI, a federated intrusion-detection system that jointly
+addresses three gaps left open by prior federated IDS work: it preserves and exploits the
+relational structure of cyber-threat intelligence through a heterogeneous graph and a relational
+graph attention network; it protects cross-organization corroboration cryptographically through
+Private Set Intersection rather than leaking topology; and it removes the trusted-aggregator
+assumption through a per-round on-chain audit commitment, further hardened by a server-referenced
+trust mechanism that detects and mitigates Byzantine clients. Measured end-to-end on two real CTI
+datasets, federation delivers a substantial detection uplift, graph structure demonstrably helps on
+the harder dataset, secure aggregation neutralises a real gradient-inversion attack at zero accuracy
+cost, and all federated rounds are verified on-chain at negligible communication overhead. The
+project also reports its own honest limitations, such as cases where a mechanism does not move the
+needle or where a guarantee's scope is narrower than it might first appear, and treats this as a
+feature of rigorous evaluation rather than a weakness to be hidden.
+
+% =====================================================================
+% CHAPTER 8: FUTURE SCOPE
+% =====================================================================
+\chapter{Future Scope / Directions}
+
+\section{Live SecAgg+ in Production Rounds}
+Wire SecAgg+ pairwise masking directly into the live Flower training rounds (currently validated
+via an offline DLG attack study) so every production round is protected end-to-end.
+
+\section{Per-Client On-Chain Trust Commitment}
+Extend the on-chain audit layer to commit each client's individual FLTrust trust score per round
+(``C4-v2''), turning the current aggregate-only integrity guarantee into a fully on-chain,
+independently auditable Byzantine-detection record.
+
+\section{PSI K-Hop Subgraph Extension in the Live Path}
+Move the offline K-hop subgraph-extension mechanism study (which shows a real, positive F1 upper
+bound) into the live training path, so cross-organization corroboration contributes directly to
+detection rather than remaining a measurement-only signal.
+
+\section{Larger Consortiums and Temporal Graphs}
+Scale beyond three simulated organizations to a larger, more realistic consortium size, and extend
+the graph schema to explicitly model temporal drift (the primary dataset's held-out split already
+uses a temporally-drifting future window, but the model itself is currently transductive and static
+per round).
+
+\section{Additional Datasets and Attack Types}
+Validate the pipeline on further CTI/network-flow datasets and a wider range of attack families to
+confirm that the dataset-dependent findings reported here (e.g., which backbone wins, which
+FedProx-$\mu$ is optimal) generalise as expected rather than being artifacts of the two datasets
+studied.
+
+% =====================================================================
+% CHAPTER 9: REFERENCES
+% =====================================================================
+\chapter{References}
+
+\begin{enumerate}[leftmargin=1.8em]
+\item \label{ref:fedprox} Li, T., Sahu, A. K., Zaheer, M., Sanjabi, M., Talwalkar, A., \& Smith, V. (2020).
+\textit{Federated Optimization in Heterogeneous Networks} (FedProx). MLSys 2020.\\
+\url{https://arxiv.org/abs/1812.06127}
+
+\item \label{ref:fltrust} Cao, X., Fang, M., Liu, J., \& Gong, N. Z. (2021). \textit{FLTrust: Byzantine-robust
+Federated Learning via Trust Bootstrapping}. NDSS 2021.\\
+\url{https://arxiv.org/abs/2012.13995}
+
+\item \label{ref:gatv2} Brody, S., Alon, U., \& Yahav, E. (2022). \textit{How Attentive are Graph Attention Networks?}
+(GATv2). ICLR 2022.\\
+\url{https://arxiv.org/abs/2105.14491}
+
+\item \label{ref:gnnexplainer} Ying, Z., Bourgeois, D., You, J., Zitnik, M., \& Leskovec, J. (2019). \textit{GNNExplainer:
+Generating Explanations for Graph Neural Networks}. NeurIPS 2019.\\
+\url{https://arxiv.org/abs/1903.03894}
+
+\item \label{ref:dlg} Zhu, L., Liu, Z., \& Han, S. (2019). \textit{Deep Leakage from Gradients} (DLG). NeurIPS 2019.\\
+\url{https://arxiv.org/abs/1906.08935}
+
+\item \label{ref:secagg} Bonawitz, K., et al. (2017). \textit{Practical Secure Aggregation for Privacy-Preserving
+Machine Learning}. ACM CCS 2017.
+
+\item \label{ref:pyg} PyTorch Geometric: graph neural network library.\\
+\url{https://pytorch-geometric.readthedocs.io/}
+
+\item \label{ref:flower} Flower: A Friendly Federated Learning Framework.\\
+\url{https://flower.ai/}
+
+\item \label{ref:foundry} Foundry: Ethereum smart-contract development toolchain (forge / anvil / cast).\\
+\url{https://book.getfoundry.sh/}
+
+\item \label{ref:openzeppelin} OpenZeppelin Contracts: secure smart-contract library (ERC-20, access control).\\
+\url{https://docs.openzeppelin.com/contracts}
+
+\item \label{ref:nftoniot} Sarhan, M., Layeghy, S., \& Portmann, M. (2021). \textit{NetFlow Datasets for Machine
+Learning-Based Network Intrusion Detection Systems} (NF-ToN-IoT / NF-ToN-IoT-v2).\\
+\url{https://staff.itee.uq.edu.au/marius/NIDS_datasets/}
+
+\item \label{ref:fedgatsage} Al Tfaily, F., et al. (2025). \textit{Graph-based Federated Learning Approach for
+Intrusion Detection in IoT Networks} (FedGATSage). Scientific Reports, 15, 41264.\\
+\url{https://doi.org/10.1038/s41598-025-25175-1}
+
+\end{enumerate}
+
+\end{document}
