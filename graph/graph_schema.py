@@ -413,11 +413,21 @@ def partition_label(mode: str, alpha: Optional[float] = None) -> str:
     return f"-{mode}"
 
 
-def class_weights(labels) -> Dict[object, float]:
+def class_weights(labels, dampen: Optional[str] = None) -> Dict[object, float]:
     """Inverse-frequency class weights ``total / (n_classes * count)``.
 
     Accepts a pandas Series or any iterable of labels. Returned weights are
     keyed by the label value and normalized so the mean weight is ~1.
+
+    ``dampen="sqrt"`` takes the square root of the raw ratio before
+    renormalizing (mean still ~1) -- halves the weight's dynamic range in
+    log-space. Raw inverse-frequency is unbounded: a class outnumbered
+    250:1 by another gets a 250:1 weight ratio, which on a multi-class head
+    can push the model to over-predict the ultra-rare class site-wide
+    (high recall, collapsed precision) rather than merely correcting for
+    its scarcity. sqrt-damping keeps the same rank order and still
+    upweights rare classes, just less violently. Default (None) is
+    unchanged raw inverse-frequency, matching every existing call site.
     """
     counts: Dict[object, int] = {}
     for value in labels:
@@ -426,7 +436,14 @@ def class_weights(labels) -> Dict[object, float]:
     n = len(counts)
     if total == 0 or n == 0:
         return {}
-    return {cls: total / (n * cnt) for cls, cnt in counts.items()}
+    weights = {cls: total / (n * cnt) for cls, cnt in counts.items()}
+    if dampen == "sqrt":
+        weights = {cls: w ** 0.5 for cls, w in weights.items()}
+        mean_w = sum(weights.values()) / len(weights)
+        weights = {cls: w / mean_w for cls, w in weights.items()}
+    elif dampen is not None:
+        raise ValueError(f"unknown dampen scheme {dampen!r}")
+    return weights
 
 
 def expected_sample_counts(

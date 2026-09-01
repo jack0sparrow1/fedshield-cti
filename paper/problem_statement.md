@@ -22,8 +22,10 @@ which host generated which flow, which flow used which service, which technique 
 that separate a coordinated attack from an isolated incident. **Second, they leak graph topology.**
 Approaches that share community embeddings or neighbourhood aggregations expose *which entities are
 connected to which* — private structural information — with no cryptographic protection; local
-differential privacy protects node features but, as the literature shows, not edges, and it does so
-at a 15–30 % accuracy cost. **Third, they assume an honest aggregator.** No existing FL-IDS lets a
+differential privacy protects node features at a substantial accuracy cost (FedGNNLDP reports Cora
+node-classification accuracy of 46.1 % at ε = 0.01 versus 78.8 % at ε = 100). Where topology *is*
+protected, it is protected with noise on a non-CTI task (DP-FedRec, on recommendation).
+**Third, they assume an honest aggregator.** No existing FL-IDS lets a
 participating organization *independently verify* that the server aggregated all submitted updates,
 produced the correct global model, and injected no poisoned or tampered weights; the server is a
 single point of trust and failure.

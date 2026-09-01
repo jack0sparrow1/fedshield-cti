@@ -26,7 +26,8 @@ Cryptographic privacy · verifiable aggregation · explainable alerts
 Existing FL-IDS fail on three measurable fronts:
 1. **Discard relational structure** — flat / IP-only graphs.
 2. **Leak graph topology** — shared embeddings expose *which entities connect*; LDP protects
-   features only, at 15–30% accuracy cost.
+   node features, and pays for it: FedGNNLDP's own results span ~33 accuracy points between
+   strong and negligible privacy.
 3. **Trust the aggregator** — no independent verification of correct aggregation.
 
 *No prior system solves all three jointly.*

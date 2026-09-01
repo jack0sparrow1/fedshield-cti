@@ -1,0 +1,427 @@
+{
+  "dataset": "NF-ToN-IoT-v3",
+  "partition": "attack_family",
+  "attacker": "B",
+  "num_clients": 3,
+  "num_byzantine_assumed": 1,
+  "krum_well_posed": false,
+  "hyperparams": {
+    "rounds": 20,
+    "local_epochs": 3,
+    "lr": 0.005,
+    "seed": 42
+  },
+  "attacked": {
+    "fltrust": {
+      "rule": "fltrust",
+      "description": "FLTrust (Cao et al. 2021) on a clean server root; ours (C4-v2)",
+      "attacker": "B",
+      "best_round": 20,
+      "best_pooled_val_f1": 0.679,
+      "test": {
+        "per_org_f1": {
+          "A": 0.7079,
+          "B": 0.097,
+          "C": 0.9764
+        },
+        "pooled_f1": 0.6787
+      },
+      "pooled_f1": 0.6787,
+      "attribution_accuracy": 1.0,
+      "honest_suppression_rate": 0.0,
+      "attacker_weight_mean": 0.2009,
+      "honest_weight_mean": 0.3995,
+      "per_round": [
+        {
+          "round": 1,
+          "pooled_val_f1": 0.5018,
+          "effective_weight": {
+            "A": 0.354,
+            "B": 0.2928,
+            "C": 0.3532
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.7698,
+            "B": 0.6367,
+            "C": 0.7681
+          },
+          "flagged": []
+        },
+        {
+          "round": 2,
+          "pooled_val_f1": 0.4921,
+          "effective_weight": {
+            "A": 0.3603,
+            "B": 0.3012,
+            "C": 0.3384
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.7728,
+            "B": 0.646,
+            "C": 0.7258
+          },
+          "flagged": []
+        },
+        {
+          "round": 3,
+          "pooled_val_f1": 0.5304,
+          "effective_weight": {
+            "A": 0.3528,
+            "B": 0.2832,
+            "C": 0.364
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.7418,
+            "B": 0.5955,
+            "C": 0.7652
+          },
+          "flagged": []
+        },
+        {
+          "round": 4,
+          "pooled_val_f1": 0.5306,
+          "effective_weight": {
+            "A": 0.3652,
+            "B": 0.2632,
+            "C": 0.3716
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.7407,
+            "B": 0.5339,
+            "C": 0.7537
+          },
+          "flagged": []
+        },
+        {
+          "round": 5,
+          "pooled_val_f1": 0.479,
+          "effective_weight": {
+            "A": 0.3849,
+            "B": 0.2515,
+            "C": 0.3636
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.7244,
+            "B": 0.4733,
+            "C": 0.6843
+          },
+          "flagged": []
+        },
+        {
+          "round": 6,
+          "pooled_val_f1": 0.4977,
+          "effective_weight": {
+            "A": 0.3995,
+            "B": 0.2221,
+            "C": 0.3784
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.6897,
+            "B": 0.3834,
+            "C": 0.6533
+          },
+          "flagged": []
+        },
+        {
+          "round": 7,
+          "pooled_val_f1": 0.4403,
+          "effective_weight": {
+            "A": 0.3804,
+            "B": 0.2149,
+            "C": 0.4047
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.532,
+            "B": 0.3005,
+            "C": 0.566
+          },
+          "flagged": []
+        },
+        {
+          "round": 8,
+          "pooled_val_f1": 0.5172,
+          "effective_weight": {
+            "A": 0.4055,
+            "B": 0.2026,
+            "C": 0.3919
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.5354,
+            "B": 0.2675,
+            "C": 0.5175
+          },
+          "flagged": []
+        },
+        {
+          "round": 9,
+          "pooled_val_f1": 0.6168,
+          "effective_weight": {
+            "A": 0.4096,
+            "B": 0.1966,
+            "C": 0.3938
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.3882,
+            "B": 0.1864,
+            "C": 0.3733
+          },
+          "flagged": [
+            "B"
+          ]
+        },
+        {
+          "round": 10,
+          "pooled_val_f1": 0.5284,
+          "effective_weight": {
+            "A": 0.403,
+            "B": 0.1836,
+            "C": 0.4134
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.3965,
+            "B": 0.1806,
+            "C": 0.4068
+          },
+          "flagged": [
+            "B"
+          ]
+        },
+        {
+          "round": 11,
+          "pooled_val_f1": 0.4811,
+          "effective_weight": {
+            "A": 0.408,
+            "B": 0.172,
+            "C": 0.42
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.4313,
+            "B": 0.1819,
+            "C": 0.4439
+          },
+          "flagged": [
+            "B"
+          ]
+        },
+        {
+          "round": 12,
+          "pooled_val_f1": 0.6508,
+          "effective_weight": {
+            "A": 0.4961,
+            "B": 0.0853,
+            "C": 0.4186
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.5006,
+            "B": 0.0861,
+            "C": 0.4224
+          },
+          "flagged": [
+            "B"
+          ]
+        },
+        {
+          "round": 13,
+          "pooled_val_f1": 0.5448,
+          "effective_weight": {
+            "A": 0.3157,
+            "B": 0.1778,
+            "C": 0.5065
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.283,
+            "B": 0.1594,
+            "C": 0.4539
+          },
+          "flagged": [
+            "B"
+          ]
+        },
+        {
+          "round": 14,
+          "pooled_val_f1": 0.5802,
+          "effective_weight": {
+            "A": 0.3447,
+            "B": 0.1789,
+            "C": 0.4764
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.3706,
+            "B": 0.1924,
+            "C": 0.5121
+          },
+          "flagged": [
+            "B"
+          ]
+        },
+        {
+          "round": 15,
+          "pooled_val_f1": 0.612,
+          "effective_weight": {
+            "A": 0.4119,
+            "B": 0.2539,
+            "C": 0.3342
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.5131,
+            "B": 0.3163,
+            "C": 0.4163
+          },
+          "flagged": []
+        },
+        {
+          "round": 16,
+          "pooled_val_f1": 0.5283,
+          "effective_weight": {
+            "A": 0.381,
+            "B": 0.099,
+            "C": 0.5199
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.3491,
+            "B": 0.0907,
+            "C": 0.4764
+          },
+          "flagged": [
+            "B"
+          ]
+        },
+        {
+          "round": 17,
+          "pooled_val_f1": 0.5254,
+          "effective_weight": {
+            "A": 0.3809,
+            "B": 0.2163,
+            "C": 0.4028
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.3576,
+            "B": 0.2031,
+            "C": 0.3782
+          },
+          "flagged": []
+        },
+        {
+          "round": 18,
+          "pooled_val_f1": 0.5933,
+          "effective_weight": {
+            "A": 0.4072,
+            "B": 0.092,
+            "C": 0.5007
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.3708,
+            "B": 0.0838,
+            "C": 0.4559
+          },
+          "flagged": [
+            "B"
+          ]
+        },
+        {
+          "round": 19,
+          "pooled_val_f1": 0.5251,
+          "effective_weight": {
+            "A": 0.4204,
+            "B": 0.2419,
+            "C": 0.3377
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.5488,
+            "B": 0.3158,
+            "C": 0.4408
+          },
+          "flagged": []
+        },
+        {
+          "round": 20,
+          "pooled_val_f1": 0.679,
+          "effective_weight": {
+            "A": 0.5493,
+            "B": 0.0891,
+            "C": 0.3616
+          },
+          "lowest_weight_client": "B",
+          "attribution": true,
+          "honest_suppressed": false,
+          "cosine_to_reference": {
+            "A": 0.4606,
+            "B": 0.0747,
+            "C": 0.3032
+          },
+          "flagged": [
+            "B"
+          ]
+        }
+      ],
+      "seconds": 3031.5
+    }
+  },
+  "control": {},
+  "summary": {
+    "fltrust": {
+      "attacked_pooled_f1": 0.6787,
+      "clean_pooled_f1": null,
+      "attribution_accuracy": 1.0,
+      "attacker_weight_mean": 0.2009,
+      "honest_suppression_rate_clean": null
+    }
+  }
+}

@@ -98,7 +98,7 @@ def build_model_mc(metadata, hidden: int, heads: int, dropout: float, num_classe
 
 # Labels, weights, losses ------------------------------------------------------
 
-def class_weights_vec(attack_type, train_mask, num_classes, device):
+def class_weights_vec(attack_type, train_mask, num_classes, device, dampen=None):
     """Length-``num_classes`` inverse-frequency weight vector for one client.
 
     ``gs.class_weights`` only returns weights for classes present in the client's
@@ -107,7 +107,7 @@ def class_weights_vec(attack_type, train_mask, num_classes, device):
     """
     torch, _, _ = base._import_torch()
     y = attack_type[train_mask].tolist()
-    weights = gs.class_weights(y)
+    weights = gs.class_weights(y, dampen=dampen)
     vec = torch.zeros(num_classes, dtype=torch.float32)
     for cls, w in weights.items():
         vec[int(cls)] = float(w)
@@ -270,7 +270,7 @@ def train_local_typer(data, args, device, num_classes: int):
     with torch.no_grad():  # materialize lazy GATv2 params
         model(data.x_dict, data.edge_index_dict)
 
-    weight = class_weights_vec(fs.attack_type, fs.train_mask, num_classes, device)
+    weight = class_weights_vec(fs.attack_type, fs.train_mask, num_classes, device, dampen=args.weight_dampen)
     loss_fn = make_loss("ce", weight, args.gamma)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
 
@@ -320,6 +320,7 @@ def federated_train_mc(org_data: Dict, args, device, num_classes: int, loss_kind
             org_data[org]["flow_session"].train_mask,
             num_classes,
             device,
+            dampen=args.weight_dampen,
         )
         for org in gs.ORG_IDS
     }
@@ -424,6 +425,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--lr", type=float, default=0.005)
     p.add_argument("--weight-decay", type=float, default=5e-4)
     p.add_argument("--gamma", type=float, default=2.0, help="focal-loss focusing parameter")
+    p.add_argument("--weight-dampen", default=None, choices=(None, "sqrt"),
+                    help="dampen the raw inverse-frequency class weight (see graph_schema.class_weights)")
     p.add_argument("--seed", type=int, default=gs.RANDOM_SEED)
     p.add_argument("--device", default="cpu")
     p.add_argument("--out", type=Path, default=Path(__file__).with_name("attack_breakdown_results.json"))
@@ -547,6 +550,7 @@ def main() -> None:
             "lr": args.lr,
             "weight_decay": args.weight_decay,
             "gamma": args.gamma,
+            "weight_dampen": args.weight_dampen,
             "losses": {"ce": "class-weighted cross-entropy", "focal": "class-balanced focal (gamma)"},
             "fedavg_weighting": "by local train_n",
             "global_selection": "best pooled-val macro-F1",

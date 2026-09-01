@@ -66,7 +66,7 @@
 
 | Capability | FedGATSage | FedShield-CTI |
 |---|---|---|
-| Topology privacy | Louvain **community embeddings - mathematically reversible**, server can infer client topology | **PSI** over hashed host IDs - zero edges/embeddings transmitted (C2) |
+| Topology privacy | Louvain **community embeddings transmitted**, plus a server-built similarity overlay over them; **no formal privacy guarantee** is claimed or proven (privacy by abstraction). *Our reading:* structural information about client topology is exposed; we do not demonstrate an inversion attack | **PSI** over hashed host IDs - zero edges/embeddings transmitted, guarantee stated cryptographically (C2) |
 | No server decryption of updates | shares embeddings + params | **SecAgg+** - defeats DLG gradient inversion 100% -> 0%, 0 accuracy cost (`RESULTS-v2.md` S5.4) |
 | Verifiable aggregation | none | **on-chain 20/20 rounds** verified, tamper-detected, +0.0156% comms (C4) |
 | Byzantine detection under non-IID | none | **FLTrust** (C4-v2): 100% attribution / 0% FAR on the v2 headline attacker (`RESULTS-v2.md` S1.6b) |

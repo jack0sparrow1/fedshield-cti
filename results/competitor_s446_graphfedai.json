@@ -1,0 +1,437 @@
+{
+  "experiment": "competitor_methods_reimplemented_on_our_data",
+  "note": "Competitor DESIGNS re-implemented and run under FedShield-CTI's identical org partition, masks, seeds, round budget and metric code. These are re-implementations, not the authors' code; per-arm `deviations` list every design element not reproduced and why. Cross-dataset numbers as reported by each paper remain in competitive-analysis/COMPARISON.md section 3.",
+  "dataset": "NF-ToN-IoT-v3",
+  "partition_mode": "attack_family",
+  "reference_method": "fedshield",
+  "hyperparams": {
+    "rounds": 15,
+    "local_epochs": 3,
+    "lr": 0.005,
+    "weight_decay": 0.0005,
+    "dropout": 0.3,
+    "fedgatsage_alpha": 0.2,
+    "fedgatid_tau": 0.85,
+    "fedgatid_k": 5,
+    "fedgatid_heads": 8,
+    "ldp_eps_default": 1.0,
+    "graphfedai_keep": 0.6,
+    "global_selection": "best pooled-val F1 (identical for every arm)"
+  },
+  "methods_run": [
+    "graphfedai"
+  ],
+  "seeds": [
+    44,
+    45,
+    46
+  ],
+  "summary": {
+    "graphfedai": {
+      "n_seeds": 3,
+      "pooled_f1": {
+        "mean": 0.8596,
+        "std": 0.0006
+      },
+      "macro_f1": {
+        "mean": 0.7678,
+        "std": 0.0105
+      },
+      "pooled_balanced_accuracy": {
+        "mean": 0.8892,
+        "std": 0.0012
+      },
+      "pooled_pr_auc": {
+        "mean": 0.8151,
+        "std": 0.0206
+      },
+      "pooled_auc_roc": {
+        "mean": 0.9427,
+        "std": 0.0061
+      },
+      "pooled_false_alarm_rate": {
+        "mean": 0.1391,
+        "std": 0.0107
+      },
+      "pooled_recall": {
+        "mean": 0.9175,
+        "std": 0.0129
+      },
+      "per_org_f1": {
+        "A": {
+          "mean": 0.4069,
+          "std": 0.0413
+        },
+        "B": {
+          "mean": 0.9465,
+          "std": 0.009
+        },
+        "C": {
+          "mean": 0.95,
+          "std": 0.0034
+        }
+      },
+      "pooled_f1_crossorg": null,
+      "pooled_f1_seeds": [
+        0.86,
+        0.86,
+        0.8588
+      ],
+      "params": 84546,
+      "seconds_mean": 530.3,
+      "deviations": [
+        "temporal interpolation and gradient-compression modules not reproduced (they target streaming IoT sessions; our split is static). Their own ablation attributes 3.8 accuracy points to interpolation and 1.6 to compression, so this is GraphFedAI's graph+FL core, not its full system"
+      ]
+    }
+  },
+  "runs": [
+    {
+      "method": "graphfedai",
+      "seed": 44,
+      "per_org_test": {
+        "A": {
+          "f1": 0.4557455994686151,
+          "precision": 0.37312215349058525,
+          "recall": 0.5853684547296577,
+          "auc_roc": 0.8168473711126952,
+          "pr_auc": 0.32210691128232505,
+          "accuracy": 0.7620300956599082,
+          "balanced_accuracy": 0.6918179719507325,
+          "confusion_matrix": {
+            "tp": 5489,
+            "tn": 36492,
+            "fp": 9222,
+            "fn": 3888
+          },
+          "false_alarm_rate": 0.20173251082819268
+        },
+        "B": {
+          "f1": 0.9421093792626812,
+          "precision": 0.8988998021726304,
+          "recall": 0.9896828429499427,
+          "auc_roc": 0.9930900751242066,
+          "pr_auc": 0.9915382752300941,
+          "accuracy": 0.9422228676190303,
+          "balanced_accuracy": 0.9444800923369747,
+          "confusion_matrix": {
+            "tp": 25900,
+            "tn": 26008,
+            "fp": 2913,
+            "fn": 270
+          },
+          "false_alarm_rate": 0.10072265827599322
+        },
+        "C": {
+          "f1": 0.9452361131514944,
+          "precision": 0.8965474531661248,
+          "recall": 0.9995167080916874,
+          "auc_roc": 0.9701375196137952,
+          "pr_auc": 0.944712993708555,
+          "accuracy": 0.9390996551098203,
+          "balanced_accuracy": 0.9358084267814688,
+          "confusion_matrix": {
+            "tp": 28954,
+            "tn": 22781,
+            "fp": 3341,
+            "fn": 14
+          },
+          "false_alarm_rate": 0.12789985452874972
+        }
+      },
+      "pooled_test": {
+        "f1": 0.8599911639374634,
+        "precision": 0.795882298632269,
+        "recall": 0.9353328683251957,
+        "auc_roc": 0.9387394161068572,
+        "pr_auc": 0.7983632473799602,
+        "accuracy": 0.8811171886344934,
+        "balanced_accuracy": 0.8908677998245369,
+        "confusion_matrix": {
+          "tp": 60343,
+          "tn": 85281,
+          "fp": 15476,
+          "fn": 4172
+        },
+        "false_alarm_rate": 0.15359726867612175
+      },
+      "pooled_f1": 0.86,
+      "macro_f1": 0.781,
+      "train_info": {
+        "best_round": 10,
+        "best_pooled_val_f1": 0.86,
+        "params": 84546,
+        "final_agg_coefficients": {
+          "A": 0.3333,
+          "B": 0.3333,
+          "C": 0.3333
+        }
+      },
+      "deviations": [
+        "temporal interpolation and gradient-compression modules not reproduced (they target streaming IoT sessions; our split is static). Their own ablation attributes 3.8 accuracy points to interpolation and 1.6 to compression, so this is GraphFedAI's graph+FL core, not its full system"
+      ],
+      "selected_features": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        19,
+        20,
+        21,
+        24,
+        25,
+        26,
+        27,
+        29,
+        30,
+        31,
+        32,
+        37,
+        38,
+        40,
+        41
+      ],
+      "seconds": 546.3
+    },
+    {
+      "method": "graphfedai",
+      "seed": 45,
+      "per_org_test": {
+        "A": {
+          "f1": 0.3546830038058108,
+          "precision": 0.3139945763826116,
+          "recall": 0.40748640290071453,
+          "auc_roc": 0.8335370903055989,
+          "pr_auc": 0.36118218161691645,
+          "accuracy": 0.7476175781888149,
+          "balanced_accuracy": 0.6124363807827281,
+          "confusion_matrix": {
+            "tp": 3821,
+            "tn": 37366,
+            "fp": 8348,
+            "fn": 5556
+          },
+          "false_alarm_rate": 0.18261364133525834
+        },
+        "B": {
+          "f1": 0.9589420325096799,
+          "precision": 0.9392473709281448,
+          "recall": 0.9794803209782194,
+          "auc_roc": 0.994467598655328,
+          "pr_auc": 0.9931675077229242,
+          "accuracy": 0.9601568314243706,
+          "balanced_accuracy": 0.961075868106412,
+          "confusion_matrix": {
+            "tp": 25633,
+            "tn": 27263,
+            "fp": 1658,
+            "fn": 537
+          },
+          "false_alarm_rate": 0.05732858476539539
+        },
+        "C": {
+          "f1": 0.952109989145808,
+          "precision": 0.9091965575727119,
+          "recall": 0.999275062137531,
+          "auc_roc": 0.9724611216089455,
+          "pr_auc": 0.9415542401377616,
+          "accuracy": 0.947141041931385,
+          "balanced_accuracy": 0.9443010330977066,
+          "confusion_matrix": {
+            "tp": 28947,
+            "tn": 23231,
+            "fp": 2891,
+            "fn": 21
+          },
+          "false_alarm_rate": 0.11067299594211776
+        }
+      },
+      "pooled_test": {
+        "f1": 0.8600207638444037,
+        "precision": 0.819111335521333,
+        "recall": 0.9052313415484771,
+        "auc_roc": 0.9513279971660796,
+        "pr_auc": 0.8441569710845973,
+        "accuracy": 0.8849714410184423,
+        "balanced_accuracy": 0.8886151546810639,
+        "confusion_matrix": {
+          "tp": 58401,
+          "tn": 87860,
+          "fp": 12897,
+          "fn": 6114
+        },
+        "false_alarm_rate": 0.12800103218634934
+      },
+      "pooled_f1": 0.86,
+      "macro_f1": 0.7552,
+      "train_info": {
+        "best_round": 15,
+        "best_pooled_val_f1": 0.8603,
+        "params": 84546,
+        "final_agg_coefficients": {
+          "A": 0.3333,
+          "B": 0.3333,
+          "C": 0.3333
+        }
+      },
+      "deviations": [
+        "temporal interpolation and gradient-compression modules not reproduced (they target streaming IoT sessions; our split is static). Their own ablation attributes 3.8 accuracy points to interpolation and 1.6 to compression, so this is GraphFedAI's graph+FL core, not its full system"
+      ],
+      "selected_features": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        19,
+        20,
+        21,
+        24,
+        25,
+        26,
+        27,
+        29,
+        30,
+        31,
+        32,
+        37,
+        38,
+        40,
+        41
+      ],
+      "seconds": 545.2
+    },
+    {
+      "method": "graphfedai",
+      "seed": 46,
+      "per_org_test": {
+        "A": {
+          "f1": 0.4101459034792368,
+          "precision": 0.35416343619165763,
+          "recall": 0.4871494081262664,
+          "auc_roc": 0.8209064348869841,
+          "pr_auc": 0.3249550798706481,
+          "accuracy": 0.7615036938882939,
+          "balanced_accuracy": 0.6524647596259805,
+          "confusion_matrix": {
+            "tp": 4568,
+            "tn": 37384,
+            "fp": 8330,
+            "fn": 4809
+          },
+          "false_alarm_rate": 0.18221988887430546
+        },
+        "B": {
+          "f1": 0.9383196265836853,
+          "precision": 0.9105255589905816,
+          "recall": 0.9678639663737103,
+          "auc_roc": 0.9854296890385267,
+          "pr_auc": 0.9805774203793124,
+          "accuracy": 0.939554555190503,
+          "balanced_accuracy": 0.9409009676618041,
+          "confusion_matrix": {
+            "tp": 25329,
+            "tn": 26432,
+            "fp": 2489,
+            "fn": 841
+          },
+          "false_alarm_rate": 0.086062031050102
+        },
+        "C": {
+          "f1": 0.952703814633183,
+          "precision": 0.9103088244543682,
+          "recall": 0.9992405412869373,
+          "auc_roc": 0.9688370653066091,
+          "pr_auc": 0.9560243708132903,
+          "accuracy": 0.9478308222907968,
+          "balanced_accuracy": 0.9450302698778306,
+          "confusion_matrix": {
+            "tp": 28946,
+            "tn": 23270,
+            "fp": 2852,
+            "fn": 22
+          },
+          "false_alarm_rate": 0.10918000153127631
+        }
+      },
+      "pooled_test": {
+        "f1": 0.8588400995409731,
+        "precision": 0.8114708883801749,
+        "recall": 0.9120824614430753,
+        "auc_roc": 0.9379256304055598,
+        "pr_auc": 0.8029097749348376,
+        "accuracy": 0.8829626312987076,
+        "balanced_accuracy": 0.8881997904245855,
+        "confusion_matrix": {
+          "tp": 58843,
+          "tn": 87086,
+          "fp": 13671,
+          "fn": 5672
+        },
+        "false_alarm_rate": 0.13568288059390415
+      },
+      "pooled_f1": 0.8588,
+      "macro_f1": 0.7671,
+      "train_info": {
+        "best_round": 6,
+        "best_pooled_val_f1": 0.8593,
+        "params": 84546,
+        "final_agg_coefficients": {
+          "A": 0.3333,
+          "B": 0.3333,
+          "C": 0.3333
+        }
+      },
+      "deviations": [
+        "temporal interpolation and gradient-compression modules not reproduced (they target streaming IoT sessions; our split is static). Their own ablation attributes 3.8 accuracy points to interpolation and 1.6 to compression, so this is GraphFedAI's graph+FL core, not its full system"
+      ],
+      "selected_features": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        19,
+        20,
+        21,
+        24,
+        25,
+        26,
+        27,
+        29,
+        30,
+        31,
+        32,
+        37,
+        38,
+        40,
+        41
+      ],
+      "seconds": 499.4
+    }
+  ]
+}

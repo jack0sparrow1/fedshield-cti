@@ -8,6 +8,17 @@ separate but parallel. **Every result section exists in both documents.**
 | **NF-ToN-IoT-v3** | **[`RESULTS-v3.md`](RESULTS-v3.md)** | **Primary** — heterogeneous CTI graph, 46 flow features, temporal (post-shuffle-fix) split. The headline numbers. |
 | **NF-ToN-IoT-v2** | **[`RESULTS-v2.md`](RESULTS-v2.md)** | **Comparison** — 38 flow features, stratified split. Used to compare against existing NF-ToN-IoT-v2 research papers. |
 
+Two cross-cutting documents sit alongside these (both v3-primary, both generated from
+single-harness runs so their arms are directly comparable to each other):
+
+| Document | Role |
+|---|---|
+| **[`ABLATION.md`](ABLATION.md)** | **Leave-one-out component ablation.** Panel A = components whose removal moves F1 (federation, class weighting, heterogeneity, graph, depth, FedProx µ, edge typing, attention); Panel B = components whose removal costs a *guarantee* (SecAgg+, FLTrust, on-chain audit, PSI); **§B.1** = Krum / Multi-Krum / trimmed-mean / median vs FLTrust under one attack, i.e. was FLTrust *necessary*. Generators `eval/ablation_study.py`, `eval/robust_aggregation_baselines.py`. |
+| **[`competitive-analysis/COMPARISON.md`](competitive-analysis/COMPARISON.md)** | **Comparison vs prior work.** Reported numbers on each paper's own dataset, the same-dataset FedGATSage head-to-head, **and** competitor methods re-implemented under our harness (`eval/competitor_baselines.py`). |
+
+Statistical backing for both: `eval/significance_tests.py` → `results/significance_tests.json`
+(paired tests, effect sizes and 95 % CIs; every record carries its `n` and an `underpowered` flag).
+
 Both documents carry the same section layout:
 
 - **Table 1** Main comparison ladder — Local < FedAvg < Centralized (pooled ref.) with the live

@@ -1,0 +1,1140 @@
+{
+  "experiment": "paired_significance_tests",
+  "alpha": 0.05,
+  "note": "Paired over shared seeds. With n = 3 a two-sided Wilcoxon cannot reach p < 0.25, so paired-t + Cohen's d + the 95% CI are the informative statistics there; every record carries `n` and `underpowered`. Sign convention: ablation = arm minus full; competitor = fedshield minus competitor (positive => FedShield-CTI ahead); federation = FedAvg minus local-only.",
+  "n_tests": 36,
+  "tests": [
+    {
+      "comparison": "federation: FedAvg vs local-only (Org A, hard org)",
+      "metric": "f1",
+      "n": 5,
+      "variant_mean": 0.7109,
+      "reference_mean": 0.6852,
+      "mean_difference": 0.0257,
+      "ci95": [
+        -0.1766,
+        0.228
+      ],
+      "t_statistic": 0.353,
+      "p_paired_t": 0.7421,
+      "p_wilcoxon": null,
+      "cohens_d": 0.158,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.7338,
+        0.6006,
+        0.7247,
+        0.777,
+        0.7185
+      ],
+      "per_seed_reference": [
+        0.7404,
+        0.7386,
+        0.7275,
+        0.8007,
+        0.4189
+      ]
+    },
+    {
+      "comparison": "federation: FedAvg vs local-only (macro)",
+      "metric": "f1",
+      "n": 5,
+      "variant_mean": 0.8805,
+      "reference_mean": 0.8798,
+      "mean_difference": 0.0006,
+      "ci95": [
+        -0.0635,
+        0.0648
+      ],
+      "t_statistic": 0.028,
+      "p_paired_t": 0.979,
+      "p_wilcoxon": null,
+      "cohens_d": 0.013,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.8882,
+        0.8429,
+        0.8874,
+        0.902,
+        0.882
+      ],
+      "per_seed_reference": [
+        0.9008,
+        0.8887,
+        0.896,
+        0.9211,
+        0.7926
+      ]
+    },
+    {
+      "comparison": "federation stabilises Org A (FedAvg vs local-only)",
+      "metric": "variance of F1",
+      "n": 5,
+      "variant_std": 0.0658,
+      "reference_std": 0.1516,
+      "variance_ratio": 0.1883,
+      "p_one_sided_F_less": 0.0673,
+      "p_levene": 0.553,
+      "significant_at_0.05": false,
+      "underpowered": true
+    },
+    {
+      "comparison": "federation: FedAvg vs local-only (Org A)",
+      "metric": "f1",
+      "n": 5,
+      "variant_mean": 0.7109,
+      "reference_mean": 0.6852,
+      "mean_difference": 0.0257,
+      "ci95": [
+        -0.1766,
+        0.228
+      ],
+      "t_statistic": 0.353,
+      "p_paired_t": 0.7421,
+      "p_wilcoxon": null,
+      "cohens_d": 0.158,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.7338,
+        0.6006,
+        0.7247,
+        0.777,
+        0.7185
+      ],
+      "per_seed_reference": [
+        0.7404,
+        0.7386,
+        0.7275,
+        0.8007,
+        0.4189
+      ]
+    },
+    {
+      "comparison": "federation: FedAvg vs local-only (Org B)",
+      "metric": "f1",
+      "n": 5,
+      "variant_mean": 0.9545,
+      "reference_mean": 0.9804,
+      "mean_difference": -0.026,
+      "ci95": [
+        -0.0382,
+        -0.0137
+      ],
+      "t_statistic": -5.889,
+      "p_paired_t": 0.0042,
+      "p_wilcoxon": null,
+      "cohens_d": -2.634,
+      "significant_at_0.05": true,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.954,
+        0.9517,
+        0.9607,
+        0.9525,
+        0.9534
+      ],
+      "per_seed_reference": [
+        0.9854,
+        0.9616,
+        0.9837,
+        0.986,
+        0.9855
+      ]
+    },
+    {
+      "comparison": "federation: FedAvg vs local-only (Org C)",
+      "metric": "f1",
+      "n": 5,
+      "variant_mean": 0.9761,
+      "reference_mean": 0.9739,
+      "mean_difference": 0.0022,
+      "ci95": [
+        -0.0038,
+        0.0082
+      ],
+      "t_statistic": 1.024,
+      "p_paired_t": 0.3637,
+      "p_wilcoxon": null,
+      "cohens_d": 0.458,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.9766,
+        0.9766,
+        0.9766,
+        0.9765,
+        0.974
+      ],
+      "per_seed_reference": [
+        0.9765,
+        0.9658,
+        0.9768,
+        0.9767,
+        0.9736
+      ]
+    },
+    {
+      "comparison": "ablation: no_attention vs full",
+      "metric": "pooled_f1",
+      "n": 5,
+      "variant_mean": 0.9161,
+      "reference_mean": 0.8684,
+      "mean_difference": 0.0477,
+      "ci95": [
+        0.0311,
+        0.0642
+      ],
+      "t_statistic": 8.006,
+      "p_paired_t": 0.0013,
+      "p_wilcoxon": null,
+      "cohens_d": 3.581,
+      "significant_at_0.05": true,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.9252,
+        0.9155,
+        0.9067,
+        0.9065,
+        0.9266
+      ],
+      "per_seed_reference": [
+        0.8577,
+        0.8762,
+        0.8732,
+        0.862,
+        0.873
+      ]
+    },
+    {
+      "comparison": "ablation: no_class_weighting vs full",
+      "metric": "pooled_f1",
+      "n": 5,
+      "variant_mean": 0.8721,
+      "reference_mean": 0.8684,
+      "mean_difference": 0.0036,
+      "ci95": [
+        -0.0078,
+        0.015
+      ],
+      "t_statistic": 0.886,
+      "p_paired_t": 0.4256,
+      "p_wilcoxon": null,
+      "cohens_d": 0.396,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.8681,
+        0.8741,
+        0.8692,
+        0.8784,
+        0.8705
+      ],
+      "per_seed_reference": [
+        0.8577,
+        0.8762,
+        0.8732,
+        0.862,
+        0.873
+      ]
+    },
+    {
+      "comparison": "ablation: no_depth vs full",
+      "metric": "pooled_f1",
+      "n": 5,
+      "variant_mean": 0.8604,
+      "reference_mean": 0.8684,
+      "mean_difference": -0.008,
+      "ci95": [
+        -0.0281,
+        0.0121
+      ],
+      "t_statistic": -1.105,
+      "p_paired_t": 0.3312,
+      "p_wilcoxon": null,
+      "cohens_d": -0.494,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.8663,
+        0.8751,
+        0.8762,
+        0.8346,
+        0.8499
+      ],
+      "per_seed_reference": [
+        0.8577,
+        0.8762,
+        0.8732,
+        0.862,
+        0.873
+      ]
+    },
+    {
+      "comparison": "ablation: no_edge_typing vs full",
+      "metric": "pooled_f1",
+      "n": 5,
+      "variant_mean": 0.8813,
+      "reference_mean": 0.8684,
+      "mean_difference": 0.0129,
+      "ci95": [
+        -0.0025,
+        0.0283
+      ],
+      "t_statistic": 2.321,
+      "p_paired_t": 0.081,
+      "p_wilcoxon": null,
+      "cohens_d": 1.038,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.8877,
+        0.8834,
+        0.8931,
+        0.8718,
+        0.8706
+      ],
+      "per_seed_reference": [
+        0.8577,
+        0.8762,
+        0.8732,
+        0.862,
+        0.873
+      ]
+    },
+    {
+      "comparison": "ablation: no_federation vs full",
+      "metric": "pooled_f1",
+      "n": 5,
+      "variant_mean": 0.686,
+      "reference_mean": 0.8684,
+      "mean_difference": -0.1824,
+      "ci95": [
+        -0.2524,
+        -0.1124
+      ],
+      "t_statistic": -7.236,
+      "p_paired_t": 0.0019,
+      "p_wilcoxon": null,
+      "cohens_d": -3.236,
+      "significant_at_0.05": true,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.6676,
+        0.6005,
+        0.7437,
+        0.702,
+        0.7161
+      ],
+      "per_seed_reference": [
+        0.8577,
+        0.8762,
+        0.8732,
+        0.862,
+        0.873
+      ]
+    },
+    {
+      "comparison": "ablation: no_fedprox vs full",
+      "metric": "pooled_f1",
+      "n": 5,
+      "variant_mean": 0.8737,
+      "reference_mean": 0.8684,
+      "mean_difference": 0.0052,
+      "ci95": [
+        -0.0018,
+        0.0123
+      ],
+      "t_statistic": 2.059,
+      "p_paired_t": 0.1085,
+      "p_wilcoxon": null,
+      "cohens_d": 0.921,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.8616,
+        0.8783,
+        0.8883,
+        0.8663,
+        0.8738
+      ],
+      "per_seed_reference": [
+        0.8577,
+        0.8762,
+        0.8732,
+        0.862,
+        0.873
+      ]
+    },
+    {
+      "comparison": "ablation: no_graph vs full",
+      "metric": "pooled_f1",
+      "n": 5,
+      "variant_mean": 0.8612,
+      "reference_mean": 0.8684,
+      "mean_difference": -0.0073,
+      "ci95": [
+        -0.0141,
+        -0.0004
+      ],
+      "t_statistic": -2.948,
+      "p_paired_t": 0.042,
+      "p_wilcoxon": null,
+      "cohens_d": -1.319,
+      "significant_at_0.05": true,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.8533,
+        0.863,
+        0.8601,
+        0.8578,
+        0.8716
+      ],
+      "per_seed_reference": [
+        0.8577,
+        0.8762,
+        0.8732,
+        0.862,
+        0.873
+      ]
+    },
+    {
+      "comparison": "ablation: no_heterogeneity vs full",
+      "metric": "pooled_f1",
+      "n": 5,
+      "variant_mean": 0.8677,
+      "reference_mean": 0.8684,
+      "mean_difference": -0.0007,
+      "ci95": [
+        -0.013,
+        0.0116
+      ],
+      "t_statistic": -0.153,
+      "p_paired_t": 0.8856,
+      "p_wilcoxon": null,
+      "cohens_d": -0.069,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.861,
+        0.8695,
+        0.8582,
+        0.8684,
+        0.8816
+      ],
+      "per_seed_reference": [
+        0.8577,
+        0.8762,
+        0.8732,
+        0.862,
+        0.873
+      ]
+    },
+    {
+      "comparison": "ablation: no_attention vs full",
+      "metric": "macro_f1",
+      "n": 5,
+      "variant_mean": 0.8777,
+      "reference_mean": 0.7646,
+      "mean_difference": 0.1131,
+      "ci95": [
+        0.0677,
+        0.1584
+      ],
+      "t_statistic": 6.917,
+      "p_paired_t": 0.0023,
+      "p_wilcoxon": null,
+      "cohens_d": 3.094,
+      "significant_at_0.05": true,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.8884,
+        0.8745,
+        0.8652,
+        0.8666,
+        0.8936
+      ],
+      "per_seed_reference": [
+        0.7563,
+        0.7876,
+        0.7964,
+        0.7053,
+        0.7774
+      ]
+    },
+    {
+      "comparison": "ablation: no_class_weighting vs full",
+      "metric": "macro_f1",
+      "n": 5,
+      "variant_mean": 0.7049,
+      "reference_mean": 0.7646,
+      "mean_difference": -0.0597,
+      "ci95": [
+        -0.0992,
+        -0.0202
+      ],
+      "t_statistic": -4.191,
+      "p_paired_t": 0.0138,
+      "p_wilcoxon": null,
+      "cohens_d": -1.874,
+      "significant_at_0.05": true,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.7059,
+        0.7055,
+        0.7084,
+        0.6964,
+        0.7083
+      ],
+      "per_seed_reference": [
+        0.7563,
+        0.7876,
+        0.7964,
+        0.7053,
+        0.7774
+      ]
+    },
+    {
+      "comparison": "ablation: no_depth vs full",
+      "metric": "macro_f1",
+      "n": 5,
+      "variant_mean": 0.7831,
+      "reference_mean": 0.7646,
+      "mean_difference": 0.0185,
+      "ci95": [
+        -0.0024,
+        0.0394
+      ],
+      "t_statistic": 2.452,
+      "p_paired_t": 0.0703,
+      "p_wilcoxon": null,
+      "cohens_d": 1.096,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.7766,
+        0.802,
+        0.7936,
+        0.7494,
+        0.7937
+      ],
+      "per_seed_reference": [
+        0.7563,
+        0.7876,
+        0.7964,
+        0.7053,
+        0.7774
+      ]
+    },
+    {
+      "comparison": "ablation: no_edge_typing vs full",
+      "metric": "macro_f1",
+      "n": 5,
+      "variant_mean": 0.8108,
+      "reference_mean": 0.7646,
+      "mean_difference": 0.0462,
+      "ci95": [
+        0.0009,
+        0.0916
+      ],
+      "t_statistic": 2.831,
+      "p_paired_t": 0.0473,
+      "p_wilcoxon": null,
+      "cohens_d": 1.266,
+      "significant_at_0.05": true,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.8252,
+        0.8103,
+        0.836,
+        0.8011,
+        0.7816
+      ],
+      "per_seed_reference": [
+        0.7563,
+        0.7876,
+        0.7964,
+        0.7053,
+        0.7774
+      ]
+    },
+    {
+      "comparison": "ablation: no_federation vs full",
+      "metric": "macro_f1",
+      "n": 5,
+      "variant_mean": 0.8273,
+      "reference_mean": 0.7646,
+      "mean_difference": 0.0627,
+      "ci95": [
+        0.0407,
+        0.0847
+      ],
+      "t_statistic": 7.922,
+      "p_paired_t": 0.0014,
+      "p_wilcoxon": null,
+      "cohens_d": 3.543,
+      "significant_at_0.05": true,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.791,
+        0.8639,
+        0.8558,
+        0.7845,
+        0.8414
+      ],
+      "per_seed_reference": [
+        0.7563,
+        0.7876,
+        0.7964,
+        0.7053,
+        0.7774
+      ]
+    },
+    {
+      "comparison": "ablation: no_fedprox vs full",
+      "metric": "macro_f1",
+      "n": 5,
+      "variant_mean": 0.7629,
+      "reference_mean": 0.7646,
+      "mean_difference": -0.0017,
+      "ci95": [
+        -0.0167,
+        0.0133
+      ],
+      "t_statistic": -0.318,
+      "p_paired_t": 0.7662,
+      "p_wilcoxon": null,
+      "cohens_d": -0.142,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.7409,
+        0.7912,
+        0.81,
+        0.7075,
+        0.7648
+      ],
+      "per_seed_reference": [
+        0.7563,
+        0.7876,
+        0.7964,
+        0.7053,
+        0.7774
+      ]
+    },
+    {
+      "comparison": "ablation: no_graph vs full",
+      "metric": "macro_f1",
+      "n": 5,
+      "variant_mean": 0.7767,
+      "reference_mean": 0.7646,
+      "mean_difference": 0.0121,
+      "ci95": [
+        -0.0295,
+        0.0537
+      ],
+      "t_statistic": 0.808,
+      "p_paired_t": 0.4642,
+      "p_wilcoxon": null,
+      "cohens_d": 0.362,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.7733,
+        0.7754,
+        0.7739,
+        0.769,
+        0.7919
+      ],
+      "per_seed_reference": [
+        0.7563,
+        0.7876,
+        0.7964,
+        0.7053,
+        0.7774
+      ]
+    },
+    {
+      "comparison": "ablation: no_heterogeneity vs full",
+      "metric": "macro_f1",
+      "n": 5,
+      "variant_mean": 0.7343,
+      "reference_mean": 0.7646,
+      "mean_difference": -0.0303,
+      "ci95": [
+        -0.1055,
+        0.0448
+      ],
+      "t_statistic": -1.121,
+      "p_paired_t": 0.3249,
+      "p_wilcoxon": null,
+      "cohens_d": -0.501,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.7076,
+        0.7125,
+        0.7065,
+        0.7115,
+        0.8332
+      ],
+      "per_seed_reference": [
+        0.7563,
+        0.7876,
+        0.7964,
+        0.7053,
+        0.7774
+      ]
+    },
+    {
+      "comparison": "competitor: fedshield vs fedavg_mlp",
+      "metric": "pooled_f1",
+      "n": 5,
+      "variant_mean": 0.8702,
+      "reference_mean": 0.8714,
+      "mean_difference": -0.0011,
+      "ci95": [
+        -0.0089,
+        0.0067
+      ],
+      "t_statistic": -0.4,
+      "p_paired_t": 0.7099,
+      "p_wilcoxon": null,
+      "cohens_d": -0.179,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.8668,
+        0.8762,
+        0.8732,
+        0.862,
+        0.873
+      ],
+      "per_seed_reference": [
+        0.8719,
+        0.8682,
+        0.8705,
+        0.8663,
+        0.8799
+      ]
+    },
+    {
+      "comparison": "competitor: fedshield vs fedgatsage",
+      "metric": "pooled_f1",
+      "n": 5,
+      "variant_mean": 0.8702,
+      "reference_mean": 0.8518,
+      "mean_difference": 0.0185,
+      "ci95": [
+        -0.0202,
+        0.0571
+      ],
+      "t_statistic": 1.327,
+      "p_paired_t": 0.2552,
+      "p_wilcoxon": null,
+      "cohens_d": 0.593,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.8668,
+        0.8762,
+        0.8732,
+        0.862,
+        0.873
+      ],
+      "per_seed_reference": [
+        0.8552,
+        0.8541,
+        0.892,
+        0.8516,
+        0.8059
+      ]
+    },
+    {
+      "comparison": "competitor: fedshield vs fedgnnldp",
+      "metric": "pooled_f1",
+      "n": 5,
+      "variant_mean": 0.8702,
+      "reference_mean": 0.8628,
+      "mean_difference": 0.0074,
+      "ci95": [
+        -0.0498,
+        0.0647
+      ],
+      "t_statistic": 0.361,
+      "p_paired_t": 0.7366,
+      "p_wilcoxon": null,
+      "cohens_d": 0.161,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.8668,
+        0.8762,
+        0.8732,
+        0.862,
+        0.873
+      ],
+      "per_seed_reference": [
+        0.8942,
+        0.8425,
+        0.9092,
+        0.8696,
+        0.7985
+      ]
+    },
+    {
+      "comparison": "competitor: fedshield vs gbdt",
+      "metric": "pooled_f1",
+      "n": 5,
+      "variant_mean": 0.8702,
+      "reference_mean": 0.9331,
+      "mean_difference": -0.0629,
+      "ci95": [
+        -0.073,
+        -0.0527
+      ],
+      "t_statistic": -17.222,
+      "p_paired_t": 0.0001,
+      "p_wilcoxon": null,
+      "cohens_d": -7.702,
+      "significant_at_0.05": true,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.8668,
+        0.8762,
+        0.8732,
+        0.862,
+        0.873
+      ],
+      "per_seed_reference": [
+        0.9334,
+        0.9287,
+        0.9348,
+        0.9363,
+        0.9323
+      ]
+    },
+    {
+      "comparison": "competitor: fedshield vs graphfedai",
+      "metric": "pooled_f1",
+      "n": 5,
+      "variant_mean": 0.8702,
+      "reference_mean": 0.8585,
+      "mean_difference": 0.0117,
+      "ci95": [
+        0.0048,
+        0.0186
+      ],
+      "t_statistic": 4.717,
+      "p_paired_t": 0.0092,
+      "p_wilcoxon": null,
+      "cohens_d": 2.11,
+      "significant_at_0.05": true,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.8668,
+        0.8762,
+        0.8732,
+        0.862,
+        0.873
+      ],
+      "per_seed_reference": [
+        0.8537,
+        0.8602,
+        0.86,
+        0.86,
+        0.8588
+      ]
+    },
+    {
+      "comparison": "competitor: fedshield vs rf",
+      "metric": "pooled_f1",
+      "n": 5,
+      "variant_mean": 0.8702,
+      "reference_mean": 0.9142,
+      "mean_difference": -0.0439,
+      "ci95": [
+        -0.0508,
+        -0.0371
+      ],
+      "t_statistic": -17.812,
+      "p_paired_t": 0.0001,
+      "p_wilcoxon": null,
+      "cohens_d": -7.966,
+      "significant_at_0.05": true,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.8668,
+        0.8762,
+        0.8732,
+        0.862,
+        0.873
+      ],
+      "per_seed_reference": [
+        0.9145,
+        0.9149,
+        0.9137,
+        0.9137,
+        0.9141
+      ]
+    },
+    {
+      "comparison": "competitor: fedshield vs fedavg_mlp",
+      "metric": "macro_f1",
+      "n": 5,
+      "variant_mean": 0.7659,
+      "reference_mean": 0.7994,
+      "mean_difference": -0.0335,
+      "ci95": [
+        -0.0628,
+        -0.0042
+      ],
+      "t_statistic": -3.178,
+      "p_paired_t": 0.0336,
+      "p_wilcoxon": null,
+      "cohens_d": -1.421,
+      "significant_at_0.05": true,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.7627,
+        0.7875,
+        0.7964,
+        0.7053,
+        0.7774
+      ],
+      "per_seed_reference": [
+        0.804,
+        0.8014,
+        0.8073,
+        0.7744,
+        0.8098
+      ]
+    },
+    {
+      "comparison": "competitor: fedshield vs fedgatsage",
+      "metric": "macro_f1",
+      "n": 5,
+      "variant_mean": 0.7659,
+      "reference_mean": 0.768,
+      "mean_difference": -0.0022,
+      "ci95": [
+        -0.0569,
+        0.0525
+      ],
+      "t_statistic": -0.111,
+      "p_paired_t": 0.9173,
+      "p_wilcoxon": null,
+      "cohens_d": -0.049,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.7627,
+        0.7875,
+        0.7964,
+        0.7053,
+        0.7774
+      ],
+      "per_seed_reference": [
+        0.7622,
+        0.7653,
+        0.8453,
+        0.7466,
+        0.7208
+      ]
+    },
+    {
+      "comparison": "competitor: fedshield vs fedgnnldp",
+      "metric": "macro_f1",
+      "n": 5,
+      "variant_mean": 0.7659,
+      "reference_mean": 0.733,
+      "mean_difference": 0.0329,
+      "ci95": [
+        -0.1063,
+        0.1721
+      ],
+      "t_statistic": 0.656,
+      "p_paired_t": 0.5475,
+      "p_wilcoxon": null,
+      "cohens_d": 0.293,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.7627,
+        0.7875,
+        0.7964,
+        0.7053,
+        0.7774
+      ],
+      "per_seed_reference": [
+        0.8287,
+        0.674,
+        0.8157,
+        0.7571,
+        0.5893
+      ]
+    },
+    {
+      "comparison": "competitor: fedshield vs gbdt",
+      "metric": "macro_f1",
+      "n": 5,
+      "variant_mean": 0.7659,
+      "reference_mean": 0.8651,
+      "mean_difference": -0.0992,
+      "ci95": [
+        -0.1528,
+        -0.0456
+      ],
+      "t_statistic": -5.14,
+      "p_paired_t": 0.0068,
+      "p_wilcoxon": null,
+      "cohens_d": -2.299,
+      "significant_at_0.05": true,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.7627,
+        0.7875,
+        0.7964,
+        0.7053,
+        0.7774
+      ],
+      "per_seed_reference": [
+        0.8666,
+        0.8485,
+        0.8704,
+        0.8764,
+        0.8636
+      ]
+    },
+    {
+      "comparison": "competitor: fedshield vs graphfedai",
+      "metric": "macro_f1",
+      "n": 5,
+      "variant_mean": 0.7659,
+      "reference_mean": 0.756,
+      "mean_difference": 0.0099,
+      "ci95": [
+        -0.0395,
+        0.0592
+      ],
+      "t_statistic": 0.556,
+      "p_paired_t": 0.6078,
+      "p_wilcoxon": null,
+      "cohens_d": 0.249,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.7627,
+        0.7875,
+        0.7964,
+        0.7053,
+        0.7774
+      ],
+      "per_seed_reference": [
+        0.7008,
+        0.7758,
+        0.781,
+        0.7552,
+        0.7671
+      ]
+    },
+    {
+      "comparison": "competitor: fedshield vs rf",
+      "metric": "macro_f1",
+      "n": 5,
+      "variant_mean": 0.7659,
+      "reference_mean": 0.7687,
+      "mean_difference": -0.0029,
+      "ci95": [
+        -0.0475,
+        0.0418
+      ],
+      "t_statistic": -0.179,
+      "p_paired_t": 0.8666,
+      "p_wilcoxon": null,
+      "cohens_d": -0.08,
+      "significant_at_0.05": false,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.7627,
+        0.7875,
+        0.7964,
+        0.7053,
+        0.7774
+      ],
+      "per_seed_reference": [
+        0.769,
+        0.7693,
+        0.768,
+        0.7683,
+        0.7691
+      ]
+    },
+    {
+      "comparison": "competitor: fedshield vs gbdt (matched pooling, mean-local)",
+      "metric": "pooled_f1",
+      "n": 5,
+      "variant_mean": 0.8702,
+      "reference_mean": 0.6595,
+      "mean_difference": 0.2107,
+      "ci95": [
+        0.1564,
+        0.265
+      ],
+      "t_statistic": 10.768,
+      "p_paired_t": 0.0004,
+      "p_wilcoxon": null,
+      "cohens_d": 4.816,
+      "significant_at_0.05": true,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.8668,
+        0.8762,
+        0.8732,
+        0.862,
+        0.873
+      ],
+      "per_seed_reference": [
+        0.6216,
+        0.6615,
+        0.6353,
+        0.642,
+        0.7373
+      ]
+    },
+    {
+      "comparison": "competitor: fedshield vs rf (matched pooling, mean-local)",
+      "metric": "pooled_f1",
+      "n": 5,
+      "variant_mean": 0.8702,
+      "reference_mean": 0.5105,
+      "mean_difference": 0.3597,
+      "ci95": [
+        0.3516,
+        0.3678
+      ],
+      "t_statistic": 122.875,
+      "p_paired_t": 0.0,
+      "p_wilcoxon": null,
+      "cohens_d": 54.951,
+      "significant_at_0.05": true,
+      "underpowered": true,
+      "per_seed_variant": [
+        0.8668,
+        0.8762,
+        0.8732,
+        0.862,
+        0.873
+      ],
+      "per_seed_reference": [
+        0.5089,
+        0.5082,
+        0.5189,
+        0.5087,
+        0.5079
+      ]
+    }
+  ]
+}

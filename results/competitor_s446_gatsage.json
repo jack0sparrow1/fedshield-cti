@@ -1,0 +1,351 @@
+{
+  "experiment": "competitor_methods_reimplemented_on_our_data",
+  "note": "Competitor DESIGNS re-implemented and run under FedShield-CTI's identical org partition, masks, seeds, round budget and metric code. These are re-implementations, not the authors' code; per-arm `deviations` list every design element not reproduced and why. Cross-dataset numbers as reported by each paper remain in competitive-analysis/COMPARISON.md section 3.",
+  "dataset": "NF-ToN-IoT-v3",
+  "partition_mode": "attack_family",
+  "reference_method": "fedshield",
+  "hyperparams": {
+    "rounds": 15,
+    "local_epochs": 3,
+    "lr": 0.005,
+    "weight_decay": 0.0005,
+    "dropout": 0.3,
+    "fedgatsage_alpha": 0.2,
+    "fedgatid_tau": 0.85,
+    "fedgatid_k": 5,
+    "fedgatid_heads": 8,
+    "ldp_eps_default": 1.0,
+    "graphfedai_keep": 0.6,
+    "global_selection": "best pooled-val F1 (identical for every arm)"
+  },
+  "methods_run": [
+    "fedgatsage"
+  ],
+  "seeds": [
+    44,
+    45,
+    46
+  ],
+  "summary": {
+    "fedgatsage": {
+      "n_seeds": 3,
+      "pooled_f1": {
+        "mean": 0.8498,
+        "std": 0.0352
+      },
+      "macro_f1": {
+        "mean": 0.7709,
+        "std": 0.0537
+      },
+      "pooled_balanced_accuracy": {
+        "mean": 0.8806,
+        "std": 0.031
+      },
+      "pooled_pr_auc": {
+        "mean": 0.824,
+        "std": 0.0297
+      },
+      "pooled_auc_roc": {
+        "mean": 0.9286,
+        "std": 0.0218
+      },
+      "pooled_false_alarm_rate": {
+        "mean": 0.1486,
+        "std": 0.0372
+      },
+      "pooled_recall": {
+        "mean": 0.9097,
+        "std": 0.0384
+      },
+      "per_org_f1": {
+        "A": {
+          "mean": 0.4324,
+          "std": 0.1603
+        },
+        "B": {
+          "mean": 0.9278,
+          "std": 0.0036
+        },
+        "C": {
+          "mean": 0.9524,
+          "std": 0.0049
+        }
+      },
+      "pooled_f1_crossorg": null,
+      "pooled_f1_seeds": [
+        0.892,
+        0.8516,
+        0.8059
+      ],
+      "params": 31010,
+      "seconds_mean": 270.1,
+      "deviations": [
+        "three specialised Temporal/Content/Behavioural GAT variants + Random-Forest fusion not reproduced: they are per-attack-category machinery for multi-class typing and do not change the binary decision measured here",
+        "server-side GraphSAGE overlay over community nodes not reproduced; the community abstraction (Louvain + modularity vitality) and the performance-weighted aggregation ARE reproduced"
+      ]
+    }
+  },
+  "runs": [
+    {
+      "method": "fedgatsage",
+      "seed": 44,
+      "per_org_test": {
+        "A": {
+          "f1": 0.6549878752404047,
+          "precision": 0.5386837218898287,
+          "recall": 0.8353417937506665,
+          "auc_roc": 0.8787146295170902,
+          "pr_auc": 0.4314531024438299,
+          "accuracy": 0.8502114682979071,
+          "balanced_accuracy": 0.8443016883177799,
+          "confusion_matrix": {
+            "tp": 7833,
+            "tn": 39006,
+            "fp": 6708,
+            "fn": 1544
+          },
+          "false_alarm_rate": 0.14673841711510696
+        },
+        "B": {
+          "f1": 0.9265282416146363,
+          "precision": 0.8823895457373989,
+          "recall": 0.9753152464654185,
+          "auc_roc": 0.9734231942530861,
+          "pr_auc": 0.9263893518934838,
+          "accuracy": 0.9265215733967436,
+          "balanced_accuracy": 0.9288422295741221,
+          "confusion_matrix": {
+            "tp": 25524,
+            "tn": 25519,
+            "fp": 3402,
+            "fn": 646
+          },
+          "false_alarm_rate": 0.11763078731717437
+        },
+        "C": {
+          "f1": 0.954250529661017,
+          "precision": 0.9166242686339354,
+          "recall": 0.9950980392156863,
+          "auc_roc": 0.9775579034473825,
+          "pr_auc": 0.9622763447396814,
+          "accuracy": 0.949827554910147,
+          "balanced_accuracy": 0.9473614382587887,
+          "confusion_matrix": {
+            "tp": 28826,
+            "tn": 23500,
+            "fp": 2622,
+            "fn": 142
+          },
+          "false_alarm_rate": 0.10037516269810888
+        }
+      },
+      "pooled_test": {
+        "f1": 0.8919601233593918,
+        "precision": 0.8300473870386438,
+        "recall": 0.9638533674339301,
+        "auc_roc": 0.9541124573593415,
+        "pr_auc": 0.8561811123248555,
+        "accuracy": 0.9088532842828791,
+        "balanced_accuracy": 0.9187449692951383,
+        "confusion_matrix": {
+          "tp": 62183,
+          "tn": 88025,
+          "fp": 12732,
+          "fn": 2332
+        },
+        "false_alarm_rate": 0.12636342884365354
+      },
+      "pooled_f1": 0.892,
+      "macro_f1": 0.8453,
+      "train_info": {
+        "best_round": 12,
+        "best_pooled_val_f1": 0.8935,
+        "params": 31010,
+        "final_agg_coefficients": {
+          "A": 0.104,
+          "B": 0.376,
+          "C": 0.52
+        }
+      },
+      "deviations": [
+        "three specialised Temporal/Content/Behavioural GAT variants + Random-Forest fusion not reproduced: they are per-attack-category machinery for multi-class typing and do not change the binary decision measured here",
+        "server-side GraphSAGE overlay over community nodes not reproduced; the community abstraction (Louvain + modularity vitality) and the performance-weighted aggregation ARE reproduced"
+      ],
+      "seconds": 284.6
+    },
+    {
+      "method": "fedgatsage",
+      "seed": 45,
+      "per_org_test": {
+        "A": {
+          "f1": 0.35828746773172276,
+          "precision": 0.32974717590102204,
+          "recall": 0.39223632291777755,
+          "auc_roc": 0.7603579110630612,
+          "pr_auc": 0.29968320204031296,
+          "accuracy": 0.7608502296200831,
+          "balanced_accuracy": 0.6143489004010072,
+          "confusion_matrix": {
+            "tp": 3678,
+            "tn": 38238,
+            "fp": 7476,
+            "fn": 5699
+          },
+          "false_alarm_rate": 0.16353852211576322
+        },
+        "B": {
+          "f1": 0.9242392918225045,
+          "precision": 0.9094204238635943,
+          "recall": 0.9395491020252197,
+          "auc_roc": 0.9594645465160206,
+          "pr_auc": 0.9327282895252289,
+          "accuracy": 0.9268301537456208,
+          "balanced_accuracy": 0.9274350745076481,
+          "confusion_matrix": {
+            "tp": 24588,
+            "tn": 26472,
+            "fp": 2449,
+            "fn": 1582
+          },
+          "false_alarm_rate": 0.08467895300992359
+        },
+        "C": {
+          "f1": 0.957127942612737,
+          "precision": 0.9343152081004669,
+          "recall": 0.9810825738746203,
+          "auc_roc": 0.9763762164866528,
+          "pr_auc": 0.9624295147933035,
+          "accuracy": 0.9537847159194046,
+          "balanced_accuracy": 0.9522976608749871,
+          "confusion_matrix": {
+            "tp": 28420,
+            "tn": 24124,
+            "fp": 1998,
+            "fn": 548
+          },
+          "false_alarm_rate": 0.0764872521246459
+        }
+      },
+      "pooled_test": {
+        "f1": 0.8516270544755266,
+        "precision": 0.826218134647058,
+        "recall": 0.8786483763465861,
+        "auc_roc": 0.9308959133324926,
+        "pr_auc": 0.8310975190429469,
+        "accuracy": 0.8804879229391549,
+        "balanced_accuracy": 0.8801570831582568,
+        "confusion_matrix": {
+          "tp": 56686,
+          "tn": 88834,
+          "fp": 11923,
+          "fn": 7829
+        },
+        "false_alarm_rate": 0.11833421003007236
+      },
+      "pooled_f1": 0.8516,
+      "macro_f1": 0.7466,
+      "train_info": {
+        "best_round": 12,
+        "best_pooled_val_f1": 0.852,
+        "params": 31010,
+        "final_agg_coefficients": {
+          "A": 0.099,
+          "B": 0.406,
+          "C": 0.495
+        }
+      },
+      "deviations": [
+        "three specialised Temporal/Content/Behavioural GAT variants + Random-Forest fusion not reproduced: they are per-attack-category machinery for multi-class typing and do not change the binary decision measured here",
+        "server-side GraphSAGE overlay over community nodes not reproduced; the community abstraction (Louvain + modularity vitality) and the performance-weighted aggregation ARE reproduced"
+      ],
+      "seconds": 264.9
+    },
+    {
+      "method": "fedgatsage",
+      "seed": 46,
+      "per_org_test": {
+        "A": {
+          "f1": 0.2839382532720931,
+          "precision": 0.2099591419816139,
+          "recall": 0.43841313853044683,
+          "auc_roc": 0.5797230131323279,
+          "pr_auc": 0.21764370251926415,
+          "accuracy": 0.6236227332958196,
+          "balanced_accuracy": 0.5500133243074424,
+          "confusion_matrix": {
+            "tp": 4111,
+            "tn": 30245,
+            "fp": 15469,
+            "fn": 5266
+          },
+          "false_alarm_rate": 0.33838648991556197
+        },
+        "B": {
+          "f1": 0.9327727923987633,
+          "precision": 0.9205551834486865,
+          "recall": 0.9453190676346962,
+          "auc_roc": 0.9808147111832999,
+          "pr_auc": 0.967769802508349,
+          "accuracy": 0.9352707338766768,
+          "balanced_accuracy": 0.9357486386200866,
+          "confusion_matrix": {
+            "tp": 24739,
+            "tn": 26786,
+            "fp": 2135,
+            "fn": 1431
+          },
+          "false_alarm_rate": 0.07382179039452301
+        },
+        "C": {
+          "f1": 0.9456922281693428,
+          "precision": 0.9146266731172391,
+          "recall": 0.9789422811378072,
+          "auc_roc": 0.962862011155312,
+          "pr_auc": 0.9396310551835746,
+          "accuracy": 0.9408785623525141,
+          "balanced_accuracy": 0.9388050353702205,
+          "confusion_matrix": {
+            "tp": 28358,
+            "tn": 23475,
+            "fp": 2647,
+            "fn": 610
+          },
+          "false_alarm_rate": 0.1013322103973662
+        }
+      },
+      "pooled_test": {
+        "f1": 0.8058940369363404,
+        "precision": 0.7385584631869764,
+        "recall": 0.886739517941564,
+        "auc_roc": 0.9007524835030287,
+        "pr_auc": 0.7846104309031732,
+        "accuracy": 0.8332566919986446,
+        "balanced_accuracy": 0.8428755005073503,
+        "confusion_matrix": {
+          "tp": 57208,
+          "tn": 80506,
+          "fp": 20251,
+          "fn": 7307
+        },
+        "false_alarm_rate": 0.20098851692686365
+      },
+      "pooled_f1": 0.8059,
+      "macro_f1": 0.7208,
+      "train_info": {
+        "best_round": 9,
+        "best_pooled_val_f1": 0.8073,
+        "params": 31010,
+        "final_agg_coefficients": {
+          "A": 0.1156,
+          "B": 0.578,
+          "C": 0.3064
+        }
+      },
+      "deviations": [
+        "three specialised Temporal/Content/Behavioural GAT variants + Random-Forest fusion not reproduced: they are per-attack-category machinery for multi-class typing and do not change the binary decision measured here",
+        "server-side GraphSAGE overlay over community nodes not reproduced; the community abstraction (Louvain + modularity vitality) and the performance-weighted aggregation ARE reproduced"
+      ],
+      "seconds": 260.8
+    }
+  ]
+}

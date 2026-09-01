@@ -1,0 +1,1195 @@
+{
+  "experiment": "competitor_methods_reimplemented_on_our_data",
+  "note": "Competitor DESIGNS re-implemented and run under FedShield-CTI's identical org partition, masks, seeds, round budget and metric code. These are re-implementations, not the authors' code; per-arm `deviations` list every design element not reproduced and why. Cross-dataset numbers as reported by each paper remain in competitive-analysis/COMPARISON.md section 3.",
+  "dataset": "NF-ToN-IoT-v3",
+  "partition_mode": "attack_family",
+  "reference_method": "fedshield",
+  "hyperparams": {
+    "rounds": 15,
+    "local_epochs": 3,
+    "lr": 0.005,
+    "weight_decay": 0.0005,
+    "dropout": 0.3,
+    "fedgatsage_alpha": 0.2,
+    "fedgatid_tau": 0.85,
+    "fedgatid_k": 5,
+    "fedgatid_heads": 8,
+    "ldp_eps_default": 1.0,
+    "graphfedai_keep": 0.6,
+    "global_selection": "best pooled-val F1 (identical for every arm)"
+  },
+  "methods_run": [
+    "fedgatsage",
+    "fedgnnldp",
+    "graphfedai",
+    "rf",
+    "gbdt"
+  ],
+  "seeds": [
+    42,
+    43
+  ],
+  "summary": {
+    "fedgatsage": {
+      "n_seeds": 2,
+      "pooled_f1": {
+        "mean": 0.8546,
+        "std": 0.0005
+      },
+      "macro_f1": {
+        "mean": 0.7637,
+        "std": 0.0015
+      },
+      "pooled_balanced_accuracy": {
+        "mean": 0.8838,
+        "std": 0.0004
+      },
+      "pooled_pr_auc": {
+        "mean": 0.8566,
+        "std": 0.0145
+      },
+      "pooled_auc_roc": {
+        "mean": 0.9442,
+        "std": 0.0068
+      },
+      "pooled_false_alarm_rate": {
+        "mean": 0.1292,
+        "std": 0.0017
+      },
+      "pooled_recall": {
+        "mean": 0.8968,
+        "std": 0.0009
+      },
+      "per_org_f1": {
+        "A": {
+          "mean": 0.3856,
+          "std": 0.007
+        },
+        "B": {
+          "mean": 0.943,
+          "std": 0.0029
+        },
+        "C": {
+          "mean": 0.9627,
+          "std": 0.0005
+        }
+      },
+      "pooled_f1_seeds": [
+        0.8552,
+        0.8541
+      ],
+      "params": 31010,
+      "seconds_mean": 286.4,
+      "deviations": [
+        "three specialised Temporal/Content/Behavioural GAT variants + Random-Forest fusion not reproduced: they are per-attack-category machinery for multi-class typing and do not change the binary decision measured here",
+        "server-side GraphSAGE overlay over community nodes not reproduced; the community abstraction (Louvain + modularity vitality) and the performance-weighted aggregation ARE reproduced"
+      ]
+    },
+    "fedgnnldp": {
+      "n_seeds": 2,
+      "pooled_f1": {
+        "mean": 0.8683,
+        "std": 0.0258
+      },
+      "macro_f1": {
+        "mean": 0.7513,
+        "std": 0.0773
+      },
+      "pooled_balanced_accuracy": {
+        "mean": 0.8933,
+        "std": 0.0225
+      },
+      "pooled_pr_auc": {
+        "mean": 0.8838,
+        "std": 0.0013
+      },
+      "pooled_auc_roc": {
+        "mean": 0.9415,
+        "std": 0.0029
+      },
+      "pooled_false_alarm_rate": {
+        "mean": 0.0948,
+        "std": 0.0073
+      },
+      "pooled_recall": {
+        "mean": 0.8815,
+        "std": 0.0376
+      },
+      "per_org_f1": {
+        "A": {
+          "mean": 0.3618,
+          "std": 0.2221
+        },
+        "B": {
+          "mean": 0.9587,
+          "std": 0.0007
+        },
+        "C": {
+          "mean": 0.9335,
+          "std": 0.0105
+        }
+      },
+      "pooled_f1_seeds": [
+        0.8942,
+        0.8425
+      ],
+      "params": 2050,
+      "seconds_mean": 71.7,
+      "deviations": [
+        "their reported experiments are node classification / link prediction on Cora / CiteSeer / PubMed / Ciao; we transplant the MECHANISM (multi-bit LDP on node features + FedAvg GCN) onto our IDS task, which is the only way to price their privacy choice against ours on identical data"
+      ]
+    },
+    "graphfedai": {
+      "n_seeds": 2,
+      "pooled_f1": {
+        "mean": 0.8569,
+        "std": 0.0032
+      },
+      "macro_f1": {
+        "mean": 0.7383,
+        "std": 0.0375
+      },
+      "pooled_balanced_accuracy": {
+        "mean": 0.886,
+        "std": 0.0048
+      },
+      "pooled_pr_auc": {
+        "mean": 0.8764,
+        "std": 0.0494
+      },
+      "pooled_auc_roc": {
+        "mean": 0.9564,
+        "std": 0.0119
+      },
+      "pooled_false_alarm_rate": {
+        "mean": 0.1294,
+        "std": 0.0208
+      },
+      "pooled_recall": {
+        "mean": 0.9013,
+        "std": 0.0303
+      },
+      "per_org_f1": {
+        "A": {
+          "mean": 0.3147,
+          "std": 0.1291
+        },
+        "B": {
+          "mean": 0.9487,
+          "std": 0.0144
+        },
+        "C": {
+          "mean": 0.9514,
+          "std": 0.002
+        }
+      },
+      "pooled_f1_seeds": [
+        0.8537,
+        0.8602
+      ],
+      "params": 84546,
+      "seconds_mean": 497.6,
+      "deviations": [
+        "temporal interpolation and gradient-compression modules not reproduced (they target streaming IoT sessions; our split is static). Their own ablation attributes 3.8 accuracy points to interpolation and 1.6 to compression, so this is GraphFedAI's graph+FL core, not its full system"
+      ]
+    },
+    "rf": {
+      "n_seeds": 2,
+      "pooled_f1": {
+        "mean": 0.9147,
+        "std": 0.0002
+      },
+      "macro_f1": {
+        "mean": 0.7692,
+        "std": 0.0001
+      },
+      "pooled_balanced_accuracy": {
+        "mean": 0.926,
+        "std": 0.0001
+      },
+      "pooled_pr_auc": {
+        "mean": 0.9269,
+        "std": 0.0
+      },
+      "pooled_auc_roc": {
+        "mean": 0.9458,
+        "std": 0.0
+      },
+      "pooled_false_alarm_rate": {
+        "mean": 0.0291,
+        "std": 0.0003
+      },
+      "pooled_recall": {
+        "mean": 0.8811,
+        "std": 0.0
+      },
+      "per_org_f1": {
+        "A": {
+          "mean": 0.3646,
+          "std": 0.0
+        },
+        "B": {
+          "mean": 0.9704,
+          "std": 0.0006
+        },
+        "C": {
+          "mean": 0.9724,
+          "std": 0.0001
+        }
+      },
+      "pooled_f1_seeds": [
+        0.9145,
+        0.9149
+      ],
+      "params": null,
+      "seconds_mean": 75.8,
+      "deviations": [
+        "no federation: trained per org, as in the classical centralised-per-site IDS setting"
+      ]
+    },
+    "gbdt": {
+      "n_seeds": 2,
+      "pooled_f1": {
+        "mean": 0.931,
+        "std": 0.0024
+      },
+      "macro_f1": {
+        "mean": 0.8576,
+        "std": 0.0091
+      },
+      "pooled_balanced_accuracy": {
+        "mean": 0.9423,
+        "std": 0.0023
+      },
+      "pooled_pr_auc": {
+        "mean": 0.9651,
+        "std": 0.0008
+      },
+      "pooled_auc_roc": {
+        "mean": 0.9836,
+        "std": 0.0023
+      },
+      "pooled_false_alarm_rate": {
+        "mean": 0.0374,
+        "std": 0.0006
+      },
+      "pooled_recall": {
+        "mean": 0.922,
+        "std": 0.0052
+      },
+      "per_org_f1": {
+        "A": {
+          "mean": 0.6304,
+          "std": 0.0272
+        },
+        "B": {
+          "mean": 0.9697,
+          "std": 0.0001
+        },
+        "C": {
+          "mean": 0.9727,
+          "std": 0.0
+        }
+      },
+      "pooled_f1_seeds": [
+        0.9334,
+        0.9287
+      ],
+      "params": null,
+      "seconds_mean": 25.8,
+      "deviations": [
+        "no federation: trained per org, as in the classical centralised-per-site IDS setting"
+      ]
+    }
+  },
+  "runs": [
+    {
+      "method": "fedgatsage",
+      "seed": 42,
+      "per_org_test": {
+        "A": {
+          "f1": 0.37855917667238415,
+          "precision": 0.3165746252599871,
+          "recall": 0.4707262450677189,
+          "auc_roc": 0.7871631500139021,
+          "pr_auc": 0.3070653162008261,
+          "accuracy": 0.7369443284747055,
+          "balanced_accuracy": 0.6311390336333038,
+          "confusion_matrix": {
+            "tp": 4414,
+            "tn": 36185,
+            "fp": 9529,
+            "fn": 4963
+          },
+          "false_alarm_rate": 0.20844817780111125
+        },
+        "B": {
+          "f1": 0.9458527992647622,
+          "precision": 0.9478854862230409,
+          "recall": 0.9438288116163546,
+          "auc_roc": 0.9892547170089279,
+          "pr_auc": 0.9816976609096582,
+          "accuracy": 0.9486667513749978,
+          "balanced_accuracy": 0.9484366560761486,
+          "confusion_matrix": {
+            "tp": 24700,
+            "tn": 27563,
+            "fp": 1358,
+            "fn": 1470
+          },
+          "false_alarm_rate": 0.04695549946405726
+        },
+        "C": {
+          "f1": 0.9622745953199697,
+          "precision": 0.9359154240219271,
+          "recall": 0.9901615575807788,
+          "auc_roc": 0.9742200799982983,
+          "pr_auc": 0.9579240332111182,
+          "accuracy": 0.95917589399165,
+          "balanced_accuracy": 0.9574879451635614,
+          "confusion_matrix": {
+            "tp": 28683,
+            "tn": 24158,
+            "fp": 1964,
+            "fn": 285
+          },
+          "false_alarm_rate": 0.07518566725365593
+        }
+      },
+      "pooled_test": {
+        "f1": 0.8552192537898685,
+        "precision": 0.8180981768769109,
+        "recall": 0.8958691777106099,
+        "auc_roc": 0.9509884618912628,
+        "pr_auc": 0.871106827354678,
+        "accuracy": 0.8815951885376834,
+        "balanced_accuracy": 0.8841623447432334,
+        "confusion_matrix": {
+          "tp": 57797,
+          "tn": 87906,
+          "fp": 12851,
+          "fn": 6718
+        },
+        "false_alarm_rate": 0.12754448822414324
+      },
+      "pooled_f1": 0.8552,
+      "macro_f1": 0.7622,
+      "train_info": {
+        "best_round": 14,
+        "best_pooled_val_f1": 0.8565,
+        "params": 31010,
+        "final_agg_coefficients": {
+          "A": 0.0918,
+          "B": 0.4591,
+          "C": 0.449
+        }
+      },
+      "deviations": [
+        "three specialised Temporal/Content/Behavioural GAT variants + Random-Forest fusion not reproduced: they are per-attack-category machinery for multi-class typing and do not change the binary decision measured here",
+        "server-side GraphSAGE overlay over community nodes not reproduced; the community abstraction (Louvain + modularity vitality) and the performance-weighted aggregation ARE reproduced"
+      ],
+      "seconds": 285.4
+    },
+    {
+      "method": "fedgatsage",
+      "seed": 43,
+      "per_org_test": {
+        "A": {
+          "f1": 0.3926230885565451,
+          "precision": 0.3239065640812366,
+          "recall": 0.49834701930254877,
+          "auc_roc": 0.6932992432061184,
+          "pr_auc": 0.24235353233531465,
+          "accuracy": 0.7375614891724601,
+          "balanced_accuracy": 0.6424884678697633,
+          "confusion_matrix": {
+            "tp": 4673,
+            "tn": 35960,
+            "fp": 9754,
+            "fn": 4704
+          },
+          "false_alarm_rate": 0.21337008356302226
+        },
+        "B": {
+          "f1": 0.940070908467081,
+          "precision": 0.9378898524265936,
+          "recall": 0.942262132212457,
+          "auc_roc": 0.986803349913314,
+          "pr_auc": 0.9770630684137537,
+          "accuracy": 0.9429307872429253,
+          "balanced_accuracy": 0.9428989856110865,
+          "confusion_matrix": {
+            "tp": 24659,
+            "tn": 27288,
+            "fp": 1633,
+            "fn": 1511
+          },
+          "false_alarm_rate": 0.056464160990283875
+        },
+        "C": {
+          "f1": 0.9631838784141267,
+          "precision": 0.9407853592705967,
+          "recall": 0.9866749516708092,
+          "auc_roc": 0.9731354688886709,
+          "pr_auc": 0.9540989516474714,
+          "accuracy": 0.9603376293338174,
+          "balanced_accuracy": 0.9589028996161258,
+          "confusion_matrix": {
+            "tp": 28582,
+            "tn": 24323,
+            "fp": 1799,
+            "fn": 386
+          },
+          "false_alarm_rate": 0.06886915243855754
+        }
+      },
+      "pooled_test": {
+        "f1": 0.8540943111012794,
+        "precision": 0.8145428973277075,
+        "recall": 0.8976827094474154,
+        "auc_roc": 0.9374271013948706,
+        "pr_auc": 0.8421178354675445,
+        "accuracy": 0.8802761508301467,
+        "balanced_accuracy": 0.8834066950970813,
+        "confusion_matrix": {
+          "tp": 57914,
+          "tn": 87571,
+          "fp": 13186,
+          "fn": 6601
+        },
+        "false_alarm_rate": 0.13086931925325287
+      },
+      "pooled_f1": 0.8541,
+      "macro_f1": 0.7653,
+      "train_info": {
+        "best_round": 12,
+        "best_pooled_val_f1": 0.8561,
+        "params": 31010,
+        "final_agg_coefficients": {
+          "A": 0.1008,
+          "B": 0.3954,
+          "C": 0.5039
+        }
+      },
+      "deviations": [
+        "three specialised Temporal/Content/Behavioural GAT variants + Random-Forest fusion not reproduced: they are per-attack-category machinery for multi-class typing and do not change the binary decision measured here",
+        "server-side GraphSAGE overlay over community nodes not reproduced; the community abstraction (Louvain + modularity vitality) and the performance-weighted aggregation ARE reproduced"
+      ],
+      "seconds": 287.4
+    },
+    {
+      "method": "fedgnnldp",
+      "seed": 42,
+      "per_org_test": {
+        "A": {
+          "f1": 0.5839601445736055,
+          "precision": 0.5387041542759304,
+          "recall": 0.6375173296363442,
+          "auc_roc": 0.8416324410708382,
+          "pr_auc": 0.40221108318634874,
+          "accuracy": 0.8453830934272386,
+          "balanced_accuracy": 0.7627692523843443,
+          "confusion_matrix": {
+            "tp": 5978,
+            "tn": 40595,
+            "fp": 5119,
+            "fn": 3399
+          },
+          "false_alarm_rate": 0.11197882486765542
+        },
+        "B": {
+          "f1": 0.9580769728211666,
+          "precision": 0.9275211962937788,
+          "recall": 0.9907145586549484,
+          "auc_roc": 0.9665092204255787,
+          "pr_auc": 0.9150374920140736,
+          "accuracy": 0.9588135993174929,
+          "balanced_accuracy": 0.9603308279599558,
+          "confusion_matrix": {
+            "tp": 25927,
+            "tn": 26895,
+            "fp": 2026,
+            "fn": 243
+          },
+          "false_alarm_rate": 0.07005290273503682
+        },
+        "C": {
+          "f1": 0.9440289505428227,
+          "precision": 0.9425022365976189,
+          "recall": 0.9455606186136426,
+          "auc_roc": 0.9415507513012096,
+          "pr_auc": 0.9525571544741989,
+          "accuracy": 0.9410419313850064,
+          "balanced_accuracy": 0.9407957751976412,
+          "confusion_matrix": {
+            "tp": 27391,
+            "tn": 24451,
+            "fp": 1671,
+            "fn": 1577
+          },
+          "false_alarm_rate": 0.06396906821836
+        }
+      },
+      "pooled_test": {
+        "f1": 0.8941769021390817,
+        "precision": 0.8705661263800799,
+        "recall": 0.9191040843214756,
+        "auc_roc": 0.9386006738568206,
+        "pr_auc": 0.8850779296694821,
+        "accuracy": 0.9150793842877196,
+        "balanced_accuracy": 0.9158032207389011,
+        "confusion_matrix": {
+          "tp": 59296,
+          "tn": 91941,
+          "fp": 8816,
+          "fn": 5219
+        },
+        "false_alarm_rate": 0.0874976428436734
+      },
+      "pooled_f1": 0.8942,
+      "macro_f1": 0.8287,
+      "train_info": {
+        "best_round": 15,
+        "best_pooled_val_f1": 0.8936,
+        "params": 2050,
+        "final_agg_coefficients": {
+          "A": 0.3333,
+          "B": 0.3333,
+          "C": 0.3333
+        }
+      },
+      "deviations": [
+        "their reported experiments are node classification / link prediction on Cora / CiteSeer / PubMed / Ciao; we transplant the MECHANISM (multi-bit LDP on node features + FedAvg GCN) onto our IDS task, which is the only way to price their privacy choice against ours on identical data"
+      ],
+      "ldp_epsilon": 1.0,
+      "seconds": 69.9
+    },
+    {
+      "method": "fedgnnldp",
+      "seed": 43,
+      "per_org_test": {
+        "A": {
+          "f1": 0.13970867637745407,
+          "precision": 0.1719943864026197,
+          "recall": 0.11762823930894742,
+          "auc_roc": 0.8094630077814227,
+          "pr_auc": 0.3144603569207756,
+          "accuracy": 0.7534261494617995,
+          "balanced_accuracy": 0.5007356316639238,
+          "confusion_matrix": {
+            "tp": 1103,
+            "tn": 40404,
+            "fp": 5310,
+            "fn": 8274
+          },
+          "false_alarm_rate": 0.11615697598109988
+        },
+        "B": {
+          "f1": 0.9593842729970326,
+          "precision": 0.9320720720720721,
+          "recall": 0.988345433702713,
+          "auc_roc": 0.9824239577602576,
+          "pr_auc": 0.9684601734442968,
+          "accuracy": 0.960247590350511,
+          "balanced_accuracy": 0.9615839405296526,
+          "confusion_matrix": {
+            "tp": 25865,
+            "tn": 27036,
+            "fp": 1885,
+            "fn": 305
+          },
+          "false_alarm_rate": 0.06517755264340791
+        },
+        "C": {
+          "f1": 0.9230123133262779,
+          "precision": 0.8989561859886784,
+          "recall": 0.9483913283623309,
+          "auc_roc": 0.9648460984307886,
+          "pr_auc": 0.9499818747912951,
+          "accuracy": 0.916808858231984,
+          "balanced_accuracy": 0.9150883982750326,
+          "confusion_matrix": {
+            "tp": 27473,
+            "tn": 23034,
+            "fp": 3088,
+            "fn": 1495
+          },
+          "false_alarm_rate": 0.11821453181226552
+        }
+      },
+      "pooled_test": {
+        "f1": 0.8424856274034928,
+        "precision": 0.8411253939805945,
+        "recall": 0.8438502673796792,
+        "auc_roc": 0.9444212240103633,
+        "pr_auc": 0.8824796399970491,
+        "accuracy": 0.8768272907691563,
+        "balanced_accuracy": 0.8708964210445643,
+        "confusion_matrix": {
+          "tp": 54441,
+          "tn": 90474,
+          "fp": 10283,
+          "fn": 10074
+        },
+        "false_alarm_rate": 0.10205742529055054
+      },
+      "pooled_f1": 0.8425,
+      "macro_f1": 0.674,
+      "train_info": {
+        "best_round": 15,
+        "best_pooled_val_f1": 0.8433,
+        "params": 2050,
+        "final_agg_coefficients": {
+          "A": 0.3333,
+          "B": 0.3333,
+          "C": 0.3333
+        }
+      },
+      "deviations": [
+        "their reported experiments are node classification / link prediction on Cora / CiteSeer / PubMed / Ciao; we transplant the MECHANISM (multi-bit LDP on node features + FedAvg GCN) onto our IDS task, which is the only way to price their privacy choice against ours on identical data"
+      ],
+      "ldp_epsilon": 1.0,
+      "seconds": 73.4
+    },
+    {
+      "method": "graphfedai",
+      "seed": 42,
+      "per_org_test": {
+        "A": {
+          "f1": 0.1856644536964105,
+          "precision": 0.19649874955341193,
+          "recall": 0.17596246134158047,
+          "auc_roc": 0.8521437043774103,
+          "pr_auc": 0.4261512122192598,
+          "accuracy": 0.7372710606088109,
+          "balanced_accuracy": 0.5141854569472045,
+          "confusion_matrix": {
+            "tp": 1650,
+            "tn": 38967,
+            "fp": 6747,
+            "fn": 7727
+          },
+          "false_alarm_rate": 0.14759154744717154
+        },
+        "B": {
+          "f1": 0.9631622516556292,
+          "precision": 0.9486694833592766,
+          "recall": 0.9781047000382117,
+          "auc_roc": 0.9957340921219026,
+          "pr_auc": 0.9950666223830609,
+          "accuracy": 0.9644588045234249,
+          "balanced_accuracy": 0.965107811448517,
+          "confusion_matrix": {
+            "tp": 25597,
+            "tn": 27536,
+            "fp": 1385,
+            "fn": 573
+          },
+          "false_alarm_rate": 0.04788907714117769
+        },
+        "C": {
+          "f1": 0.953447395721837,
+          "precision": 0.9115526307503384,
+          "recall": 0.9993786246893124,
+          "auc_roc": 0.9740495697001479,
+          "pr_auc": 0.9445814455078185,
+          "accuracy": 0.948683971682701,
+          "balanced_accuracy": 0.9459223726003794,
+          "confusion_matrix": {
+            "tp": 28950,
+            "tn": 23313,
+            "fp": 2809,
+            "fn": 18
+          },
+          "false_alarm_rate": 0.10753387948855371
+        }
+      },
+      "pooled_test": {
+        "f1": 0.8537139298003084,
+        "precision": 0.8370371473681075,
+        "recall": 0.8710687437030148,
+        "auc_roc": 0.9683301434337525,
+        "pr_auc": 0.9258543776364856,
+        "accuracy": 0.8834708843603272,
+        "balanced_accuracy": 0.8812403773895842,
+        "confusion_matrix": {
+          "tp": 56197,
+          "tn": 89816,
+          "fp": 10941,
+          "fn": 8318
+        },
+        "false_alarm_rate": 0.10858798892384648
+      },
+      "pooled_f1": 0.8537,
+      "macro_f1": 0.7008,
+      "train_info": {
+        "best_round": 15,
+        "best_pooled_val_f1": 0.8539,
+        "params": 84546,
+        "final_agg_coefficients": {
+          "A": 0.3333,
+          "B": 0.3333,
+          "C": 0.3333
+        }
+      },
+      "deviations": [
+        "temporal interpolation and gradient-compression modules not reproduced (they target streaming IoT sessions; our split is static). Their own ablation attributes 3.8 accuracy points to interpolation and 1.6 to compression, so this is GraphFedAI's graph+FL core, not its full system"
+      ],
+      "selected_features": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        19,
+        20,
+        21,
+        24,
+        25,
+        26,
+        27,
+        29,
+        30,
+        31,
+        32,
+        37,
+        38,
+        40,
+        41
+      ],
+      "seconds": 496.4
+    },
+    {
+      "method": "graphfedai",
+      "seed": 43,
+      "per_org_test": {
+        "A": {
+          "f1": 0.44380654140570636,
+          "precision": 0.37473374954094746,
+          "recall": 0.5440972592513597,
+          "auc_roc": 0.8326310952541992,
+          "pr_auc": 0.3433059617128444,
+          "accuracy": 0.767874970503349,
+          "balanced_accuracy": 0.6789371101786833,
+          "confusion_matrix": {
+            "tp": 5102,
+            "tn": 37201,
+            "fp": 8513,
+            "fn": 4275
+          },
+          "false_alarm_rate": 0.18622303889399308
+        },
+        "B": {
+          "f1": 0.9342780269058295,
+          "precision": 0.8804259634888438,
+          "recall": 0.9951471150171952,
+          "auc_roc": 0.9910415229015751,
+          "pr_auc": 0.988944067422679,
+          "accuracy": 0.9334918589243252,
+          "balanced_accuracy": 0.9364242196572093,
+          "confusion_matrix": {
+            "tp": 26043,
+            "tn": 25384,
+            "fp": 3537,
+            "fn": 127
+          },
+          "false_alarm_rate": 0.12229867570277653
+        },
+        "C": {
+          "f1": 0.9493975903614457,
+          "precision": 0.9039235883509692,
+          "recall": 0.9996893123446562,
+          "auc_roc": 0.9761866795463454,
+          "pr_auc": 0.9633452982271875,
+          "accuracy": 0.9439644218551462,
+          "balanced_accuracy": 0.9409287998060468,
+          "confusion_matrix": {
+            "tp": 28959,
+            "tn": 23044,
+            "fp": 3078,
+            "fn": 9
+          },
+          "false_alarm_rate": 0.11783171273256259
+        }
+      },
+      "pooled_test": {
+        "f1": 0.8601830450743128,
+        "precision": 0.7989153551680136,
+        "recall": 0.9316283034953111,
+        "auc_roc": 0.9444982293924169,
+        "pr_auc": 0.8269731469870341,
+        "accuracy": 0.8817767074882618,
+        "balanced_accuracy": 0.890742444570983,
+        "confusion_matrix": {
+          "tp": 60104,
+          "tn": 85629,
+          "fp": 15128,
+          "fn": 4411
+        },
+        "false_alarm_rate": 0.1501434143533452
+      },
+      "pooled_f1": 0.8602,
+      "macro_f1": 0.7758,
+      "train_info": {
+        "best_round": 8,
+        "best_pooled_val_f1": 0.8616,
+        "params": 84546,
+        "final_agg_coefficients": {
+          "A": 0.3333,
+          "B": 0.3333,
+          "C": 0.3333
+        }
+      },
+      "deviations": [
+        "temporal interpolation and gradient-compression modules not reproduced (they target streaming IoT sessions; our split is static). Their own ablation attributes 3.8 accuracy points to interpolation and 1.6 to compression, so this is GraphFedAI's graph+FL core, not its full system"
+      ],
+      "selected_features": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        19,
+        20,
+        21,
+        24,
+        25,
+        26,
+        27,
+        29,
+        30,
+        31,
+        32,
+        37,
+        38,
+        40,
+        41
+      ],
+      "seconds": 498.9
+    },
+    {
+      "per_org_test": {
+        "A": {
+          "f1": 0.36463708290333674,
+          "precision": 0.941803642825411,
+          "recall": 0.22608510184493974,
+          "auc_roc": 0.699600405848756,
+          "pr_auc": 0.453489971783957,
+          "accuracy": 0.8658946107349658,
+          "balanced_accuracy": 0.6116097294673358,
+          "confusion_matrix": {
+            "tp": 2120,
+            "tn": 45583,
+            "fp": 131,
+            "fn": 7257
+          },
+          "false_alarm_rate": 0.0028656429102681892
+        },
+        "B": {
+          "f1": 0.9698062190175754,
+          "precision": 0.9534076644761131,
+          "recall": 0.9867787542988155,
+          "auc_roc": 0.9983060623542263,
+          "pr_auc": 0.9978344456211732,
+          "accuracy": 0.9708119293532519,
+          "balanced_accuracy": 0.9715713210655932,
+          "confusion_matrix": {
+            "tp": 25824,
+            "tn": 27659,
+            "fp": 1262,
+            "fn": 346
+          },
+          "false_alarm_rate": 0.04363611216762906
+        },
+        "C": {
+          "f1": 0.9725100942126514,
+          "precision": 0.9485101076398005,
+          "recall": 0.9977561447114057,
+          "auc_roc": 0.9750006480753822,
+          "pr_auc": 0.9569570745272189,
+          "accuracy": 0.9703394445452895,
+          "balanced_accuracy": 0.9688459155530078,
+          "confusion_matrix": {
+            "tp": 28903,
+            "tn": 24553,
+            "fp": 1569,
+            "fn": 65
+          },
+          "false_alarm_rate": 0.06006431360539009
+        }
+      },
+      "pooled_test": {
+        "f1": 0.9144976030372253,
+        "precision": 0.9504756809175876,
+        "recall": 0.8811439200186003,
+        "auc_roc": 0.9457997167441075,
+        "pr_auc": 0.9268630440503475,
+        "accuracy": 0.9356817851783726,
+        "balanced_accuracy": 0.9258732294000125,
+        "confusion_matrix": {
+          "tp": 56847,
+          "tn": 97795,
+          "fp": 2962,
+          "fn": 7668
+        },
+        "false_alarm_rate": 0.029397461218575383
+      },
+      "note": "per-org model, no federation (classical IDS reference)",
+      "method": "rf",
+      "seed": 42,
+      "seconds": 98.1,
+      "deviations": [
+        "no federation: trained per org, as in the classical centralised-per-site IDS setting"
+      ],
+      "pooled_f1": 0.9145,
+      "macro_f1": 0.769
+    },
+    {
+      "per_org_test": {
+        "A": {
+          "f1": 0.3645582674458576,
+          "precision": 0.9389110225763613,
+          "recall": 0.22619174576090434,
+          "auc_roc": 0.6986913069401095,
+          "pr_auc": 0.4535709017165661,
+          "accuracy": 0.8657857000235973,
+          "balanced_accuracy": 0.6115864884467994,
+          "confusion_matrix": {
+            "tp": 2121,
+            "tn": 45576,
+            "fp": 138,
+            "fn": 7256
+          },
+          "false_alarm_rate": 0.003018768867305421
+        },
+        "B": {
+          "f1": 0.9710621815241713,
+          "precision": 0.9559101173509051,
+          "recall": 0.9867023309132594,
+          "auc_roc": 0.9983108016558409,
+          "pr_auc": 0.9978244462986094,
+          "accuracy": 0.9720644025339892,
+          "balanced_accuracy": 0.9727605911334736,
+          "confusion_matrix": {
+            "tp": 25822,
+            "tn": 27730,
+            "fp": 1191,
+            "fn": 348
+          },
+          "false_alarm_rate": 0.041181148646312365
+        },
+        "C": {
+          "f1": 0.9723792221773649,
+          "precision": 0.948261154855643,
+          "recall": 0.9977561447114057,
+          "auc_roc": 0.9749793748423818,
+          "pr_auc": 0.9569459087364991,
+          "accuracy": 0.9701942276275186,
+          "balanced_accuracy": 0.9686927879211267,
+          "confusion_matrix": {
+            "tp": 28903,
+            "tn": 24545,
+            "fp": 1577,
+            "fn": 65
+          },
+          "false_alarm_rate": 0.06037056886915244
+        }
+      },
+      "pooled_test": {
+        "f1": 0.9149009793428665,
+        "precision": 0.9513656446646137,
+        "recall": 0.8811284197473456,
+        "auc_roc": 0.9458509966940788,
+        "pr_auc": 0.9269105105918103,
+        "accuracy": 0.9360145699210998,
+        "balanced_accuracy": 0.9261433755892061,
+        "confusion_matrix": {
+          "tp": 56846,
+          "tn": 97851,
+          "fp": 2906,
+          "fn": 7669
+        },
+        "false_alarm_rate": 0.028841668568933176
+      },
+      "note": "per-org model, no federation (classical IDS reference)",
+      "method": "rf",
+      "seed": 43,
+      "seconds": 53.4,
+      "deviations": [
+        "no federation: trained per org, as in the classical centralised-per-site IDS setting"
+      ],
+      "pooled_f1": 0.9149,
+      "macro_f1": 0.7693
+    },
+    {
+      "per_org_test": {
+        "A": {
+          "f1": 0.6575111744509944,
+          "precision": 0.8374587458745875,
+          "recall": 0.5412178735203157,
+          "auc_roc": 0.9467238067073261,
+          "pr_auc": 0.7518648154165248,
+          "accuracy": 0.904031511499156,
+          "balanced_accuracy": 0.7598354319257526,
+          "confusion_matrix": {
+            "tp": 5075,
+            "tn": 44729,
+            "fp": 985,
+            "fn": 4302
+          },
+          "false_alarm_rate": 0.02154700966881043
+        },
+        "B": {
+          "f1": 0.9696093706004918,
+          "precision": 0.9529203409216692,
+          "recall": 0.9868933893771494,
+          "auc_roc": 0.9982681400138469,
+          "pr_auc": 0.9978151393416655,
+          "accuracy": 0.970612259715743,
+          "balanced_accuracy": 0.9713865999477289,
+          "confusion_matrix": {
+            "tp": 25827,
+            "tn": 27645,
+            "fp": 1276,
+            "fn": 343
+          },
+          "false_alarm_rate": 0.0441201894816915
+        },
+        "C": {
+          "f1": 0.9726193279289583,
+          "precision": 0.9483437192522138,
+          "recall": 0.9981703949185308,
+          "auc_roc": 0.9788668465641466,
+          "pr_auc": 0.964259155023232,
+          "accuracy": 0.9704483572336177,
+          "balanced_accuracy": 0.9689381949326594,
+          "confusion_matrix": {
+            "tp": 28915,
+            "tn": 24547,
+            "fp": 1575,
+            "fn": 53
+          },
+          "false_alarm_rate": 0.06029400505321185
+        }
+      },
+      "pooled_test": {
+        "f1": 0.933415517133762,
+        "precision": 0.9397357547955321,
+        "recall": 0.9271797256451988,
+        "auc_roc": 0.9858597092873721,
+        "pr_auc": 0.9658543509560062,
+        "accuracy": 0.9483639091921197,
+        "balanced_accuracy": 0.9445539645723537,
+        "confusion_matrix": {
+          "tp": 59817,
+          "tn": 96921,
+          "fp": 3836,
+          "fn": 4698
+        },
+        "false_alarm_rate": 0.03807179650049128
+      },
+      "note": "per-org model, no federation (classical IDS reference)",
+      "method": "gbdt",
+      "seed": 42,
+      "seconds": 20.3,
+      "deviations": [
+        "no federation: trained per org, as in the classical centralised-per-site IDS setting"
+      ],
+      "pooled_f1": 0.9334,
+      "macro_f1": 0.8666
+    },
+    {
+      "per_org_test": {
+        "A": {
+          "f1": 0.6032047800108636,
+          "precision": 0.8301252102410764,
+          "recall": 0.47371227471472754,
+          "auc_roc": 0.8753601891613082,
+          "pr_auc": 0.6782769372865547,
+          "accuracy": 0.893920967127117,
+          "balanced_accuracy": 0.7269138877183035,
+          "confusion_matrix": {
+            "tp": 4442,
+            "tn": 44805,
+            "fp": 909,
+            "fn": 4935
+          },
+          "false_alarm_rate": 0.01988449927812049
+        },
+        "B": {
+          "f1": 0.9697300142889372,
+          "precision": 0.9545118069435191,
+          "recall": 0.9854413450515858,
+          "auc_roc": 0.9982746147692307,
+          "pr_auc": 0.9978406200152958,
+          "accuracy": 0.9707756257827957,
+          "balanced_accuracy": 0.971473136133552,
+          "confusion_matrix": {
+            "tp": 25789,
+            "tn": 27692,
+            "fp": 1229,
+            "fn": 381
+          },
+          "false_alarm_rate": 0.04249507278448186
+        },
+        "C": {
+          "f1": 0.9727020435623581,
+          "precision": 0.9484698396037655,
+          "recall": 0.9982049157691245,
+          "auc_roc": 0.980334287325669,
+          "pr_auc": 0.9703751888366091,
+          "accuracy": 0.9705391178072246,
+          "balanced_accuracy": 0.9690320191738969,
+          "confusion_matrix": {
+            "tp": 28916,
+            "tn": 24551,
+            "fp": 1571,
+            "fn": 52
+          },
+          "false_alarm_rate": 0.06014087742133068
+        }
+      },
+      "pooled_test": {
+        "f1": 0.9287357404746763,
+        "precision": 0.9409921089474355,
+        "recall": 0.9167945439045183,
+        "auc_roc": 0.9813125662527582,
+        "pr_auc": 0.9643106826956351,
+        "accuracy": 0.9450784161866499,
+        "balanced_accuracy": 0.9399916028672328,
+        "confusion_matrix": {
+          "tp": 59147,
+          "tn": 97048,
+          "fp": 3709,
+          "fn": 5368
+        },
+        "false_alarm_rate": 0.0368113381700527
+      },
+      "note": "per-org model, no federation (classical IDS reference)",
+      "method": "gbdt",
+      "seed": 43,
+      "seconds": 31.3,
+      "deviations": [
+        "no federation: trained per org, as in the classical centralised-per-site IDS setting"
+      ],
+      "pooled_f1": 0.9287,
+      "macro_f1": 0.8485
+    }
+  ]
+}

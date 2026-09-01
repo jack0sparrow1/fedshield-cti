@@ -15,9 +15,12 @@
 
 **Headline:** federation uplift **+0.19** pooled F1 · gradient-inversion defense **100%→0%** ·
 **20/20** rounds verified on-chain at **+0.0156%** comms overhead. Results:
-[`RESULTS-v3.md`](RESULTS-v3.md) (primary) · [`RESULTS-v2.md`](RESULTS-v2.md) (comparison) ·
+[`RESULTS.md`](RESULTS.md) (index) · [`RESULTS-v3.md`](RESULTS-v3.md) (primary) ·
+[`RESULTS-v2.md`](RESULTS-v2.md) (comparison) ·
 [`eval/full_comparison_table.md`](eval/full_comparison_table.md) (Table 1) ·
-[`COMPARISON.md`](COMPARISON.md) (vs prior work) · paper drafts in [`paper/`](paper/).
+[`ABLATION.md`](ABLATION.md) (leave-one-out component ablation) ·
+[`competitive-analysis/COMPARISON.md`](competitive-analysis/COMPARISON.md) (vs prior work,
+including competitor methods re-implemented on our data) · paper drafts in [`paper/`](paper/).
 
 ---
 
@@ -279,7 +282,21 @@ Run evaluations:
 python main.py --mode psi --rounds 20                                            # end-to-end: global/per-org F1, PSI, audit → results/
 python eval/m2_aiml/backbone_ablation.py --epochs 120 --patience 20 --seeds 5    # Table 2: backbone ablation (R-GAT vs SAGE vs GCN)
 python -m privacy.measure_f1_with_vs_without_psi --dataset NF-ToN-IoT-v3         # PSI ΔF1 (with vs without corroboration)
+
+# Paper-facing cross-cutting evaluations (one shared harness, v3 primary)
+python eval/ablation_study.py --arms all --seeds 42,43,44 --rounds 15            # → ABLATION.md (leave-one-out, Panel A)
+python eval/competitor_baselines.py --methods all --seeds 42,43 --rounds 15      # → COMPARISON.md §3.2 (competitors on our data)
+python eval/robust_aggregation_baselines.py --rules all --rounds 10              # Krum/Multi-Krum/median vs FLTrust, same attack
+python eval/significance_tests.py                                                # paired tests + effect sizes for all of the above
+python eval/verify_related_work.py                                               # citation/number evidence from the source PDFs
+python eval/merge_competitor_results.py <shards> --out results/competitor_baselines.json  # fold in extra seeds
+python eval/render_comparison_table.py                                           # regenerate the §3.2 table from JSON
+python eval/generate_paper_figures.py                                            # → results/figures/*.png
 ```
+
+> **Machine note:** these evaluations are **memory-bandwidth-bound, not core-bound**. Running them
+> 3-way parallel was measurably *slower* than sequential (22 s/round → 2.4 min/round). Run one at a
+> time with `--threads 4`.
 
 > **Backbone ablation note:** report the **mean ± std over seeds** (the script's PRIMARY
 > table), not best-of-N. On v3 the fair ranking is GCN (0.884) > R-GAT (0.829) > SAGE (0.813);

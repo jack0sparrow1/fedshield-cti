@@ -14,8 +14,11 @@ under federation.
 
 **C2 — Privacy-preserving cross-org corroboration via PSI.** Organizations run Bloom-filter Private
 Set Intersection over SHA-256-hashed **real host identities**, revealing only shared indicators —
-**no edges, no adjacency, no features**. *Gap:* no federated GNN applies cryptographic *topology*
-protection to graph sharing; LDP protects features only, at 15–30 % accuracy cost. *Demonstrated:*
+**no edges, no adjacency, no features**. *Gap:* no federated **IDS** applies cryptographic
+protection to cross-org graph sharing; LDP protects node features at substantial accuracy cost
+(FedGNNLDP's own Table 4 spans ~33 points on Cora between ε = 0.01 and ε = 100), and the closest
+relative — DP-FedRec — protects PSI-intersection edges with *noise*, on recommendation rather than
+CTI. *Demonstrated:*
 real cross-org intersections (426 hosts shared by all three orgs on v3) with **zero topology
 disclosure** and **zero accuracy cost**; we honestly report that the direct 1-bit corroboration
 ΔF1 ≈ 0 and that the realizable value lies in K-hop subgraph extension (+0.009 upper bound).

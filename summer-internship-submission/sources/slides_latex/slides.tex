@@ -14,6 +14,7 @@
 \setbeamerfont{date}{size=\scriptsize}
 
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{booktabs}
@@ -33,7 +34,7 @@ Cryptographic Privacy $\cdot$ Verifiable Aggregation $\cdot$ Explainable Alerts}
 \author{\mbox{Cherri Uday Kiran} \and \mbox{Baswa Harsha Vardhan} \and \mbox{Devannagari Nandeesh} \and \mbox{Gutti Bhanu Teja} \and \mbox{Reddyvari Umeshchandra Reddy}}
 \institute{Department of Computer Science and Engineering\\
 Rajiv Gandhi University of Knowledge Technologies, Nuzvid}
-\date{31 July 2026 \textbar\ Summer Internship Review}
+\date{14 August 2026 \textbar\ Summer Internship Review}
 \titlegraphic{\includegraphics[width=1.1cm]{figures/rgukt_logo.png}}
 
 \begin{document}
@@ -223,7 +224,7 @@ Binary detection F1, pooled = one model over all 3 org test sets (v3):
 \textbf{Setting} & \textbf{Pooled F1} \\
 \midrule
 Local-only (mean)   & 0.726 \\
-\textbf{FedAvg / FedProx (production, 5 seeds)} & \textbf{0.919 $\pm$ 0.016} \\
+\textbf{FedAvg (same-harness, 5 seeds)} & \textbf{0.919 $\pm$ 0.016} \\
 Centralized (pooled reference)  & 0.863 \\
 \bottomrule
 \end{tabular}
@@ -231,10 +232,13 @@ Centralized (pooled reference)  & 0.863 \\
 \textbf{Federation uplift: +0.19.} Graph structure helps on v3 (+0.070 GNN vs.\ MLP). Federation
 also \emph{stabilizes} the hard org: Org A goes from $0.685\pm0.136$ (local) to
 $0.711\pm0.059$ (FedAvg).
+
+\small \emph{Live Flower + FedProx + SecAgg+ deployment (different eval protocol): global F1 0.777,
+per-org A/B/C $\approx$ 0.52/0.90/0.91 --- see next slide.}
 \end{frame}
 
 % ---------------- 8b. Detection metrics ----------------
-\begin{frame}{Detection Metrics: Production FedAvg / FedProx Model}
+\begin{frame}{Detection Metrics: Same-Harness FedAvg Baseline}
 \centering
 \small
 \begin{tabular}{lccccc}
@@ -251,6 +255,10 @@ C        & 0.972 & 0.946 & 1.000 & 0.979 & 0.970 \\
 
 \small The model is deliberately \textbf{recall-first}: it catches 97--100\% of attacks in every
 org, trading precision on the benign-heavy Org A for a near-zero missed-attack rate.
+
+\small \emph{In-process, size-weighted FedAvg (no SecAgg+); the live Flower + FedProx + SecAgg+
+deployment reports global F1 0.777, Org A F1 $\approx$ 0.52 --- a real single-threshold-vs-non-IID
+gap, reported honestly rather than papered over.}
 \end{frame}
 
 % ---------------- 9. Ablations ----------------

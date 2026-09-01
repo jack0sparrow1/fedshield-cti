@@ -1,0 +1,1305 @@
+{
+  "experiment": "competitor_methods_reimplemented_on_our_data",
+  "note": "Competitor DESIGNS re-implemented and run under FedShield-CTI's identical org partition, masks, seeds, round budget and metric code. These are re-implementations, not the authors' code; per-arm `deviations` list every design element not reproduced and why. Cross-dataset numbers as reported by each paper remain in competitive-analysis/COMPARISON.md section 3.",
+  "dataset": "NF-ToN-IoT-v3",
+  "partition_mode": "attack_family",
+  "reference_method": "fedshield",
+  "hyperparams": {
+    "rounds": 15,
+    "local_epochs": 3,
+    "lr": 0.005,
+    "weight_decay": 0.0005,
+    "dropout": 0.3,
+    "fedgatsage_alpha": 0.2,
+    "fedgatid_tau": 0.85,
+    "fedgatid_k": 5,
+    "fedgatid_heads": 8,
+    "ldp_eps_default": 1.0,
+    "graphfedai_keep": 0.6,
+    "global_selection": "best pooled-val F1 (identical for every arm)"
+  },
+  "methods_run": [
+    "gbdt",
+    "rf",
+    "fedgnnldp",
+    "fedavg_mlp"
+  ],
+  "seeds": [
+    44,
+    45,
+    46
+  ],
+  "summary": {
+    "gbdt": {
+      "n_seeds": 3,
+      "pooled_f1": {
+        "mean": 0.9345,
+        "std": 0.0016
+      },
+      "macro_f1": {
+        "mean": 0.8701,
+        "std": 0.0052
+      },
+      "pooled_balanced_accuracy": {
+        "mean": 0.9454,
+        "std": 0.0015
+      },
+      "pooled_pr_auc": {
+        "mean": 0.9627,
+        "std": 0.0035
+      },
+      "pooled_auc_roc": {
+        "mean": 0.9815,
+        "std": 0.0014
+      },
+      "pooled_false_alarm_rate": {
+        "mean": 0.037,
+        "std": 0.0007
+      },
+      "pooled_recall": {
+        "mean": 0.9278,
+        "std": 0.003
+      },
+      "per_org_f1": {
+        "A": {
+          "mean": 0.6685,
+          "std": 0.0149
+        },
+        "B": {
+          "mean": 0.9695,
+          "std": 0.001
+        },
+        "C": {
+          "mean": 0.9725,
+          "std": 0.0002
+        }
+      },
+      "pooled_f1_crossorg": {
+        "mean": 0.6715,
+        "std": 0.0466
+      },
+      "pooled_f1_seeds": [
+        0.9348,
+        0.9363,
+        0.9323
+      ],
+      "params": null,
+      "seconds_mean": 13.6,
+      "deviations": [
+        "no federation: trained per org, as in the classical centralised-per-site IDS setting"
+      ]
+    },
+    "rf": {
+      "n_seeds": 3,
+      "pooled_f1": {
+        "mean": 0.9138,
+        "std": 0.0002
+      },
+      "macro_f1": {
+        "mean": 0.7685,
+        "std": 0.0005
+      },
+      "pooled_balanced_accuracy": {
+        "mean": 0.9254,
+        "std": 0.0002
+      },
+      "pooled_pr_auc": {
+        "mean": 0.9267,
+        "std": 0.0001
+      },
+      "pooled_auc_roc": {
+        "mean": 0.9455,
+        "std": 0.0004
+      },
+      "pooled_false_alarm_rate": {
+        "mean": 0.0303,
+        "std": 0.0002
+      },
+      "pooled_recall": {
+        "mean": 0.8811,
+        "std": 0.0002
+      },
+      "per_org_f1": {
+        "A": {
+          "mean": 0.3636,
+          "std": 0.0016
+        },
+        "B": {
+          "mean": 0.9693,
+          "std": 0.0002
+        },
+        "C": {
+          "mean": 0.9725,
+          "std": 0.0001
+        }
+      },
+      "pooled_f1_crossorg": {
+        "mean": 0.5118,
+        "std": 0.005
+      },
+      "pooled_f1_seeds": [
+        0.9137,
+        0.9137,
+        0.9141
+      ],
+      "params": null,
+      "seconds_mean": 59.1,
+      "deviations": [
+        "no federation: trained per org, as in the classical centralised-per-site IDS setting"
+      ]
+    },
+    "fedgnnldp": {
+      "n_seeds": 3,
+      "pooled_f1": {
+        "mean": 0.8591,
+        "std": 0.0458
+      },
+      "macro_f1": {
+        "mean": 0.7207,
+        "std": 0.0959
+      },
+      "pooled_balanced_accuracy": {
+        "mean": 0.884,
+        "std": 0.0373
+      },
+      "pooled_pr_auc": {
+        "mean": 0.9181,
+        "std": 0.0427
+      },
+      "pooled_auc_roc": {
+        "mean": 0.953,
+        "std": 0.0278
+      },
+      "pooled_false_alarm_rate": {
+        "mean": 0.0701,
+        "std": 0.0314
+      },
+      "pooled_recall": {
+        "mean": 0.838,
+        "std": 0.0792
+      },
+      "per_org_f1": {
+        "A": {
+          "mean": 0.3083,
+          "std": 0.2264
+        },
+        "B": {
+          "mean": 0.9486,
+          "std": 0.0092
+        },
+        "C": {
+          "mean": 0.9053,
+          "std": 0.0615
+        }
+      },
+      "pooled_f1_crossorg": null,
+      "pooled_f1_seeds": [
+        0.9092,
+        0.8696,
+        0.7985
+      ],
+      "params": 2050,
+      "seconds_mean": 123.7,
+      "deviations": [
+        "their reported experiments are node classification / link prediction on Cora / CiteSeer / PubMed / Ciao; we transplant the MECHANISM (multi-bit LDP on node features + FedAvg GCN) onto our IDS task, which is the only way to price their privacy choice against ours on identical data"
+      ]
+    },
+    "fedavg_mlp": {
+      "n_seeds": 3,
+      "pooled_f1": {
+        "mean": 0.8722,
+        "std": 0.0057
+      },
+      "macro_f1": {
+        "mean": 0.7972,
+        "std": 0.0161
+      },
+      "pooled_balanced_accuracy": {
+        "mean": 0.8989,
+        "std": 0.0051
+      },
+      "pooled_pr_auc": {
+        "mean": 0.8811,
+        "std": 0.0217
+      },
+      "pooled_auc_roc": {
+        "mean": 0.9501,
+        "std": 0.0032
+      },
+      "pooled_false_alarm_rate": {
+        "mean": 0.1167,
+        "std": 0.0079
+      },
+      "pooled_recall": {
+        "mean": 0.9144,
+        "std": 0.0119
+      },
+      "per_org_f1": {
+        "A": {
+          "mean": 0.5215,
+          "std": 0.0506
+        },
+        "B": {
+          "mean": 0.9318,
+          "std": 0.002
+        },
+        "C": {
+          "mean": 0.9381,
+          "std": 0.0074
+        }
+      },
+      "pooled_f1_crossorg": null,
+      "pooled_f1_seeds": [
+        0.8705,
+        0.8663,
+        0.8799
+      ],
+      "params": 15522,
+      "seconds_mean": 126.2,
+      "deviations": []
+    }
+  },
+  "runs": [
+    {
+      "per_org_test": {
+        "A": {
+          "f1": 0.6688690244850369,
+          "precision": 0.8518396304240224,
+          "recall": 0.5506025381252,
+          "auc_roc": 0.8612710089435924,
+          "pr_auc": 0.6669813893595162,
+          "accuracy": 0.9072080739140694,
+          "balanced_accuracy": 0.7654793326754976,
+          "confusion_matrix": {
+            "tp": 5163,
+            "tn": 44816,
+            "fp": 898,
+            "fn": 4214
+          },
+          "false_alarm_rate": 0.01964387277420484
+        },
+        "B": {
+          "f1": 0.9702555982809319,
+          "precision": 0.957406442972993,
+          "recall": 0.9834543370271303,
+          "auc_roc": 0.9982693020477944,
+          "pr_auc": 0.997778878890723,
+          "accuracy": 0.9713564829100942,
+          "balanced_accuracy": 0.9719318640635115,
+          "confusion_matrix": {
+            "tp": 25737,
+            "tn": 27776,
+            "fp": 1145,
+            "fn": 433
+          },
+          "false_alarm_rate": 0.03959060890010719
+        },
+        "C": {
+          "f1": 0.9722250243787619,
+          "precision": 0.9476565060635858,
+          "recall": 0.9981013532173433,
+          "auc_roc": 0.9788917453983107,
+          "pr_auc": 0.9633853349637156,
+          "accuracy": 0.9700127064803049,
+          "balanced_accuracy": 0.9684825730943925,
+          "confusion_matrix": {
+            "tp": 28913,
+            "tn": 24525,
+            "fp": 1597,
+            "fn": 55
+          },
+          "false_alarm_rate": 0.061136207028558306
+        }
+      },
+      "pooled_test": {
+        "f1": 0.9348118279569892,
+        "precision": 0.9426347060028683,
+        "recall": 0.9271177245601798,
+        "auc_roc": 0.9796521259432291,
+        "pr_auc": 0.957795571942901,
+        "accuracy": 0.9495256304758217,
+        "balanced_accuracy": 0.9454956011667182,
+        "confusion_matrix": {
+          "tp": 59813,
+          "tn": 97117,
+          "fp": 3640,
+          "fn": 4702
+        },
+        "false_alarm_rate": 0.03612652222674355
+      },
+      "pooled_test_crossorg": {
+        "f1": 0.6352568001394,
+        "precision": 0.8812935084801561,
+        "recall": 0.5389030974708725,
+        "auc_roc": 0.9388425268243231,
+        "pr_auc": 0.8871340112862343,
+        "accuracy": 0.796087661551866,
+        "balanced_accuracy": 0.7498333915188988,
+        "false_alarm_rate": 0.03923631443307496
+      },
+      "pooled_f1_crossorg": 0.6353,
+      "note": "per-org model, no federation (classical IDS reference); pooled_test uses own-org routing, pooled_test_crossorg uses mean-local",
+      "method": "gbdt",
+      "seed": 44,
+      "seconds": 19.2,
+      "deviations": [
+        "no federation: trained per org, as in the classical centralised-per-site IDS setting"
+      ],
+      "pooled_f1": 0.9348,
+      "macro_f1": 0.8704
+    },
+    {
+      "per_org_test": {
+        "A": {
+          "f1": 0.6866333185588552,
+          "precision": 0.845074812967581,
+          "recall": 0.5782233123600299,
+          "auc_roc": 0.8809931943339977,
+          "pr_auc": 0.6708367541047562,
+          "accuracy": 0.9101668149062461,
+          "balanced_accuracy": 0.7782397132303716,
+          "confusion_matrix": {
+            "tp": 5422,
+            "tn": 44720,
+            "fp": 994,
+            "fn": 3955
+          },
+          "false_alarm_rate": 0.02174388589928687
+        },
+        "B": {
+          "f1": 0.9700664145547591,
+          "precision": 0.9554871946925614,
+          "recall": 0.9850974398165838,
+          "auc_roc": 0.9983411823364444,
+          "pr_auc": 0.997874637615217,
+          "accuracy": 0.9711205097021292,
+          "balanced_accuracy": 0.9717852608301134,
+          "confusion_matrix": {
+            "tp": 25780,
+            "tn": 27720,
+            "fp": 1201,
+            "fn": 390
+          },
+          "false_alarm_rate": 0.04152691815635697
+        },
+        "C": {
+          "f1": 0.9725273800911829,
+          "precision": 0.9485117973287829,
+          "recall": 0.9977906655619995,
+          "auc_roc": 0.9810454568900784,
+          "pr_auc": 0.9702319135530628,
+          "accuracy": 0.9703575966600109,
+          "balanced_accuracy": 0.9688631759783046,
+          "confusion_matrix": {
+            "tp": 28904,
+            "tn": 24553,
+            "fp": 1569,
+            "fn": 64
+          },
+          "false_alarm_rate": 0.06006431360539009
+        }
+      },
+      "pooled_test": {
+        "f1": 0.936339915099116,
+        "precision": 0.9410677939564741,
+        "recall": 0.9316593040378207,
+        "auc_roc": 0.9822441007568213,
+        "pr_auc": 0.9657145165232475,
+        "accuracy": 0.9505481872307469,
+        "balanced_accuracy": 0.9471510490434347,
+        "confusion_matrix": {
+          "tp": 60106,
+          "tn": 96993,
+          "fp": 3764,
+          "fn": 4409
+        },
+        "false_alarm_rate": 0.0373572059509513
+      },
+      "pooled_test_crossorg": {
+        "f1": 0.6419747108840738,
+        "precision": 0.8785594363723619,
+        "recall": 0.5489369397297786,
+        "auc_roc": 0.9413265582485636,
+        "pr_auc": 0.8916917775203861,
+        "accuracy": 0.7985986737015344,
+        "balanced_accuracy": 0.7536973737293025,
+        "false_alarm_rate": 0.04154219227117388
+      },
+      "pooled_f1_crossorg": 0.642,
+      "note": "per-org model, no federation (classical IDS reference); pooled_test uses own-org routing, pooled_test_crossorg uses mean-local",
+      "method": "gbdt",
+      "seed": 45,
+      "seconds": 10.4,
+      "deviations": [
+        "no federation: trained per org, as in the classical centralised-per-site IDS setting"
+      ],
+      "pooled_f1": 0.9363,
+      "macro_f1": 0.8764
+    },
+    {
+      "per_org_test": {
+        "A": {
+          "f1": 0.6501146413363904,
+          "precision": 0.8427309782608695,
+          "recall": 0.5291671110163165,
+          "auc_roc": 0.9031837813961808,
+          "pr_auc": 0.69763758423049,
+          "accuracy": 0.9030513150968398,
+          "balanced_accuracy": 0.7544553672069814,
+          "confusion_matrix": {
+            "tp": 4962,
+            "tn": 44788,
+            "fp": 926,
+            "fn": 4415
+          },
+          "false_alarm_rate": 0.020256376602353764
+        },
+        "B": {
+          "f1": 0.9681406619829432,
+          "precision": 0.9521504581732191,
+          "recall": 0.984677111196026,
+          "auc_roc": 0.9981653069460154,
+          "pr_auc": 0.9975974330941284,
+          "accuracy": 0.9692145722531811,
+          "balanced_accuracy": 0.9699499798226249,
+          "confusion_matrix": {
+            "tp": 25769,
+            "tn": 27626,
+            "fp": 1295,
+            "fn": 401
+          },
+          "false_alarm_rate": 0.04477715155077625
+        },
+        "C": {
+          "f1": 0.972683845791563,
+          "precision": 0.9484975724970476,
+          "recall": 0.998135874067937,
+          "auc_roc": 0.9802741163545028,
+          "pr_auc": 0.970856658556339,
+          "accuracy": 0.9705209656925031,
+          "balanced_accuracy": 0.9690166392772883,
+          "confusion_matrix": {
+            "tp": 28914,
+            "tn": 24552,
+            "fp": 1570,
+            "fn": 54
+          },
+          "false_alarm_rate": 0.060102595513360384
+        }
+      },
+      "pooled_test": {
+        "f1": 0.932310024931419,
+        "precision": 0.9402389810202408,
+        "recall": 0.9245136789893823,
+        "auc_roc": 0.9827491191994359,
+        "pr_auc": 0.9645558406838116,
+        "accuracy": 0.9475954789680042,
+        "balanced_accuracy": 0.9434442507911768,
+        "confusion_matrix": {
+          "tp": 59645,
+          "tn": 96966,
+          "fp": 3791,
+          "fn": 4870
+        },
+        "false_alarm_rate": 0.037625177407028795
+      },
+      "pooled_test_crossorg": {
+        "f1": 0.7373343757002639,
+        "precision": 0.8990066492157566,
+        "recall": 0.6372574853393268,
+        "auc_roc": 0.9369091939555297,
+        "pr_auc": 0.88707665836617,
+        "accuracy": 0.8299449795892024,
+        "balanced_accuracy": 0.7952904138190625,
+        "false_alarm_rate": 0.046676657701201905
+      },
+      "pooled_f1_crossorg": 0.7373,
+      "note": "per-org model, no federation (classical IDS reference); pooled_test uses own-org routing, pooled_test_crossorg uses mean-local",
+      "method": "gbdt",
+      "seed": 46,
+      "seconds": 11.2,
+      "deviations": [
+        "no federation: trained per org, as in the classical centralised-per-site IDS setting"
+      ],
+      "pooled_f1": 0.9323,
+      "macro_f1": 0.8636
+    },
+    {
+      "per_org_test": {
+        "A": {
+          "f1": 0.3618673721942477,
+          "precision": 0.905982905982906,
+          "recall": 0.22608510184493974,
+          "auc_roc": 0.6999927014447328,
+          "pr_auc": 0.45038086280726397,
+          "accuracy": 0.8642791018496669,
+          "balanced_accuracy": 0.6106362858833134,
+          "confusion_matrix": {
+            "tp": 2120,
+            "tn": 45494,
+            "fp": 220,
+            "fn": 7257
+          },
+          "false_alarm_rate": 0.0048125300783129895
+        },
+        "B": {
+          "f1": 0.9696503023701311,
+          "precision": 0.953427389570099,
+          "recall": 0.9864348490638135,
+          "auc_roc": 0.9982312574923611,
+          "pr_auc": 0.9977737765074207,
+          "accuracy": 0.9706667150714273,
+          "balanced_accuracy": 0.9714166569235945,
+          "confusion_matrix": {
+            "tp": 25815,
+            "tn": 27660,
+            "fp": 1261,
+            "fn": 355
+          },
+          "false_alarm_rate": 0.0436015352166246
+        },
+        "C": {
+          "f1": 0.9723399959620432,
+          "precision": 0.9484048838125246,
+          "recall": 0.9975144987572494,
+          "auc_roc": 0.9750206387693157,
+          "pr_auc": 0.9569895559499536,
+          "accuracy": 0.9701579233980758,
+          "balanced_accuracy": 0.9686676697139742,
+          "confusion_matrix": {
+            "tp": 28896,
+            "tn": 24550,
+            "fp": 1572,
+            "fn": 72
+          },
+          "false_alarm_rate": 0.06017915932930097
+        }
+      },
+      "pooled_test": {
+        "f1": 0.9136890167927395,
+        "precision": 0.9490181016632155,
+        "recall": 0.8808959156785243,
+        "auc_roc": 0.9459001777531455,
+        "pr_auc": 0.9268432999471503,
+        "accuracy": 0.9350343675879762,
+        "balanced_accuracy": 0.9252976457021402,
+        "confusion_matrix": {
+          "tp": 56831,
+          "tn": 97704,
+          "fp": 3053,
+          "fn": 7684
+        },
+        "false_alarm_rate": 0.030300624274243973
+      },
+      "pooled_test_crossorg": {
+        "f1": 0.518889836798972,
+        "precision": 0.9306910275527054,
+        "recall": 0.44222790565501563,
+        "auc_roc": 0.8435710325346876,
+        "pr_auc": 0.7776954693219146,
+        "accuracy": 0.7718185778595285,
+        "balanced_accuracy": 0.7125421745226093,
+        "false_alarm_rate": 0.017143556609797165
+      },
+      "pooled_f1_crossorg": 0.5189,
+      "note": "per-org model, no federation (classical IDS reference); pooled_test uses own-org routing, pooled_test_crossorg uses mean-local",
+      "method": "rf",
+      "seed": 44,
+      "seconds": 25.0,
+      "deviations": [
+        "no federation: trained per org, as in the classical centralised-per-site IDS setting"
+      ],
+      "pooled_f1": 0.9137,
+      "macro_f1": 0.768
+    },
+    {
+      "per_org_test": {
+        "A": {
+          "f1": 0.36304700162074555,
+          "precision": 0.907075873827792,
+          "recall": 0.2269382531726565,
+          "auc_roc": 0.6999782576024591,
+          "pr_auc": 0.4552655211128314,
+          "accuracy": 0.8644606197019477,
+          "balanced_accuracy": 0.6110847366838914,
+          "confusion_matrix": {
+            "tp": 2128,
+            "tn": 45496,
+            "fp": 218,
+            "fn": 7249
+          },
+          "false_alarm_rate": 0.00476877980487378
+        },
+        "B": {
+          "f1": 0.9692509855453351,
+          "precision": 0.952619926199262,
+          "recall": 0.9864730607565915,
+          "auc_roc": 0.9982341913142831,
+          "pr_auc": 0.9977640080025988,
+          "accuracy": 0.9702673757964095,
+          "balanced_accuracy": 0.9710381278334321,
+          "confusion_matrix": {
+            "tp": 25816,
+            "tn": 27637,
+            "fp": 1284,
+            "fn": 354
+          },
+          "false_alarm_rate": 0.04439680508972719
+        },
+        "C": {
+          "f1": 0.9725773889636609,
+          "precision": 0.9485757416644789,
+          "recall": 0.9978251864125932,
+          "auc_roc": 0.9749536612886559,
+          "pr_auc": 0.9569090197516374,
+          "accuracy": 0.970412053004175,
+          "balanced_accuracy": 0.9689187183115718,
+          "confusion_matrix": {
+            "tp": 28905,
+            "tn": 24555,
+            "fp": 1567,
+            "fn": 63
+          },
+          "false_alarm_rate": 0.059987749789449506
+        }
+      },
+      "pooled_test": {
+        "f1": 0.9137286732619161,
+        "precision": 0.948779999332421,
+        "recall": 0.8811749205611098,
+        "auc_roc": 0.9449401493455144,
+        "pr_auc": 0.9265522474194315,
+        "accuracy": 0.9350464688513481,
+        "balanced_accuracy": 0.925357749193484,
+        "confusion_matrix": {
+          "tp": 56849,
+          "tn": 97688,
+          "fp": 3069,
+          "fn": 7666
+        },
+        "false_alarm_rate": 0.030459422174141746
+      },
+      "pooled_test_crossorg": {
+        "f1": 0.5087474804713679,
+        "precision": 0.9306980574615368,
+        "recall": 0.4249657702343124,
+        "auc_roc": 0.8897407554569844,
+        "pr_auc": 0.8318561587464117,
+        "accuracy": 0.7650882585475257,
+        "balanced_accuracy": 0.7039177233914201,
+        "false_alarm_rate": 0.017130323451472352
+      },
+      "pooled_f1_crossorg": 0.5087,
+      "note": "per-org model, no federation (classical IDS reference); pooled_test uses own-org routing, pooled_test_crossorg uses mean-local",
+      "method": "rf",
+      "seed": 45,
+      "seconds": 69.3,
+      "deviations": [
+        "no federation: trained per org, as in the classical centralised-per-site IDS setting"
+      ],
+      "pooled_f1": 0.9137,
+      "macro_f1": 0.7683
+    },
+    {
+      "per_org_test": {
+        "A": {
+          "f1": 0.36574074074074076,
+          "precision": 0.9326628771316134,
+          "recall": 0.22747147275247948,
+          "auc_roc": 0.698098575184187,
+          "pr_auc": 0.45189228079016486,
+          "accuracy": 0.865713092882685,
+          "balanced_accuracy": 0.6120513508488301,
+          "confusion_matrix": {
+            "tp": 2133,
+            "tn": 45560,
+            "fp": 154,
+            "fn": 7244
+          },
+          "false_alarm_rate": 0.0033687710548190924
+        },
+        "B": {
+          "f1": 0.9691340651092973,
+          "precision": 0.9520737327188941,
+          "recall": 0.9868169659915934,
+          "auc_roc": 0.9982938051752248,
+          "pr_auc": 0.997815235571441,
+          "accuracy": 0.970140313299813,
+          "balanced_accuracy": 0.9709334648428974,
+          "confusion_matrix": {
+            "tp": 25825,
+            "tn": 27621,
+            "fp": 1300,
+            "fn": 345
+          },
+          "false_alarm_rate": 0.04495003630579855
+        },
+        "C": {
+          "f1": 0.9724437266579187,
+          "precision": 0.9484150423311676,
+          "recall": 0.997721623860812,
+          "auc_roc": 0.9748567922560638,
+          "pr_auc": 0.9567175048276708,
+          "accuracy": 0.9702668360864041,
+          "balanced_accuracy": 0.9687712322657556,
+          "confusion_matrix": {
+            "tp": 28902,
+            "tn": 24550,
+            "fp": 1572,
+            "fn": 66
+          },
+          "false_alarm_rate": 0.06017915932930097
+        }
+      },
+      "pooled_test": {
+        "f1": 0.9141405615710485,
+        "precision": 0.9494706609224193,
+        "recall": 0.8813454235449121,
+        "auc_roc": 0.9457618760955925,
+        "pr_auc": 0.9267204040245465,
+        "accuracy": 0.9353732029623892,
+        "balanced_accuracy": 0.9256563853633728,
+        "confusion_matrix": {
+          "tp": 56860,
+          "tn": 97731,
+          "fp": 3026,
+          "fn": 7655
+        },
+        "false_alarm_rate": 0.03003265281816648
+      },
+      "pooled_test_crossorg": {
+        "f1": 0.5078570202131653,
+        "precision": 0.9319741936196445,
+        "recall": 0.4272236430804206,
+        "auc_roc": 0.8726787560695696,
+        "pr_auc": 0.8222897250086995,
+        "accuracy": 0.7641282249866886,
+        "balanced_accuracy": 0.7035364256206545,
+        "false_alarm_rate": 0.02015079183911126
+      },
+      "pooled_f1_crossorg": 0.5079,
+      "note": "per-org model, no federation (classical IDS reference); pooled_test uses own-org routing, pooled_test_crossorg uses mean-local",
+      "method": "rf",
+      "seed": 46,
+      "seconds": 83.0,
+      "deviations": [
+        "no federation: trained per org, as in the classical centralised-per-site IDS setting"
+      ],
+      "pooled_f1": 0.9141,
+      "macro_f1": 0.7691
+    },
+    {
+      "method": "fedgnnldp",
+      "seed": 44,
+      "per_org_test": {
+        "A": {
+          "f1": 0.5378139166726632,
+          "precision": 0.8267699115044248,
+          "recall": 0.3985283139596886,
+          "auc_roc": 0.9735539989907811,
+          "pr_auc": 0.8000258340183402,
+          "accuracy": 0.8834110834800603,
+          "balanced_accuracy": 0.6907000409541191,
+          "confusion_matrix": {
+            "tp": 3737,
+            "tn": 44931,
+            "fp": 783,
+            "fn": 5640
+          },
+          "false_alarm_rate": 0.01712823205145032
+        },
+        "B": {
+          "f1": 0.9394186775008069,
+          "precision": 0.933516960344112,
+          "recall": 0.9453954910202522,
+          "auc_roc": 0.9769531475179172,
+          "pr_auc": 0.9686816417691108,
+          "accuracy": 0.9420776533372057,
+          "balanced_accuracy": 0.9422354516751965,
+          "confusion_matrix": {
+            "tp": 24741,
+            "tn": 27159,
+            "fp": 1762,
+            "fn": 1429
+          },
+          "false_alarm_rate": 0.060924587669859274
+        },
+        "C": {
+          "f1": 0.9700056207524995,
+          "precision": 0.9573681202299701,
+          "recall": 0.982981220657277,
+          "auc_roc": 0.9856550615395678,
+          "pr_auc": 0.982358948410135,
+          "accuracy": 0.9680341259756762,
+          "balanced_accuracy": 0.9672198806754726,
+          "confusion_matrix": {
+            "tp": 28475,
+            "tn": 24854,
+            "fp": 1268,
+            "fn": 493
+          },
+          "false_alarm_rate": 0.04854145930633183
+        }
+      },
+      "pooled_test": {
+        "f1": 0.9092041091626025,
+        "precision": 0.9372510943619787,
+        "recall": 0.8827869487716035,
+        "auc_roc": 0.9796687735394638,
+        "pr_auc": 0.9640744174746689,
+        "accuracy": 0.9311740645723413,
+        "balanced_accuracy": 0.9224717121261077,
+        "confusion_matrix": {
+          "tp": 56953,
+          "tn": 96944,
+          "fp": 3813,
+          "fn": 7562
+        },
+        "false_alarm_rate": 0.03784352451938823
+      },
+      "pooled_f1": 0.9092,
+      "macro_f1": 0.8157,
+      "train_info": {
+        "best_round": 15,
+        "best_pooled_val_f1": 0.9085,
+        "params": 2050,
+        "final_agg_coefficients": {
+          "A": 0.3333,
+          "B": 0.3333,
+          "C": 0.3333
+        }
+      },
+      "deviations": [
+        "their reported experiments are node classification / link prediction on Cora / CiteSeer / PubMed / Ciao; we transplant the MECHANISM (multi-bit LDP on node features + FedAvg GCN) onto our IDS task, which is the only way to price their privacy choice against ours on identical data"
+      ],
+      "ldp_epsilon": 1.0,
+      "seconds": 116.6
+    },
+    {
+      "method": "fedgnnldp",
+      "seed": 45,
+      "per_org_test": {
+        "A": {
+          "f1": 0.386824128748408,
+          "precision": 0.4230720526782322,
+          "recall": 0.3562973232377093,
+          "auc_roc": 0.893293060919692,
+          "pr_auc": 0.4553912109617003,
+          "accuracy": 0.8077362908642065,
+          "balanced_accuracy": 0.6283171001715956,
+          "confusion_matrix": {
+            "tp": 3341,
+            "tn": 41158,
+            "fp": 4556,
+            "fn": 6036
+          },
+          "false_alarm_rate": 0.09966312289451809
+        },
+        "B": {
+          "f1": 0.9612205741273707,
+          "precision": 0.9292644645787258,
+          "recall": 0.9954528085594192,
+          "auc_roc": 0.9852189658421079,
+          "pr_auc": 0.9693377526688802,
+          "accuracy": 0.9618449474505818,
+          "balanced_accuracy": 0.9634433573587871,
+          "confusion_matrix": {
+            "tp": 26051,
+            "tn": 26938,
+            "fp": 1983,
+            "fn": 119
+          },
+          "false_alarm_rate": 0.06856609384184503
+        },
+        "C": {
+          "f1": 0.9232706808870184,
+          "precision": 0.8577564501318167,
+          "recall": 0.9996202706434687,
+          "auc_roc": 0.972543383175722,
+          "pr_auc": 0.9577475620659617,
+          "accuracy": 0.91263387184607,
+          "balanced_accuracy": 0.9078952742850603,
+          "confusion_matrix": {
+            "tp": 28957,
+            "tn": 21320,
+            "fp": 4802,
+            "fn": 11
+          },
+          "false_alarm_rate": 0.18382972207334813
+        }
+      },
+      "pooled_test": {
+        "f1": 0.8695503148168846,
+        "precision": 0.8372650308509112,
+        "recall": 0.9044253274432302,
+        "auc_roc": 0.9647074355029812,
+        "pr_auc": 0.9289693664994855,
+        "accuracy": 0.8940715910741082,
+        "balanced_accuracy": 0.8959336955109697,
+        "confusion_matrix": {
+          "tp": 58349,
+          "tn": 89416,
+          "fp": 11341,
+          "fn": 6166
+        },
+        "false_alarm_rate": 0.11255793642129083
+      },
+      "pooled_f1": 0.8696,
+      "macro_f1": 0.7571,
+      "train_info": {
+        "best_round": 13,
+        "best_pooled_val_f1": 0.8701,
+        "params": 2050,
+        "final_agg_coefficients": {
+          "A": 0.3333,
+          "B": 0.3333,
+          "C": 0.3333
+        }
+      },
+      "deviations": [
+        "their reported experiments are node classification / link prediction on Cora / CiteSeer / PubMed / Ciao; we transplant the MECHANISM (multi-bit LDP on node features + FedAvg GCN) onto our IDS task, which is the only way to price their privacy choice against ours on identical data"
+      ],
+      "ldp_epsilon": 1.0,
+      "seconds": 123.8
+    },
+    {
+      "method": "fedgnnldp",
+      "seed": 46,
+      "per_org_test": {
+        "A": {
+          "f1": 0.00017450484250937964,
+          "precision": 0.0004798464491362764,
+          "recall": 0.00010664391596459421,
+          "auc_roc": 0.4848323127883365,
+          "pr_auc": 0.1555793070199115,
+          "accuracy": 0.7919986930714635,
+          "balanced_accuracy": 0.4772703670645142,
+          "confusion_matrix": {
+            "tp": 1,
+            "tn": 43631,
+            "fp": 2083,
+            "fn": 9376
+          },
+          "false_alarm_rate": 0.04556590978693617
+        },
+        "B": {
+          "f1": 0.9450863300012982,
+          "precision": 0.9181651111671651,
+          "recall": 0.9736339319831868,
+          "auc_roc": 0.9652693856957414,
+          "pr_auc": 0.9388361124213856,
+          "accuracy": 0.9462525639396635,
+          "balanced_accuracy": 0.9475548381260286,
+          "confusion_matrix": {
+            "tp": 25480,
+            "tn": 26650,
+            "fp": 2271,
+            "fn": 690
+          },
+          "false_alarm_rate": 0.07852425573112963
+        },
+        "C": {
+          "f1": 0.822512153411602,
+          "precision": 0.9275406283856988,
+          "recall": 0.738849765258216,
+          "auc_roc": 0.949405972703953,
+          "pr_auc": 0.9287761287009072,
+          "accuracy": 0.8323289163187512,
+          "balanced_accuracy": 0.8374212075659428,
+          "confusion_matrix": {
+            "tp": 21403,
+            "tn": 24450,
+            "fp": 1672,
+            "fn": 7565
+          },
+          "false_alarm_rate": 0.0640073501263303
+        }
+      },
+      "pooled_test": {
+        "f1": 0.7985352352565467,
+        "precision": 0.8861084861084861,
+        "recall": 0.7267147175075563,
+        "auc_roc": 0.9146698355727234,
+        "pr_auc": 0.8611683770878712,
+        "accuracy": 0.8568602062055278,
+        "balanced_accuracy": 0.8334537292292786,
+        "confusion_matrix": {
+          "tp": 46884,
+          "tn": 94731,
+          "fp": 6026,
+          "fn": 17631
+        },
+        "false_alarm_rate": 0.05980725904899908
+      },
+      "pooled_f1": 0.7985,
+      "macro_f1": 0.5893,
+      "train_info": {
+        "best_round": 4,
+        "best_pooled_val_f1": 0.7992,
+        "params": 2050,
+        "final_agg_coefficients": {
+          "A": 0.3333,
+          "B": 0.3333,
+          "C": 0.3333
+        }
+      },
+      "deviations": [
+        "their reported experiments are node classification / link prediction on Cora / CiteSeer / PubMed / Ciao; we transplant the MECHANISM (multi-bit LDP on node features + FedAvg GCN) onto our IDS task, which is the only way to price their privacy choice against ours on identical data"
+      ],
+      "ldp_epsilon": 1.0,
+      "seconds": 130.7
+    },
+    {
+      "method": "fedavg_mlp",
+      "seed": 44,
+      "per_org_test": {
+        "A": {
+          "f1": 0.5624320405944183,
+          "precision": 0.48893265064986213,
+          "recall": 0.6619387863922364,
+          "auc_roc": 0.8243250064623451,
+          "pr_auc": 0.3661709037148151,
+          "accuracy": 0.8246900582672306,
+          "balanced_accuracy": 0.7600064496777212,
+          "confusion_matrix": {
+            "tp": 6207,
+            "tn": 39226,
+            "fp": 6488,
+            "fn": 3170
+          },
+          "false_alarm_rate": 0.14192588703679399
+        },
+        "B": {
+          "f1": 0.9318408230542122,
+          "precision": 0.8858087399703847,
+          "recall": 0.9829193733282384,
+          "auc_roc": 0.988786166291722,
+          "pr_auc": 0.9766906139791081,
+          "accuracy": 0.9316948321867455,
+          "balanced_accuracy": 0.9341311018987238,
+          "confusion_matrix": {
+            "tp": 25723,
+            "tn": 25605,
+            "fp": 3316,
+            "fn": 447
+          },
+          "false_alarm_rate": 0.11465716953079078
+        },
+        "C": {
+          "f1": 0.9276167215911942,
+          "precision": 0.899873421829866,
+          "recall": 0.9571251035625518,
+          "auc_roc": 0.9546059655687805,
+          "pr_auc": 0.9271006480026214,
+          "accuracy": 0.9214557996006535,
+          "balanced_accuracy": 0.9195127087370986,
+          "confusion_matrix": {
+            "tp": 27726,
+            "tn": 23037,
+            "fp": 3085,
+            "fn": 1242
+          },
+          "false_alarm_rate": 0.11809968608835464
+        }
+      },
+      "pooled_test": {
+        "f1": 0.870509266014884,
+        "precision": 0.8223309669860087,
+        "recall": 0.9246841819731846,
+        "auc_roc": 0.9455914875673797,
+        "pr_auc": 0.8535791559648205,
+        "accuracy": 0.8926133888377946,
+        "balanced_accuracy": 0.8983812743683921,
+        "confusion_matrix": {
+          "tp": 59656,
+          "tn": 87868,
+          "fp": 12889,
+          "fn": 4859
+        },
+        "false_alarm_rate": 0.12792163323640046
+      },
+      "pooled_f1": 0.8705,
+      "macro_f1": 0.8073,
+      "train_info": {
+        "best_round": 12,
+        "best_pooled_val_f1": 0.8714,
+        "params": 15522,
+        "final_agg_coefficients": {
+          "A": 0.3333,
+          "B": 0.3333,
+          "C": 0.3333
+        }
+      },
+      "deviations": [],
+      "seconds": 139.0
+    },
+    {
+      "method": "fedavg_mlp",
+      "seed": 45,
+      "per_org_test": {
+        "A": {
+          "f1": 0.4502428438565671,
+          "precision": 0.43670442016638267,
+          "recall": 0.464647541857737,
+          "auc_roc": 0.8051092711952357,
+          "pr_auc": 0.3687720276999886,
+          "accuracy": 0.8068650051732588,
+          "balanced_accuracy": 0.6708546367467798,
+          "confusion_matrix": {
+            "tp": 4357,
+            "tn": 40094,
+            "fp": 5620,
+            "fn": 5020
+          },
+          "false_alarm_rate": 0.12293826836417727
+        },
+        "B": {
+          "f1": 0.9294068428615603,
+          "precision": 0.8868677751935293,
+          "recall": 0.9762323270920902,
+          "auc_roc": 0.989960327275796,
+          "pr_auc": 0.9879168809746094,
+          "accuracy": 0.9295529215298325,
+          "balanced_accuracy": 0.9317730218842768,
+          "confusion_matrix": {
+            "tp": 25548,
+            "tn": 25662,
+            "fp": 3259,
+            "fn": 622
+          },
+          "false_alarm_rate": 0.11268628332353653
+        },
+        "C": {
+          "f1": 0.9435443123252603,
+          "precision": 0.9212326514503716,
+          "recall": 0.966963545981773,
+          "auc_roc": 0.9596763109798496,
+          "pr_auc": 0.9325142030800194,
+          "accuracy": 0.9391541114539844,
+          "balanced_accuracy": 0.9376391881964603,
+          "confusion_matrix": {
+            "tp": 28011,
+            "tn": 23727,
+            "fp": 2395,
+            "fn": 957
+          },
+          "false_alarm_rate": 0.09168516958885231
+        }
+      },
+      "pooled_test": {
+        "f1": 0.8663251187315358,
+        "precision": 0.8370573782338488,
+        "recall": 0.8977137099899248,
+        "auc_roc": 0.95150408832096,
+        "pr_auc": 0.9067588196593863,
+        "accuracy": 0.8918570598770512,
+        "balanced_accuracy": 0.892910369887228,
+        "confusion_matrix": {
+          "tp": 57916,
+          "tn": 89483,
+          "fp": 11274,
+          "fn": 6599
+        },
+        "false_alarm_rate": 0.1118929702154689
+      },
+      "pooled_f1": 0.8663,
+      "macro_f1": 0.7744,
+      "train_info": {
+        "best_round": 15,
+        "best_pooled_val_f1": 0.8684,
+        "params": 15522,
+        "final_agg_coefficients": {
+          "A": 0.3333,
+          "B": 0.3333,
+          "C": 0.3333
+        }
+      },
+      "deviations": [],
+      "seconds": 109.1
+    },
+    {
+      "method": "fedavg_mlp",
+      "seed": 46,
+      "per_org_test": {
+        "A": {
+          "f1": 0.55189160312758,
+          "precision": 0.5066880684858213,
+          "recall": 0.6059507305108244,
+          "auc_roc": 0.8359767582609459,
+          "pr_auc": 0.397782399598667,
+          "accuracy": 0.8325134777005319,
+          "balanced_accuracy": 0.7424687370889862,
+          "confusion_matrix": {
+            "tp": 5682,
+            "tn": 40182,
+            "fp": 5532,
+            "fn": 3695
+          },
+          "false_alarm_rate": 0.12101325633285208
+        },
+        "B": {
+          "f1": 0.9342665521463424,
+          "precision": 0.8953101467549298,
+          "recall": 0.976767290790982,
+          "auc_roc": 0.9884589747911566,
+          "pr_auc": 0.9821659201020038,
+          "accuracy": 0.9347080285346063,
+          "balanced_accuracy": 0.9367083921193249,
+          "confusion_matrix": {
+            "tp": 25562,
+            "tn": 25932,
+            "fp": 2989,
+            "fn": 608
+          },
+          "false_alarm_rate": 0.10335050655233222
+        },
+        "C": {
+          "f1": 0.943134071011266,
+          "precision": 0.9155318664889986,
+          "recall": 0.9724523612261806,
+          "auc_roc": 0.9561749225021309,
+          "pr_auc": 0.9186088257653576,
+          "accuracy": 0.9383372662915229,
+          "balanced_accuracy": 0.9364788412056942,
+          "confusion_matrix": {
+            "tp": 28170,
+            "tn": 23523,
+            "fp": 2599,
+            "fn": 798
+          },
+          "false_alarm_rate": 0.09949467881479213
+        }
+      },
+      "pooled_test": {
+        "f1": 0.8798880406371021,
+        "precision": 0.8423455354864321,
+        "recall": 0.9209331163295358,
+        "auc_roc": 0.9531109911055539,
+        "pr_auc": 0.8828557044398303,
+        "accuracy": 0.9018527034222373,
+        "balanced_accuracy": 0.9052842879502915,
+        "confusion_matrix": {
+          "tp": 59414,
+          "tn": 89637,
+          "fp": 11120,
+          "fn": 5101
+        },
+        "false_alarm_rate": 0.11036454042895283
+      },
+      "pooled_f1": 0.8799,
+      "macro_f1": 0.8098,
+      "train_info": {
+        "best_round": 13,
+        "best_pooled_val_f1": 0.8808,
+        "params": 15522,
+        "final_agg_coefficients": {
+          "A": 0.3333,
+          "B": 0.3333,
+          "C": 0.3333
+        }
+      },
+      "deviations": [],
+      "seconds": 130.6
+    }
+  ]
+}
