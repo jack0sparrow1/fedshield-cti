@@ -72,6 +72,8 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     torch, _, _ = base._import_torch()
     args = parse_args()
+    device = pc.require_device(args.device)
+    env_info = pc.environment_info(device)
 
     cfg = gs.get_config(args.dataset)
     suffix = gs.partition_label(args.partition, args.dirichlet_alpha)
@@ -79,7 +81,18 @@ def main() -> None:
     if not graph_dir.exists():
         raise FileNotFoundError(f"Graph dir not found: {graph_dir}. Build split graphs first.")
 
-    graphs = pc.load_all_split_graphs(graph_dir, args.device)
+    print(f"FedAvg five-seed runner on {cfg.name} [{args.partition}{suffix}]")
+    print(f"  device: {device}  GPU: {env_info.get('device_name')}")
+    print(
+        f"  environment: python {env_info['python']}  torch {env_info['torch']}  "
+        f"CUDA {env_info['torch_cuda_build']}  PyG {env_info['torch_geometric']}  "
+        f"driver {env_info.get('driver_version')}"
+    )
+
+    graphs = pc.load_all_split_graphs(graph_dir, device)
+    for org in gs.ORG_IDS:
+        for split in pc.SPLIT_NAMES:
+            pc.verify_graph_device(graphs[org][split], device)
     train_graphs = {org: graphs[org]["train"] for org in gs.ORG_IDS}
     val_graphs = {org: graphs[org]["val"] for org in gs.ORG_IDS}
 
@@ -87,14 +100,17 @@ def main() -> None:
     if args.out.exists():
         try:
             previous = json.loads(args.out.read_text(encoding="utf-8"))
-            for seed_str, rec in previous.get("per_seed", {}).items():
-                seed = int(seed_str)
-                if seed in args.seeds and rec.get("complete"):
-                    per_seed[seed] = rec
-            if per_seed:
-                print(f"  resuming: {sorted(per_seed)} already complete")
-        except Exception:
-            per_seed = {}
+        except Exception as exc:
+            raise RuntimeError(
+                f"Cannot read existing results {args.out}; refusing to overwrite them."
+            ) from exc
+        pc.assert_resume_device(previous, device, args.out)
+        for seed_str, rec in previous.get("per_seed", {}).items():
+            seed = int(seed_str)
+            if seed in args.seeds and rec.get("complete"):
+                per_seed[seed] = rec
+        if per_seed:
+            print(f"  resuming: {sorted(per_seed)} already complete on {device}")
 
     def _write():
         done = sorted(per_seed)
@@ -116,6 +132,8 @@ def main() -> None:
             "partition_mode": args.partition,
             "seeds": args.seeds,
             "seeds_completed": done,
+            "device": pc.device_provenance(device),
+            "environment": env_info,
             "model": pc.MODEL_DESCRIPTION,
             "parameter_count": next(
                 (per_seed[s].get("parameter_count") for s in done if per_seed[s].get("parameter_count")),
@@ -139,9 +157,10 @@ def main() -> None:
             continue
         print(f"\n  === seed {seed} ===")
         pc.set_seed(seed)
+        pc.reset_peak_memory_stats(device)
         t0 = time.time()
         init_state, init_hash, param_count, _ = pc.make_initial_state(
-            seed, args.hidden, args.heads, args.dropout, args.device
+            seed, args.hidden, args.heads, args.dropout, device
         )
         global_model, fed_info = pc.fedavg_train(
             train_graphs,
@@ -154,11 +173,13 @@ def main() -> None:
             hidden=args.hidden,
             heads=args.heads,
             dropout=args.dropout,
-            device=args.device,
+            device=device,
         )
+        pc.verify_model_device(global_model, device)
         evaluation = pc.evaluate_models(
             {org: global_model for org in gs.ORG_IDS}, graphs, "test"
         )
+        peak_memory = pc.device_memory_stats(device)
         final_round = fed_info["round_info"][-1] if fed_info["round_info"] else {}
         final_val = final_round.get("val", {})
         for org in gs.ORG_IDS:
@@ -166,6 +187,8 @@ def main() -> None:
         per_seed[seed] = {
             "complete": True,
             "seed": seed,
+            "device": device,
+            "device_type": env_info["device_type"],
             "initialization": {
                 "scheme": "same seed-specific state dict as the local-only arm",
                 "state_hash": init_hash,
@@ -177,6 +200,7 @@ def main() -> None:
             "pooled_f1": evaluation["pooled"]["f1"],
             "class_macro_f1": evaluation["class_macro_f1"],
             "fedavg": fed_info,
+            "peak_memory": peak_memory,
             "seconds": round(time.time() - t0, 1),
         }
         _write()

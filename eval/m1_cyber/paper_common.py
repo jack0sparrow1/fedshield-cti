@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import random
 import sys
 import time
@@ -51,6 +52,271 @@ FEDAVG_LOCAL_EPOCHS = 3
 
 MODEL_DESCRIPTION = "HeteroGATv2 (to_hetero, 2 layers)"
 MODEL_NODE_TYPES = ("ip", "flow_session", "service")
+
+
+# Device / environment provenance --------------------------------------------
+
+def require_device(device: str) -> str:
+    """Validate an explicitly requested device and never fall back to CPU.
+
+    ``cuda`` requests fail loudly when CUDA is unavailable or unusable. This
+    prevents an accidental CPU run from being written into GPU result files.
+    """
+    import torch
+
+    requested = str(device).strip()
+    if not requested:
+        raise ValueError("Device string must not be empty")
+    try:
+        parsed = torch.device(requested)
+    except (RuntimeError, ValueError) as exc:
+        raise RuntimeError(f"Invalid device {requested!r}: {exc}") from exc
+
+    if parsed.type == "cuda":
+        if not torch.cuda.is_available():
+            raise RuntimeError(
+                "CUDA device requested but torch.cuda.is_available() is False. "
+                "Refusing to fall back to CPU."
+            )
+        index = parsed.index if parsed.index is not None else torch.cuda.current_device()
+        if index < 0 or index >= torch.cuda.device_count():
+            raise RuntimeError(
+                f"CUDA device index {index} is unavailable; "
+                f"torch sees {torch.cuda.device_count()} device(s)."
+            )
+        try:
+            probe = torch.zeros(1, device=parsed)
+            torch.cuda.synchronize(parsed)
+            del probe
+        except Exception as exc:  # pragma: no cover - hardware/driver failure
+            raise RuntimeError(
+                f"CUDA device {parsed} is not usable: {exc}. Refusing to fall back to CPU."
+            ) from exc
+        return str(parsed)
+
+    if parsed.type == "cpu":
+        return "cpu"
+
+    raise RuntimeError(
+        f"Unsupported device type {parsed.type!r}; use 'cpu' or 'cuda[:index]'."
+    )
+
+
+def _nvidia_driver_version(index: int = 0) -> Optional[str]:
+    """Best-effort driver version; provenance must never fail the run."""
+    import shutil
+    import subprocess
+
+    executable = shutil.which("nvidia-smi")
+    if not executable:
+        return None
+    try:
+        result = subprocess.run(
+            [
+                executable,
+                f"--id={index}",
+                "--query-gpu=driver_version",
+                "--format=csv,noheader",
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip().splitlines()[0].strip()
+    except Exception:  # pragma: no cover - optional provenance
+        return None
+    return None
+
+
+def device_provenance(device: str) -> Dict:
+    """Compact device block for result JSONs."""
+    import torch
+
+    resolved = require_device(device)
+    parsed = torch.device(resolved)
+    return {
+        "requested": str(device),
+        "resolved": resolved,
+        "type": parsed.type,
+        "index": parsed.index,
+    }
+
+
+def environment_info(device: str = "cpu") -> Dict:
+    """Return runtime, CUDA, GPU, and package provenance for a result file."""
+    import platform
+
+    import torch
+
+    resolved = require_device(device)
+    parsed = torch.device(resolved)
+    info: Dict = {
+        "python": platform.python_version(),
+        "python_executable": sys.executable,
+        "platform": platform.platform(),
+        "conda_env": os.environ.get("CONDA_DEFAULT_ENV"),
+        "torch": torch.__version__,
+        "torch_cuda_build": torch.version.cuda,
+        "cudnn": torch.backends.cudnn.version(),
+        "cuda_available": bool(torch.cuda.is_available()),
+        "cuda_device_count": int(torch.cuda.device_count()),
+        "requested_device": str(device),
+        "resolved_device": resolved,
+        "device_type": parsed.type,
+        "device_index": parsed.index,
+        "gpu": None,
+    }
+    try:
+        import torch_geometric
+
+        info["torch_geometric"] = torch_geometric.__version__
+    except Exception:  # pragma: no cover - import failure is reported elsewhere
+        info["torch_geometric"] = None
+
+    if parsed.type == "cuda":
+        index = parsed.index if parsed.index is not None else torch.cuda.current_device()
+        props = torch.cuda.get_device_properties(index)
+        info.update(
+            {
+                "device_name": props.name,
+                "device_capability": [int(props.major), int(props.minor)],
+                "device_total_memory_bytes": int(props.total_memory),
+                "driver_version": _nvidia_driver_version(index),
+                "gpu": {
+                    "name": props.name,
+                    "capability": [int(props.major), int(props.minor)],
+                    "total_memory_bytes": int(props.total_memory),
+                    "driver_version": _nvidia_driver_version(index),
+                },
+            }
+        )
+    else:
+        info["device_name"] = None
+        info["device_capability"] = None
+        info["device_total_memory_bytes"] = None
+        info["driver_version"] = None
+    return info
+
+
+def device_memory_stats(device: str = "cpu") -> Dict:
+    """Snapshot allocated/reserved/peak memory for the requested device."""
+    import torch
+
+    resolved = require_device(device)
+    parsed = torch.device(resolved)
+    if parsed.type != "cuda":
+        return {
+            "device": "cpu",
+            "device_type": "cpu",
+            "device_name": None,
+            "total_memory_bytes": None,
+            "allocated_bytes": None,
+            "reserved_bytes": None,
+            "peak_allocated_bytes": None,
+            "peak_reserved_bytes": None,
+        }
+
+    torch.cuda.synchronize(parsed)
+    return {
+        "device": resolved,
+        "device_type": "cuda",
+        "device_name": torch.cuda.get_device_name(parsed),
+        "total_memory_bytes": int(torch.cuda.get_device_properties(parsed).total_memory),
+        "allocated_bytes": int(torch.cuda.memory_allocated(parsed)),
+        "reserved_bytes": int(torch.cuda.memory_reserved(parsed)),
+        "peak_allocated_bytes": int(torch.cuda.max_memory_allocated(parsed)),
+        "peak_reserved_bytes": int(torch.cuda.max_memory_reserved(parsed)),
+    }
+
+
+def reset_peak_memory_stats(device: str = "cpu") -> None:
+    """Reset CUDA peak counters before a measured arm; no-op on CPU."""
+    import torch
+
+    resolved = require_device(device)
+    parsed = torch.device(resolved)
+    if parsed.type == "cuda":
+        torch.cuda.synchronize(parsed)
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats(parsed)
+
+
+def _device_matches(actual, expected) -> bool:
+    import torch
+
+    actual = torch.device(actual)
+    expected = torch.device(expected)
+    if actual.type != expected.type:
+        return False
+    if expected.type == "cuda" and expected.index is not None:
+        return actual.index == expected.index
+    return True
+
+
+def model_device_info(model, device: str) -> Dict:
+    """Verify that every model parameter and buffer is on the requested device."""
+    import torch
+
+    expected = torch.device(require_device(device))
+    param_devices = sorted({str(p.device) for p in model.parameters()})
+    buffer_devices = sorted({str(b.device) for b in model.buffers()})
+    params_ok = all(_device_matches(p.device, expected) for p in model.parameters())
+    buffers_ok = all(_device_matches(b.device, expected) for b in model.buffers())
+    return {
+        "expected_device": str(expected),
+        "parameter_devices": param_devices,
+        "buffer_devices": buffer_devices,
+        "all_parameters_on_device": bool(params_ok),
+        "all_buffers_on_device": bool(buffers_ok),
+    }
+
+
+def verify_model_device(model, device: str) -> Dict:
+    info = model_device_info(model, device)
+    if not info["all_parameters_on_device"] or not info["all_buffers_on_device"]:
+        raise RuntimeError(
+            "Model tensors are not on the requested device: "
+            f"parameters={info['parameter_devices']} buffers={info['buffer_devices']} "
+            f"expected={info['expected_device']}"
+        )
+    return info
+
+
+def graph_device_info(data, device: str) -> Dict:
+    """Verify that all tensor fields in a HeteroData graph are on ``device``."""
+    import torch
+
+    expected = torch.device(require_device(device))
+    node_devices: Dict[str, List[str]] = {}
+    edge_devices: Dict[str, List[str]] = {}
+    all_ok = True
+    for node_type in data.node_types:
+        tensors = [v for v in data[node_type].values() if torch.is_tensor(v)]
+        node_devices[node_type] = sorted({str(t.device) for t in tensors})
+        all_ok = all_ok and all(_device_matches(t.device, expected) for t in tensors)
+    for edge_type in data.edge_types:
+        tensors = [v for v in data[edge_type].values() if torch.is_tensor(v)]
+        edge_devices[repr(edge_type)] = sorted({str(t.device) for t in tensors})
+        all_ok = all_ok and all(_device_matches(t.device, expected) for t in tensors)
+    return {
+        "expected_device": str(expected),
+        "node_tensor_devices": node_devices,
+        "edge_tensor_devices": edge_devices,
+        "all_tensors_on_device": bool(all_ok),
+    }
+
+
+def verify_graph_device(data, device: str) -> Dict:
+    info = graph_device_info(data, device)
+    if not info["all_tensors_on_device"]:
+        raise RuntimeError(
+            "Graph tensors are not on the requested device: "
+            f"nodes={info['node_tensor_devices']} edges={info['edge_tensor_devices']} "
+            f"expected={info['expected_device']}"
+        )
+    return info
 
 
 # Seeding / hashing -----------------------------------------------------------
@@ -551,6 +817,47 @@ def fedavg_train(
 
 
 # Result provenance -----------------------------------------------------------
+
+def assert_resume_device(previous: Dict, device: str, path: Path) -> str:
+    """Refuse to resume results produced on a different device or GPU.
+
+    Legacy result files without provenance are treated as CPU results. This is
+    deliberate: a CUDA run must never append to a pre-existing CPU aggregate.
+    """
+    import torch
+
+    resolved = require_device(device)
+    requested_type = torch.device(resolved).type
+    previous_env = previous.get("environment") or {}
+    previous_type = previous_env.get("device_type", "cpu")
+    if previous_type != requested_type:
+        raise RuntimeError(
+            f"Refusing to resume {path}: existing results used device type "
+            f"{previous_type!r}, requested {requested_type!r}. Preserve the old "
+            "file and use a separate output path for this device."
+        )
+
+    if requested_type == "cuda":
+        current = environment_info(resolved)
+        previous_gpu = (previous_env.get("gpu") or {}).get("name")
+        current_gpu = (current.get("gpu") or {}).get("name")
+        if previous_gpu and current_gpu and previous_gpu != current_gpu:
+            raise RuntimeError(
+                f"Refusing to resume {path}: existing results used GPU "
+                f"{previous_gpu!r}, current GPU is {current_gpu!r}."
+            )
+
+    for seed_str, record in previous.get("per_seed", {}).items():
+        if not record.get("complete"):
+            continue
+        record_type = record.get("device_type", previous_type)
+        if record_type != requested_type:
+            raise RuntimeError(
+                f"Refusing to resume {path}: seed {seed_str} was produced on "
+                f"device type {record_type!r}, requested {requested_type!r}."
+            )
+    return resolved
+
 
 def protocol_metadata() -> Dict:
     return {

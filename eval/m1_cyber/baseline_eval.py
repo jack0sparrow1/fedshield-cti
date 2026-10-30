@@ -202,6 +202,8 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     torch, _, _ = _import_torch()
     args = parse_args()
+    device = pc.require_device(args.device)
+    env_info = pc.environment_info(device)
     pc.set_seed(args.seed)
 
     cfg = gs.get_config(args.dataset)
@@ -213,18 +215,25 @@ def main() -> None:
             "graph/graph_builder.py --split-mode isolated first."
         )
 
-    device = torch.device(args.device)
     print(f"Local-only paper arm on {cfg.name} [{args.partition}{suffix}]")
     print(f"  graphs: {graph_dir}")
     print(
-        f"  device: {args.device}  epochs: {args.epochs}  hidden: {args.hidden}  "
-        f"heads: {args.heads}  seed: {args.seed}"
+        f"  device: {device}  GPU: {env_info.get('device_name')}  epochs: {args.epochs}  "
+        f"hidden: {args.hidden}  heads: {args.heads}  seed: {args.seed}"
+    )
+    print(
+        f"  environment: python {env_info['python']}  torch {env_info['torch']}  "
+        f"CUDA {env_info['torch_cuda_build']}  PyG {env_info['torch_geometric']}  "
+        f"driver {env_info.get('driver_version')}"
     )
 
     t_all = time.time()
-    graphs = pc.load_all_split_graphs(graph_dir, args.device)
+    graphs = pc.load_all_split_graphs(graph_dir, device)
+    for org in gs.ORG_IDS:
+        for split in pc.SPLIT_NAMES:
+            pc.verify_graph_device(graphs[org][split], device)
     init_state, init_hash, param_count, _ = pc.make_initial_state(
-        args.seed, args.hidden, args.heads, args.dropout, args.device
+        args.seed, args.hidden, args.heads, args.dropout, device
     )
     print(f"  initial state: {init_hash[:16]}...  parameters: {param_count:,}")
 
@@ -232,6 +241,7 @@ def main() -> None:
     val_graphs = {org: graphs[org]["val"] for org in gs.ORG_IDS}
     test_graphs = {org: graphs[org]["test"] for org in gs.ORG_IDS}
 
+    pc.reset_peak_memory_stats(device)
     models, diagnostics = pc.train_local_only(
         train_graphs,
         init_state,
@@ -242,9 +252,13 @@ def main() -> None:
         hidden=args.hidden,
         heads=args.heads,
         dropout=args.dropout,
-        device=args.device,
+        device=device,
     )
+    model_device = {
+        org: pc.verify_model_device(model, device) for org, model in models.items()
+    }
     evaluation = pc.evaluate_models(models, graphs, "test")
+    peak_memory = pc.device_memory_stats(device)
     for org in gs.ORG_IDS:
         evaluation["per_org"][org]["train"] = diagnostics[org]
         evaluation["per_org"][org]["seconds"] = diagnostics[org].get("seconds")
@@ -256,6 +270,10 @@ def main() -> None:
         "partition_mode": args.partition,
         "dirichlet_alpha": args.dirichlet_alpha if args.partition == "dirichlet" else None,
         "model": pc.MODEL_DESCRIPTION,
+        "device": pc.device_provenance(device),
+        "environment": env_info,
+        "model_device": {"per_org": model_device, "all_models_verified": True},
+        "peak_memory": peak_memory,
         "architecture": {
             "layers": 2,
             "layer_type": "GATv2Conv",
@@ -293,7 +311,7 @@ def main() -> None:
             "batch": "full-batch",
             "early_stopping": False,
             "best_epoch_selection": False,
-            "device": args.device,
+            "device": device,
         },
         "orgs": evaluation["per_org"],
         "organization_mean_f1": evaluation["organization_mean_f1"],

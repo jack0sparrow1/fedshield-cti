@@ -116,6 +116,8 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     torch, _, _ = base._import_torch()
     args = parse_args()
+    device = pc.require_device(args.device)
+    env_info = pc.environment_info(device)
     pc.set_seed(args.seed)
 
     cfg = gs.get_config(args.dataset)
@@ -127,24 +129,33 @@ def main() -> None:
             "graph/graph_builder.py --split-mode isolated first."
         )
 
-    device = torch.device(args.device)
     print(f"FedAvg paper arm on {cfg.name} [{args.partition}{suffix}]")
     print(f"  graphs: {graph_dir}")
     print(
-        f"  device: {args.device}  rounds: {args.rounds}  local_epochs: {args.local_epochs}  "
-        f"hidden: {args.hidden}  heads: {args.heads}  seed: {args.seed}"
+        f"  device: {device}  GPU: {env_info.get('device_name')}  rounds: {args.rounds}  "
+        f"local_epochs: {args.local_epochs}  hidden: {args.hidden}  "
+        f"heads: {args.heads}  seed: {args.seed}"
+    )
+    print(
+        f"  environment: python {env_info['python']}  torch {env_info['torch']}  "
+        f"CUDA {env_info['torch_cuda_build']}  PyG {env_info['torch_geometric']}  "
+        f"driver {env_info.get('driver_version')}"
     )
 
     t_all = time.time()
-    graphs = pc.load_all_split_graphs(graph_dir, args.device)
+    graphs = pc.load_all_split_graphs(graph_dir, device)
+    for org in gs.ORG_IDS:
+        for split in pc.SPLIT_NAMES:
+            pc.verify_graph_device(graphs[org][split], device)
     init_state, init_hash, param_count, _ = pc.make_initial_state(
-        args.seed, args.hidden, args.heads, args.dropout, args.device
+        args.seed, args.hidden, args.heads, args.dropout, device
     )
     print(f"  initial state: {init_hash[:16]}...  parameters: {param_count:,}")
 
     train_graphs = {org: graphs[org]["train"] for org in gs.ORG_IDS}
     val_graphs = {org: graphs[org]["val"] for org in gs.ORG_IDS}
 
+    pc.reset_peak_memory_stats(device)
     global_model, fed_info = pc.fedavg_train(
         train_graphs,
         init_state,
@@ -156,11 +167,13 @@ def main() -> None:
         hidden=args.hidden,
         heads=args.heads,
         dropout=args.dropout,
-        device=args.device,
+        device=device,
     )
+    model_device = pc.verify_model_device(global_model, device)
     evaluation = pc.evaluate_models(
         {org: global_model for org in gs.ORG_IDS}, graphs, "test"
     )
+    peak_memory = pc.device_memory_stats(device)
 
     final_round = fed_info["round_info"][-1] if fed_info["round_info"] else {}
     final_val = final_round.get("val", {})
@@ -175,6 +188,10 @@ def main() -> None:
         "partition_mode": args.partition,
         "dirichlet_alpha": args.dirichlet_alpha if args.partition == "dirichlet" else None,
         "model": pc.MODEL_DESCRIPTION,
+        "device": pc.device_provenance(device),
+        "environment": env_info,
+        "model_device": {"global_model": model_device, "all_models_verified": True},
+        "peak_memory": peak_memory,
         "architecture": {
             "layers": 2,
             "layer_type": "GATv2Conv",
@@ -213,7 +230,7 @@ def main() -> None:
             "aggregation": "size-weighted by local train rows",
             "early_stopping": False,
             "best_round_selection": False,
-            "device": args.device,
+            "device": device,
         },
         "fedavg": fed_info,
         "orgs": evaluation["per_org"],
