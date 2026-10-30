@@ -1,0 +1,44 @@
+{
+  "smoke": true,
+  "not_paper_results": true,
+  "seed": 42,
+  "graph_dir": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3",
+  "parameter_count": 256130,
+  "initialization_hashes": {
+    "local_only": "4f37210168230f34b23d6158bf08ce832148ccf84d654a924f2c57e655d09da8",
+    "fedavg": "4f37210168230f34b23d6158bf08ce832148ccf84d654a924f2c57e655d09da8",
+    "match": true
+  },
+  "budgets": {
+    "local_only": {
+      "epochs": 2,
+      "optimizer": "one persistent Adam",
+      "optimizer_steps_per_org": 2,
+      "matches_full_budget": false
+    },
+    "fedavg": {
+      "rounds": 2,
+      "local_epochs": 1,
+      "optimizer": "fresh Adam per client per round",
+      "optimizer_steps_per_org": 2,
+      "matches_full_budget": false
+    },
+    "same_updates_per_org": true
+  },
+  "local_only": {
+    "organization_mean_f1": 0.5763528626153286,
+    "pooled_f1": 0.5855568637307688,
+    "class_macro_f1": 0.6181054314974053,
+    "seconds": 57.3
+  },
+  "fedavg": {
+    "organization_mean_f1": 0.5424097866075059,
+    "pooled_f1": 0.5624133692496796,
+    "class_macro_f1": 0.2848161860191951,
+    "seconds": 55.9
+  },
+  "artifacts": {
+    "local_only": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\results\\paper\\smoke\\local_only_smoke.json",
+    "fedavg": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\results\\paper\\smoke\\fedavg_smoke.json"
+  }
+}

@@ -8,8 +8,16 @@ Two partition modes:
                  Dir(alpha). Tunable, controlled non-IID for the FedProx ablation.
 
 Each org's rows also get a per-client train/val/test ``split`` column:
-  v3 (has timestamps)  temporal split (early -> train, late -> test)
+  v3 (has timestamps)  class-conditional sequential temporal split
+                       (per organization x Attack category, timestamp order,
+                       stable source row index as tie-breaker, 70/10/20)
   v2 (no timestamps)   stratified-random split by Attack
+
+The temporal split unit is ``organization x Attack`` including benign traffic. It is
+deliberately *not* a global chronological split: attack families occupy different time
+windows, and a global cutoff leaves some organization/split cells without one binary
+class. The paper therefore calls this "class-conditional sequential temporal splitting"
+and does not claim a common future test window across organizations.
 
 Outputs (attack_family / v3 example):
   data/partitions/NF-ToN-IoT-v3/org_{a,b,c}.csv
@@ -124,6 +132,18 @@ def assign_org_attack_family(df: pd.DataFrame, seed: int) -> pd.DataFrame:
       Org A: dos, scanning
       Org B: ddos, backdoor, mitm
       Org C: xss, injection, password, ransomware
+
+    Synthetic-partition assumption: this is a controlled construction, not an
+    exogenous sample of real organizations. Attack rows are assigned by family;
+    benign rows are allocated so total organization sizes are approximately equal.
+
+    The benign allocation uses ``attack_counts_by_org`` computed over the full
+    sample, which includes validation/test attack labels. Under the per-class
+    70/10/20 sequential split this is algebraically equivalent to using train-only
+    attack counts scaled by the inverse train fraction, up to integer rounding
+    (preflight: +0.4/+0.7/+0.9 benign rows for A/B/C). No validation/test
+    *features* or individual labels are used, and the partition is fixed before
+    training. The assumption is documented rather than silently changed.
     """
     df = df.copy()
     df["org"] = df[ATTACK_COL].map(gs.org_for_attack)
@@ -220,39 +240,46 @@ def split_orgs(df: pd.DataFrame) -> Dict[str, pd.DataFrame]:
 
 # Per-client train/val/test split ---------------------------------------------
 
-def _assign_temporal_split(data: pd.DataFrame, ts_col: str, seed: int) -> pd.DataFrame:
-    """Per-class temporal train cutoff with an i.i.d. val/test holdout.
+def _assign_temporal_split(data: pd.DataFrame, ts_col: str, seed: int = 0) -> pd.DataFrame:
+    """Class-conditional sequential temporal split.
 
-    Within each Attack class the earliest 70% of flows (by timestamp) form the
-    train split, so training is strictly "in the past". The remaining 30% (the
-    future window) is then **shuffled** and split 10/20 into val/test, so val and
-    test are i.i.d. draws from the *same* future distribution.
+    The split unit is ``organization x Attack`` (including benign traffic). The
+    caller passes one organization's rows; this function splits each ``Attack``
+    group independently.
 
-    Why not a contiguous val (70-80th time pct) and test (80-100th)? That puts
-    val temporally adjacent to train and test in the far tail, so val tracks
-    train and fails to predict test. On the imbalanced org (A: 83% benign, attack
-    signal carried by a time-evolving scanning/dos class) that produced a
-    val-vs-test seed lottery (val F1 ~0.79 stable, test F1 0.35-0.75). Shuffling
-    the holdout keeps the train-on-past / detect-future-attacks property while
-    making val a valid selection proxy for test.
+    Within each group, rows are sorted by timestamp ascending with the stable
+    source row index ascending as a tie-breaker. The first 70% is train, the next
+    10% is validation, and the final 20% is test. There is no shuffling.
 
-    A global time cutoff fails on this testbed because attacks run in discrete
-    time windows, which would leave some splits single-class.
+    This is not global chronological splitting. Attack families occupy different
+    time windows, so a global cutoff would leave some organization/split cells
+    with zero attack flows and an undefined binary F1. The paper describes this
+    protocol as "class-conditional sequential temporal splitting" and reports
+    global timestamp overlap as a limitation.
+
+    ``seed`` is accepted for API compatibility with the stratified splitter but
+    is not used: the result is fully deterministic.
     """
+    del seed  # deterministic; kept for a stable call signature
     data = data.reset_index(drop=True)
     split = np.array(["train"] * len(data), dtype=object)
-    timestamps = data[ts_col].to_numpy()
-    rng = np.random.default_rng(seed)
-    for _attack, grp_index in data.groupby(ATTACK_COL).groups.items():
-        grp_index = np.array(grp_index)
-        order = grp_index[np.argsort(timestamps[grp_index], kind="stable")]
+    timestamps = pd.to_numeric(data[ts_col], errors="coerce").to_numpy(dtype=np.float64)
+    # NaT/NaN cannot be chronologically ordered; keep them last, tie-broken by
+    # source row index. Real NF-ToN-IoT-v3 rows have non-null timestamps.
+    timestamps = np.where(np.isnan(timestamps), np.inf, timestamps)
+    row_index = data.index.to_numpy()
+
+    for _attack, grp_index in data.groupby(ATTACK_COL, sort=True).groups.items():
+        grp_index = np.asarray(grp_index)
+        # Primary: timestamp ascending. Secondary: stable source row index.
+        order = grp_index[np.lexsort((grp_index, timestamps[grp_index]))]
         n = len(order)
         n_train = int(n * SPLIT_RATIOS["train"])
         n_val = int(n * SPLIT_RATIOS["val"])
-        future = order[n_train:].copy()
-        rng.shuffle(future)  # val/test i.i.d. from the same future window
-        split[future[:n_val]] = "val"
-        split[future[n_val:]] = "test"
+        split[order[:n_train]] = "train"
+        split[order[n_train : n_train + n_val]] = "val"
+        split[order[n_train + n_val :]] = "test"
+
     data["split"] = split
     return data
 
@@ -278,7 +305,11 @@ def assign_splits(
     cfg: gs.DatasetConfig,
     seed: int,
 ) -> Dict[str, pd.DataFrame]:
-    """Add a per-org ``split`` column (temporal for v3, stratified-random for v2)."""
+    """Add a per-org ``split`` column.
+
+    v3 uses the class-conditional sequential temporal splitter; v2 keeps the
+    stratified-random split because it has no timestamps.
+    """
     out: Dict[str, pd.DataFrame] = {}
     for org, data in orgs.items():
         if cfg.has_timestamps:
@@ -351,6 +382,32 @@ def compute_stats(
         "stratified_sample_frac": frac,
         "min_class_rows": min_class_rows,
         "split_ratios": SPLIT_RATIOS,
+        "split_protocol": {
+            "unit": "organization x Attack category (including Benign)",
+            "method": (
+                "class_conditional_sequential_temporal"
+                if cfg.has_timestamps
+                else "stratified_random"
+            ),
+            "timestamp_col": cfg.timestamp_cols[0] if cfg.has_timestamps else None,
+            "ordering": (
+                "FLOW_START_MILLISECONDS ascending; stable source row index ascending "
+                "as tie-breaker"
+                if cfg.has_timestamps
+                else "seeded random shuffle within Attack category"
+            ),
+            "global_chronology_claimed": False,
+        },
+        "partition_assumption": {
+            "construction": "synthetic_attack_family",
+            "attack_assignment": "attack family -> organization (label-based by design)",
+            "benign_allocation": (
+                "full-sample attack counts balance organization sizes; under per-class "
+                "70/10/20 this is rounding-level equivalent to train-only scaling, but "
+                "the formal future-label dependence is documented"
+            ),
+            "future_label_dependence": "formal, rounding-level; no validation/test features used",
+        },
         "total_sampled": sum(len(data) for data in orgs.values()),
         "orgs": {
             org: {
@@ -393,6 +450,61 @@ def save_partitions(orgs: Dict[str, pd.DataFrame], out_dir: Path) -> None:
         path = out_dir / f"org_{org.lower()}.csv"
         data.to_csv(path, index=False)
         print(f"  Saved {len(data):,} rows -> {path}")
+
+
+def rebuild_splits_from_dir(
+    input_dir: Path,
+    output_dir: Path,
+    cfg: gs.DatasetConfig,
+    seed: int = 0,
+    frac: float = gs.STRATIFIED_SAMPLE_FRAC,
+) -> tuple[Dict[str, pd.DataFrame], dict]:
+    """Recompute only the ``split`` column from existing organization CSVs.
+
+    This is the paper's no-resampling path. It reads the existing
+    ``org_{a,b,c}.csv`` files, validates their schema, drops any previous
+    ``split`` column, applies :func:`assign_splits`, and writes new CSVs to a
+    different directory so the source artifacts are preserved.
+    """
+    input_dir = Path(input_dir)
+    output_dir = Path(output_dir)
+    if input_dir.resolve() == output_dir.resolve():
+        raise ValueError(
+            "input_dir and output_dir must differ; preserve the source partition CSVs"
+        )
+
+    orgs: Dict[str, pd.DataFrame] = {}
+    for org in ORG_IDS:
+        path = input_dir / f"org_{org.lower()}.csv"
+        if not path.exists():
+            raise FileNotFoundError(f"Partition CSV not found: {path}")
+        data = pd.read_csv(path)
+        cfg.validate_columns(data.columns)
+        if "split" in data.columns:
+            data = data.drop(columns=["split"])
+        orgs[org] = data.reset_index(drop=True)
+        print(f"  Loaded {len(data):,} rows <- {path}")
+
+    out = assign_splits(orgs, cfg, seed=seed)
+    if sum(len(data) for data in out.values()) != sum(
+        len(data) for data in orgs.values()
+    ):
+        raise AssertionError("split rebuild changed the row count")
+
+    save_partitions(out, output_dir)
+    stats = compute_stats(
+        out,
+        cfg,
+        seed=seed,
+        frac=frac,
+        mode="attack_family",
+        alpha=0.0,
+    )
+    stats["split_only_rebuild"] = True
+    stats["resampled"] = False
+    stats["source_partition_dir"] = str(input_dir)
+    stats["source_rows"] = {org: int(len(data)) for org, data in orgs.items()}
+    return out, stats
 
 
 def save_stats(stats: dict, out_path: Path) -> None:
@@ -443,6 +555,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=gs.RANDOM_SEED)
     parser.add_argument("--frac", type=float, default=gs.STRATIFIED_SAMPLE_FRAC)
     parser.add_argument("--min-class-rows", type=int, default=gs.MIN_CLASS_ROWS)
+    parser.add_argument(
+        "--splits-only",
+        action="store_true",
+        help="Recompute only the split column from existing org_*.csv files (no resampling).",
+    )
+    parser.add_argument(
+        "--input-dir",
+        type=Path,
+        help="Existing partition directory for --splits-only (must differ from --output-dir).",
+    )
     return parser.parse_args()
 
 
@@ -451,14 +573,37 @@ def main() -> None:
     cfg = gs.get_config(args.dataset)
     suffix = gs.partition_label(args.partition, args.dirichlet_alpha)
 
-    input_csv = cfg.csv_path(args.data_dir)
     output_dir = args.output_dir or (
         cfg.partition_dir(args.data_dir).parent / f"{cfg.name}{suffix}"
     )
-    stats_path = args.stats_path or Path(__file__).with_name(
-        f"partition_stats-{cfg.name}{suffix}.json"
-    )
+    if args.stats_path is not None:
+        stats_path = args.stats_path
+    elif args.splits_only:
+        stats_path = Path(__file__).with_name(
+            f"partition_stats-{cfg.name}{suffix}-paper.json"
+        )
+    else:
+        stats_path = Path(__file__).with_name(f"partition_stats-{cfg.name}{suffix}.json")
 
+    if args.splits_only:
+        if args.input_dir is None:
+            raise ValueError("--splits-only requires --input-dir")
+        if args.partition != "attack_family":
+            raise ValueError("--splits-only currently supports attack_family only")
+        print(f"Recomputing splits only (no resampling) from {args.input_dir} ...")
+        _orgs, stats = rebuild_splits_from_dir(
+            args.input_dir,
+            output_dir,
+            cfg,
+            seed=args.seed,
+            frac=args.frac,
+        )
+        save_stats(stats, stats_path)
+        print_summary(stats)
+        print("\nDone.")
+        return
+
+    input_csv = cfg.csv_path(args.data_dir)
     if not input_csv.exists():
         raise FileNotFoundError(f"Dataset CSV not found: {input_csv}")
     if not (0 < args.frac <= 1):
