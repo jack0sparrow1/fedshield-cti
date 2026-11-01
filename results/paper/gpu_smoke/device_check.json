@@ -1,0 +1,57 @@
+{
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch": "2.14.0+cu130",
+    "torch_cuda_build": "13.0",
+    "cudnn": 92400,
+    "torch_geometric": "2.8.0",
+    "cuda_available": true,
+    "device_count": 1,
+    "device_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+    "device_capability": [
+      8,
+      9
+    ],
+    "total_memory_bytes": 4292345856
+  },
+  "graph": {
+    "dataset": "NF-ToN-IoT-v3",
+    "organization": "A",
+    "split": "train",
+    "nodes": {
+      "flow_session": 192804,
+      "ip": 811,
+      "service": 857
+    },
+    "edges": {
+      "('ip', 'communicates_with', 'ip')": 1470,
+      "('ip', 'generates', 'flow_session')": 192804,
+      "('flow_session', 'uses', 'service')": 192804,
+      "('ip', 'rev_communicates_with', 'ip')": 1470,
+      "('flow_session', 'rev_generates', 'ip')": 192804,
+      "('service', 'rev_uses', 'flow_session')": 192804
+    }
+  },
+  "model": {
+    "description": "HeteroGATv2 (to_hetero, 2 layers)",
+    "parameter_count": 256130,
+    "initialization_hash": "433b4ec8f244aa81dd933f0df44452b2d4f737145c7f4507d251cb31065e9510",
+    "initialization_hash_repeat": "433b4ec8f244aa81dd933f0df44452b2d4f737145c7f4507d251cb31065e9510",
+    "initialization_reproducible": true,
+    "all_parameters_cuda": true
+  },
+  "train_step": {
+    "loss": 1.2192155122756958,
+    "seconds": 0.879,
+    "peak_allocated_bytes": 3689645568,
+    "peak_reserved_bytes": 3743416320
+  },
+  "eval_step": {
+    "f1": 0.3198058184612161,
+    "n": 55091,
+    "seconds": 1.929,
+    "peak_allocated_bytes": 432323584,
+    "peak_reserved_bytes": 3743416320
+  }
+}

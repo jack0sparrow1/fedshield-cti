@@ -1,0 +1,644 @@
+{
+  "gate": "Gate 1",
+  "status": "pass",
+  "protocol_version": "paper-finalization-v1",
+  "generated_at_utc": "2026-10-30T07:23:32.122014+00:00",
+  "branch": "paper-finalization",
+  "gate1_commit": "0c6c799",
+  "baseline_commit": "a7a0702",
+  "artifacts": {
+    "protocol": "paper/PROTOCOL.md",
+    "preflight": "results/paper/preflight.json",
+    "split_audit": "results/paper/split_audit.json",
+    "partition_stats": "graph/partition_stats-NF-ToN-IoT-v3-paper.json",
+    "graph_manifest": "data/graphs/NF-ToN-IoT-v3/graph_stats.json",
+    "smoke_summary": "results/paper/smoke/smoke_summary.json"
+  },
+  "data": {
+    "dataset": "NF-ToN-IoT-v3",
+    "sample_fraction": 0.03,
+    "partition_mode": "attack_family",
+    "split_unit": "organization x Attack category (including Benign)",
+    "split_ratios": {
+      "train": 0.7,
+      "val": 0.1,
+      "test": 0.2
+    },
+    "ordering": "FLOW_START_MILLISECONDS ascending, stable source row index ascending as tie-breaker",
+    "total_rows": 826309,
+    "source_partition_sha256": {
+      "org_a.csv": "466bc6cdd7b9dd18aa0876ee0ad5b3e9c985246f222d431cb42557de447b2655",
+      "org_b.csv": "e833951c7dd2619844c154eacc00515fae21a38d09492fa42dd5e7bee2d15ea3",
+      "org_c.csv": "9f328d2de52bb31ad4e05c3772b90dbc664ddc5a88c198e11a30c2b01e3ec3c6"
+    },
+    "benign_allocation_differences_rows": {
+      "a": 0.905,
+      "b": 2.19,
+      "c": 1.762
+    }
+  },
+  "split_validation": {
+    "ok": true,
+    "total_rows": 826309,
+    "organizations": {
+      "A": {
+        "rows": 275437,
+        "split_counts": {
+          "train": 192804,
+          "test": 55091,
+          "val": 27542
+        },
+        "binary_by_split": {
+          "train": {
+            "benign": 159994,
+            "attack": 32810
+          },
+          "val": {
+            "benign": 22856,
+            "attack": 4686
+          },
+          "test": {
+            "benign": 45714,
+            "attack": 9377
+          }
+        },
+        "per_class_order_ok": true,
+        "binary_coverage_ok": true,
+        "reproducible_from_timestamps": true,
+        "global_timestamp_overlap_present": true,
+        "split_hash": "adb3a780fc022f7c6fd65c0a9f2155c6c008f0ab183c5bf52e5a467f3d6f79ff"
+      },
+      "B": {
+        "rows": 275436,
+        "split_counts": {
+          "train": 192803,
+          "test": 55091,
+          "val": 27542
+        },
+        "binary_by_split": {
+          "train": {
+            "benign": 101217,
+            "attack": 91586
+          },
+          "val": {
+            "benign": 14459,
+            "attack": 13083
+          },
+          "test": {
+            "benign": 28921,
+            "attack": 26170
+          }
+        },
+        "per_class_order_ok": true,
+        "binary_coverage_ok": true,
+        "reproducible_from_timestamps": true,
+        "global_timestamp_overlap_present": true,
+        "split_hash": "70222069ff60dbf3fa9eb65ee9565163d6eae7364e2dec5d27ecb09535448403"
+      },
+      "C": {
+        "rows": 275436,
+        "split_counts": {
+          "train": 192804,
+          "test": 55090,
+          "val": 27542
+        },
+        "binary_by_split": {
+          "train": {
+            "benign": 91424,
+            "attack": 101380
+          },
+          "val": {
+            "benign": 13060,
+            "attack": 14482
+          },
+          "test": {
+            "benign": 26122,
+            "attack": 28968
+          }
+        },
+        "per_class_order_ok": true,
+        "binary_coverage_ok": true,
+        "reproducible_from_timestamps": true,
+        "global_timestamp_overlap_present": true,
+        "split_hash": "6bf5504cd96cdc523d467932fa373a379b67f9ef01445be5436f09457d9597e0"
+      }
+    },
+    "limitation": "Class-conditional sequential splitting does not imply global chronological ordering or a common future test window across organizations/classes."
+  },
+  "graph_validation": {
+    "fit_split": "train",
+    "split_protocol": "class_conditional_sequential_temporal",
+    "split_unit": "organization x Attack category (including Benign)",
+    "flow_id_policy": "stable source row index of the organization partition CSV",
+    "organizations": {
+      "A": {
+        "source_csv_sha256": "a39b20a56ba01e00cef23be00d5bee845005ca5b75a15a93c554de210be18cf6",
+        "splits": {
+          "train": {
+            "rows": 192804,
+            "nodes": {
+              "flow_session": 192804,
+              "ip": 811,
+              "service": 857,
+              "mitre_technique": 2
+            },
+            "edge_counts": {
+              "ip|communicates_with|ip": 1470,
+              "ip|generates|flow_session": 192804,
+              "flow_session|uses|service": 192804,
+              "ip|rev_communicates_with|ip": 1470,
+              "flow_session|rev_generates|ip": 192804,
+              "service|rev_uses|flow_session": 192804
+            },
+            "flow_id_sha256": "01e20151cddc7c6013c2e690ca82c8777fb5169d47e36f8a83c19687645b0a2a",
+            "graph_sha256": "f20357f17256b517ad93fbc5aab37360287ecee716cacf3da0c3f779db831d76"
+          },
+          "val": {
+            "rows": 27542,
+            "nodes": {
+              "flow_session": 27542,
+              "ip": 31,
+              "service": 212,
+              "mitre_technique": 2
+            },
+            "edge_counts": {
+              "ip|communicates_with|ip": 76,
+              "ip|generates|flow_session": 27542,
+              "flow_session|uses|service": 27542,
+              "ip|rev_communicates_with|ip": 76,
+              "flow_session|rev_generates|ip": 27542,
+              "service|rev_uses|flow_session": 27542
+            },
+            "flow_id_sha256": "2cd4e17c94a7b9ccedbe4daef410d22cd5143504f32f88a13da8a383f745ad1e",
+            "graph_sha256": "85aa209cd8d4f410b96c46b90488931c082633338e5baaf600f957a1b2bd6e0b"
+          },
+          "test": {
+            "rows": 55091,
+            "nodes": {
+              "flow_session": 55091,
+              "ip": 600,
+              "service": 134,
+              "mitre_technique": 2
+            },
+            "edge_counts": {
+              "ip|communicates_with|ip": 777,
+              "ip|generates|flow_session": 55091,
+              "flow_session|uses|service": 55091,
+              "ip|rev_communicates_with|ip": 777,
+              "flow_session|rev_generates|ip": 55091,
+              "service|rev_uses|flow_session": 55091
+            },
+            "flow_id_sha256": "c5859d7ed6060c42c600983f82cfdb276b2f209a96044b437aae08e80d298c63",
+            "graph_sha256": "0866b4572198a7b8d8a80d0b9f7dba82ec0081498daa6679a42819ade67d928e"
+          }
+        }
+      },
+      "B": {
+        "source_csv_sha256": "e25ba93649c1e069da7418f2f2667cc00a17099f5b1fa287e1d2cb609f49e28d",
+        "splits": {
+          "train": {
+            "rows": 192803,
+            "nodes": {
+              "flow_session": 192803,
+              "ip": 644,
+              "service": 637,
+              "mitre_technique": 3
+            },
+            "edge_counts": {
+              "ip|communicates_with|ip": 1257,
+              "ip|generates|flow_session": 192803,
+              "flow_session|uses|service": 192803,
+              "ip|rev_communicates_with|ip": 1257,
+              "flow_session|rev_generates|ip": 192803,
+              "service|rev_uses|flow_session": 192803
+            },
+            "flow_id_sha256": "375f0367818992fa33f220455b351abff8f692dcc2c096c014b221ed360ea38c",
+            "graph_sha256": "414a6d7210a2528445ab920c323701d35f7eb11f3fba6510d21cbae22c6f2473"
+          },
+          "val": {
+            "rows": 27542,
+            "nodes": {
+              "flow_session": 27542,
+              "ip": 25,
+              "service": 28,
+              "mitre_technique": 3
+            },
+            "edge_counts": {
+              "ip|communicates_with|ip": 39,
+              "ip|generates|flow_session": 27542,
+              "flow_session|uses|service": 27542,
+              "ip|rev_communicates_with|ip": 39,
+              "flow_session|rev_generates|ip": 27542,
+              "service|rev_uses|flow_session": 27542
+            },
+            "flow_id_sha256": "277e85f20389fe6f5a3f7d2c365bccf184a11ef769bffbd33f40088106bb91ba",
+            "graph_sha256": "7813b1f999cbc8e3afbadab2ad4c0cf460a2127bae9fd56760a2c1d94cc74e85"
+          },
+          "test": {
+            "rows": 55091,
+            "nodes": {
+              "flow_session": 55091,
+              "ip": 444,
+              "service": 67,
+              "mitre_technique": 3
+            },
+            "edge_counts": {
+              "ip|communicates_with|ip": 597,
+              "ip|generates|flow_session": 55091,
+              "flow_session|uses|service": 55091,
+              "ip|rev_communicates_with|ip": 597,
+              "flow_session|rev_generates|ip": 55091,
+              "service|rev_uses|flow_session": 55091
+            },
+            "flow_id_sha256": "b8bcdec2f04bbe9b21cf9398a8f82784c0274fc933b0bdf6835b07b5360dff2e",
+            "graph_sha256": "d2ce607168fe53af27d58cc9c655f7dc25eee0119c515ec63e562337d04f08b5"
+          }
+        }
+      },
+      "C": {
+        "source_csv_sha256": "0c9a354f4ba8bd8be8aab03b52b945151b593ee8b1081b879042433a69fda01c",
+        "splits": {
+          "train": {
+            "rows": 192804,
+            "nodes": {
+              "flow_session": 192804,
+              "ip": 608,
+              "service": 508,
+              "mitre_technique": 4
+            },
+            "edge_counts": {
+              "ip|communicates_with|ip": 1245,
+              "ip|generates|flow_session": 192804,
+              "flow_session|uses|service": 192804,
+              "ip|rev_communicates_with|ip": 1245,
+              "flow_session|rev_generates|ip": 192804,
+              "service|rev_uses|flow_session": 192804
+            },
+            "flow_id_sha256": "8da5bbaa504f39d6161fde4f38a0b5066c695149f544234d7f63efaf57fe71e2",
+            "graph_sha256": "1bff3fed4b410be50d535c4b7b654aac225934d1e7c1f732ff45e32147f92641"
+          },
+          "val": {
+            "rows": 27542,
+            "nodes": {
+              "flow_session": 27542,
+              "ip": 35,
+              "service": 18,
+              "mitre_technique": 4
+            },
+            "edge_counts": {
+              "ip|communicates_with|ip": 75,
+              "ip|generates|flow_session": 27542,
+              "flow_session|uses|service": 27542,
+              "ip|rev_communicates_with|ip": 75,
+              "flow_session|rev_generates|ip": 27542,
+              "service|rev_uses|flow_session": 27542
+            },
+            "flow_id_sha256": "48d1e6e60a2d7a82a75c3922132d9cd235ac194098107a7b8ffeddb2eef20d87",
+            "graph_sha256": "26c61cf5817e3a536d1333801b8135243332cc70db4105f98d38d90742f67949"
+          },
+          "test": {
+            "rows": 55090,
+            "nodes": {
+              "flow_session": 55090,
+              "ip": 402,
+              "service": 28,
+              "mitre_technique": 4
+            },
+            "edge_counts": {
+              "ip|communicates_with|ip": 561,
+              "ip|generates|flow_session": 55090,
+              "flow_session|uses|service": 55090,
+              "ip|rev_communicates_with|ip": 561,
+              "flow_session|rev_generates|ip": 55090,
+              "service|rev_uses|flow_session": 55090
+            },
+            "flow_id_sha256": "c7ecf14fc3bdbc3250d10f5f2009cba0f838f709623c947b1da7952f72100391",
+            "graph_sha256": "6a30b4a90f50376dca2626ddd0a362df9da3e79e91c09e64735fd15eee996ac9"
+          }
+        }
+      }
+    }
+  },
+  "model": {
+    "description": "HeteroGATv2 (to_hetero, 2 layers)",
+    "architecture": {
+      "layers": 2,
+      "layer_type": "GATv2Conv",
+      "lifting": "to_hetero(..., aggr='sum')",
+      "hidden": 64,
+      "heads": 4,
+      "dropout": 0.5,
+      "classifier": "Linear(hidden, 2)",
+      "flow_features": 46,
+      "node_types": [
+        "ip",
+        "flow_session",
+        "service"
+      ],
+      "edge_types": [
+        [
+          "ip",
+          "communicates_with",
+          "ip"
+        ],
+        [
+          "ip",
+          "generates",
+          "flow_session"
+        ],
+        [
+          "flow_session",
+          "uses",
+          "service"
+        ],
+        [
+          "ip",
+          "rev_communicates_with",
+          "ip"
+        ],
+        [
+          "flow_session",
+          "rev_generates",
+          "ip"
+        ],
+        [
+          "service",
+          "rev_uses",
+          "flow_session"
+        ]
+      ]
+    },
+    "parameter_count": 256130,
+    "initialization_hashes": {
+      "42": {
+        "state_hash": "4f37210168230f34b23d6158bf08ce832148ccf84d654a924f2c57e655d09da8",
+        "parameter_count": 256130,
+        "node_types": [
+          "ip",
+          "flow_session",
+          "service"
+        ],
+        "edge_types": [
+          [
+            "ip",
+            "communicates_with",
+            "ip"
+          ],
+          [
+            "ip",
+            "generates",
+            "flow_session"
+          ],
+          [
+            "flow_session",
+            "uses",
+            "service"
+          ],
+          [
+            "ip",
+            "rev_communicates_with",
+            "ip"
+          ],
+          [
+            "flow_session",
+            "rev_generates",
+            "ip"
+          ],
+          [
+            "service",
+            "rev_uses",
+            "flow_session"
+          ]
+        ]
+      },
+      "43": {
+        "state_hash": "6ed8023445bc9167217e3c125a3adb47a9ca16bf9f23bc4f0b96823dd564ee15",
+        "parameter_count": 256130,
+        "node_types": [
+          "ip",
+          "flow_session",
+          "service"
+        ],
+        "edge_types": [
+          [
+            "ip",
+            "communicates_with",
+            "ip"
+          ],
+          [
+            "ip",
+            "generates",
+            "flow_session"
+          ],
+          [
+            "flow_session",
+            "uses",
+            "service"
+          ],
+          [
+            "ip",
+            "rev_communicates_with",
+            "ip"
+          ],
+          [
+            "flow_session",
+            "rev_generates",
+            "ip"
+          ],
+          [
+            "service",
+            "rev_uses",
+            "flow_session"
+          ]
+        ]
+      },
+      "44": {
+        "state_hash": "d1aaa517c1a51fc4f57c3fb85ba070f92b975e4ddd18cf7db7202b1f6b29e22f",
+        "parameter_count": 256130,
+        "node_types": [
+          "ip",
+          "flow_session",
+          "service"
+        ],
+        "edge_types": [
+          [
+            "ip",
+            "communicates_with",
+            "ip"
+          ],
+          [
+            "ip",
+            "generates",
+            "flow_session"
+          ],
+          [
+            "flow_session",
+            "uses",
+            "service"
+          ],
+          [
+            "ip",
+            "rev_communicates_with",
+            "ip"
+          ],
+          [
+            "flow_session",
+            "rev_generates",
+            "ip"
+          ],
+          [
+            "service",
+            "rev_uses",
+            "flow_session"
+          ]
+        ]
+      },
+      "45": {
+        "state_hash": "eec72e30f8e3962ab799e5db573c9cf318ebcaa712247804b5a2087d3304470e",
+        "parameter_count": 256130,
+        "node_types": [
+          "ip",
+          "flow_session",
+          "service"
+        ],
+        "edge_types": [
+          [
+            "ip",
+            "communicates_with",
+            "ip"
+          ],
+          [
+            "ip",
+            "generates",
+            "flow_session"
+          ],
+          [
+            "flow_session",
+            "uses",
+            "service"
+          ],
+          [
+            "ip",
+            "rev_communicates_with",
+            "ip"
+          ],
+          [
+            "flow_session",
+            "rev_generates",
+            "ip"
+          ],
+          [
+            "service",
+            "rev_uses",
+            "flow_session"
+          ]
+        ]
+      },
+      "46": {
+        "state_hash": "0ba43d699296d989fdd677f71c807f9c7a97483e1bdf3cd5975c30afc385c191",
+        "parameter_count": 256130,
+        "node_types": [
+          "ip",
+          "flow_session",
+          "service"
+        ],
+        "edge_types": [
+          [
+            "ip",
+            "communicates_with",
+            "ip"
+          ],
+          [
+            "ip",
+            "generates",
+            "flow_session"
+          ],
+          [
+            "flow_session",
+            "uses",
+            "service"
+          ],
+          [
+            "ip",
+            "rev_communicates_with",
+            "ip"
+          ],
+          [
+            "flow_session",
+            "rev_generates",
+            "ip"
+          ],
+          [
+            "service",
+            "rev_uses",
+            "flow_session"
+          ]
+        ]
+      }
+    }
+  },
+  "tests": {
+    "command": "python -m pytest tests/test_temporal_split.py tests/test_split_graph_leakage.py tests/test_matched_initialization.py tests/test_metric_definitions.py -v",
+    "passed": 23,
+    "failed": 0,
+    "duration_seconds": 28.0,
+    "files": [
+      "tests/test_temporal_split.py",
+      "tests/test_split_graph_leakage.py",
+      "tests/test_matched_initialization.py",
+      "tests/test_metric_definitions.py"
+    ]
+  },
+  "smoke": {
+    "seed": 42,
+    "not_paper_results": true,
+    "initialization_hashes": {
+      "local_only": "4f37210168230f34b23d6158bf08ce832148ccf84d654a924f2c57e655d09da8",
+      "fedavg": "4f37210168230f34b23d6158bf08ce832148ccf84d654a924f2c57e655d09da8",
+      "match": true
+    },
+    "budgets": {
+      "local_only": {
+        "epochs": 2,
+        "optimizer": "one persistent Adam",
+        "optimizer_steps_per_org": 2,
+        "matches_full_budget": false
+      },
+      "fedavg": {
+        "rounds": 2,
+        "local_epochs": 1,
+        "optimizer": "fresh Adam per client per round",
+        "optimizer_steps_per_org": 2,
+        "matches_full_budget": false
+      },
+      "same_updates_per_org": true
+    },
+    "local_only": {
+      "organization_mean_f1": 0.5763528626153286,
+      "pooled_f1": 0.5855568637307688,
+      "class_macro_f1": 0.6181054314974053,
+      "seconds": 57.3
+    },
+    "fedavg": {
+      "organization_mean_f1": 0.5424097866075059,
+      "pooled_f1": 0.5624133692496796,
+      "class_macro_f1": 0.2848161860191951,
+      "seconds": 55.9
+    }
+  },
+  "gate1_acceptance_criteria": {
+    "protocol_and_preflight_exist": true,
+    "sequential_splitter_deterministic_and_coverage_preserving": true,
+    "binary_coverage_matches_preflight": true,
+    "split_isolated_graphs_exist_for_all_org_split_cells": true,
+    "train_only_preprocessing_and_no_val_test_leakage": true,
+    "mutation_of_val_test_does_not_change_train_graph": true,
+    "matched_initialization_hashes": true,
+    "local_only_90_persistent_updates_and_fedavg_30x3_fresh_optimizer": true,
+    "regression_tests_pass": true,
+    "one_seed_smoke_completed_in_results_paper_smoke": true,
+    "no_full_campaign_result_written": true
+  },
+  "blockers": [],
+  "next_step": "Launch exactly five local-only and five FedAvg seeds (42-46) with eval/paper/run_campaign.py --mode full."
+}

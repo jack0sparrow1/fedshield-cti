@@ -1,0 +1,266 @@
+{
+  "campaign": "FedShield-CTI paper finalization",
+  "mode": "full",
+  "protocol_version": "paper-finalization-v1",
+  "dataset": "NF-ToN-IoT-v3",
+  "partition": "attack_family",
+  "dirichlet_alpha": 0.3,
+  "graph_dir": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "device": {
+    "requested": "cuda",
+    "resolved": "cuda",
+    "type": "cuda",
+    "index": null
+  },
+  "environment": {
+    "python": "3.13.5",
+    "python_executable": "C:\\Users\\cherr\\miniconda3\\python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "conda_env": "base",
+    "torch": "2.14.0+cu130",
+    "torch_cuda_build": "13.0",
+    "cudnn": 92400,
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "requested_device": "cuda",
+    "resolved_device": "cuda",
+    "device_type": "cuda",
+    "device_index": null,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+      "capability": [
+        8,
+        9
+      ],
+      "total_memory_bytes": 4292345856,
+      "driver_version": "592.82"
+    },
+    "torch_geometric": "2.8.0",
+    "device_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+    "device_capability": [
+      8,
+      9
+    ],
+    "device_total_memory_bytes": 4292345856,
+    "driver_version": "592.82"
+  },
+  "protocol": {
+    "protocol_version": "paper-finalization-v1",
+    "model": "HeteroGATv2 (to_hetero, 2 layers)",
+    "seed_list": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "local_only_epochs": 90,
+    "fedavg_rounds": 30,
+    "fedavg_local_epochs": 3,
+    "total_local_updates_per_org": 90,
+    "optimizer_state_lifecycle": {
+      "local_only": "one persistent Adam per organization for 90 epochs",
+      "fedavg": "fresh Adam per client per round (30 rounds x 3 epochs)"
+    },
+    "hyperparams": {
+      "hidden": 64,
+      "heads": 4,
+      "dropout": 0.5,
+      "lr": 0.005,
+      "weight_decay": 0.0005,
+      "loss": "per-organization class-weighted cross-entropy from train labels only",
+      "batch": "full-batch"
+    },
+    "selection": "none; final state evaluated; validation diagnostic only",
+    "primary_metric": "organization_mean_f1 (unweighted mean of per-org attack-positive F1)",
+    "secondary_metrics": [
+      "pooled_f1",
+      "class_macro_f1",
+      "per-org metrics"
+    ],
+    "inference": "offline batch detection on split-isolated test graphs; test-test edges permitted; no test nodes, edges, or statistics enter training; not causal streaming or strict inductive inference",
+    "split": {
+      "unit": "organization x Attack category (including Benign)",
+      "protocol": "class-conditional sequential temporal",
+      "ratios": {
+        "train": 0.7,
+        "val": 0.1,
+        "test": 0.2
+      },
+      "ordering": "timestamp ascending, stable source row index tie-breaker",
+      "global_chronology_claimed": false
+    },
+    "excluded": [
+      "audit integrity",
+      "GNN-vs-MLP comparison",
+      "FedProx/SecAgg+/DP/PSI",
+      "extra seeds, models, datasets, ablations, hyperparameter search"
+    ]
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at_utc": "2026-10-30T08:54:44.654508+00:00",
+      "status": "complete",
+      "device": {
+        "requested": "cuda",
+        "resolved": "cuda",
+        "type": "cuda",
+        "index": null
+      },
+      "commands": {
+        "local_only": [
+          "C:\\Users\\cherr\\miniconda3\\python.exe",
+          "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\eval\\m1_cyber\\baseline_seeds.py",
+          "--dataset",
+          "NF-ToN-IoT-v3",
+          "--partition",
+          "attack_family",
+          "--data-dir",
+          "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data",
+          "--device",
+          "cuda",
+          "--seeds",
+          "42",
+          "43",
+          "44",
+          "45",
+          "46",
+          "--epochs",
+          "90",
+          "--out",
+          "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\results\\paper\\local_only_5seed.json"
+        ],
+        "fedavg": [
+          "C:\\Users\\cherr\\miniconda3\\python.exe",
+          "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\eval\\m1_cyber\\federated_seeds.py",
+          "--dataset",
+          "NF-ToN-IoT-v3",
+          "--partition",
+          "attack_family",
+          "--data-dir",
+          "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data",
+          "--device",
+          "cuda",
+          "--seeds",
+          "42",
+          "43",
+          "44",
+          "45",
+          "46",
+          "--rounds",
+          "30",
+          "--local-epochs",
+          "3",
+          "--out",
+          "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\results\\paper\\fedavg_5seed.json"
+        ]
+      },
+      "outputs": {
+        "local_only": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\results\\paper\\local_only_5seed.json",
+        "fedavg": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\results\\paper\\fedavg_5seed.json"
+      },
+      "arm_status": {
+        "local_only": "complete",
+        "fedavg": "complete"
+      },
+      "result_summary": {
+        "local_only": {
+          "seeds_completed": [
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "aggregate": {
+            "organization_mean_f1": {
+              "mean": 0.6619,
+              "std": 0.0156,
+              "n": 5
+            },
+            "pooled_f1": {
+              "mean": 0.8803,
+              "std": 0.0094,
+              "n": 5
+            },
+            "class_macro_f1": {
+              "mean": 0.9032,
+              "std": 0.0081,
+              "n": 5
+            },
+            "per_org_f1": {
+              "A": {
+                "mean": 0.0761,
+                "std": 0.0404,
+                "n": 5
+              },
+              "B": {
+                "mean": 0.9636,
+                "std": 0.0056,
+                "n": 5
+              },
+              "C": {
+                "mean": 0.9462,
+                "std": 0.0112,
+                "n": 5
+              }
+            }
+          }
+        },
+        "fedavg": {
+          "seeds_completed": [
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "aggregate": {
+            "organization_mean_f1": {
+              "mean": 0.802,
+              "std": 0.0545,
+              "n": 5
+            },
+            "pooled_f1": {
+              "mean": 0.8692,
+              "std": 0.0178,
+              "n": 5
+            },
+            "class_macro_f1": {
+              "mean": 0.8835,
+              "std": 0.0177,
+              "n": 5
+            },
+            "per_org_f1": {
+              "A": {
+                "mean": 0.4973,
+                "std": 0.1639,
+                "n": 5
+              },
+              "B": {
+                "mean": 0.9493,
+                "std": 0.0031,
+                "n": 5
+              },
+              "C": {
+                "mean": 0.9595,
+                "std": 0.0024,
+                "n": 5
+              }
+            }
+          }
+        }
+      },
+      "finished_at_utc": "2026-10-30T09:19:46.151993+00:00"
+    }
+  ],
+  "updated_at_utc": "2026-10-30T09:19:46.178559+00:00"
+}

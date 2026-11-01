@@ -1,0 +1,721 @@
+{
+  "protocol_version": "paper-finalization-v1",
+  "generated_at_utc": "2026-10-30T07:02:00.141718+00:00",
+  "purpose": "Read-only preflight for the frozen FedShield-CTI paper protocol.",
+  "environment": {
+    "python": "3.10.11",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3"
+  },
+  "dataset": {
+    "name": "NF-ToN-IoT-v3",
+    "sample_fraction": 0.03,
+    "partition_mode": "attack_family",
+    "timestamp_column": "FLOW_START_MILLISECONDS",
+    "split_unit": "organization x Attack category (including Benign)",
+    "split_ratios": {
+      "train": 0.7,
+      "val": 0.1,
+      "test": 0.2
+    },
+    "ordering": "FLOW_START_MILLISECONDS ascending, stable source row index ascending as tie-breaker"
+  },
+  "raw_dataset": {
+    "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\TRENCH-IDS_research\\v3\\ToN-IoT\\NF-ToN-IoT-v3\\data\\NF-ToN-IoT-v3.csv",
+    "exists": true,
+    "bytes": 5302886266,
+    "sha256": "53EC8F468A43EDE9B1536FABC0390AF2FA33AB4312B23CE4D864F186A4651F78",
+    "columns": 55,
+    "timestamp_column_present": true,
+    "note": "Hash and column check were recorded in the prior read-only audit; the raw CSV is not read by training."
+  },
+  "partition_source": {
+    "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\summer-internship\\fedshield-cti\\data\\partitions\\NF-ToN-IoT-v3",
+    "files": {
+      "org_a.csv": {
+        "rows": 275437,
+        "bytes": 53184143,
+        "sha256": "466bc6cdd7b9dd18aa0876ee0ad5b3e9c985246f222d431cb42557de447b2655"
+      },
+      "org_b.csv": {
+        "rows": 275436,
+        "bytes": 54730518,
+        "sha256": "e833951c7dd2619844c154eacc00515fae21a38d09492fa42dd5e7bee2d15ea3"
+      },
+      "org_c.csv": {
+        "rows": 275436,
+        "bytes": 55941047,
+        "sha256": "9f328d2de52bb31ad4e05c3772b90dbc664ddc5a88c198e11a30c2b01e3ec3c6"
+      }
+    },
+    "total_rows": 826309
+  },
+  "current_split_audit": {
+    "per_organization": {
+      "a": {
+        "rows": 275437,
+        "split_counts": {
+          "train": 192804,
+          "test": 55091,
+          "val": 27542
+        },
+        "binary_by_split": {
+          "train": {
+            "benign": 159994,
+            "attack": 32810
+          },
+          "val": {
+            "benign": 22856,
+            "attack": 4686
+          },
+          "test": {
+            "benign": 45714,
+            "attack": 9377
+          }
+        },
+        "per_class": {
+          "Benign": {
+            "n": 228564,
+            "train_n": 159994,
+            "val_n": 22856,
+            "test_n": 45714,
+            "train_max": 1556234030151.0,
+            "val_min": 1556234031079.0,
+            "val_max": 1556549025753.0,
+            "test_min": 1556234030537.0,
+            "train_before_val": true,
+            "val_before_test": false
+          },
+          "dos": {
+            "n": 6104,
+            "train_n": 4272,
+            "val_n": 610,
+            "test_n": 1222,
+            "train_max": 1556151919585.0,
+            "val_min": 1556151953111.0,
+            "val_max": 1556160612847.0,
+            "test_min": 1556151934693.0,
+            "train_before_val": true,
+            "val_before_test": false
+          },
+          "scanning": {
+            "n": 40769,
+            "train_n": 28538,
+            "val_n": 4076,
+            "test_n": 8155,
+            "train_max": 1556086316248.0,
+            "val_min": 1556086316312.0,
+            "val_max": 1556089086151.0,
+            "test_min": 1556086316276.0,
+            "train_before_val": true,
+            "val_before_test": false
+          }
+        },
+        "global_order": {
+          "train_max": 1556234030151.0,
+          "val_min": 1556086316312.0,
+          "val_max": 1556549025753.0,
+          "test_min": 1556086316276.0,
+          "train_before_val": false,
+          "val_before_test": false
+        }
+      },
+      "b": {
+        "rows": 275436,
+        "split_counts": {
+          "train": 192803,
+          "test": 55091,
+          "val": 27542
+        },
+        "binary_by_split": {
+          "train": {
+            "benign": 101217,
+            "attack": 91586
+          },
+          "val": {
+            "benign": 14459,
+            "attack": 13083
+          },
+          "test": {
+            "benign": 28921,
+            "attack": 26170
+          }
+        },
+        "per_class": {
+          "Backdoor": {
+            "n": 6102,
+            "train_n": 4271,
+            "val_n": 610,
+            "test_n": 1221,
+            "train_max": 1556508494137.0,
+            "val_min": 1556508532512.0,
+            "val_max": 1556531090100.0,
+            "test_min": 1556508497154.0,
+            "train_before_val": true,
+            "val_before_test": false
+          },
+          "Benign": {
+            "n": 144597,
+            "train_n": 101217,
+            "val_n": 14459,
+            "test_n": 28921,
+            "train_max": 1556233986965.0,
+            "val_min": 1556233987975.0,
+            "val_max": 1556549033745.0,
+            "test_min": 1556233986965.0,
+            "train_before_val": true,
+            "val_before_test": false
+          },
+          "ddos": {
+            "n": 124237,
+            "train_n": 86965,
+            "val_n": 12423,
+            "test_n": 24849,
+            "train_max": 1556241215638.0,
+            "val_min": 1556241216840.0,
+            "val_max": 1556254868959.0,
+            "test_min": 1556241215827.0,
+            "train_before_val": true,
+            "val_before_test": false
+          },
+          "mitm": {
+            "n": 500,
+            "train_n": 350,
+            "val_n": 50,
+            "test_n": 100,
+            "train_max": 1556546454068.0,
+            "val_min": 1556546510946.0,
+            "val_max": 1556548096392.0,
+            "test_min": 1556546454155.0,
+            "train_before_val": true,
+            "val_before_test": false
+          }
+        },
+        "global_order": {
+          "train_max": 1556546454068.0,
+          "val_min": 1556233987975.0,
+          "val_max": 1556549033745.0,
+          "test_min": 1556233986965.0,
+          "train_before_val": false,
+          "val_before_test": false
+        }
+      },
+      "c": {
+        "rows": 275436,
+        "split_counts": {
+          "train": 192804,
+          "test": 55090,
+          "val": 27542
+        },
+        "binary_by_split": {
+          "train": {
+            "benign": 91424,
+            "attack": 101380
+          },
+          "val": {
+            "benign": 13060,
+            "attack": 14482
+          },
+          "test": {
+            "benign": 26122,
+            "attack": 28968
+          }
+        },
+        "per_class": {
+          "Benign": {
+            "n": 130606,
+            "train_n": 91424,
+            "val_n": 13060,
+            "test_n": 26122,
+            "train_max": 1556234027021.0,
+            "val_min": 1556234029575.0,
+            "val_max": 1556548542985.0,
+            "test_min": 1556234027851.0,
+            "train_before_val": true,
+            "val_before_test": false
+          },
+          "injection": {
+            "n": 11453,
+            "train_n": 8017,
+            "val_n": 1145,
+            "test_n": 2291,
+            "train_max": 1556182745753.0,
+            "val_min": 1556182750749.0,
+            "val_max": 1556187225305.0,
+            "test_min": 1556182745921.0,
+            "train_before_val": true,
+            "val_before_test": false
+          },
+          "password": {
+            "n": 47844,
+            "train_n": 33490,
+            "val_n": 4784,
+            "test_n": 9570,
+            "train_max": 1556325261657.0,
+            "val_min": 1556325264886.0,
+            "val_max": 1556336859593.0,
+            "test_min": 1556325262495.0,
+            "train_before_val": true,
+            "val_before_test": false
+          },
+          "ransomware": {
+            "n": 500,
+            "train_n": 350,
+            "val_n": 50,
+            "test_n": 100,
+            "train_max": 1556427727451.0,
+            "val_min": 1556427740495.0,
+            "val_max": 1556429158780.0,
+            "test_min": 1556427727451.0,
+            "train_before_val": true,
+            "val_before_test": false
+          },
+          "xss": {
+            "n": 85033,
+            "train_n": 59523,
+            "val_n": 8503,
+            "test_n": 17007,
+            "train_max": 1556360961775.0,
+            "val_min": 1556360962186.0,
+            "val_max": 1556368850818.0,
+            "test_min": 1556360961883.0,
+            "train_before_val": true,
+            "val_before_test": false
+          }
+        },
+        "global_order": {
+          "train_max": 1556427727451.0,
+          "val_min": 1556182750749.0,
+          "val_max": 1556548542985.0,
+          "test_min": 1556182745921.0,
+          "train_before_val": false,
+          "val_before_test": false
+        }
+      }
+    },
+    "finding": "The existing split is not a sequential temporal split. Per attack class, train precedes validation, but validation does not precede test for any class because the future 30% was shuffled before the 10/20 val/test cut. Global per-organization ordering also fails because attack classes occupy different time windows.",
+    "val_before_test_fails_for_all_classes": true
+  },
+  "candidate_scopes": {
+    "class_conditional": {
+      "a": {
+        "rows": 275437,
+        "split_counts": {
+          "train": 192804,
+          "test": 55091,
+          "val": 27542
+        },
+        "binary_by_split": {
+          "train": {
+            "benign": 159994,
+            "attack": 32810
+          },
+          "val": {
+            "benign": 22856,
+            "attack": 4686
+          },
+          "test": {
+            "benign": 45714,
+            "attack": 9377
+          }
+        },
+        "binary_coverage_ok": true,
+        "per_class_order_ok": true,
+        "global_order": {
+          "train_max": 1556234030151.0,
+          "val_min": 1556086316276.0,
+          "val_max": 1556246752612.0,
+          "test_min": 1556088595487.0,
+          "train_before_val": false,
+          "val_before_test": false
+        },
+        "organization": "a"
+      },
+      "b": {
+        "rows": 275436,
+        "split_counts": {
+          "train": 192803,
+          "test": 55091,
+          "val": 27542
+        },
+        "binary_by_split": {
+          "train": {
+            "benign": 101217,
+            "attack": 91586
+          },
+          "val": {
+            "benign": 14459,
+            "attack": 13083
+          },
+          "test": {
+            "benign": 28921,
+            "attack": 26170
+          }
+        },
+        "binary_coverage_ok": true,
+        "per_class_order_ok": true,
+        "global_order": {
+          "train_max": 1556546454068.0,
+          "val_min": 1556233986965.0,
+          "val_max": 1556547213762.0,
+          "test_min": 1556245328901.0,
+          "train_before_val": false,
+          "val_before_test": false
+        },
+        "organization": "b"
+      },
+      "c": {
+        "rows": 275436,
+        "split_counts": {
+          "train": 192804,
+          "test": 55090,
+          "val": 27542
+        },
+        "binary_by_split": {
+          "train": {
+            "benign": 91424,
+            "attack": 101380
+          },
+          "val": {
+            "benign": 13060,
+            "attack": 14482
+          },
+          "test": {
+            "benign": 26122,
+            "attack": 28968
+          }
+        },
+        "binary_coverage_ok": true,
+        "per_class_order_ok": true,
+        "global_order": {
+          "train_max": 1556427727451.0,
+          "val_min": 1556182745921.0,
+          "val_max": 1556428170865.0,
+          "test_min": 1556184911879.0,
+          "train_before_val": false,
+          "val_before_test": false
+        },
+        "organization": "c"
+      }
+    },
+    "org_global": {
+      "a": {
+        "rows": 275437,
+        "split_counts": {
+          "train": 192805,
+          "test": 55089,
+          "val": 27543
+        },
+        "binary_by_split": {
+          "train": {
+            "benign": 145932,
+            "attack": 46873
+          },
+          "val": {
+            "benign": 27543,
+            "attack": 0
+          },
+          "test": {
+            "benign": 55089,
+            "attack": 0
+          }
+        },
+        "binary_coverage_ok": false,
+        "per_class_order_ok": true,
+        "global_order": {
+          "train_max": 1556226682787.0,
+          "val_min": 1556226682794.0,
+          "val_max": 1556241572085.0,
+          "test_min": 1556241572090.0,
+          "train_before_val": true,
+          "val_before_test": true
+        },
+        "organization": "a"
+      },
+      "b": {
+        "rows": 275436,
+        "split_counts": {
+          "train": 192805,
+          "test": 55088,
+          "val": 27543
+        },
+        "binary_by_split": {
+          "train": {
+            "benign": 108319,
+            "attack": 84486
+          },
+          "val": {
+            "benign": 7748,
+            "attack": 19795
+          },
+          "test": {
+            "benign": 28530,
+            "attack": 26558
+          }
+        },
+        "binary_coverage_ok": true,
+        "per_class_order_ok": true,
+        "global_order": {
+          "train_max": 1556240368707.0,
+          "val_min": 1556240368715.0,
+          "val_max": 1556247020939.0,
+          "test_min": 1556247020939.0,
+          "train_before_val": true,
+          "val_before_test": true
+        },
+        "organization": "b"
+      },
+      "c": {
+        "rows": 275436,
+        "split_counts": {
+          "train": 192805,
+          "test": 55088,
+          "val": 27543
+        },
+        "binary_by_split": {
+          "train": {
+            "benign": 112718,
+            "attack": 80087
+          },
+          "val": {
+            "benign": 442,
+            "attack": 27101
+          },
+          "test": {
+            "benign": 17446,
+            "attack": 37642
+          }
+        },
+        "binary_coverage_ok": true,
+        "per_class_order_ok": true,
+        "global_order": {
+          "train_max": 1556349041439.0,
+          "val_min": 1556349041441.0,
+          "val_max": 1556357468683.0,
+          "test_min": 1556357468718.0,
+          "train_before_val": true,
+          "val_before_test": true
+        },
+        "organization": "c"
+      }
+    },
+    "global_all": {
+      "a": {
+        "rows": 275437,
+        "split_counts": {
+          "train": 232652,
+          "test": 33813,
+          "val": 8972
+        },
+        "binary_by_split": {
+          "train": {
+            "benign": 185779,
+            "attack": 46873
+          },
+          "val": {
+            "benign": 8972,
+            "attack": 0
+          },
+          "test": {
+            "benign": 33813,
+            "attack": 0
+          }
+        },
+        "binary_coverage_ok": false,
+        "per_class_order_ok": true,
+        "global_order": {
+          "train_max": 1556248813120.0,
+          "val_min": 1556248813797.0,
+          "val_max": 1556341678082.0,
+          "test_min": 1556341683946.0,
+          "train_before_val": true,
+          "val_before_test": true
+        },
+        "organization": "a"
+      },
+      "b": {
+        "rows": 275436,
+        "split_counts": {
+          "train": 228128,
+          "test": 27869,
+          "val": 19439
+        },
+        "binary_by_split": {
+          "train": {
+            "benign": 117596,
+            "attack": 110532
+          },
+          "val": {
+            "benign": 5734,
+            "attack": 13705
+          },
+          "test": {
+            "benign": 21267,
+            "attack": 6602
+          }
+        },
+        "binary_coverage_ok": true,
+        "per_class_order_ok": true,
+        "global_order": {
+          "train_max": 1556248813312.0,
+          "val_min": 1556248813319.0,
+          "val_max": 1556341673595.0,
+          "test_min": 1556341678331.0,
+          "train_before_val": true,
+          "val_before_test": true
+        },
+        "organization": "b"
+      },
+      "c": {
+        "rows": 275436,
+        "split_counts": {
+          "train": 117636,
+          "test": 103581,
+          "val": 54219
+        },
+        "binary_by_split": {
+          "train": {
+            "benign": 106183,
+            "attack": 11453
+          },
+          "val": {
+            "benign": 5120,
+            "attack": 49099
+          },
+          "test": {
+            "benign": 19303,
+            "attack": 84278
+          }
+        },
+        "binary_coverage_ok": true,
+        "per_class_order_ok": true,
+        "global_order": {
+          "train_max": 1556248809513.0,
+          "val_min": 1556248813464.0,
+          "val_max": 1556341678305.0,
+          "test_min": 1556341678469.0,
+          "train_before_val": true,
+          "val_before_test": true
+        },
+        "organization": "c"
+      }
+    }
+  },
+  "selected_scope": {
+    "name": "class_conditional_sequential",
+    "description": "Per organization and per Attack category (including Benign), sort by timestamp with stable row-index tie-breaker and assign contiguous 70/10/20 train/val/test.",
+    "rationale": "It is the only audited scope that preserves both binary classes in every organization/split. Per-organization global and all-organization global sequential scopes leave Org A validation and test with zero attack flows, making binary F1 undefined.",
+    "claim": "class-conditional sequential temporal splitting",
+    "not_claimed": [
+      "global chronological ordering",
+      "a common future test window",
+      "causal streaming",
+      "strict inductive inference"
+    ],
+    "known_limitation": "Global timestamp overlap between split units remains."
+  },
+  "binary_coverage_check": {
+    "a": {
+      "train": {
+        "benign": 159994,
+        "attack": 32810
+      },
+      "val": {
+        "benign": 22856,
+        "attack": 4686
+      },
+      "test": {
+        "benign": 45714,
+        "attack": 9377
+      }
+    },
+    "b": {
+      "train": {
+        "benign": 101217,
+        "attack": 91586
+      },
+      "val": {
+        "benign": 14459,
+        "attack": 13083
+      },
+      "test": {
+        "benign": 28921,
+        "attack": 26170
+      }
+    },
+    "c": {
+      "train": {
+        "benign": 91424,
+        "attack": 101380
+      },
+      "val": {
+        "benign": 13060,
+        "attack": 14482
+      },
+      "test": {
+        "benign": 26122,
+        "attack": 28968
+      }
+    }
+  },
+  "benign_allocation_audit": {
+    "per_organization": {
+      "a": {
+        "total_rows": 275437,
+        "attack_total": 46873,
+        "attack_train": 32810,
+        "attack_train_ratio": 0.699977,
+        "benign_total": 228564,
+        "benign_train": 159994,
+        "train_rows": 192804,
+        "target_total_rows": 275436.333,
+        "counterfactual_benign_using_train_scaled": 228564.905,
+        "difference_rows": 0.905
+      },
+      "b": {
+        "total_rows": 275436,
+        "attack_total": 130839,
+        "attack_train": 91586,
+        "attack_train_ratio": 0.69999,
+        "benign_total": 144597,
+        "benign_train": 101217,
+        "train_rows": 192803,
+        "target_total_rows": 275436.333,
+        "counterfactual_benign_using_train_scaled": 144599.19,
+        "difference_rows": 2.19
+      },
+      "c": {
+        "total_rows": 275436,
+        "attack_total": 144830,
+        "attack_train": 101380,
+        "attack_train_ratio": 0.699993,
+        "benign_total": 130606,
+        "benign_train": 91424,
+        "train_rows": 192804,
+        "target_total_rows": 275436.333,
+        "counterfactual_benign_using_train_scaled": 130607.762,
+        "difference_rows": 1.762
+      }
+    },
+    "conclusion": "The existing benign allocation uses full-sample attack counts, so future validation/test attack labels formally influence the number of benign rows assigned to each organization. Under per-class 70/10/20, train attack counts are 0.7000 of total attack counts, and the train-scaled counterfactual changes benign counts by +0.4/+0.7/+0.9 rows for A/B/C. This is rounding-level. Attack-family assignments and benign allocation are retained; the synthetic partition assumption is documented rather than silently changed.",
+    "decision": "keep_existing_partition_and_document_assumption"
+  },
+  "selected_scope_counts": {
+    "a": {
+      "train": 192804,
+      "test": 55091,
+      "val": 27542
+    },
+    "b": {
+      "train": 192803,
+      "test": 55091,
+      "val": 27542
+    },
+    "c": {
+      "train": 192804,
+      "test": 55090,
+      "val": 27542
+    }
+  }
+}

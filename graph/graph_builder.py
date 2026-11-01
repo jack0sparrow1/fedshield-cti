@@ -20,6 +20,8 @@ Key properties of the saved PyG graph:
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import pickle
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -47,6 +49,7 @@ SERVICE_KEY_COLS = gs.SERVICE_KEY_COLS
 WELL_KNOWN_PORT_MAX = 1024
 TOP_PORTS_KEPT = 64
 OTHER_PORT = -1
+UNKNOWN_PROTOCOL = -1
 SPLIT_NAMES = ("train", "val", "test")
 
 
@@ -381,6 +384,363 @@ def _attach_masks(data, df: pd.DataFrame) -> None:
         data["flow_session"][f"{name}_mask"] = torch.tensor(split == name, dtype=torch.bool)
 
 
+# Split-isolated builder -------------------------------------------------------
+
+def _file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _flow_matrix(df: pd.DataFrame, cfg: gs.DatasetConfig) -> np.ndarray:
+    """Raw log1p flow features for every row (scaling is applied later)."""
+    flow_x = (
+        df[list(cfg.flow_feature_cols)]
+        .apply(pd.to_numeric, errors="coerce")
+        .fillna(0)
+        .to_numpy(dtype=np.float64)
+    )
+    flow_x = np.log1p(np.clip(flow_x, a_min=0, a_max=None))
+    return np.nan_to_num(flow_x, nan=0.0, posinf=0.0, neginf=0.0)
+
+
+def _fit_scaler(arr: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    arr = np.asarray(arr, dtype=np.float64)
+    if arr.ndim != 2:
+        raise ValueError(f"scaler input must be 2-D, got {arr.shape}")
+    if arr.size == 0:
+        return np.zeros(arr.shape[1], dtype=np.float64), np.ones(arr.shape[1], dtype=np.float64)
+    mu = arr.mean(axis=0)
+    sd = arr.std(axis=0)
+    sd = np.where(sd == 0, 1.0, sd)
+    return mu.astype(np.float64), sd.astype(np.float64)
+
+
+def _apply_scaler(arr: np.ndarray, mu: np.ndarray, sd: np.ndarray) -> np.ndarray:
+    arr = np.asarray(arr, dtype=np.float64)
+    return ((arr - mu) / sd).astype(np.float32)
+
+
+def _ip_log_degrees(df: pd.DataFrame) -> Tuple[List[str], np.ndarray]:
+    """Sorted unique IPs and log1p(in_degree, out_degree) within ``df``."""
+    if df.empty:
+        return [], np.zeros((0, 2), dtype=np.float64)
+    ips = set(df[IP_SRC_COL].dropna().astype(str)) | set(df[IP_DST_COL].dropna().astype(str))
+    ip_values = sorted(ips)
+    in_deg = df[IP_DST_COL].value_counts().to_dict()
+    out_deg = df[IP_SRC_COL].value_counts().to_dict()
+    raw = np.array(
+        [[float(in_deg.get(ip, 0)), float(out_deg.get(ip, 0))] for ip in ip_values],
+        dtype=np.float64,
+    )
+    return ip_values, np.log1p(raw)
+
+
+def _service_vocabulary(train_df: pd.DataFrame) -> Tuple[set, pd.DataFrame, Dict[Tuple[int, int], np.ndarray]]:
+    """Train-only service vocabulary; always includes an explicit unknown bucket."""
+    keep_set = compute_port_keep_set(train_df)
+    table = build_service_table(train_df, keep_set)
+    keys = set(zip(table["port"].astype(int), table["protocol"].astype(int)))
+    if (OTHER_PORT, UNKNOWN_PROTOCOL) not in keys:
+        table = pd.concat(
+            [
+                table,
+                pd.DataFrame(
+                    [{"port": OTHER_PORT, "protocol": UNKNOWN_PROTOCOL, "L7_PROTO": -1}]
+                ),
+            ],
+            ignore_index=True,
+        )
+    table = (
+        table.drop_duplicates(subset=["port", "protocol"])
+        .sort_values(["port", "protocol"])
+        .reset_index(drop=True)
+    )
+    features = {
+        (int(row.port), int(row.protocol)): np.array(
+            [float(row.port), float(row.protocol), float(row.L7_PROTO)], dtype=np.float64
+        )
+        for row in table.itertuples(index=False)
+    }
+    return keep_set, table, features
+
+
+def _map_service_keys(
+    df: pd.DataFrame, keep_set: set, known_keys: set
+) -> List[Tuple[int, int]]:
+    """Map rows to train-vocabulary service keys; unseen keys -> unknown bucket."""
+    ports = _bucketed_ports(df, keep_set).tolist()
+    protos = _protocols(df).tolist()
+    mapped: List[Tuple[int, int]] = []
+    for port, protocol in zip(ports, protos):
+        key = (int(port), int(protocol))
+        if key in known_keys:
+            mapped.append(key)
+        elif (OTHER_PORT, int(protocol)) in known_keys:
+            mapped.append((OTHER_PORT, int(protocol)))
+        else:
+            mapped.append((OTHER_PORT, UNKNOWN_PROTOCOL))
+    return mapped
+
+
+def fit_split_preprocessing(df: pd.DataFrame, cfg: gs.DatasetConfig) -> Dict:
+    """Fit all split-isolated preprocessing statistics on the train split only."""
+    if "split" not in df.columns:
+        raise ValueError("split-isolated graph construction requires a 'split' column")
+    train_mask = (df["split"] == "train").to_numpy()
+    if not train_mask.any():
+        raise ValueError("cannot fit preprocessing: train split is empty")
+    train_df = df.loc[train_mask]
+
+    flow_all = _flow_matrix(df, cfg)
+    flow_mu, flow_sd = _fit_scaler(flow_all[train_mask])
+
+    keep_set, service_table, service_by_key = _service_vocabulary(train_df)
+    service_raw = np.array(list(service_by_key.values()), dtype=np.float64)
+    service_mu, service_sd = _fit_scaler(service_raw)
+
+    _, ip_log_train = _ip_log_degrees(train_df)
+    ip_mu, ip_sd = _fit_scaler(ip_log_train)
+
+    return {
+        "fit_split": "train",
+        "flow_all": flow_all,
+        "flow_mu": flow_mu,
+        "flow_sd": flow_sd,
+        "keep_set": keep_set,
+        "service_table": service_table,
+        "service_by_key": service_by_key,
+        "service_keys": set(service_by_key),
+        "service_mu": service_mu,
+        "service_sd": service_sd,
+        "ip_mu": ip_mu,
+        "ip_sd": ip_sd,
+    }
+
+
+def build_split_graph(df: pd.DataFrame, split: str, pre: Dict, cfg: gs.DatasetConfig):
+    """Build one split-isolated HeteroData graph using train-fitted preprocessing."""
+    import torch
+    from torch_geometric.data import HeteroData
+
+    part = df[df["split"] == split]
+    flow_ids = part.index.to_numpy(dtype=np.int64)
+
+    data = HeteroData()
+    data.dataset_name = cfg.name
+    data.split_name = split
+    data.split_unit = "organization x Attack category (including Benign)"
+    data.fit_split = "train"
+    data.flow_id_policy = "stable source row index of the organization partition CSV"
+
+    # flow_session nodes
+    flow_x = _apply_scaler(pre["flow_all"][flow_ids], pre["flow_mu"], pre["flow_sd"])
+    data["flow_session"].x = torch.tensor(flow_x, dtype=torch.float32)
+    data["flow_session"].y = torch.tensor(
+        part[LABEL_COL].astype("int64").to_numpy(), dtype=torch.long
+    )
+    data["flow_session"].attack_type = torch.tensor(
+        part[ATTACK_COL].map(gs.attack_type_id).astype("int64").to_numpy(), dtype=torch.long
+    )
+    data["flow_session"].flow_id = torch.tensor(flow_ids, dtype=torch.long)
+    _attach_masks(data, part)
+
+    # ip nodes (local to this split; degree features use train-fitted scaler)
+    ip_values, ip_log = _ip_log_degrees(part)
+    ip_to_idx = {ip: idx for idx, ip in enumerate(ip_values)}
+    if len(ip_values):
+        ip_x = _apply_scaler(ip_log, pre["ip_mu"], pre["ip_sd"])
+    else:
+        ip_x = np.zeros((0, 2), dtype=np.float32)
+    data["ip"].x = torch.tensor(ip_x, dtype=torch.float32)
+
+    # service nodes (train-only vocabulary; unseen keys map to unknown bucket)
+    mapped_keys = _map_service_keys(part, pre["keep_set"], pre["service_keys"])
+    local_keys = sorted(set(mapped_keys) | {(OTHER_PORT, UNKNOWN_PROTOCOL)})
+    service_idx = {key: idx for idx, key in enumerate(local_keys)}
+    service_raw = np.array([pre["service_by_key"][key] for key in local_keys], dtype=np.float64)
+    service_x = _apply_scaler(service_raw, pre["service_mu"], pre["service_sd"])
+    data["service"].x = torch.tensor(service_x, dtype=torch.float32)
+
+    # mitre_technique nodes: schema completeness only, no edges (label-derived aux)
+    technique_ids: List[str] = []
+    technique_names: List[str] = []
+    seen = set()
+    for attack in sorted(part[ATTACK_COL].astype(str).unique()):
+        if gs.is_benign_attack(attack):
+            continue
+        tid, tname = gs.technique_for_attack(attack)
+        if tid not in seen:
+            seen.add(tid)
+            technique_ids.append(tid)
+            technique_names.append(tname)
+    if technique_ids:
+        data["mitre_technique"].x = torch.tensor(
+            [[gs.MITRE_TECHNIQUE_INDEX.get(tid, -1)] for tid in technique_ids],
+            dtype=torch.long,
+        )
+    else:
+        data["mitre_technique"].x = torch.empty((0, 1), dtype=torch.long)
+    data["mitre_technique"].technique_id = technique_ids
+    data["mitre_technique"].technique_name = technique_names
+
+    # forward edges
+    comm_pairs: List[Tuple[int, int]] = []
+    for src, dst in part[[IP_SRC_COL, IP_DST_COL]].drop_duplicates().itertuples(
+        index=False, name=None
+    ):
+        if pd.isna(src) or pd.isna(dst):
+            continue
+        comm_pairs.append((ip_to_idx[str(src)], ip_to_idx[str(dst)]))
+    comm_ei = _edge_index_from_pairs(comm_pairs)
+    data["ip", "communicates_with", "ip"].edge_index = comm_ei
+
+    gen_pairs: List[Tuple[int, int]] = []
+    for local_idx, src in enumerate(part[IP_SRC_COL].tolist()):
+        if pd.isna(src):
+            continue
+        gen_pairs.append((ip_to_idx[str(src)], local_idx))
+    gen_ei = _edge_index_from_pairs(gen_pairs)
+    data["ip", "generates", "flow_session"].edge_index = gen_ei
+
+    uses_pairs = [(i, service_idx[key]) for i, key in enumerate(mapped_keys)]
+    uses_ei = _edge_index_from_pairs(uses_pairs)
+    data["flow_session", "uses", "service"].edge_index = uses_ei
+
+    # reverse edges so flow/service/ip nodes all receive messages
+    data["ip", "rev_communicates_with", "ip"].edge_index = comm_ei.flip(0)
+    data["flow_session", "rev_generates", "ip"].edge_index = gen_ei.flip(0)
+    data["service", "rev_uses", "flow_session"].edge_index = uses_ei.flip(0)
+
+    return data
+
+
+def _hash_value(digest, value) -> None:
+    import torch
+
+    if torch.is_tensor(value):
+        digest.update(str(tuple(value.shape)).encode())
+        digest.update(str(value.dtype).encode())
+        digest.update(value.detach().cpu().contiguous().numpy().tobytes())
+    elif isinstance(value, np.ndarray):
+        digest.update(str(value.shape).encode())
+        digest.update(str(value.dtype).encode())
+        digest.update(np.ascontiguousarray(value).tobytes())
+    elif isinstance(value, (list, tuple)):
+        digest.update(repr(value).encode())
+    else:
+        digest.update(repr(value).encode())
+
+
+def graph_fingerprint(data) -> str:
+    """Stable SHA-256 over node/edge tensors and auxiliary attributes."""
+    digest = hashlib.sha256()
+    for node_type in sorted(data.node_types):
+        digest.update(b"node:")
+        digest.update(node_type.encode())
+        store = data[node_type]
+        for key in sorted(store.keys()):
+            digest.update(b"key:")
+            digest.update(key.encode())
+            _hash_value(digest, store[key])
+    for edge_type in sorted(data.edge_types, key=lambda x: tuple(x)):
+        digest.update(b"edge:")
+        digest.update(repr(edge_type).encode())
+        store = data[edge_type]
+        for key in sorted(store.keys()):
+            digest.update(b"key:")
+            digest.update(key.encode())
+            _hash_value(digest, store[key])
+    return digest.hexdigest()
+
+
+def split_graph_stats(
+    csv_path: Path, df: pd.DataFrame, graphs: Dict[str, object], pre: Dict, cfg: gs.DatasetConfig
+) -> Dict:
+    service_table = pre["service_table"]
+    split_stats: Dict[str, Dict] = {}
+    for split, graph in graphs.items():
+        flow_store = graph["flow_session"]
+        split_stats[split] = {
+            "rows": int(flow_store.num_nodes),
+            "nodes": {node_type: int(graph[node_type].num_nodes) for node_type in graph.node_types},
+            "edges": {
+                "|".join(edge_type): int(graph[edge_type].edge_index.shape[1])
+                for edge_type in graph.edge_types
+            },
+            "flow_id_sha256": hashlib.sha256(
+                flow_store.flow_id.cpu().numpy().tobytes()
+            ).hexdigest(),
+            "graph_sha256": graph_fingerprint(graph),
+        }
+    return {
+        "dataset": cfg.name,
+        "source_csv": str(csv_path),
+        "source_csv_sha256": _file_sha256(csv_path),
+        "fit_split": "train",
+        "split_unit": "organization x Attack category (including Benign)",
+        "split_protocol": "class_conditional_sequential_temporal",
+        "flow_id_policy": "stable source row index of the organization partition CSV",
+        "flow_feature_cols": list(cfg.flow_feature_cols),
+        "flow_scaler": {
+            "mean": [float(x) for x in pre["flow_mu"]],
+            "std": [float(x) for x in pre["flow_sd"]],
+        },
+        "ip_scaler": {
+            "mean": [float(x) for x in pre["ip_mu"]],
+            "std": [float(x) for x in pre["ip_sd"]],
+        },
+        "service_scaler": {
+            "mean": [float(x) for x in pre["service_mu"]],
+            "std": [float(x) for x in pre["service_sd"]],
+        },
+        "port_keep_set": sorted(int(p) for p in pre["keep_set"]),
+        "unknown_service_key": [OTHER_PORT, UNKNOWN_PROTOCOL],
+        "service_vocabulary": [
+            [int(row.port), int(row.protocol), int(row.L7_PROTO)]
+            for row in service_table.itertuples(index=False)
+        ],
+        "splits": split_stats,
+    }
+
+
+def build_split_graphs(csv_path: Path, cfg: gs.DatasetConfig):
+    """Build train/val/test graphs and their preprocessing manifest from one org CSV."""
+    df = load_partition_csv(csv_path, cfg)
+    if "split" not in df.columns:
+        raise ValueError(
+            f"{csv_path} has no 'split' column; run graph/org_partition.py --splits-only first"
+        )
+    df = df.reset_index(drop=True)
+    pre = fit_split_preprocessing(df, cfg)
+    graphs = {
+        split: build_split_graph(df, split, pre, cfg) for split in SPLIT_NAMES
+    }
+    stats = split_graph_stats(csv_path, df, graphs, pre, cfg)
+    return graphs, stats
+
+
+def save_graph_stats(stats: dict, out_path: Path, org: str) -> None:
+    """Merge one organization's stats into the shared graph_stats.json."""
+    existing = {}
+    if out_path.exists():
+        try:
+            existing = json.loads(out_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            existing = {}
+    existing.setdefault("dataset", stats["dataset"])
+    existing.setdefault("fit_split", "train")
+    existing.setdefault("split_unit", stats["split_unit"])
+    existing.setdefault("split_protocol", stats.get("split_protocol"))
+    existing.setdefault("flow_id_policy", stats["flow_id_policy"])
+    existing.setdefault("organizations", {})[org] = stats
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(existing, indent=2), encoding="utf-8")
+    print(f"  Graph stats -> {out_path}")
+
+
 # Validation and CLI -----------------------------------------------------------
 
 def validate_and_print_networkx(G: nx.MultiDiGraph, org_id: str, cfg: gs.DatasetConfig) -> None:
@@ -465,6 +825,20 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--format", choices=("networkx", "pyg"), default="networkx")
     parser.add_argument("--save", action="store_true", help="Persist graph files")
     parser.add_argument("--output-dir", type=Path, help="Directory for saved graphs")
+    parser.add_argument(
+        "--split-mode",
+        choices=("full", "isolated"),
+        default="full",
+        help=(
+            "full = legacy single graph with masks; isolated = one graph per "
+            "organization x split with train-only preprocessing (paper protocol)"
+        ),
+    )
+    parser.add_argument(
+        "--stats-path",
+        type=Path,
+        help="Path for graph_stats.json in isolated mode (default: <output-dir>/graph_stats.json)",
+    )
     return parser.parse_args()
 
 
@@ -474,6 +848,31 @@ def build_one(csv_path: Path, output_format: str, cfg: gs.DatasetConfig):
     if output_format == "pyg":
         return build_pyg_heterodata(csv_path, cfg)
     raise ValueError(f"Unsupported output format: {output_format}")
+
+
+def _run_isolated(args, cfg, targets, output_dir: Path) -> None:
+    if args.format != "pyg":
+        raise ValueError("--split-mode isolated requires --format pyg")
+    stats_path = args.stats_path or (output_dir / "graph_stats.json")
+    for org_id, csv_path in targets:
+        if not csv_path.exists():
+            raise FileNotFoundError(
+                f"Partition CSV not found: {csv_path}. Run graph/org_partition.py first."
+            )
+        print(f"\nBuilding split-isolated {cfg.name} Org {org_id} from {csv_path.name} ...")
+        graphs, stats = build_split_graphs(csv_path, cfg)
+        for split in SPLIT_NAMES:
+            graph = graphs[split]
+            validate_and_print_pyg(graph, f"{org_id}/{split}", cfg)
+            if args.save:
+                save_graph(graph, output_dir / f"org_{org_id.lower()}_{split}.pt", "pyg")
+        if args.save:
+            save_graph_stats(stats, stats_path, org_id)
+        else:
+            print(
+                f"  (not saved) rows="
+                + ", ".join(f"{s}={stats['splits'][s]['rows']}" for s in SPLIT_NAMES)
+            )
 
 
 def main() -> None:
@@ -490,6 +889,11 @@ def main() -> None:
 
     output_dir = args.output_dir or (cfg.graph_dir(args.data_dir).parent / f"{cfg.name}{suffix}")
     extension = "gpickle" if args.format == "networkx" else "pt"
+
+    if args.split_mode == "isolated":
+        _run_isolated(args, cfg, targets, output_dir)
+        print("\nDone.")
+        return
 
     for org_id, csv_path in targets:
         if not csv_path.exists():

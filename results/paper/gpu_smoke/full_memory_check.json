@@ -1,0 +1,44 @@
+{
+  "environment": {
+    "torch": "2.14.0+cu130",
+    "torch_cuda_build": "13.0",
+    "device": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+    "total_memory_bytes": 4292345856
+  },
+  "initialization": {
+    "state_hash": "433b4ec8f244aa81dd933f0df44452b2d4f737145c7f4507d251cb31065e9510",
+    "parameter_count": 256130
+  },
+  "load": {
+    "label": "after loading all graphs",
+    "allocated_bytes": 228963328,
+    "reserved_bytes": 239075328,
+    "peak_allocated_bytes": 228963328,
+    "peak_reserved_bytes": 239075328
+  },
+  "local_only_1epoch": {
+    "seconds": 4.041,
+    "label": "after local-only epoch",
+    "allocated_bytes": 250592256,
+    "reserved_bytes": 3923771392,
+    "peak_allocated_bytes": 3872749568,
+    "peak_reserved_bytes": 3923771392
+  },
+  "fedavg_1x1": {
+    "seconds": 2.186,
+    "label": "after FedAvg round",
+    "allocated_bytes": 253151232,
+    "reserved_bytes": 3927965696,
+    "peak_allocated_bytes": 3877262336,
+    "peak_reserved_bytes": 3927965696
+  },
+  "test_eval": {
+    "seconds": 0.578,
+    "organization_mean_f1": 0.4798402963479431,
+    "label": "after test evaluation",
+    "allocated_bytes": 253151232,
+    "reserved_bytes": 3927965696,
+    "peak_allocated_bytes": 594629632,
+    "peak_reserved_bytes": 3927965696
+  }
+}

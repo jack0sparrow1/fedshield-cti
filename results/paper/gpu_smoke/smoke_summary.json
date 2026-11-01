@@ -1,0 +1,112 @@
+{
+  "smoke": true,
+  "not_paper_results": true,
+  "seed": 42,
+  "graph_dir": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3",
+  "device": {
+    "requested": "cuda",
+    "resolved": "cuda",
+    "type": "cuda",
+    "index": null
+  },
+  "environment": {
+    "python": "3.13.5",
+    "python_executable": "C:\\Users\\cherr\\miniconda3\\python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "conda_env": "base",
+    "torch": "2.14.0+cu130",
+    "torch_cuda_build": "13.0",
+    "cudnn": 92400,
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "requested_device": "cuda",
+    "resolved_device": "cuda",
+    "device_type": "cuda",
+    "device_index": null,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+      "capability": [
+        8,
+        9
+      ],
+      "total_memory_bytes": 4292345856,
+      "driver_version": "592.82"
+    },
+    "torch_geometric": "2.8.0",
+    "device_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+    "device_capability": [
+      8,
+      9
+    ],
+    "device_total_memory_bytes": 4292345856,
+    "driver_version": "592.82"
+  },
+  "parameter_count": 256130,
+  "initialization_hashes": {
+    "local_only": "433b4ec8f244aa81dd933f0df44452b2d4f737145c7f4507d251cb31065e9510",
+    "fedavg": "433b4ec8f244aa81dd933f0df44452b2d4f737145c7f4507d251cb31065e9510",
+    "match": true
+  },
+  "budgets": {
+    "local_only": {
+      "epochs": 2,
+      "optimizer": "one persistent Adam",
+      "optimizer_steps_per_org": 2,
+      "matches_full_budget": false
+    },
+    "fedavg": {
+      "rounds": 2,
+      "local_epochs": 1,
+      "optimizer": "fresh Adam per client per round",
+      "optimizer_steps_per_org": 2,
+      "matches_full_budget": false
+    },
+    "same_updates_per_org": true
+  },
+  "device_verification": {
+    "models_all_verified": true,
+    "graphs_all_verified": true
+  },
+  "peak_memory": {
+    "local_only": {
+      "device": "cuda",
+      "device_type": "cuda",
+      "device_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+      "total_memory_bytes": 4292345856,
+      "allocated_bytes": 250592256,
+      "reserved_bytes": 3923771392,
+      "peak_allocated_bytes": 3875545600,
+      "peak_reserved_bytes": 3923771392
+    },
+    "fedavg": {
+      "device": "cuda",
+      "device_type": "cuda",
+      "device_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+      "total_memory_bytes": 4292345856,
+      "allocated_bytes": 253151232,
+      "reserved_bytes": 4129292288,
+      "peak_allocated_bytes": 3881157632,
+      "peak_reserved_bytes": 4129292288
+    }
+  },
+  "runtime_seconds": {
+    "local_only": 7.779,
+    "fedavg": 4.605
+  },
+  "local_only": {
+    "organization_mean_f1": 0.5054809074091099,
+    "pooled_f1": 0.6974506373406648,
+    "class_macro_f1": 0.7711703570199269,
+    "seconds": 7.8
+  },
+  "fedavg": {
+    "organization_mean_f1": 0.44983625631056895,
+    "pooled_f1": 0.47074855504910484,
+    "class_macro_f1": 0.3707841253826972,
+    "seconds": 4.6
+  },
+  "artifacts": {
+    "local_only": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\results\\paper\\gpu_smoke\\local_only_smoke.json",
+    "fedavg": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\results\\paper\\gpu_smoke\\fedavg_smoke.json"
+  }
+}

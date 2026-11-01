@@ -1,0 +1,542 @@
+{
+  "smoke": true,
+  "not_paper_results": true,
+  "purpose": "wiring validation only",
+  "protocol_version": "paper-finalization-v1",
+  "seed": 42,
+  "model": "HeteroGATv2 (to_hetero, 2 layers)",
+  "parameter_count": 256130,
+  "device": {
+    "requested": "cuda",
+    "resolved": "cuda",
+    "type": "cuda",
+    "index": null
+  },
+  "environment": {
+    "python": "3.13.5",
+    "python_executable": "C:\\Users\\cherr\\miniconda3\\python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "conda_env": "base",
+    "torch": "2.14.0+cu130",
+    "torch_cuda_build": "13.0",
+    "cudnn": 92400,
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "requested_device": "cuda",
+    "resolved_device": "cuda",
+    "device_type": "cuda",
+    "device_index": null,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+      "capability": [
+        8,
+        9
+      ],
+      "total_memory_bytes": 4292345856,
+      "driver_version": "592.82"
+    },
+    "torch_geometric": "2.8.0",
+    "device_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+    "device_capability": [
+      8,
+      9
+    ],
+    "device_total_memory_bytes": 4292345856,
+    "driver_version": "592.82"
+  },
+  "model_device": {
+    "per_org": {
+      "A": {
+        "expected_device": "cuda",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "buffer_devices": [],
+        "all_parameters_on_device": true,
+        "all_buffers_on_device": true
+      },
+      "B": {
+        "expected_device": "cuda",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "buffer_devices": [],
+        "all_parameters_on_device": true,
+        "all_buffers_on_device": true
+      },
+      "C": {
+        "expected_device": "cuda",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "buffer_devices": [],
+        "all_parameters_on_device": true,
+        "all_buffers_on_device": true
+      }
+    },
+    "all_models_verified": true
+  },
+  "graph_device": {
+    "all_graphs_verified": true,
+    "graphs": {
+      "A": {
+        "train": {
+          "expected_device": "cuda",
+          "node_tensor_devices": {
+            "flow_session": [
+              "cuda:0"
+            ],
+            "ip": [
+              "cuda:0"
+            ],
+            "service": [
+              "cuda:0"
+            ]
+          },
+          "edge_tensor_devices": {
+            "('ip', 'communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('ip', 'generates', 'flow_session')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'uses', 'service')": [
+              "cuda:0"
+            ],
+            "('ip', 'rev_communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'rev_generates', 'ip')": [
+              "cuda:0"
+            ],
+            "('service', 'rev_uses', 'flow_session')": [
+              "cuda:0"
+            ]
+          },
+          "all_tensors_on_device": true
+        },
+        "val": {
+          "expected_device": "cuda",
+          "node_tensor_devices": {
+            "flow_session": [
+              "cuda:0"
+            ],
+            "ip": [
+              "cuda:0"
+            ],
+            "service": [
+              "cuda:0"
+            ]
+          },
+          "edge_tensor_devices": {
+            "('ip', 'communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('ip', 'generates', 'flow_session')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'uses', 'service')": [
+              "cuda:0"
+            ],
+            "('ip', 'rev_communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'rev_generates', 'ip')": [
+              "cuda:0"
+            ],
+            "('service', 'rev_uses', 'flow_session')": [
+              "cuda:0"
+            ]
+          },
+          "all_tensors_on_device": true
+        },
+        "test": {
+          "expected_device": "cuda",
+          "node_tensor_devices": {
+            "flow_session": [
+              "cuda:0"
+            ],
+            "ip": [
+              "cuda:0"
+            ],
+            "service": [
+              "cuda:0"
+            ]
+          },
+          "edge_tensor_devices": {
+            "('ip', 'communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('ip', 'generates', 'flow_session')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'uses', 'service')": [
+              "cuda:0"
+            ],
+            "('ip', 'rev_communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'rev_generates', 'ip')": [
+              "cuda:0"
+            ],
+            "('service', 'rev_uses', 'flow_session')": [
+              "cuda:0"
+            ]
+          },
+          "all_tensors_on_device": true
+        }
+      },
+      "B": {
+        "train": {
+          "expected_device": "cuda",
+          "node_tensor_devices": {
+            "flow_session": [
+              "cuda:0"
+            ],
+            "ip": [
+              "cuda:0"
+            ],
+            "service": [
+              "cuda:0"
+            ]
+          },
+          "edge_tensor_devices": {
+            "('ip', 'communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('ip', 'generates', 'flow_session')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'uses', 'service')": [
+              "cuda:0"
+            ],
+            "('ip', 'rev_communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'rev_generates', 'ip')": [
+              "cuda:0"
+            ],
+            "('service', 'rev_uses', 'flow_session')": [
+              "cuda:0"
+            ]
+          },
+          "all_tensors_on_device": true
+        },
+        "val": {
+          "expected_device": "cuda",
+          "node_tensor_devices": {
+            "flow_session": [
+              "cuda:0"
+            ],
+            "ip": [
+              "cuda:0"
+            ],
+            "service": [
+              "cuda:0"
+            ]
+          },
+          "edge_tensor_devices": {
+            "('ip', 'communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('ip', 'generates', 'flow_session')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'uses', 'service')": [
+              "cuda:0"
+            ],
+            "('ip', 'rev_communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'rev_generates', 'ip')": [
+              "cuda:0"
+            ],
+            "('service', 'rev_uses', 'flow_session')": [
+              "cuda:0"
+            ]
+          },
+          "all_tensors_on_device": true
+        },
+        "test": {
+          "expected_device": "cuda",
+          "node_tensor_devices": {
+            "flow_session": [
+              "cuda:0"
+            ],
+            "ip": [
+              "cuda:0"
+            ],
+            "service": [
+              "cuda:0"
+            ]
+          },
+          "edge_tensor_devices": {
+            "('ip', 'communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('ip', 'generates', 'flow_session')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'uses', 'service')": [
+              "cuda:0"
+            ],
+            "('ip', 'rev_communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'rev_generates', 'ip')": [
+              "cuda:0"
+            ],
+            "('service', 'rev_uses', 'flow_session')": [
+              "cuda:0"
+            ]
+          },
+          "all_tensors_on_device": true
+        }
+      },
+      "C": {
+        "train": {
+          "expected_device": "cuda",
+          "node_tensor_devices": {
+            "flow_session": [
+              "cuda:0"
+            ],
+            "ip": [
+              "cuda:0"
+            ],
+            "service": [
+              "cuda:0"
+            ]
+          },
+          "edge_tensor_devices": {
+            "('ip', 'communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('ip', 'generates', 'flow_session')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'uses', 'service')": [
+              "cuda:0"
+            ],
+            "('ip', 'rev_communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'rev_generates', 'ip')": [
+              "cuda:0"
+            ],
+            "('service', 'rev_uses', 'flow_session')": [
+              "cuda:0"
+            ]
+          },
+          "all_tensors_on_device": true
+        },
+        "val": {
+          "expected_device": "cuda",
+          "node_tensor_devices": {
+            "flow_session": [
+              "cuda:0"
+            ],
+            "ip": [
+              "cuda:0"
+            ],
+            "service": [
+              "cuda:0"
+            ]
+          },
+          "edge_tensor_devices": {
+            "('ip', 'communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('ip', 'generates', 'flow_session')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'uses', 'service')": [
+              "cuda:0"
+            ],
+            "('ip', 'rev_communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'rev_generates', 'ip')": [
+              "cuda:0"
+            ],
+            "('service', 'rev_uses', 'flow_session')": [
+              "cuda:0"
+            ]
+          },
+          "all_tensors_on_device": true
+        },
+        "test": {
+          "expected_device": "cuda",
+          "node_tensor_devices": {
+            "flow_session": [
+              "cuda:0"
+            ],
+            "ip": [
+              "cuda:0"
+            ],
+            "service": [
+              "cuda:0"
+            ]
+          },
+          "edge_tensor_devices": {
+            "('ip', 'communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('ip', 'generates', 'flow_session')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'uses', 'service')": [
+              "cuda:0"
+            ],
+            "('ip', 'rev_communicates_with', 'ip')": [
+              "cuda:0"
+            ],
+            "('flow_session', 'rev_generates', 'ip')": [
+              "cuda:0"
+            ],
+            "('service', 'rev_uses', 'flow_session')": [
+              "cuda:0"
+            ]
+          },
+          "all_tensors_on_device": true
+        }
+      }
+    }
+  },
+  "peak_memory": {
+    "device": "cuda",
+    "device_type": "cuda",
+    "device_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+    "total_memory_bytes": 4292345856,
+    "allocated_bytes": 250592256,
+    "reserved_bytes": 3923771392,
+    "peak_allocated_bytes": 3875545600,
+    "peak_reserved_bytes": 3923771392
+  },
+  "initialization": {
+    "state_hash": "433b4ec8f244aa81dd933f0df44452b2d4f737145c7f4507d251cb31065e9510",
+    "scheme": "seed-specific matched init"
+  },
+  "budget": {
+    "epochs": 2,
+    "optimizer": "one persistent Adam",
+    "optimizer_steps_per_org": 2,
+    "matches_full_budget": false
+  },
+  "orgs": {
+    "A": {
+      "f1": 0.06999593991067804,
+      "precision": 0.14669843430905377,
+      "recall": 0.04596352778074011,
+      "auc_roc": 0.4326358267410601,
+      "pr_auc": 0.2274168887376454,
+      "accuracy": 0.7921076037828321,
+      "balanced_accuracy": 0.4955612800123458,
+      "n": 55091,
+      "benign_n": 45714,
+      "attack_n": 9377
+    },
+    "B": {
+      "f1": 0.5225921521997622,
+      "precision": 0.8924681558057965,
+      "recall": 0.36946885747038594,
+      "auc_roc": 0.9371879897561853,
+      "pr_auc": 0.8876918196588854,
+      "accuracy": 0.6793305621607885,
+      "balanced_accuracy": 0.6645933547750948,
+      "n": 55091,
+      "benign_n": 28921,
+      "attack_n": 26170
+    },
+    "C": {
+      "f1": 0.9238546301168892,
+      "precision": 0.8585104175928395,
+      "recall": 0.9999654791494063,
+      "auc_roc": 0.8825777780057847,
+      "pr_auc": 0.8240056645318473,
+      "accuracy": 0.913323652205482,
+      "balanced_accuracy": 0.9086038252496131,
+      "n": 55090,
+      "benign_n": 26122,
+      "attack_n": 28968
+    }
+  },
+  "organization_mean_f1": 0.5054809074091099,
+  "pooled": {
+    "f1": 0.6974506373406648,
+    "precision": 0.8222381243028224,
+    "recall": 0.6055490971091995,
+    "auc_roc": 0.8522446897492838,
+    "pr_auc": 0.7448874603731338,
+    "accuracy": 0.7949198896364781,
+    "balanced_accuracy": 0.760861827850331,
+    "n": 165272,
+    "benign_n": 100757,
+    "attack_n": 64515
+  },
+  "pooled_f1": 0.6974506373406648,
+  "class_macro_f1": 0.7711703570199269,
+  "diagnostics": {
+    "A": {
+      "epochs": 2,
+      "optimizer": "one persistent Adam optimizer for all epochs",
+      "optimizer_steps": 2,
+      "initial_loss": 1.219215750694275,
+      "final_loss": 7.674100875854492,
+      "val": {
+        "f1": 0.18089171974522292,
+        "precision": 0.35633626097867,
+        "recall": 0.12121212121212122,
+        "auc_roc": 0.9288334068325267,
+        "pr_auc": 0.6100840567372816,
+        "accuracy": 0.8132307022002759,
+        "balanced_accuracy": 0.5381611883624484,
+        "n": 27542,
+        "benign_n": 22856,
+        "attack_n": 4686
+      },
+      "seconds": 4.7
+    },
+    "B": {
+      "epochs": 2,
+      "optimizer": "one persistent Adam optimizer for all epochs",
+      "optimizer_steps": 2,
+      "initial_loss": 0.8477152585983276,
+      "final_loss": 1.0283043384552002,
+      "val": {
+        "f1": 0.9790328820116054,
+        "precision": 0.9911490561604136,
+        "recall": 0.9672093556523733,
+        "auc_roc": 0.9913333051783313,
+        "pr_auc": 0.9823989734971733,
+        "accuracy": 0.9803209643453634,
+        "balanced_accuracy": 0.9796970770239182,
+        "n": 27542,
+        "benign_n": 14459,
+        "attack_n": 13083
+      },
+      "seconds": 1.4
+    },
+    "C": {
+      "epochs": 2,
+      "optimizer": "one persistent Adam optimizer for all epochs",
+      "optimizer_steps": 2,
+      "initial_loss": 0.9242706894874573,
+      "final_loss": 2.2507474422454834,
+      "val": {
+        "f1": 0.9951098560506922,
+        "precision": 0.9925803792250618,
+        "recall": 0.9976522579754178,
+        "auc_roc": 0.9966292210872535,
+        "pr_auc": 0.9931217268993661,
+        "accuracy": 0.9948442378912207,
+        "balanced_accuracy": 0.994691366353712,
+        "n": 27542,
+        "benign_n": 13060,
+        "attack_n": 14482
+      },
+      "seconds": 1.2
+    }
+  },
+  "runtime_seconds": 7.779,
+  "seconds": 7.8
+}

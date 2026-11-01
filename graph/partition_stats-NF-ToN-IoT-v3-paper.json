@@ -1,0 +1,120 @@
+{
+  "dataset": "NF-ToN-IoT-v3",
+  "partition_mode": "attack_family",
+  "dirichlet_alpha": null,
+  "dirichlet_benign_alpha": null,
+  "random_seed": 42,
+  "stratified_sample_frac": 0.03,
+  "min_class_rows": 500,
+  "split_ratios": {
+    "train": 0.7,
+    "val": 0.1,
+    "test": 0.2
+  },
+  "split_protocol": {
+    "unit": "organization x Attack category (including Benign)",
+    "method": "class_conditional_sequential_temporal",
+    "timestamp_col": "FLOW_START_MILLISECONDS",
+    "ordering": "FLOW_START_MILLISECONDS ascending; stable source row index ascending as tie-breaker",
+    "global_chronology_claimed": false
+  },
+  "partition_assumption": {
+    "construction": "synthetic_attack_family",
+    "attack_assignment": "attack family -> organization (label-based by design)",
+    "benign_allocation": "full-sample attack counts balance organization sizes; under per-class 70/10/20 this is rounding-level equivalent to train-only scaling, but the formal future-label dependence is documented",
+    "future_label_dependence": "formal, rounding-level; no validation/test features used"
+  },
+  "total_sampled": 826309,
+  "orgs": {
+    "A": {
+      "rows": 275437,
+      "label_distribution": {
+        "0": 228564,
+        "1": 46873
+      },
+      "attack_distribution": {
+        "Benign": 228564,
+        "scanning": 40769,
+        "dos": 6104
+      },
+      "split_counts": {
+        "train": 192804,
+        "test": 55091,
+        "val": 27542
+      },
+      "binary_class_weights": {
+        "0": 0.6025,
+        "1": 2.9381
+      },
+      "unique_src_ips": 335,
+      "unique_dst_ips": 1019
+    },
+    "B": {
+      "rows": 275436,
+      "label_distribution": {
+        "0": 144597,
+        "1": 130839
+      },
+      "attack_distribution": {
+        "Benign": 144597,
+        "ddos": 124237,
+        "Backdoor": 6102,
+        "mitm": 500
+      },
+      "split_counts": {
+        "train": 192803,
+        "test": 55091,
+        "val": 27542
+      },
+      "binary_class_weights": {
+        "0": 0.9524,
+        "1": 1.0526
+      },
+      "unique_src_ips": 225,
+      "unique_dst_ips": 817
+    },
+    "C": {
+      "rows": 275436,
+      "label_distribution": {
+        "1": 144830,
+        "0": 130606
+      },
+      "attack_distribution": {
+        "Benign": 130606,
+        "xss": 85033,
+        "password": 47844,
+        "injection": 11453,
+        "ransomware": 500
+      },
+      "split_counts": {
+        "train": 192804,
+        "test": 55090,
+        "val": 27542
+      },
+      "binary_class_weights": {
+        "0": 1.0545,
+        "1": 0.9509
+      },
+      "unique_src_ips": 191,
+      "unique_dst_ips": 768
+    }
+  },
+  "attack_class_jsd": {
+    "A_vs_B": 0.5895,
+    "A_vs_C": 0.6192,
+    "B_vs_C": 0.7081
+  },
+  "binary_label_jsd": {
+    "A_vs_B": 0.2811,
+    "A_vs_C": 0.3228,
+    "B_vs_C": 0.0432
+  },
+  "split_only_rebuild": true,
+  "resampled": false,
+  "source_partition_dir": "C:\\Users\\cherr\\Documents\\PROJECTS\\summer-internship\\fedshield-cti\\data\\partitions\\NF-ToN-IoT-v3",
+  "source_rows": {
+    "A": 275437,
+    "B": 275436,
+    "C": 275436
+  }
+}

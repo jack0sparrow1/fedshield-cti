@@ -1,0 +1,322 @@
+{
+  "partition_dir": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\partitions\\NF-ToN-IoT-v3",
+  "dataset": "NF-ToN-IoT-v3",
+  "split_unit": "organization x Attack category (including Benign)",
+  "split_ratios": {
+    "train": 0.7,
+    "val": 0.1,
+    "test": 0.2
+  },
+  "ordering": "timestamp ascending; stable source row index ascending as tie-breaker",
+  "organizations": {
+    "A": {
+      "organization": "A",
+      "rows": 275437,
+      "split_counts": {
+        "train": 192804,
+        "test": 55091,
+        "val": 27542
+      },
+      "binary_by_split": {
+        "train": {
+          "benign": 159994,
+          "attack": 32810
+        },
+        "val": {
+          "benign": 22856,
+          "attack": 4686
+        },
+        "test": {
+          "benign": 45714,
+          "attack": 9377
+        }
+      },
+      "per_class": {
+        "Benign": {
+          "n": 228564,
+          "split_counts": {
+            "train": 159994,
+            "val": 22856,
+            "test": 45714
+          },
+          "train_min": 1556028590640.0,
+          "train_max": 1556234030151.0,
+          "val_min": 1556234030537.0,
+          "val_max": 1556246752612.0,
+          "test_min": 1556246752641.0,
+          "test_max": 1556549150918.0,
+          "train_before_val": true,
+          "val_before_test": true,
+          "order_ok": true
+        },
+        "dos": {
+          "n": 6104,
+          "split_counts": {
+            "train": 4272,
+            "val": 610,
+            "test": 1222
+          },
+          "train_min": 1556129628568.0,
+          "train_max": 1556151919585.0,
+          "val_min": 1556151934693.0,
+          "val_max": 1556154784608.0,
+          "test_min": 1556154792361.0,
+          "test_max": 1556160618876.0,
+          "train_before_val": true,
+          "val_before_test": true,
+          "order_ok": true
+        },
+        "scanning": {
+          "n": 40769,
+          "split_counts": {
+            "train": 28538,
+            "val": 4076,
+            "test": 8155
+          },
+          "train_min": 1556028591773.0,
+          "train_max": 1556086316248.0,
+          "val_min": 1556086316276.0,
+          "val_max": 1556088595432.0,
+          "test_min": 1556088595487.0,
+          "test_max": 1556089086151.0,
+          "train_before_val": true,
+          "val_before_test": true,
+          "order_ok": true
+        }
+      },
+      "checks": {
+        "per_class_order_ok": true,
+        "binary_coverage_ok": true,
+        "reproducible_from_timestamps": true,
+        "global_chronology_claimed": false,
+        "global_timestamp_overlap_present": true,
+        "split_hash": "adb3a780fc022f7c6fd65c0a9f2155c6c008f0ab183c5bf52e5a467f3d6f79ff"
+      },
+      "ok": true
+    },
+    "B": {
+      "organization": "B",
+      "rows": 275436,
+      "split_counts": {
+        "train": 192803,
+        "test": 55091,
+        "val": 27542
+      },
+      "binary_by_split": {
+        "train": {
+          "benign": 101217,
+          "attack": 91586
+        },
+        "val": {
+          "benign": 14459,
+          "attack": 13083
+        },
+        "test": {
+          "benign": 28921,
+          "attack": 26170
+        }
+      },
+      "per_class": {
+        "Backdoor": {
+          "n": 6102,
+          "split_counts": {
+            "train": 4271,
+            "val": 610,
+            "test": 1221
+          },
+          "train_min": 1556436741596.0,
+          "train_max": 1556508494137.0,
+          "val_min": 1556508497154.0,
+          "val_max": 1556516368358.0,
+          "test_min": 1556516369280.0,
+          "test_max": 1556531132037.0,
+          "train_before_val": true,
+          "val_before_test": true,
+          "order_ok": true
+        },
+        "Benign": {
+          "n": 144597,
+          "split_counts": {
+            "train": 101217,
+            "val": 14459,
+            "test": 28921
+          },
+          "train_min": 1556028590625.0,
+          "train_max": 1556233986965.0,
+          "val_min": 1556233986965.0,
+          "val_max": 1556246635303.0,
+          "test_min": 1556246635331.0,
+          "test_max": 1556549052761.0,
+          "train_before_val": true,
+          "val_before_test": true,
+          "order_ok": true
+        },
+        "ddos": {
+          "n": 124237,
+          "split_counts": {
+            "train": 86965,
+            "val": 12423,
+            "test": 24849
+          },
+          "train_min": 1556203727370.0,
+          "train_max": 1556241215638.0,
+          "val_min": 1556241215827.0,
+          "val_max": 1556245328879.0,
+          "test_min": 1556245328901.0,
+          "test_max": 1556254870748.0,
+          "train_before_val": true,
+          "val_before_test": true,
+          "order_ok": true
+        },
+        "mitm": {
+          "n": 500,
+          "split_counts": {
+            "train": 350,
+            "val": 50,
+            "test": 100
+          },
+          "train_min": 1556540442784.0,
+          "train_max": 1556546454068.0,
+          "val_min": 1556546454155.0,
+          "val_max": 1556547213762.0,
+          "test_min": 1556547214327.0,
+          "test_max": 1556548985214.0,
+          "train_before_val": true,
+          "val_before_test": true,
+          "order_ok": true
+        }
+      },
+      "checks": {
+        "per_class_order_ok": true,
+        "binary_coverage_ok": true,
+        "reproducible_from_timestamps": true,
+        "global_chronology_claimed": false,
+        "global_timestamp_overlap_present": true,
+        "split_hash": "70222069ff60dbf3fa9eb65ee9565163d6eae7364e2dec5d27ecb09535448403"
+      },
+      "ok": true
+    },
+    "C": {
+      "organization": "C",
+      "rows": 275436,
+      "split_counts": {
+        "train": 192804,
+        "test": 55090,
+        "val": 27542
+      },
+      "binary_by_split": {
+        "train": {
+          "benign": 91424,
+          "attack": 101380
+        },
+        "val": {
+          "benign": 13060,
+          "attack": 14482
+        },
+        "test": {
+          "benign": 26122,
+          "attack": 28968
+        }
+      },
+      "per_class": {
+        "Benign": {
+          "n": 130606,
+          "split_counts": {
+            "train": 91424,
+            "val": 13060,
+            "test": 26122
+          },
+          "train_min": 1556028590882.0,
+          "train_max": 1556234027021.0,
+          "val_min": 1556234027851.0,
+          "val_max": 1556246826552.0,
+          "test_min": 1556246826577.0,
+          "test_max": 1556549155177.0,
+          "train_before_val": true,
+          "val_before_test": true,
+          "order_ok": true
+        },
+        "injection": {
+          "n": 11453,
+          "split_counts": {
+            "train": 8017,
+            "val": 1145,
+            "test": 2291
+          },
+          "train_min": 1556171375072.0,
+          "train_max": 1556182745753.0,
+          "val_min": 1556182745921.0,
+          "val_max": 1556184907776.0,
+          "test_min": 1556184911879.0,
+          "test_max": 1556187241194.0,
+          "train_before_val": true,
+          "val_before_test": true,
+          "order_ok": true
+        },
+        "password": {
+          "n": 47844,
+          "split_counts": {
+            "train": 33490,
+            "val": 4784,
+            "test": 9570
+          },
+          "train_min": 1556286414366.0,
+          "train_max": 1556325261657.0,
+          "val_min": 1556325262495.0,
+          "val_max": 1556329395489.0,
+          "test_min": 1556329395606.0,
+          "test_max": 1556336863572.0,
+          "train_before_val": true,
+          "val_before_test": true,
+          "order_ok": true
+        },
+        "ransomware": {
+          "n": 500,
+          "split_counts": {
+            "train": 350,
+            "val": 50,
+            "test": 100
+          },
+          "train_min": 1556423841845.0,
+          "train_max": 1556427727451.0,
+          "val_min": 1556427727451.0,
+          "val_max": 1556428170865.0,
+          "test_min": 1556428170867.0,
+          "test_max": 1556429474831.0,
+          "train_before_val": true,
+          "val_before_test": true,
+          "order_ok": true
+        },
+        "xss": {
+          "n": 85033,
+          "split_counts": {
+            "train": 59523,
+            "val": 8503,
+            "test": 17007
+          },
+          "train_min": 1556340862406.0,
+          "train_max": 1556360961775.0,
+          "val_min": 1556360961883.0,
+          "val_max": 1556363579671.0,
+          "test_min": 1556363579671.0,
+          "test_max": 1556368852819.0,
+          "train_before_val": true,
+          "val_before_test": true,
+          "order_ok": true
+        }
+      },
+      "checks": {
+        "per_class_order_ok": true,
+        "binary_coverage_ok": true,
+        "reproducible_from_timestamps": true,
+        "global_chronology_claimed": false,
+        "global_timestamp_overlap_present": true,
+        "split_hash": "6bf5504cd96cdc523d467932fa373a379b67f9ef01445be5436f09457d9597e0"
+      },
+      "ok": true
+    }
+  },
+  "total_rows": 826309,
+  "ok": true,
+  "limitation": "Class-conditional sequential splitting does not imply global chronological ordering or a common future test window across organizations/classes."
+}

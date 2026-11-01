@@ -1,345 +1,439 @@
 # FedShield-CTI
 
-**Federated Intrusion Detection via Heterogeneous CTI Graphs, Cryptographic Privacy, Verifiable Aggregation, and Explainable Alerts**
+Federated intrusion detection over heterogeneous CTI graphs, evaluated on a
+three-organization partition of **NF-ToN-IoT-v3**.
 
-> Targeting ICDCN 2027 — 28th International Conference on Distributed Computing and Networking, NITK Surathkal, Jan 4–7, 2027
-
-![status](https://img.shields.io/badge/status-paper--ready%20(5--seed%20error%20bars)-brightgreen)
-![python](https://img.shields.io/badge/python-3.10-blue)
-![pytorch](https://img.shields.io/badge/PyTorch-2.6-ee4c2c)
-![pyg](https://img.shields.io/badge/PyG-2.8-3c8dbc)
-![flower](https://img.shields.io/badge/Flower-1.31-orange)
-![audit](https://img.shields.io/badge/audit-on--chain%20(Foundry%2FAnvil)-627eea)
-![datasets](https://img.shields.io/badge/data-NF--ToN--IoT%20v3%20%2B%20v2-informational)
-![license](https://img.shields.io/badge/license-MIT-green)
-
-**Headline:** federation uplift **+0.19** pooled F1 · gradient-inversion defense **100%→0%** ·
-**20/20** rounds verified on-chain at **+0.0156%** comms overhead. Results:
-[`RESULTS.md`](RESULTS.md) (index) · [`RESULTS-v3.md`](RESULTS-v3.md) (primary) ·
-[`RESULTS-v2.md`](RESULTS-v2.md) (comparison) ·
-[`eval/full_comparison_table.md`](eval/full_comparison_table.md) (Table 1) ·
-[`ABLATION.md`](ABLATION.md) (leave-one-out component ablation) ·
-[`competitive-analysis/COMPARISON.md`](competitive-analysis/COMPARISON.md) (vs prior work,
-including competitor methods re-implemented on our data) · paper drafts in [`paper/`](paper/).
+**Project status: research pipeline frozen for handoff.** The final experiment is
+commit `3972402` on branch `paper-finalization`, tagged `paper-finalization-v1`.
+The research manuscript is maintained separately and is outside this repository
+closeout.
 
 ---
 
-## Overview
+## What this repository is
 
-Organizations such as banks, ISPs, and government agencies each observe a fragment of the global threat landscape — but cannot share raw network logs, intrusion indicators, or forensic artifacts due to regulatory, competitive, and legal constraints. This forces each organization to train isolated detection models on incomplete data, while coordinated attackers operate freely across organizational boundaries.
+This repository contains the code, frozen protocol, verification tooling, and result
+artifacts for one controlled experiment:
 
-FedShield-CTI addresses this with four core, independently evaluable contributions:
+> Does in-process FedAvg improve detection across three synthetically partitioned
+> organizations compared with each organization training alone?
 
-| Contribution | What it does |
+The evaluated pipeline is deliberately narrow:
+
+- **one dataset:** NF-ToN-IoT-v3, 3% stratified sample (826,309 rows);
+- **one model:** 2-layer heterogeneous GATv2;
+- **two arms:** local-only and FedAvg;
+- **five matched seeds:** 42, 43, 44, 45, 46;
+- **nine split-isolated graphs:** three organizations × train/validation/test.
+
+It is not a deployment system. The frozen campaign does **not** evaluate PSI,
+secure aggregation, differential privacy, Byzantine defenses, on-chain auditing,
+explainability, FedProx, extra datasets/models, or hyperparameter search. Legacy
+code and historical notes for some of those directions remain in the tree, but they
+are not part of the `paper-finalization-v1` experiment.
+
+---
+
+## Final result
+
+Five matched seeds, mean ± sample SD (ddof = 1). Paired differences are
+FedAvg minus local-only.
+
+| Metric | Local-only | FedAvg | Paired difference |
+|---|---:|---:|---:|
+| **Organization-mean F1 (primary)** | **0.6619 ± 0.0174** | **0.8020 ± 0.0609** | **+0.1401 ± 0.0542** |
+| Pooled F1 | 0.8803 ± 0.0105 | 0.8692 ± 0.0199 | −0.0111 ± 0.0181 |
+| Class-macro F1 | 0.9032 ± 0.0091 | 0.8835 ± 0.0198 | −0.0197 ± 0.0191 |
+| Org A F1 | 0.0761 ± 0.0452 | 0.4973 ± 0.1833 | +0.4212 ± 0.1743 |
+| Org B F1 | 0.9636 ± 0.0063 | 0.9493 ± 0.0035 | −0.0143 ± 0.0049 |
+| Org C F1 | 0.9462 ± 0.0125 | 0.9595 ± 0.0027 | +0.0133 ± 0.0125 |
+
+Primary paired analysis:
+
+- paired difference **+0.1401**, 95% paired t-CI **[0.0727, 0.2074]**;
+- **t = 5.78**, df = 4, two-sided **p = 0.0045**;
+- exact Wilcoxon signed-rank **W = 0**, two-sided **p = 0.0625**, n = 5;
+- all five seeds favor FedAvg on organization-mean F1.
+
+Interpretation: under this frozen protocol, FedAvg raises the unweighted
+organization-mean F1, but the gain is concentrated in Org A, whose local-only F1 is
+very low. Pooled F1 and class-macro F1 slightly decrease on average, because those
+metrics are dominated by the larger attack populations in Orgs B and C. Five seeds
+provide exploratory evidence only; the exact Wilcoxon test has a minimum attainable
+two-sided p-value of 0.0625 at n = 5. No universal-superiority, fairness, or
+out-of-partition generalization claim is made.
+
+---
+
+## Frozen pipeline
+
+```text
+NF-ToN-IoT-v3.csv
+  │
+  ├─ 3% stratified sample with rare-class floor
+  │     -> 826,309 rows
+  │
+  ├─ attack-family partition into three organizations
+  │     -> A: dos, scanning
+  │     -> B: ddos, backdoor, mitm
+  │     -> C: xss, injection, password, ransomware
+  │     -> benign rows allocated to balance total organization sizes
+  │
+  ├─ class-conditional sequential temporal split, 70/10/20
+  │     -> train 578,411 | validation 82,626 | test 165,272
+  │
+  ├─ nine split-isolated PyG HeteroData graphs
+  │     -> train-only preprocessing; no validation/test leakage into train
+  │
+  ├─ local-only: 90 full-batch epochs per organization
+  │     one persistent Adam per organization
+  │
+  └─ FedAvg: 30 rounds × 3 local epochs
+        size-weighted aggregation; fresh Adam per client per round
+
+  -> per-organization test evaluation + pooled evaluation
+  -> results/paper/local_only_5seed.json
+  -> results/paper/fedavg_5seed.json
+  -> results/paper/comparison.json
+  -> paper/tables/table1_detection.tex
+```
+
+### 1. Dataset and organization partition
+
+`NF-ToN-IoT-v3` is a NetFlow intrusion-detection dataset. The frozen campaign uses
+the existing 3% stratified sample (826,309 rows), produced with a 500-row floor for
+rare classes. The raw dataset and generated partitions are **not tracked by git**.
+
+The three organizations are a **controlled synthetic construction**, not an
+exogenous sample of real organizations:
+
+| Organization | Attack families | Rows | Train | Validation | Test |
+|---|---|---:|---:|---:|---:|
+| A | DoS, Scanning | 275,437 | 192,804 | 27,542 | 55,091 |
+| B | DDoS, Backdoor, MITM | 275,436 | 192,803 | 27,542 | 55,091 |
+| C | XSS, Injection, Password, Ransomware | 275,436 | 192,804 | 27,542 | 55,090 |
+
+Benign rows are allocated to balance total organization sizes. The allocation uses
+full-sample attack counts; under the per-class 70/10/20 split this is algebraically
+equivalent to train-only attack counts scaled by the inverse train fraction, up to
+integer rounding. This rounding-level future-label dependence is documented as a
+limitation and is not changed after the fact.
+
+### 2. Class-conditional sequential temporal split
+
+Within each `organization × Attack category` unit (including `Benign`), rows are
+sorted by `FLOW_START_MILLISECONDS` ascending, with the stable source row index as
+tie-breaker, then cut into:
+
+- first 70%: train;
+- next 10%: validation;
+- final 20%: test.
+
+There is no shuffling. Every organization/split contains both benign and attack
+flows. This is **class-conditional sequential temporal splitting**; it does not imply
+global chronological ordering across attack classes or organizations, a common future
+test window, or strict streaming/inductive evaluation.
+
+### 3. Heterogeneous graphs
+
+For each organization and split, the builder emits a separate PyG `HeteroData`
+graph. All preprocessing is fitted on the **train split only** and applied unchanged
+to validation and test.
+
+| Element | Frozen schema |
 |---|---|
-| **C1 — Heterogeneous CTI Graph** | Converts raw telemetry into typed threat graphs (4 node types, 3 relation types + reverse edges) from NF-ToN-IoT-v3 (v2 for robustness) |
-| **C2 — PSI Cross-Org Privacy** | Bloom-filter PSI over hashed node IDs extends local subgraphs without disclosing any edge/topology |
-| **C3 — Federated R-GAT + FedProx** | Edge-typed relational GAT trained across orgs via FedProx; SecAgg+ gradient masking defends against gradient-inversion (DLG) |
-| **C4 — Verifiable Aggregation** | SHA-256 hash commitment per round committed **on-chain** to `AuditChain` (primary, immutable ledger; HMAC signed-log as mirror/fallback); orgs verify before installing global model |
-| **xAI — Explainable Alerts** *(conditional)* | GNNExplainer on high-confidence detections outputs top-3 edge masks + feature importances per alert |
+| Node types | `flow_session` (46 features), `ip` (2), `service` (3), `mitre_technique` (1, feature-only, dropped before message passing) |
+| Forward edge types | `ip → ip` (`communicates_with`), `ip → flow_session` (`generates`), `flow_session → service` (`uses`) |
+| Reverse edge types | `rev_communicates_with`, `rev_generates`, `rev_uses` |
+| Flow ID | stable source row index of the organization partition CSV |
+| Label leak | `flow_session → mitre_technique` (`maps_to`) is excluded |
 
----
+The train graph contains only train flow IDs. Validation/test flow IDs, features,
+edges, and statistics never enter training. Test-test edges are permitted inside the
+test graph; this is offline batch detection, not causal streaming and not strict
+inductive inference.
 
-## Status (integration milestone)
+### 4. Model
 
-All five members' **Day 1–11** deliverables (implementation + results, both datasets) are
-integrated into one runnable tree and exercised by `python main.py`
-(graph → PSI → 20-round federated → audit → eval). Verified on a clean end-to-end run
-(NF-ToN-IoT-v3):
+The evaluated model is the 2-layer heterogeneous GATv2 defined in
+`eval/m1_cyber/baseline_eval.py` and lifted with PyG `to_hetero(..., aggr="sum")`:
 
-- **C3 federated:** 20 FedProx rounds, global F1 **0.37 → 0.777**; per-org A/B/C ≈ 0.52 / 0.90 / 0.91.
-- **C2 PSI:** real cross-org intersections **496 / 520 / 460** (426 shared by all 3 orgs).
-  Offline corroboration **ΔF1 ≈ 0** (+0.0005, corroboration) — set membership crosses orgs but
-  does not by itself lift F1.
-- **C4 audit:** **20/20 rounds committed + verified on-chain** to `AuditChain` (primary; local
-  Anvil, chain 31337; 20 tx hashes + on-chain timestamps in `eval/m3_audit/audit_results.json`),
-  with a tamper test (flipped commitment → `False`) detected. The HMAC signed-log mirrors every
-  round as the automatic fallback.
+| Component | Value |
+|---|---|
+| Backbone | 2 × `GATv2Conv` |
+| Hidden size | 64 |
+| Heads | 4 in layer 1, 1 in layer 2 (`concat=False`) |
+| Dropout | 0.5 |
+| Activation | ELU after layer 1 |
+| Classifier | `Linear(64, 2)` on `flow_session` |
+| Parameters | 256,130 |
+| Node types in message passing | `ip`, `flow_session`, `service` |
+| Directed edge types | 3 forward + 3 reverse |
 
-See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the day-by-day mapping and the
-latest `results/integration_smoke_report.json`.
+The production `FedShieldRGAT` class in `model/model.py` is legacy and is **not** the
+evaluated model.
 
----
+### 5. Training arms
 
-## Team
+Both arms use the same data, model, loss, and seed-specific initial state. They
+differ only in the federated algorithm and its natural optimizer-state lifecycle.
 
-| Member | Role | Focus |
-|--------|------|-------|
-| M1 | Cybersecurity | CTI Graph Schema, Org Partitioning, Attack Evaluation |
-| M2 | AI/ML | R-GAT Model, Local Training, xAI (GNNExplainer) |
-| M3 | Blockchain | AuditChain.sol, Signed Log, C4 Experiments |
-| M4 | Blockchain + AI | Flower Server, FedProx, System Integration |
-| M5 | Blockchain | PSI Protocol, Flower Client, Privacy Metrics |
-
----
-
-## Repository Structure
-
-```
-fedshield-cti/
-├── main.py                  # single entry point → scripts/run_pipeline.py
-├── scripts/
-│   ├── run_pipeline.py      # end-to-end orchestrator (graph→PSI→fed→audit→eval)
-│   └── start_local_chain.sh # WSL: Anvil + deploy AuditChain (on-chain audit)
-│
-├── graph/                   # C1: Heterogeneous CTI Graph Construction (M1)
-│   ├── graph_schema.py      # Node/edge taxonomy definitions
-│   ├── graph_builder.py     # raw NetFlow → PyG HeteroData
-│   └── org_partition.py     # Non-IID split into 3 org partitions
-│
-├── model/                   # C3: R-GAT Model + Local Training (M2)
-│   ├── model.py             # 2-layer edge-typed R-GAT (HeteroConv, GATv2)
-│   ├── local_train.py       # FedProx training + best-epoch-on-val early stopping
-│   └── early_stopping.py
-│
-├── federated/
-│   ├── server/server.py     # Flower Server + FedProx + per-round audit hook (M4)
-│   └── client/
-│       ├── org_client.py    # plain Flower org client (M4)
-│       └── flower_client.py # PSI-integrated client (M5)
-│
-├── privacy/                 # C2: PSI Protocol (M5)
-│   ├── psi.py               # SHA-256 Bloom-filter PSI
-│   ├── real_identity.py     # real cross-org IP identity + corroboration flag
-│   └── measure_intersections.py, measure_f1_with_vs_without_psi.py
-│
-├── audit/                   # C4: Verifiable Aggregation (M3) — Foundry project
-│   ├── src/AuditChain.sol   # Solidity contract: commitRound/verifyRound/getRound
-│   ├── backend/             # contract_wrapper.py (Web3) + signed_log.py (HMAC) + config.py
-│   └── .env                 # on-chain RPC/contract/key (git-ignored)
-│
-├── eval/                    # Evaluation scripts + results, per member
-│   ├── m1_cyber/            # Baseline + federated eval, attack breakdown (M1)
-│   ├── m2_aiml/             # Backbone ablation (Table 2), figures (M2)
-│   ├── m3_audit/            # audit_results.json: on-chain (primary) + signed-log mirror (M3)
-│   ├── m4_server/           # Training logs, µ-sweep (M4)
-│   └── m5_privacy/          # PSI intersections + ΔF1 (M5)
-│
-├── results/                 # JSON outputs, e2e_run_<ts>/, figures
-├── paper/                   # ICDCN 2027 paper draft (LaTeX)
-├── IMPLEMENTATION_PLAN.md   # day-by-day plan + Day 1–7 status
-└── requirements.txt
-```
-
----
-
-## Dataset
-
-**NF-ToN-IoT-v3** (primary) — 27.5M NetFlow records, 46 flow features plus
-timestamps, 9 attack categories + benign (backdoor, DDoS, DoS, injection, MITM,
-password, ransomware, scanning, XSS). **NF-ToN-IoT-v2** (16.9M records, 38
-features) is kept as a robustness/confirmation run on the same code path
-(`--dataset NF-ToN-IoT-v2`). Both are sampled stratified by `Attack` (3%, with a
-500-row floor per class so rare types — MITM, ransomware — stay above ~100 test
-rows), then split 70/10/20 (v3 per-class temporal, v2 stratified-random).
-
-Org partitioning is **non-IID by attack family** (`attack_family` mode); a
-Dirichlet mode (`--partition dirichlet --dirichlet-alpha <a>`) ships a controlled
-non-IID severity sweep. Under `attack_family`, benign flows are split across all
-orgs and attack types are specialized per org:
-
-| Org | Attack types |
-|-----|-------------|
-| Org A | DoS, Scanning |
-| Org B | DDoS, Backdoor, MITM |
-| Org C | XSS, Injection, Password, Ransomware |
-
-Non-IID is reported as attack-class JSD (family level: A/B 0.59, A/C 0.62, B/C
-0.71) and binary-label JSD (benign-vs-attack). See
-[`graph/NF-ToN-IoT-v3_graph_handoff.md`](graph/NF-ToN-IoT-v3_graph_handoff.md)
-for the full data card.
-
----
-
-## Quick Start
-
-### 1. Install dependencies
-
-```bash
-pip install -r requirements.txt   # run in the conda `base` env (torch 2.6, PyG, flwr 1.31, web3)
-```
-
-### 2. Run the whole pipeline end-to-end (one command)
-
-```bash
-# graph → PSI → 20-round federated R-GAT+FedProx → on-chain audit → eval
-python main.py --mode psi --rounds 20 --local-epochs 5
-```
-
-This verifies the v3 graphs, publishes PSI blooms + measures real cross-org
-intersections, launches a Flower server + 3 org clients (subprocesses — no Ray
-needed), commits every round to the audit layer, and writes a consolidated report to
-`results/integration_smoke_report.json` plus a preserved `results/e2e_run_<ts>/`.
-Useful flags: `--mode plain`, `--skip-f1`, `--rounds N`,
-`--stages graph,psi,fed,audit,eval`.
-
-### 3. Live on-chain audit (primary backend)
-
-On-chain `AuditChain` is the **primary** audit backend (the source of truth). Bring the
-chain up first; every round is then committed on-chain and the audit stage cross-verifies
-each commitment. If no chain is running the audit layer **degrades gracefully** to the HMAC
-signed-log mirror so training never breaks. Foundry/Anvil run in WSL/Ubuntu:
-
-```bash
-# in WSL: start Anvil + deploy AuditChain to the audit/.env address
-bash scripts/start_local_chain.sh
-# then, on the host, run with on-chain commits every round:
-python main.py --mode psi --rounds 20 --warmup-rounds 0 --local-epochs 5 --skip-f1
-```
-
-### Manual (per-component) run
-
-```bash
-python graph/graph_builder.py --dataset NF-ToN-IoT-v3 --format pyg --save
-python -m federated.server.server --num-rounds 20 --min-clients 3 &
-ORG_ID=A python -m federated.client.org_client &   # repeat for B and C
-```
-
-Federated training runs 20 rounds with FedProx (µ=0.01 default); per-round metrics
-go to `eval/m4_server/training_log.json`.
-
----
-
-## Model Architecture
-
-- **2-layer edge-typed Relational GAT** via PyG `HeteroConv`
-- Layer 1: 4 attention heads, 64 hidden dims, ELU activation, 0.3 dropout
-- Layer 2: 1 head, 32 hidden dims, residual connection
-- Separate `W_r` and attention vector `a_r` per edge type (6 directed edge types: 3 relations + reverse)
-- **Loss**: per-org class-weighted cross-entropy for binary detection (each org computes its own inverse-frequency weights — no global α); class-balanced focal (γ=2) for multi-class attack typing
-- **Training**: full-batch transductive on each org graph (the `NeighborLoader`
-  mini-batch path auto-falls-back to full-batch when `pyg-lib`/`torch-sparse` are
-  absent, as on the reference CPU env)
-- **Optimizer**: Adam, lr=0.001, weight_decay=5e-4
-
-> The M1 baseline/federated evaluation (`eval/m1_cyber/`) uses `to_hetero(GATv2Conv)` as a stand-in detector; the production R-GAT above is M2's.
-
----
-
-## Federated Protocol
-
-| Parameter | Value |
-|-----------|-------|
-| Framework | Flower `flwr` 1.31 (real socket server + 3 client processes; no Ray) |
-| Aggregation | FedProx (µ ∈ {0.001, 0.01, 0.1, 1} — swept; server default µ=0.01; dataset-optimal µ=0.1 on v3, µ=1.0 on v2) |
-| Privacy | PSI cross-org corroboration (C2) integrated; SecAgg+ gradient masking evaluated as a DLG defense (reconstruction 100%→0%, RESULTS §5.4) |
-| Rounds | 20 federated rounds, 5 local epochs per round |
-| Clients | 3 Flower processes (one per org) |
-
----
-
-## C4 — Verifiable Aggregation (blockchain-primary)
-
-After each aggregation round the server's audit hook commits a per-round commitment
-(`keccak(SHA-256(model))`) to the audit layer. **On-chain `AuditChain` is the primary
-backend and the source of truth** — chosen for decentralized, immutable, independently
-verifiable records (see [`audit/results/C4_Evaluation_and_Final_Design_Decision.md`](audit/results/C4_Evaluation_and_Final_Design_Decision.md)).
-The **HMAC signed-log is a local mirror + automatic fallback**: the wrapper builds the
-chain lazily inside try/except, so a missing/flaky chain degrades gracefully to the
-signed-log and never breaks training.
-
-| | On-chain (`AuditChain.sol`) — **primary** | Signed Log — mirror / fallback |
+| Item | Local-only | FedAvg |
 |---|---|---|
-| **Mechanism** | Solidity contract on a local **Anvil** node (Foundry) | HMAC-SHA256 append-only chain |
-| **Trust model** | Decentralized, immutable, tamper-evident ledger; independently verifiable | Centralized (trusted log location, shared secret) |
-| **Commit / verify latency** | ~25 ms / ~11 ms (C4 benchmark, native WSL) | ~0.1 ms / ~1 ms (file I/O) |
-| **Toolchain** | Foundry (`forge`/`anvil`/`cast`) + Web3.py | Python only |
-| **GDPR** | Hash-only — compatible | Hash-only — compatible |
+| Schedule | 90 continuous full-batch epochs | 30 rounds × 3 local epochs |
+| Optimizer | one persistent Adam per organization | fresh Adam per client per round |
+| Local updates per organization | 90 | 90 |
+| Loss | per-organization class-weighted cross-entropy from train labels only | same |
+| Aggregation | none | size-weighted by local train-row count |
+| Model selection | none; final state evaluated | none; state after round 30 evaluated |
+| Validation | diagnostic only | diagnostic only |
 
-The blockchain's per-round overhead (~25 ms commit) is negligible against a federated
-round (seconds–minutes), so the trade buys the stronger trust guarantees. Verified
-end-to-end: **20/20 rounds committed and `verifyRound`-True on-chain** (20 tx hashes +
-on-chain timestamps), with a tamper test (flipped hash → `False`) detected. (The
-integrated run measures ~147 ms/round verify because the host's Python reaches Anvil
-across the WSL2 boundary; the C4 benchmark's ~11 ms is the native-WSL figure.) Foundry
-lives in WSL/Ubuntu; `audit/.env` holds the RPC / contract address / key (git-ignored).
-Bring the chain up with:
+Hyperparameters: Adam with `lr = 0.005`, `weight_decay = 5e-4`; no learning-rate
+schedule, gradient clipping, early stopping, or best-round selection.
+
+### 6. Metrics and statistics
+
+**Primary metric:** `organization_mean_f1`, the unweighted mean of the three
+per-organization attack-positive test F1 values. Each organization contributes
+equally regardless of test-set size.
+
+**Secondary metrics:** pooled attack-positive F1, two-class macro F1 over pooled
+predictions, and per-organization F1/precision/recall/ROC-AUC/PR-AUC/accuracy/
+balanced accuracy/support.
+
+F1 uses `pos_label=1` (attack) and `zero_division=0`. All organization/split test
+sets contain both classes. Analysis uses paired per-seed differences, a 95% paired
+t-CI, a paired t-test, and an exact Wilcoxon signed-rank sensitivity check. Sample
+standard deviations use `ddof=1`.
+
+---
+
+## Validated environment
+
+The frozen campaign ran on one machine. The manifest and result artifacts record:
+
+| Item | Value |
+|---|---|
+| OS | Windows 11 (`Windows-11-10.0.26300-SP0`) |
+| Python | 3.13.5 |
+| Conda environment | `base` |
+| PyTorch | 2.14.0+cu130 |
+| PyTorch CUDA build | 13.0 |
+| cuDNN | 92400 |
+| PyTorch Geometric | 2.8.0 |
+| GPU | NVIDIA GeForce RTX 3050 A Laptop GPU |
+| GPU memory | 4,293,234,856 bytes (4,093.5 MiB) |
+| Driver | 592.82 |
+| Device | CUDA (never silently falls back to CPU) |
+
+Runtime and memory for the full five-seed campaign:
+
+| Item | Value |
+|---|---:|
+| Local-only total | 718.9 s |
+| FedAvg total | 746.7 s |
+| Combined | 1,465.6 s (~24.4 min) |
+| Peak allocated | 3,716.19 MiB |
+| Peak reserved | 3,952.0 MiB |
+| Reserved headroom | 141.5 MiB |
+
+`requirements.txt` is a loose, CPU-oriented reference from an earlier stage and is
+**not** a lockfile for the validated environment. Use the versions recorded in
+`results/paper/campaign_manifest.json` and `results/paper/comparison.json`.
+
+---
+
+## Quick start
+
+Detailed reproduction instructions, dataset placement, and full campaign commands
+are in **[REPRODUCIBILITY.md](REPRODUCIBILITY.md)**.
+
+The existing frozen artifacts can be verified without retraining:
 
 ```bash
-bash scripts/start_local_chain.sh   # in WSL: starts Anvil + deploys AuditChain
+conda activate base
+
+# Frozen-protocol regression tests (23 tests)
+python -m pytest tests/test_temporal_split.py tests/test_split_graph_leakage.py \
+    tests/test_matched_initialization.py tests/test_metric_definitions.py -q
+
+# Model/harness smoke tests (7 tests)
+python -m pytest tests/test_model_smoke.py -q
+
+# Recompute all nine graph fingerprints
+python eval/paper/verify_graphs.py
+
+# Check manuscript/table numbers against the frozen JSON artifacts
+python eval/paper/verify_paper_numbers.py
 ```
 
+`verify_graphs.py` rewrites `results/paper/graph_provenance.json` deterministically;
+its output is part of the verification record. Do not rerun the full campaign unless
+you have archived the frozen result JSONs first.
+
 ---
 
-## Evaluation Metrics
+## Repository layout
 
-| Metric | Description |
-|--------|-------------|
-| Global F1 (malicious class) | Primary detection metric |
-| Per-org F1 | Fairness across 3 orgs |
-| Federated uplift | F1(FedShield-CTI) − F1(local only) |
-| AUC-ROC | Threshold-independent detection |
-| Per-attack-category F1 | 10 categories × 3 orgs |
-| PSI contribution (ΔF1) | F1 with PSI − F1 without PSI |
-| SecAgg privacy | DLG gradient reconstruction rate (target: ~0%) |
-| C4 latency | `commitRound()` + `verifyRound()` in ms |
-| Byzantine detection rate | C4 flagging of label-flipping client over 20 rounds |
-| Communication overhead | MB per round vs. FedAvg baseline |
-
-Run evaluations:
-
-```bash
-python main.py --mode psi --rounds 20                                            # end-to-end: global/per-org F1, PSI, audit → results/
-python eval/m2_aiml/backbone_ablation.py --epochs 120 --patience 20 --seeds 5    # Table 2: backbone ablation (R-GAT vs SAGE vs GCN)
-python -m privacy.measure_f1_with_vs_without_psi --dataset NF-ToN-IoT-v3         # PSI ΔF1 (with vs without corroboration)
-
-# Paper-facing cross-cutting evaluations (one shared harness, v3 primary)
-python eval/ablation_study.py --arms all --seeds 42,43,44 --rounds 15            # → ABLATION.md (leave-one-out, Panel A)
-python eval/competitor_baselines.py --methods all --seeds 42,43 --rounds 15      # → COMPARISON.md §3.2 (competitors on our data)
-python eval/robust_aggregation_baselines.py --rules all --rounds 10              # Krum/Multi-Krum/median vs FLTrust, same attack
-python eval/significance_tests.py                                                # paired tests + effect sizes for all of the above
-python eval/verify_related_work.py                                               # citation/number evidence from the source PDFs
-python eval/merge_competitor_results.py <shards> --out results/competitor_baselines.json  # fold in extra seeds
-python eval/render_comparison_table.py                                           # regenerate the §3.2 table from JSON
-python eval/generate_paper_figures.py                                            # → results/figures/*.png
+```text
+fedshield-cti/
+├── graph/
+│   ├── graph_schema.py          # dataset schema, node/edge taxonomy
+│   ├── org_partition.py         # sampling, organization partition, temporal split
+│   ├── graph_builder.py         # split-isolated PyG HeteroData construction
+│   ├── verify_splits.py         # chronology / coverage audit
+│   └── NF-ToN-IoT-v3_graph_handoff.md
+├── eval/
+│   ├── m1_cyber/
+│   │   ├── baseline_eval.py     # evaluated HeteroGATv2 definition
+│   │   ├── paper_common.py      # frozen constants, matched init, train/eval helpers
+│   │   ├── baseline_seeds.py    # local-only five-seed runner
+│   │   └── federated_seeds.py   # FedAvg five-seed runner
+│   └── paper/
+│       ├── run_campaign.py      # smoke/full campaign orchestrator
+│       ├── analyze.py           # paired statistics + generated table
+│       ├── verify_graphs.py     # nine graph fingerprints
+│       └── verify_paper_numbers.py
+├── paper/
+│   ├── PROTOCOL.md              # authoritative frozen protocol
+│   ├── paper_draft.tex          # manuscript (separate scope)
+│   └── tables/table1_detection.tex
+├── results/paper/               # frozen result JSONs and provenance
+│   └── README.md                # artifact inventory and status labels
+├── tests/                       # protocol and model/harness tests
+├── data/                        # gitignored: raw CSV, partitions, graphs
+├── REPRODUCIBILITY.md
+├── PROJECT_COMPLETION.md
+└── requirements.txt             # stale reference only
 ```
 
-> **Machine note:** these evaluations are **memory-bandwidth-bound, not core-bound**. Running them
-> 3-way parallel was measurably *slower* than sequential (22 s/round → 2.4 min/round). Run one at a
-> time with `--threads 4`.
+Legacy components (`main.py`, `federated/`, `privacy/`, `audit/`, `model/`, `web/`)
+are retained for history. They are not invoked by the frozen campaign and must not
+be described as evaluated.
 
-> **Backbone ablation note:** report the **mean ± std over seeds** (the script's PRIMARY
-> table), not best-of-N. On v3 the fair ranking is GCN (0.884) > R-GAT (0.829) > SAGE (0.813);
-> on v2 (easier, drift-free) SAGE (0.988) leads — backbone choice is dataset-dependent. R-GAT
-> is kept as the production model (its attention is the xAI mechanism). See `eval/m2_aiml/VERIFICATION.md`.
+### Feature-branch material (outside the frozen campaign)
 
----
+The `feature/m1-graph` history also contains earlier exploratory work. It is
+preserved for history and is **not** part of the frozen `paper-finalization-v1`
+campaign:
 
-## Branch Strategy
+- [`PROJECT_SUMMARY.md`](PROJECT_SUMMARY.md) — earlier integrated project summary;
+- [`ABLATION.md`](ABLATION.md) — exploratory leave-one-out ablation notes;
+- [`competitive-analysis/COMPARISON.md`](competitive-analysis/COMPARISON.md) — competitor comparison notes;
+- [`summer-internship-submission/`](summer-internship-submission/) — submission package;
+- [`RESULTS.md`](RESULTS.md), [`RESULTS-v3.md`](RESULTS-v3.md), [`RESULTS-v2.md`](RESULTS-v2.md) — earlier result logs, superseded by `results/paper/`.
 
-| Branch | Purpose |
-|--------|---------|
-| `main` | Stable tagged releases (protected) |
-| `develop` | Integration branch |
-| `feature/m1-graph` | M1 — CTI graph construction |
-| `feature/m2-model` | M2 — R-GAT model and training |
-| `feature/m3-audit` | M3 — AuditChain and signed log |
-| `feature/m4-server` | M4 — Flower server and FedProx |
-| `feature/m5-psi` | M5 — PSI protocol and privacy metrics |
-
----
-
-## Timeline
-
-| Period | Goal |
-|--------|------|
-| Jun 14–27, 2026 | 14-day implementation sprint (C1 → C2 → C3 → C4 → eval) |
-| Jun 28–30 | Buffer: bug fixes, result cleanup, figure polish |
-| Jul 1–10 | Full paper draft |
-| Jul 11–20 | Revision round — professor review, sharpen novelty claims |
-| Jul 21–28 | Final polish, IEEE citation formatting, EasyChair prep |
-| **Jul 30** | **ICDCN 2027 submission deadline (AoE)** |
-
-See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the day-by-day breakdown.
+Supporting exploratory scripts remain under `eval/` (for example,
+`eval/ablation_study.py`, `eval/competitor_baselines.py`, and
+`eval/significance_tests.py`). Metric claims in these files — including pooled F1
+uplift, PSI, SecAgg, on-chain audit, and xAI — are not results of the frozen
+campaign; see *Scope and exclusions* below.
 
 ---
 
-## Critical Path
+## Frozen artifacts
 
-> C1 (graph construction) must be complete by Day 5. C3 (federated training) must produce results by Day 8. If either slips by more than 1 day, xAI is deferred and M2 redirects to fix the blocker. The paper can be written without xAI — it cannot be written without federated uplift results.
+The authoritative result artifacts are:
+
+| Artifact | Purpose |
+|---|---|
+| `paper/PROTOCOL.md` | Frozen evaluation protocol |
+| `results/paper/preflight.json` | Dataset, partition, split, and coverage preflight |
+| `results/paper/split_audit.json` | Class-conditional split audit |
+| `results/paper/gate1_report.json` | Gate 1 acceptance report |
+| `results/paper/local_only_5seed.json` | Five local-only runs |
+| `results/paper/fedavg_5seed.json` | Five FedAvg runs |
+| `results/paper/campaign_manifest.json` | Campaign environment, commands, attempt status |
+| `results/paper/graph_provenance.json` | Nine graph fingerprints |
+| `results/paper/comparison.json` | Paired statistics and provenance hashes |
+| `paper/tables/table1_detection.tex` | Generated detection table |
+
+See **[results/paper/README.md](results/paper/README.md)** for an inventory that
+separates final results from smoke, CPU-preliminary, and historical artifacts.
+
+---
+
+## Verification status
+
+Verified at closeout against the frozen commit:
+
+| Check | Result |
+|---|---|
+| Protocol regression tests | 23 passed |
+| Model/harness smoke tests | 7 passed |
+| Graph fingerprints | 9/9 match |
+| Manuscript/table number checks | 134 checks, 0 failures |
+| Campaign manifest | one complete CUDA attempt; both arms complete |
+| Seeds | 42–46 complete in both arms |
+| Initialization hashes | match across arms for every seed |
+| Result/analysis hashes | match `comparison.json` |
+| CPU vs GPU artifacts | separate; smoke artifacts marked `not_paper_results` |
+
+Known legacy issue: `python -m pytest tests` fails during collection of
+`tests/test_model.py` because that old test imports `FORWARD_EDGE_TYPES` and
+`ALL_EDGE_TYPES`, which the legacy `model` package does not export. The frozen
+protocol tests and model-smoke tests pass. The file is retained as history and was
+not modified because source changes are outside the closeout scope.
+
+---
+
+## Scope and exclusions
+
+The frozen `paper-finalization-v1` campaign excludes, and this repository does not
+claim to evaluate:
+
+- FedProx or any proximal federated optimizer;
+- PSI or cross-organization record linkage;
+- SecAgg+, secure aggregation, differential privacy, or gradient-inversion defenses;
+- Byzantine-robust aggregation or label-flipping defenses;
+- on-chain audit, smart contracts, or verifiable aggregation;
+- explainability / GNNExplainer alerts;
+- Dirichlet partitions, additional datasets, additional models, or architecture
+  ablations;
+- additional seeds, hyperparameter tuning, or early stopping;
+- causal streaming, strict inductive inference, or deployment simulation;
+- manuscript writing, Related Work, bibliography, or venue selection.
+
+---
+
+## Limitations
+
+- Five seeds only; the analysis is exploratory and low-powered.
+- 3% stratified sample of NF-ToN-IoT-v3, not the full dataset.
+- Synthetic attack-family organization partition; absolute results are conditional
+  on that construction.
+- Benign allocation uses full-sample attack counts, a rounding-level future-label
+  dependence.
+- Class-conditional sequential split has global timestamp overlap between split
+  units; it is not globally chronological.
+- Offline batch detection on split-isolated test graphs; test-test edges are allowed.
+- One model configuration and one dataset; no architecture or hyperparameter search.
+- The validated GPU has ~4 GiB and only ~141.5 MiB reserved headroom at peak; larger
+  graphs or configurations may not fit.
+- `paper/PROTOCOL.md` §13 still says “CPU execution”; the frozen manifest and result
+  JSONs record CUDA, and those artifacts are authoritative for the campaign.
+- `requirements.txt` is stale and does not pin the validated environment.
+
+---
+
+## Historical documentation
+
+The following files describe earlier pipelines and are **not** final evidence:
+
+- `RESULTS-v3.md`, `RESULTS-v2.md`, `RESULTS.md`, `DEMO.md`,
+  `IMPLEMENTATION_PLAN.md`;
+- `results/archive/pre-shuffle-fix/` — explicitly superseded old-split artifacts;
+- `results/d8_retrain/`, `results/d8_retrain_v2/` — earlier retraining checks;
+- `paper/README.md` — lists superseded section drafts;
+- `results/paper/cpu_preliminary/` and `results/paper/smoke/` — Gate 1 CPU smoke
+  artifacts, not paper results;
+- `results/paper/gpu_smoke/` — CUDA wiring/memory smoke artifacts, not paper results.
+
+The authoritative protocol is `paper/PROTOCOL.md`. Where historical prose conflicts
+with the frozen JSON artifacts, the JSON artifacts and `paper/PROTOCOL.md` win.
 
 ---
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).

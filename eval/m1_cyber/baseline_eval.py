@@ -1,21 +1,25 @@
 """
-Non-federated baseline for FedShield-CTI (M1 lower bound).
+Local-only (non-federated) arm for the FedShield-CTI paper.
 
-Trains a heterogeneous GATv2 *locally and independently* on each org's graph
-(no federation, no weight sharing) and reports per-org binary detection metrics
-(F1 / precision / recall / AUC-ROC) on each org's held-out test mask.
+Each organization trains an independent 2-layer heterogeneous GATv2 on its own
+train graph. The graph is split-isolated: the train graph contains only train
+flows, validation/test graphs contain only their own flows, and all vocabulary
+and scalers are fitted on train only.
 
-This is the lower-bound comparison: each org learns only from its own private
-subgraph. The federated R-GAT (M2/M3) should beat the macro average here, and a
-centralized model should be the upper bound.
+Frozen protocol:
+  * 90 continuous full-batch epochs per organization;
+  * one persistent Adam optimizer per organization for all 90 epochs;
+  * per-organization class-weighted cross-entropy from train labels only;
+  * no early stopping, no best-epoch selection; the final state is evaluated;
+  * validation is diagnostic only.
 
-The model is intentionally self-contained (M2 owns the production R-GAT). It
-message-passes over the 6 model edge types only — never ``maps_to`` (label leak).
+The legacy full-graph helpers (``build_model``, ``load_org_graph``,
+``class_weights_tensor``, ``evaluate``) are retained for other analysis scripts.
+The paper arm uses split-isolated graphs via ``paper_common``.
 
 Examples:
-  python eval/m1_cyber/baseline_eval.py                       # v3 attack_family
-  python eval/m1_cyber/baseline_eval.py --dataset NF-ToN-IoT-v2
-  python eval/m1_cyber/baseline_eval.py --partition dirichlet --dirichlet-alpha 0.3
+  python eval/m1_cyber/baseline_eval.py --seed 42
+  python eval/m1_cyber/baseline_eval.py --seed 42 --out results/paper/local_only_42.json
 """
 
 from __future__ import annotations
@@ -31,8 +35,10 @@ import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "graph"))
+sys.path.insert(0, str(REPO_ROOT / "eval" / "m1_cyber"))
 
 import graph_schema as gs  # noqa: E402
+import paper_common as pc  # noqa: E402
 
 
 def _import_torch():
@@ -85,12 +91,12 @@ def build_model(metadata, hidden: int, heads: int, dropout: float):
     return HeteroBaseline()
 
 
-# Train / evaluate one org -----------------------------------------------------
+# Legacy full-graph helpers (other analysis scripts) ---------------------------
 
 def load_org_graph(graph_dir: Path, org: str):
+    """Load a legacy full-split graph (``org_a.pt``) with masks."""
     torch, _, _ = _import_torch()
     data = torch.load(graph_dir / f"org_{org.lower()}.pt", weights_only=False)
-    # MITRE nodes are edge-less / aux only; drop so to_hetero sees a clean graph.
     if "mitre_technique" in data.node_types:
         del data["mitre_technique"]
     return data
@@ -106,6 +112,7 @@ def class_weights_tensor(labels, train_mask):
 
 
 def evaluate(model, data, mask, device):
+    """Legacy full-graph evaluation used by other analysis modules."""
     torch, _, _ = _import_torch()
     from sklearn.metrics import (
         accuracy_score,
@@ -129,9 +136,6 @@ def evaluate(model, data, mask, device):
 
     both_classes = len(np.unique(y_true)) > 1
     auc = float(roc_auc_score(y_true, y_prob)) if both_classes else None
-    # PR-AUC (average precision) is the imbalance-aware complement to ROC-AUC;
-    # balanced accuracy = mean(recall_benign, recall_attack) corrects the
-    # accuracy paradox on benign-dominated orgs (e.g. v3 Org A ~83% benign).
     pr_auc = float(average_precision_score(y_true, y_prob)) if both_classes else None
     # Raw confusion-matrix counts (attack = positive class) so downstream reports
     # can quote TP/TN/FP/FN and the false-alarm rate (FAR = FP/(FP+TN)) that IDS
@@ -154,159 +158,190 @@ def evaluate(model, data, mask, device):
     }
 
 
-def train_one_org(data, args, device) -> Dict:
-    torch, _, _ = _import_torch()
+# Paper arm -------------------------------------------------------------------
+
+def train_local_org(train_data, val_data, init_state, args, device):
+    """Train one organization with persistent Adam; return model and diagnostics."""
+    import torch
     from torch import nn
 
-    fs = data["flow_session"]
-    train_mask = fs.train_mask.to(device)
-    val_mask = fs.val_mask.to(device)
-    test_mask = fs.test_mask.to(device)
-    data = data.to(device)
-
-    model = build_model(data.metadata(), args.hidden, args.heads, args.dropout).to(device)
-    # Lazy GATv2 params initialize on the first forward pass.
-    with torch.no_grad():
-        model(data.x_dict, data.edge_index_dict)
-
-    weight = class_weights_tensor(fs.y, fs.train_mask).to(device)
-    criterion = nn.CrossEntropyLoss(weight=weight)
-    optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
-
-    best_val_f1, best_state, best_epoch, patience = -1.0, None, 0, 0
-    for epoch in range(1, args.epochs + 1):
-        model.train()
-        optimizer.zero_grad()
-        logits = model(data.x_dict, data.edge_index_dict)
-        loss = criterion(logits[train_mask], data["flow_session"].y[train_mask])
-        loss.backward()
-        optimizer.step()
-
-        val_metrics = evaluate(model, data, val_mask, device)
-        if val_metrics["f1"] > best_val_f1:
-            best_val_f1 = val_metrics["f1"]
-            best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
-            best_epoch = epoch
-            patience = 0
-        else:
-            patience += 1
-        if epoch % 10 == 0 or epoch == 1:
-            print(f"      epoch {epoch:3d}  loss {loss.item():.4f}  val_f1 {val_metrics['f1']:.4f}")
-        if patience >= args.patience:
-            print(f"      early stop at epoch {epoch} (best val_f1 {best_val_f1:.4f} @ {best_epoch})")
-            break
-
-    if best_state is not None:
-        model.load_state_dict(best_state)
-    test_metrics = evaluate(model, data, test_mask, device)
-    test_metrics.update(
-        {
-            "train_n": int(fs.train_mask.sum()),
-            "val_n": int(fs.val_mask.sum()),
-            "test_n": int(fs.test_mask.sum()),
-            "best_epoch": best_epoch,
-            "train_benign": int((fs.y[fs.train_mask] == 0).sum()),
-            "train_attack": int((fs.y[fs.train_mask] == 1).sum()),
-        }
+    model = pc.build_model_for_metadata(
+        train_data.metadata(), args.hidden, args.heads, args.dropout
+    ).to(device)
+    model = pc.materialize_and_load(model, train_data, init_state)
+    criterion = nn.CrossEntropyLoss(
+        weight=pc.class_weights_tensor_from_train(train_data, device)
     )
-    return test_metrics
+    optimizer = torch.optim.Adam(
+        model.parameters(), lr=args.lr, weight_decay=args.weight_decay
+    )
+    losses = pc.train_epochs(model, train_data, optimizer, criterion, args.epochs)
+    val_metrics = pc.evaluate_on_graph(model, val_data, "val")
+    return model, {
+        "epochs": int(args.epochs),
+        "optimizer": "one persistent Adam optimizer for all epochs",
+        "optimizer_steps": int(args.epochs),
+        "initial_loss": losses[0] if losses else None,
+        "final_loss": losses[-1] if losses else None,
+        "val": val_metrics,
+    }
 
-
-# CLI -------------------------------------------------------------------------
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Non-federated local-GAT baseline (M1 lower bound)")
+    p = argparse.ArgumentParser(description="Local-only split-isolated GATv2 arm (paper)")
     p.add_argument("--dataset", default=gs.DEFAULT_DATASET, choices=sorted(gs.DATASETS))
     p.add_argument("--partition", default="attack_family", choices=("attack_family", "dirichlet"))
     p.add_argument("--dirichlet-alpha", type=float, default=0.3)
     p.add_argument("--data-dir", type=Path, default=gs.default_data_dir())
-    p.add_argument("--epochs", type=int, default=80)
-    p.add_argument("--patience", type=int, default=12)
-    p.add_argument("--hidden", type=int, default=64)
-    p.add_argument("--heads", type=int, default=4)
-    p.add_argument("--dropout", type=float, default=0.5)
-    p.add_argument("--lr", type=float, default=0.005)
-    p.add_argument("--weight-decay", type=float, default=5e-4)
+    p.add_argument("--epochs", type=int, default=pc.LOCAL_ONLY_EPOCHS)
+    p.add_argument("--hidden", type=int, default=pc.HIDDEN)
+    p.add_argument("--heads", type=int, default=pc.HEADS)
+    p.add_argument("--dropout", type=float, default=pc.DROPOUT)
+    p.add_argument("--lr", type=float, default=pc.LR)
+    p.add_argument("--weight-decay", type=float, default=pc.WEIGHT_DECAY)
     p.add_argument("--seed", type=int, default=gs.RANDOM_SEED)
     p.add_argument("--device", default="cpu")
-    p.add_argument("--out", type=Path, default=Path(__file__).with_name("baseline_results.json"))
+    p.add_argument(
+        "--out",
+        type=Path,
+        default=Path(__file__).with_name("baseline_results.json"),
+    )
     return p.parse_args()
 
 
 def main() -> None:
     torch, _, _ = _import_torch()
     args = parse_args()
-    torch.manual_seed(args.seed)
-    np.random.seed(args.seed)
+    device = pc.require_device(args.device)
+    env_info = pc.environment_info(device)
+    pc.set_seed(args.seed)
 
     cfg = gs.get_config(args.dataset)
     suffix = gs.partition_label(args.partition, args.dirichlet_alpha)
     graph_dir = cfg.graph_dir(args.data_dir).parent / f"{cfg.name}{suffix}"
     if not graph_dir.exists():
         raise FileNotFoundError(
-            f"Graph dir not found: {graph_dir}. Build graphs with graph/graph_builder.py first."
+            f"Graph dir not found: {graph_dir}. Build split graphs with "
+            "graph/graph_builder.py --split-mode isolated first."
         )
 
-    print(f"Baseline (local-only GATv2) on {cfg.name} [{args.partition}{suffix}]")
+    print(f"Local-only paper arm on {cfg.name} [{args.partition}{suffix}]")
     print(f"  graphs: {graph_dir}")
-    print(f"  device: {args.device}  epochs<= {args.epochs}  hidden {args.hidden}  heads {args.heads}")
+    print(
+        f"  device: {device}  GPU: {env_info.get('device_name')}  epochs: {args.epochs}  "
+        f"hidden: {args.hidden}  heads: {args.heads}  seed: {args.seed}"
+    )
+    print(
+        f"  environment: python {env_info['python']}  torch {env_info['torch']}  "
+        f"CUDA {env_info['torch_cuda_build']}  PyG {env_info['torch_geometric']}  "
+        f"driver {env_info.get('driver_version')}"
+    )
 
-    org_results: Dict[str, Dict] = {}
+    t_all = time.time()
+    graphs = pc.load_all_split_graphs(graph_dir, device)
     for org in gs.ORG_IDS:
-        print(f"\n  === Org {org} ===")
-        start = time.time()
-        data = load_org_graph(graph_dir, org)
-        metrics = train_one_org(data, args, torch.device(args.device))
-        metrics["seconds"] = round(time.time() - start, 1)
-        org_results[org] = metrics
-        print(
-            f"    test: f1={metrics['f1']:.4f} prec={metrics['precision']:.4f} "
-            f"rec={metrics['recall']:.4f} auc={metrics['auc_roc']} acc={metrics['accuracy']:.4f}"
-        )
+        for split in pc.SPLIT_NAMES:
+            pc.verify_graph_device(graphs[org][split], device)
+    init_state, init_hash, param_count, _ = pc.make_initial_state(
+        args.seed, args.hidden, args.heads, args.dropout, device
+    )
+    print(f"  initial state: {init_hash[:16]}...  parameters: {param_count:,}")
 
-    def macro(metric: str) -> float:
-        vals = [r[metric] for r in org_results.values() if r.get(metric) is not None]
-        return round(float(np.mean(vals)), 4) if vals else None
+    train_graphs = {org: graphs[org]["train"] for org in gs.ORG_IDS}
+    val_graphs = {org: graphs[org]["val"] for org in gs.ORG_IDS}
+    test_graphs = {org: graphs[org]["test"] for org in gs.ORG_IDS}
+
+    pc.reset_peak_memory_stats(device)
+    models, diagnostics = pc.train_local_only(
+        train_graphs,
+        init_state,
+        val_graphs=val_graphs,
+        epochs=args.epochs,
+        lr=args.lr,
+        weight_decay=args.weight_decay,
+        hidden=args.hidden,
+        heads=args.heads,
+        dropout=args.dropout,
+        device=device,
+    )
+    model_device = {
+        org: pc.verify_model_device(model, device) for org, model in models.items()
+    }
+    evaluation = pc.evaluate_models(models, graphs, "test")
+    peak_memory = pc.device_memory_stats(device)
+    for org in gs.ORG_IDS:
+        evaluation["per_org"][org]["train"] = diagnostics[org]
+        evaluation["per_org"][org]["seconds"] = diagnostics[org].get("seconds")
 
     results = {
-        "experiment": "non_federated_local_baseline",
-        "role": "lower_bound",
+        "experiment": "local_only_split_isolated",
+        "protocol": pc.protocol_metadata(),
         "dataset": cfg.name,
         "partition_mode": args.partition,
         "dirichlet_alpha": args.dirichlet_alpha if args.partition == "dirichlet" else None,
-        "model": "HeteroGATv2 (to_hetero, 2 layers)",
-        "edge_types_used": [list(e) for e in gs.MODEL_EDGE_TYPES]
-        + [["ip", "rev_communicates_with", "ip"],
-           ["flow_session", "rev_generates", "ip"],
-           ["service", "rev_uses", "flow_session"]],
+        "model": pc.MODEL_DESCRIPTION,
+        "device": pc.device_provenance(device),
+        "environment": env_info,
+        "model_device": {"per_org": model_device, "all_models_verified": True},
+        "peak_memory": peak_memory,
+        "architecture": {
+            "layers": 2,
+            "layer_type": "GATv2Conv",
+            "lifting": "to_hetero(..., aggr='sum')",
+            "hidden": args.hidden,
+            "heads": args.heads,
+            "dropout": args.dropout,
+            "classifier": "Linear(hidden, 2)",
+            "flow_features": len(cfg.flow_feature_cols),
+            "node_types": ["ip", "flow_session", "service"],
+            "edge_types": [list(e) for e in gs.MODEL_EDGE_TYPES]
+            + [
+                ["ip", "rev_communicates_with", "ip"],
+                ["flow_session", "rev_generates", "ip"],
+                ["service", "rev_uses", "flow_session"],
+            ],
+        },
+        "parameter_count": param_count,
+        "initialization": {
+            "scheme": "one seed-specific state dict shared by all organizations",
+            "seed": args.seed,
+            "state_hash": init_hash,
+        },
         "hyperparams": {
             "epochs": args.epochs,
-            "patience": args.patience,
+            "optimizer": "Adam",
+            "persistent_optimizer": True,
+            "optimizer_steps_per_org": args.epochs,
             "hidden": args.hidden,
             "heads": args.heads,
             "dropout": args.dropout,
             "lr": args.lr,
             "weight_decay": args.weight_decay,
-            "loss": "per-org class-weighted cross-entropy",
-            "seed": args.seed,
-            "device": args.device,
+            "loss": "per-org class-weighted cross-entropy from train labels only",
+            "batch": "full-batch",
+            "early_stopping": False,
+            "best_epoch_selection": False,
+            "device": device,
         },
-        "orgs": org_results,
-        "macro_avg": {
-            "f1": macro("f1"),
-            "precision": macro("precision"),
-            "recall": macro("recall"),
-            "auc_roc": macro("auc_roc"),
-            "pr_auc": macro("pr_auc"),
-            "accuracy": macro("accuracy"),
-            "balanced_accuracy": macro("balanced_accuracy"),
-        },
+        "orgs": evaluation["per_org"],
+        "organization_mean_f1": evaluation["organization_mean_f1"],
+        "pooled": evaluation["pooled"],
+        "pooled_f1": evaluation["pooled"]["f1"],
+        "class_macro_f1": evaluation["class_macro_f1"],
+        "seconds": round(time.time() - t_all, 1),
     }
 
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(results, indent=2), encoding="utf-8")
-    print(f"\nMacro avg: {results['macro_avg']}")
-    print(f"Wrote {args.out}")
+    pc.write_json(args.out, results)
+    print("\n  === summary ===")
+    print(
+        "  per-org test F1: "
+        + ", ".join(f"{o}={evaluation['per_org'][o]['f1']:.4f}" for o in gs.ORG_IDS)
+    )
+    print(f"  organization_mean_f1: {evaluation['organization_mean_f1']:.4f}")
+    print(f"  pooled_f1: {evaluation['pooled']['f1']:.4f}")
+    print(f"  class_macro_f1: {evaluation['class_macro_f1']:.4f}")
+    print(f"  seconds: {results['seconds']}")
+    print(f"\nWrote {args.out}")
 
 
 if __name__ == "__main__":
