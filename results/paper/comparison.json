@@ -1,0 +1,1905 @@
+{
+  "analysis_version": "paper-consistency-pass-v1",
+  "generated_from": {
+    "local_only": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\results\\paper\\local_only_5seed.json",
+    "fedavg": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\results\\paper\\fedavg_5seed.json",
+    "manifest": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\results\\paper\\campaign_manifest.json",
+    "graph_provenance": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\results\\paper\\graph_provenance.json",
+    "local_only_sha256": "e8a0d9d9ebdb197809c684be4da1242518c774c7a5bbe014293daf15fa85ee7b",
+    "fedavg_sha256": "78ecd0ece072998e790b669f9def63c69877a1fedc6c253800e22e2e3b8277ab",
+    "manifest_sha256": "a471411fa17d72539bb5c5beb8410640402b474e0c9af83dae43d48d291a2024"
+  },
+  "verification": {
+    "protocol_version_match": true,
+    "seeds_match": true,
+    "seeds_completed_match": true,
+    "init_hashes_match_all_seeds": true,
+    "device_type_match": true,
+    "device_resolved_match": true,
+    "conda_env_match": true,
+    "torch_version_match": true,
+    "torch_geometric_version_match": true,
+    "gpu_name_match": true,
+    "dataset_match": true,
+    "partition_match": true,
+    "parameter_count_match": true,
+    "protocol_hyperparams_match": true,
+    "all_seeds_complete_both_arms": true,
+    "graph_hashes_present": true,
+    "graph_hashes_match": true,
+    "all_checks_passed": true
+  },
+  "initialization_hashes": {
+    "42": {
+      "local_only": "433b4ec8f244aa81dd933f0df44452b2d4f737145c7f4507d251cb31065e9510",
+      "fedavg": "433b4ec8f244aa81dd933f0df44452b2d4f737145c7f4507d251cb31065e9510",
+      "match": true
+    },
+    "43": {
+      "local_only": "8ac1c8b792e1b3494cfc1fdd3944054cde5d950195edc87ed3566b9f5bcca83c",
+      "fedavg": "8ac1c8b792e1b3494cfc1fdd3944054cde5d950195edc87ed3566b9f5bcca83c",
+      "match": true
+    },
+    "44": {
+      "local_only": "3e0bd2285ca03a4e336577c45455fd7d2aa7417885e2cfee9b3e3ab47f46efed",
+      "fedavg": "3e0bd2285ca03a4e336577c45455fd7d2aa7417885e2cfee9b3e3ab47f46efed",
+      "match": true
+    },
+    "45": {
+      "local_only": "35eb5197df088146a57c605fe2cbbf98e2768675a21d70bef30847917294ddb7",
+      "fedavg": "35eb5197df088146a57c605fe2cbbf98e2768675a21d70bef30847917294ddb7",
+      "match": true
+    },
+    "46": {
+      "local_only": "446c5a2e5e562a2a60b8c404396aab196f5f484fa91d1d1015d590d4818ccb4a",
+      "fedavg": "446c5a2e5e562a2a60b8c404396aab196f5f484fa91d1d1015d590d4818ccb4a",
+      "match": true
+    }
+  },
+  "environment": {
+    "conda_env": "base",
+    "python": "3.13.5",
+    "torch": "2.14.0+cu130",
+    "torch_cuda_build": "13.0",
+    "torch_geometric": "2.8.0",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+    "driver": "592.82",
+    "total_memory_bytes": 4292345856
+  },
+  "graph_provenance": {
+    "available": true,
+    "graph_dir": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3",
+    "graph_stats_path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\graph_stats.json",
+    "graph_stats_sha256": "27d198436ba20baaa041ef074af1022a1bd156835138c32d2584a55e0f8baaa7",
+    "all_graph_hashes_match": true,
+    "graphs": {
+      "A_train": {
+        "org": "A",
+        "split": "train",
+        "rows": 192804,
+        "file_sha256": "fbc4c504ed3af70765b465e0425389ef8a8e6bff86156fa93a84b5b53433fbee",
+        "graph_sha256": "f20357f17256b517ad93fbc5aab37360287ecee716cacf3da0c3f779db831d76",
+        "match": true
+      },
+      "A_val": {
+        "org": "A",
+        "split": "val",
+        "rows": 27542,
+        "file_sha256": "a329cfff9318f2173361bf1aaef577264b9c6658e103552b3e0c01f5cb14cbbc",
+        "graph_sha256": "85aa209cd8d4f410b96c46b90488931c082633338e5baaf600f957a1b2bd6e0b",
+        "match": true
+      },
+      "A_test": {
+        "org": "A",
+        "split": "test",
+        "rows": 55091,
+        "file_sha256": "d8bfbadf826e10156b69ec049a99db77b9e9eea8dcc39d3b89ba84687b06faab",
+        "graph_sha256": "0866b4572198a7b8d8a80d0b9f7dba82ec0081498daa6679a42819ade67d928e",
+        "match": true
+      },
+      "B_train": {
+        "org": "B",
+        "split": "train",
+        "rows": 192803,
+        "file_sha256": "21f1c140dab652dd599b3dc4b18e6597bc2e2e1a7ff11d7f17b4083010de25f3",
+        "graph_sha256": "414a6d7210a2528445ab920c323701d35f7eb11f3fba6510d21cbae22c6f2473",
+        "match": true
+      },
+      "B_val": {
+        "org": "B",
+        "split": "val",
+        "rows": 27542,
+        "file_sha256": "59319f26f35eb9bf91f99e7342a34eed1641953ef59886331cb7e08d212a2580",
+        "graph_sha256": "7813b1f999cbc8e3afbadab2ad4c0cf460a2127bae9fd56760a2c1d94cc74e85",
+        "match": true
+      },
+      "B_test": {
+        "org": "B",
+        "split": "test",
+        "rows": 55091,
+        "file_sha256": "3ca574c7289739da20de3b657140b200c04672052379ff53daa22b830779b658",
+        "graph_sha256": "d2ce607168fe53af27d58cc9c655f7dc25eee0119c515ec63e562337d04f08b5",
+        "match": true
+      },
+      "C_train": {
+        "org": "C",
+        "split": "train",
+        "rows": 192804,
+        "file_sha256": "b8edaf27ab249479813cda1f95d378d96840c1be67f6ff174dd984333719eb2a",
+        "graph_sha256": "1bff3fed4b410be50d535c4b7b654aac225934d1e7c1f732ff45e32147f92641",
+        "match": true
+      },
+      "C_val": {
+        "org": "C",
+        "split": "val",
+        "rows": 27542,
+        "file_sha256": "8df14d7cc90d8ff6556287ba7d07441b7d4ad450e4f2385c88cfbd3b6dc002f5",
+        "graph_sha256": "26c61cf5817e3a536d1333801b8135243332cc70db4105f98d38d90742f67949",
+        "match": true
+      },
+      "C_test": {
+        "org": "C",
+        "split": "test",
+        "rows": 55090,
+        "file_sha256": "f051130ec854c044bca7f155e729af10c2bfa697b5d155febcc6085be1d6f554",
+        "graph_sha256": "6a30b4a90f50376dca2626ddd0a362df9da3e79e91c09e64735fd15eee996ac9",
+        "match": true
+      }
+    },
+    "note": "The campaign result JSONs do not embed per-run graph hashes. The nine frozen graph files were re-fingerprinted read-only and matched the build-time graph_stats.json; the manifest records that both arms used this graph_dir."
+  },
+  "protocol": {
+    "protocol_version": "paper-finalization-v1",
+    "model": "HeteroGATv2 (to_hetero, 2 layers)",
+    "seed_list": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "local_only_epochs": 90,
+    "fedavg_rounds": 30,
+    "fedavg_local_epochs": 3,
+    "total_local_updates_per_org": 90,
+    "optimizer_state_lifecycle": {
+      "local_only": "one persistent Adam per organization for 90 epochs",
+      "fedavg": "fresh Adam per client per round (30 rounds x 3 epochs)"
+    },
+    "hyperparams": {
+      "hidden": 64,
+      "heads": 4,
+      "dropout": 0.5,
+      "lr": 0.005,
+      "weight_decay": 0.0005,
+      "loss": "per-organization class-weighted cross-entropy from train labels only",
+      "batch": "full-batch"
+    },
+    "selection": "none; final state evaluated; validation diagnostic only",
+    "primary_metric": "organization_mean_f1 (unweighted mean of per-org attack-positive F1)",
+    "secondary_metrics": [
+      "pooled_f1",
+      "class_macro_f1",
+      "per-org metrics"
+    ],
+    "inference": "offline batch detection on split-isolated test graphs; test-test edges permitted; no test nodes, edges, or statistics enter training; not causal streaming or strict inductive inference",
+    "split": {
+      "unit": "organization x Attack category (including Benign)",
+      "protocol": "class-conditional sequential temporal",
+      "ratios": {
+        "train": 0.7,
+        "val": 0.1,
+        "test": 0.2
+      },
+      "ordering": "timestamp ascending, stable source row index tie-breaker",
+      "global_chronology_claimed": false
+    },
+    "excluded": [
+      "audit integrity",
+      "GNN-vs-MLP comparison",
+      "FedProx/SecAgg+/DP/PSI",
+      "extra seeds, models, datasets, ablations, hyperparameter search"
+    ]
+  },
+  "dataset": "NF-ToN-IoT-v3",
+  "partition_mode": "attack_family",
+  "per_seed": {
+    "42": {
+      "seed": 42,
+      "local_only": {
+        "organization_mean_f1": 0.6811300608179985,
+        "pooled_f1": 0.8900724840815346,
+        "class_macro_f1": 0.911672766113518,
+        "per_org_f1": {
+          "A": 0.12972003586729103,
+          "B": 0.9617508617175049,
+          "C": 0.9519192848691994
+        },
+        "seconds": 162.5
+      },
+      "fedavg": {
+        "organization_mean_f1": 0.8661488535396341,
+        "pooled_f1": 0.9042635386668539,
+        "class_macro_f1": 0.9159152888419669,
+        "per_org_f1": {
+          "A": 0.6930425986287513,
+          "B": 0.9459180905885544,
+          "C": 0.9594858714015967
+        },
+        "seconds": 168.6
+      },
+      "differences_fedavg_minus_local": {
+        "organization_mean_f1": 0.18501879272163557,
+        "pooled_f1": 0.01419105458531933,
+        "class_macro_f1": 0.004242522728448939,
+        "per_org_f1": {
+          "A": 0.5633225627614602,
+          "B": -0.01583277112895054,
+          "C": 0.007566586532397279
+        }
+      },
+      "initialization_hash_match": true,
+      "initialization_hash": "433b4ec8f244aa81dd933f0df44452b2d4f737145c7f4507d251cb31065e9510",
+      "peak_allocated_bytes": 3876498944,
+      "peak_reserved_bytes": 3925868544
+    },
+    "43": {
+      "seed": 43,
+      "local_only": {
+        "organization_mean_f1": 0.6741626222876888,
+        "pooled_f1": 0.8840448510259831,
+        "class_macro_f1": 0.9063409538783198,
+        "per_org_f1": {
+          "A": 0.10241615578795528,
+          "B": 0.9682619087321438,
+          "C": 0.951809802342967
+        },
+        "seconds": 139.2
+      },
+      "fedavg": {
+        "organization_mean_f1": 0.8157613785736167,
+        "pooled_f1": 0.8615092791271769,
+        "class_macro_f1": 0.8741532001292455,
+        "per_org_f1": {
+          "A": 0.5284658587052912,
+          "B": 0.954861808815739,
+          "C": 0.9639564681998203
+        },
+        "seconds": 144.6
+      },
+      "differences_fedavg_minus_local": {
+        "organization_mean_f1": 0.141598756285928,
+        "pooled_f1": -0.022535571898806173,
+        "class_macro_f1": -0.032187753749074344,
+        "per_org_f1": {
+          "A": 0.4260497029173359,
+          "B": -0.013400099916404784,
+          "C": 0.012146665856853311
+        }
+      },
+      "initialization_hash_match": true,
+      "initialization_hash": "8ac1c8b792e1b3494cfc1fdd3944054cde5d950195edc87ed3566b9f5bcca83c",
+      "peak_allocated_bytes": 3885060608,
+      "peak_reserved_bytes": 4131389440
+    },
+    "44": {
+      "seed": 44,
+      "local_only": {
+        "organization_mean_f1": 0.6516848529121643,
+        "pooled_f1": 0.8711575474291999,
+        "class_macro_f1": 0.8952317117364352,
+        "per_org_f1": {
+          "A": 0.06849049282110982,
+          "B": 0.9627118644067797,
+          "C": 0.9238522015086035
+        },
+        "seconds": 138.9
+      },
+      "fedavg": {
+        "organization_mean_f1": 0.700662784110178,
+        "pooled_f1": 0.8655901229279338,
+        "class_macro_f1": 0.8888273309905838,
+        "per_org_f1": {
+          "A": 0.1938360655737705,
+          "B": 0.9491747017486517,
+          "C": 0.9589775850081118
+        },
+        "seconds": 144.5
+      },
+      "differences_fedavg_minus_local": {
+        "organization_mean_f1": 0.04897793119801375,
+        "pooled_f1": -0.005567424501266127,
+        "class_macro_f1": -0.006404380745851479,
+        "per_org_f1": {
+          "A": 0.12534557275266067,
+          "B": -0.013537162658127988,
+          "C": 0.035125383499508334
+        }
+      },
+      "initialization_hash_match": true,
+      "initialization_hash": "3e0bd2285ca03a4e336577c45455fd7d2aa7417885e2cfee9b3e3ab47f46efed",
+      "peak_allocated_bytes": 3886588416,
+      "peak_reserved_bytes": 4133486592
+    },
+    "45": {
+      "seed": 45,
+      "local_only": {
+        "organization_mean_f1": 0.6379040522692345,
+        "pooled_f1": 0.8670902000251604,
+        "class_macro_f1": 0.8919833376207627,
+        "per_org_f1": {
+          "A": 0.008879603029511622,
+          "B": 0.954615215961412,
+          "C": 0.9502173378167801
+        },
+        "seconds": 139.2
+      },
+      "fedavg": {
+        "organization_mean_f1": 0.815237653496954,
+        "pooled_f1": 0.8590915163660655,
+        "class_macro_f1": 0.8712247743516643,
+        "per_org_f1": {
+          "A": 0.5407470538102095,
+          "B": 0.9468765282280704,
+          "C": 0.9580893784525818
+        },
+        "seconds": 145.4
+      },
+      "differences_fedavg_minus_local": {
+        "organization_mean_f1": 0.17733360122771946,
+        "pooled_f1": -0.00799868365909484,
+        "class_macro_f1": -0.020758563269098307,
+        "per_org_f1": {
+          "A": 0.5318674507806979,
+          "B": -0.0077386877333415205,
+          "C": 0.007872040635801714
+        }
+      },
+      "initialization_hash_match": true,
+      "initialization_hash": "35eb5197df088146a57c605fe2cbbf98e2768675a21d70bef30847917294ddb7",
+      "peak_allocated_bytes": 3892201984,
+      "peak_reserved_bytes": 4139778048
+    },
+    "46": {
+      "seed": 46,
+      "local_only": {
+        "organization_mean_f1": 0.6648580906457189,
+        "pooled_f1": 0.8889370132422179,
+        "class_macro_f1": 0.910837570142703,
+        "per_org_f1": {
+          "A": 0.07085060193408328,
+          "B": 0.9707567527345785,
+          "C": 0.9529669172684949
+        },
+        "seconds": 139.1
+      },
+      "fedavg": {
+        "organization_mean_f1": 0.8122628916776976,
+        "pooled_f1": 0.8555907951515636,
+        "class_macro_f1": 0.8675134025162464,
+        "per_org_f1": {
+          "A": 0.5302812446080405,
+          "B": 0.9495734253040479,
+          "C": 0.9569340051210043
+        },
+        "seconds": 143.6
+      },
+      "differences_fedavg_minus_local": {
+        "organization_mean_f1": 0.14740480103197873,
+        "pooled_f1": -0.0333462180906543,
+        "class_macro_f1": -0.04332416762645652,
+        "per_org_f1": {
+          "A": 0.4594306426739572,
+          "B": -0.02118332743053064,
+          "C": 0.003967087852509432
+        }
+      },
+      "initialization_hash_match": true,
+      "initialization_hash": "446c5a2e5e562a2a60b8c404396aab196f5f484fa91d1d1015d590d4818ccb4a",
+      "peak_allocated_bytes": 3896706560,
+      "peak_reserved_bytes": 4143972352
+    }
+  },
+  "primary_metric": {
+    "local_only": {
+      "mean": 0.661947935786561,
+      "sd": 0.01738577502606883,
+      "sem": 0.0077751549599616165,
+      "t_crit": 2.7764451051977987,
+      "ci_95": [
+        0.6403606448558211,
+        0.6835352267173008
+      ],
+      "n": 5,
+      "values": [
+        0.6811300608179985,
+        0.6741626222876888,
+        0.6516848529121643,
+        0.6379040522692345,
+        0.6648580906457189
+      ],
+      "ddof": 1
+    },
+    "fedavg": {
+      "mean": 0.8020147122796161,
+      "sd": 0.060938993281055134,
+      "sem": 0.027252746291368445,
+      "t_crit": 2.7764451051977987,
+      "ci_95": [
+        0.7263489582357487,
+        0.8776804663234834
+      ],
+      "n": 5,
+      "values": [
+        0.8661488535396341,
+        0.8157613785736167,
+        0.700662784110178,
+        0.815237653496954,
+        0.8122628916776976
+      ],
+      "ddof": 1
+    },
+    "paired_difference": {
+      "mean": 0.1400667764930551,
+      "sd": 0.054228385768484634,
+      "sem": 0.024251671377682762,
+      "ci_95": [
+        0.07273334220362224,
+        0.20740021078248796
+      ],
+      "t_statistic": 5.775551478977628,
+      "degrees_of_freedom": 4,
+      "t_p_two_sided_exact": 0.004462806268016628,
+      "t_p_one_sided_exact": 0.002231403134008314,
+      "n": 5,
+      "n_positive": 5,
+      "n_negative": 0,
+      "n_zero": 0,
+      "all_positive": true,
+      "values": [
+        0.18501879272163557,
+        0.141598756285928,
+        0.04897793119801375,
+        0.17733360122771946,
+        0.14740480103197873
+      ],
+      "ddof": 1
+    },
+    "name": "organization_mean_f1",
+    "wilcoxon_signed_rank": {
+      "statistic": 0.0,
+      "w_plus": 15.0,
+      "w_minus": 0.0,
+      "p_two_sided_exact": 0.0625,
+      "p_two_sided_scipy_exact": 0.0625,
+      "n": 5,
+      "method": "exact_enumeration_of_all_sign_assignments",
+      "min_attainable_two_sided_p": 0.0625,
+      "note": "n=5: the exact two-sided test has only 32 sign assignments and its minimum attainable two-sided p-value is 2/32 = 0.0625. A non-significant exact result at n=5 therefore reflects the resolution of the test, not necessarily the absence of an effect."
+    }
+  },
+  "secondary_metrics": {
+    "pooled_f1": {
+      "local_only": {
+        "mean": 0.8802604191608192,
+        "sd": 0.010514261424933178,
+        "sem": 0.004702120655870877,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.8672052392817771,
+          0.8933155990398614
+        ],
+        "n": 5,
+        "values": [
+          0.8900724840815346,
+          0.8840448510259831,
+          0.8711575474291999,
+          0.8670902000251604,
+          0.8889370132422179
+        ],
+        "ddof": 1
+      },
+      "fedavg": {
+        "mean": 0.8692090504479187,
+        "sd": 0.01993126709652611,
+        "sem": 0.008913533621107448,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.844461113655579,
+          0.8939569872402585
+        ],
+        "n": 5,
+        "values": [
+          0.9042635386668539,
+          0.8615092791271769,
+          0.8655901229279338,
+          0.8590915163660655,
+          0.8555907951515636
+        ],
+        "ddof": 1
+      },
+      "paired_difference": {
+        "mean": -0.011051368712900422,
+        "sd": 0.018065988041845737,
+        "sem": 0.008079355468453077,
+        "ci_95": [
+          -0.03348325565644003,
+          0.011380518230639191
+        ],
+        "t_statistic": -1.3678527644998377,
+        "degrees_of_freedom": 4,
+        "t_p_two_sided_exact": 0.2431671702379619,
+        "t_p_one_sided_exact": 0.12158358511898094,
+        "n": 5,
+        "n_positive": 1,
+        "n_negative": 4,
+        "n_zero": 0,
+        "all_positive": false,
+        "values": [
+          0.01419105458531933,
+          -0.022535571898806173,
+          -0.005567424501266127,
+          -0.00799868365909484,
+          -0.0333462180906543
+        ],
+        "ddof": 1
+      }
+    },
+    "class_macro_f1": {
+      "local_only": {
+        "mean": 0.9032132678983478,
+        "sd": 0.009073203502074781,
+        "sem": 0.0040576599608656725,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.8919473977614452,
+          0.9144791380352504
+        ],
+        "n": 5,
+        "values": [
+          0.911672766113518,
+          0.9063409538783198,
+          0.8952317117364352,
+          0.8919833376207627,
+          0.910837570142703
+        ],
+        "ddof": 1
+      },
+      "fedavg": {
+        "mean": 0.8835267993659414,
+        "sd": 0.019828911636864722,
+        "sem": 0.008867758867973228,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.8589059536628827,
+          0.908147645069
+        ],
+        "n": 5,
+        "values": [
+          0.9159152888419669,
+          0.8741532001292455,
+          0.8888273309905838,
+          0.8712247743516643,
+          0.8675134025162464
+        ],
+        "ddof": 1
+      },
+      "paired_difference": {
+        "mean": -0.019686468532406343,
+        "sd": 0.019138853259702,
+        "sem": 0.008559155380017421,
+        "ci_95": [
+          -0.04345049359188312,
+          0.0040775565270704285
+        ],
+        "t_statistic": -2.300048037259288,
+        "degrees_of_freedom": 4,
+        "t_p_two_sided_exact": 0.08293465445757574,
+        "t_p_one_sided_exact": 0.04146732722878787,
+        "n": 5,
+        "n_positive": 1,
+        "n_negative": 4,
+        "n_zero": 0,
+        "all_positive": false,
+        "values": [
+          0.004242522728448939,
+          -0.032187753749074344,
+          -0.006404380745851479,
+          -0.020758563269098307,
+          -0.04332416762645652
+        ],
+        "ddof": 1
+      }
+    }
+  },
+  "per_organization": {
+    "A": {
+      "support": {
+        "n": 55091,
+        "benign_n": 45714,
+        "attack_n": 9377
+      },
+      "f1": {
+        "local_only": {
+          "mean": 0.0760713778879902,
+          "sd": 0.04519869122598879,
+          "sem": 0.020213469215066848,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.019949790226751467,
+            0.13219296554922894
+          ],
+          "n": 5,
+          "values": [
+            0.12972003586729103,
+            0.10241615578795528,
+            0.06849049282110982,
+            0.008879603029511622,
+            0.07085060193408328
+          ],
+          "ddof": 1
+        },
+        "fedavg": {
+          "mean": 0.4972745642652126,
+          "sd": 0.183270456504875,
+          "sem": 0.0819610398024638,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.26971423648874004,
+            0.7248348920416852
+          ],
+          "n": 5,
+          "values": [
+            0.6930425986287513,
+            0.5284658587052912,
+            0.1938360655737705,
+            0.5407470538102095,
+            0.5302812446080405
+          ],
+          "ddof": 1
+        },
+        "paired_difference": {
+          "mean": 0.42120318637722237,
+          "sd": 0.17425631354194873,
+          "sem": 0.0779297925176629,
+          "ci_95": [
+            0.2048353953924772,
+            0.6375709773619676
+          ],
+          "t_statistic": 5.40490578467479,
+          "degrees_of_freedom": 4,
+          "t_p_two_sided_exact": 0.0056736492892338845,
+          "t_p_one_sided_exact": 0.0028368246446169422,
+          "n": 5,
+          "n_positive": 5,
+          "n_negative": 0,
+          "n_zero": 0,
+          "all_positive": true,
+          "values": [
+            0.5633225627614602,
+            0.4260497029173359,
+            0.12534557275266067,
+            0.5318674507806979,
+            0.4594306426739572
+          ],
+          "ddof": 1
+        }
+      },
+      "precision": {
+        "local_only": {
+          "mean": 0.4390264403335766,
+          "sd": 0.3493331723246976,
+          "sem": 0.15622654402273442,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.005272016879687147,
+            0.872780863787466
+          ],
+          "n": 5,
+          "values": [
+            0.9863636363636363,
+            0.33119533527696793,
+            0.3791621911922664,
+            0.024170616113744076,
+            0.47424042272126815
+          ],
+          "ddof": 1
+        },
+        "fedavg": {
+          "mean": 0.37753413948844444,
+          "sd": 0.10094324406498596,
+          "sem": 0.04514319111973216,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.25219654747105535,
+            0.5028717315058335
+          ],
+          "n": 5,
+          "values": [
+            0.5341919833660621,
+            0.3655584181899971,
+            0.25166013962199896,
+            0.37322515212981744,
+            0.3630350041343466
+          ],
+          "ddof": 1
+        },
+        "paired_difference": {
+          "mean": -0.06149230084513213,
+          "sd": 0.2903428995673999,
+          "sem": 0.12984529204342007,
+          "ci_95": [
+            -0.4220006263720645,
+            0.2990160246818002
+          ],
+          "t_statistic": -0.47358128952853523,
+          "degrees_of_freedom": 4,
+          "t_p_two_sided_exact": 0.660488354284708,
+          "t_p_one_sided_exact": 0.330244177142354,
+          "n": 5,
+          "n_positive": 2,
+          "n_negative": 3,
+          "n_zero": 0,
+          "all_positive": false,
+          "values": [
+            -0.4521716529975742,
+            0.0343630829130292,
+            -0.12750205157026745,
+            0.3490545360160734,
+            -0.11120541858692157
+          ],
+          "ddof": 1
+        }
+      },
+      "recall": {
+        "local_only": {
+          "mean": 0.04227364828836515,
+          "sd": 0.024830587956435408,
+          "sem": 0.01110457651837543,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.01144240116862727,
+            0.07310489540810303
+          ],
+          "n": 5,
+          "values": [
+            0.06942518929295084,
+            0.060573744267889515,
+            0.03764530233550176,
+            0.005438839714194305,
+            0.038285165831289325
+          ],
+          "ddof": 1
+        },
+        "fedavg": {
+          "mean": 0.8123280366855071,
+          "sd": 0.36623268648347695,
+          "sem": 0.16378423651188456,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.35759009491352667,
+            1.2670659784574876
+          ],
+          "n": 5,
+          "values": [
+            0.986349578756532,
+            0.9532899648075077,
+            0.15761970779567025,
+            0.9811240268742668,
+            0.9832569051935587
+          ],
+          "ddof": 1
+        },
+        "paired_difference": {
+          "mean": 0.7700543883971419,
+          "sd": 0.3647262026375672,
+          "sem": 0.16311051645459268,
+          "ci_95": [
+            0.31718699338050305,
+            1.2229217834137809
+          ],
+          "t_statistic": 4.72105910235109,
+          "degrees_of_freedom": 4,
+          "t_p_two_sided_exact": 0.009164406544917396,
+          "t_p_one_sided_exact": 0.004582203272458698,
+          "n": 5,
+          "n_positive": 5,
+          "n_negative": 0,
+          "n_zero": 0,
+          "all_positive": true,
+          "values": [
+            0.9169243894635811,
+            0.8927162205396182,
+            0.11997440546016849,
+            0.9756851871600725,
+            0.9449717393622694
+          ],
+          "ddof": 1
+        }
+      },
+      "auc_roc": {
+        "local_only": {
+          "mean": 0.3968296236278798,
+          "sd": 0.044327039564135626,
+          "sem": 0.01982365474134598,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.34179033445413864,
+            0.451868912801621
+          ],
+          "n": 5,
+          "values": [
+            0.4690828535511875,
+            0.38666743730041553,
+            0.4037024323262423,
+            0.35491451109321376,
+            0.36978088386834007
+          ],
+          "ddof": 1
+        },
+        "fedavg": {
+          "mean": 0.8946258966467372,
+          "sd": 0.02444829329587146,
+          "sem": 0.010933609148684192,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.864269331043727,
+            0.9249824622497473
+          ],
+          "n": 5,
+          "values": [
+            0.8818884886013367,
+            0.8985672970536581,
+            0.8683822958240828,
+            0.8908092729341422,
+            0.9334821288204662
+          ],
+          "ddof": 1
+        },
+        "paired_difference": {
+          "mean": 0.49779627301885737,
+          "sd": 0.05982051583009892,
+          "sem": 0.026752547969040686,
+          "ci_95": [
+            0.42351929215864503,
+            0.5720732538790697
+          ],
+          "t_statistic": 18.60743408795793,
+          "degrees_of_freedom": 4,
+          "t_p_two_sided_exact": 4.910085405490493e-05,
+          "t_p_one_sided_exact": 2.4550427027452465e-05,
+          "n": 5,
+          "n_positive": 5,
+          "n_negative": 0,
+          "n_zero": 0,
+          "all_positive": true,
+          "values": [
+            0.4128056350501492,
+            0.5118998597532426,
+            0.46467986349784046,
+            0.5358947618409284,
+            0.5637012449521261
+          ],
+          "ddof": 1
+        }
+      },
+      "pr_auc": {
+        "local_only": {
+          "mean": 0.2527870188601685,
+          "sd": 0.04222114756172075,
+          "sem": 0.018881871207211416,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.20036253996993114,
+            0.3052114977504059
+          ],
+          "n": 5,
+          "values": [
+            0.3191094763335107,
+            0.256727742036254,
+            0.24726730122900015,
+            0.20324003980210398,
+            0.2375905348999739
+          ],
+          "ddof": 1
+        },
+        "fedavg": {
+          "mean": 0.6005286810889782,
+          "sd": 0.07089785607500532,
+          "sem": 0.03170648512854166,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.5124973656508118,
+            0.6885599965271445
+          ],
+          "n": 5,
+          "values": [
+            0.554940894262348,
+            0.6076030029271516,
+            0.5277838735138737,
+            0.5991634184755359,
+            0.7131522162659815
+          ],
+          "ddof": 1
+        },
+        "paired_difference": {
+          "mean": 0.3477416622288096,
+          "sd": 0.0944885840056994,
+          "sem": 0.04225657938688864,
+          "ci_95": [
+            0.23041858922768044,
+            0.46506473522993874
+          ],
+          "t_statistic": 8.22929037972976,
+          "degrees_of_freedom": 4,
+          "t_p_two_sided_exact": 0.001188813579550447,
+          "t_p_one_sided_exact": 0.0005944067897752235,
+          "n": 5,
+          "n_positive": 5,
+          "n_negative": 0,
+          "n_zero": 0,
+          "all_positive": true,
+          "values": [
+            0.23583141792883733,
+            0.35087526089089766,
+            0.28051657228487353,
+            0.3959233786734319,
+            0.47556168136600757
+          ],
+          "ddof": 1
+        }
+      }
+    },
+    "B": {
+      "support": {
+        "n": 55091,
+        "benign_n": 28921,
+        "attack_n": 26170
+      },
+      "f1": {
+        "local_only": {
+          "mean": 0.9636193207104837,
+          "sd": 0.006282616447811922,
+          "sem": 0.002809671490773143,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.9558184220527128,
+            0.9714202193682546
+          ],
+          "n": 5,
+          "values": [
+            0.9617508617175049,
+            0.9682619087321438,
+            0.9627118644067797,
+            0.954615215961412,
+            0.9707567527345785
+          ],
+          "ddof": 1
+        },
+        "fedavg": {
+          "mean": 0.9492809109370127,
+          "sd": 0.003476092744967116,
+          "sem": 0.0015545559347680622,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.9449647717211698,
+            0.9535970501528557
+          ],
+          "n": 5,
+          "values": [
+            0.9459180905885544,
+            0.954861808815739,
+            0.9491747017486517,
+            0.9468765282280704,
+            0.9495734253040479
+          ],
+          "ddof": 1
+        },
+        "paired_difference": {
+          "mean": -0.014338409773471094,
+          "sd": 0.004851926600005441,
+          "sem": 0.0021698475398903194,
+          "ci_95": [
+            -0.020362872354625056,
+            -0.008313947192317131
+          ],
+          "t_statistic": -6.608026375067746,
+          "degrees_of_freedom": 4,
+          "t_p_two_sided_exact": 0.0027183523423830705,
+          "t_p_one_sided_exact": 0.0013591761711915353,
+          "n": 5,
+          "n_positive": 0,
+          "n_negative": 5,
+          "n_zero": 0,
+          "all_positive": false,
+          "values": [
+            -0.01583277112895054,
+            -0.013400099916404784,
+            -0.013537162658127988,
+            -0.0077386877333415205,
+            -0.02118332743053064
+          ],
+          "ddof": 1
+        }
+      },
+      "precision": {
+        "local_only": {
+          "mean": 0.9326975600132164,
+          "sd": 0.011841336065068831,
+          "sem": 0.0052956064771827556,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.9179945993305886,
+            0.9474005206958441
+          ],
+          "n": 5,
+          "values": [
+            0.9336859527921704,
+            0.9398266374132288,
+            0.9294912842404838,
+            0.9146418318044954,
+            0.9458420938157036
+          ],
+          "ddof": 1
+        },
+        "fedavg": {
+          "mean": 0.9042645486155626,
+          "sd": 0.006493755345149555,
+          "sem": 0.002904095676201403,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.8962014863903471,
+            0.9123276108407781
+          ],
+          "n": 5,
+          "values": [
+            0.8977861678393685,
+            0.9147096909669968,
+            0.9043285699456767,
+            0.9000723115595193,
+            0.9044260027662517
+          ],
+          "ddof": 1
+        },
+        "paired_difference": {
+          "mean": -0.028433011397653796,
+          "sd": 0.01046662053162456,
+          "sem": 0.0046808150006815005,
+          "ci_95": [
+            -0.041429037294632376,
+            -0.015436985500675213
+          ],
+          "t_statistic": -6.074371961616537,
+          "degrees_of_freedom": 4,
+          "t_p_two_sided_exact": 0.0037109621030336553,
+          "t_p_one_sided_exact": 0.0018554810515168277,
+          "n": 5,
+          "n_positive": 0,
+          "n_negative": 5,
+          "n_zero": 0,
+          "all_positive": false,
+          "values": [
+            -0.03589978495280188,
+            -0.02511694644623197,
+            -0.025162714294807098,
+            -0.014569520244976153,
+            -0.041416091049451875
+          ],
+          "ddof": 1
+        }
+      },
+      "recall": {
+        "local_only": {
+          "mean": 0.9967367214367596,
+          "sd": 0.0029561134553818375,
+          "sem": 0.001322014127087116,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.9930662217846062,
+            1.000407221088913
+          ],
+          "n": 5,
+          "values": [
+            0.9915552158960642,
+            0.9984715322888804,
+            0.9983951089033244,
+            0.9982422621322125,
+            0.9970194879633167
+          ],
+          "ddof": 1
+        },
+        "fedavg": {
+          "mean": 0.9990370653419947,
+          "sd": 0.00041102000181962085,
+          "sem": 0.00018381373283615188,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.9985267166031936,
+            0.9995474140807957
+          ],
+          "n": 5,
+          "values": [
+            0.9995032479938861,
+            0.9987008024455484,
+            0.9987008024455484,
+            0.9988154375238824,
+            0.9994650363011082
+          ],
+          "ddof": 1
+        },
+        "paired_difference": {
+          "mean": 0.002300343905235036,
+          "sd": 0.0032851390330103925,
+          "sem": 0.0014691588386698325,
+          "ci_95": [
+            -0.0017786949611479025,
+            0.006379382771617975
+          ],
+          "t_statistic": 1.5657557540325275,
+          "degrees_of_freedom": 4,
+          "t_p_two_sided_exact": 0.19246334751715746,
+          "t_p_one_sided_exact": 0.09623167375857873,
+          "n": 5,
+          "n_positive": 5,
+          "n_negative": 0,
+          "n_zero": 0,
+          "all_positive": true,
+          "values": [
+            0.007948032097821911,
+            0.00022927015666796002,
+            0.0003056935422239837,
+            0.0005731753916699001,
+            0.0024455483377914256
+          ],
+          "ddof": 1
+        }
+      },
+      "auc_roc": {
+        "local_only": {
+          "mean": 0.9831870178227996,
+          "sd": 0.018803753477292132,
+          "sem": 0.00840929420147465,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.9598390740989471,
+            1.0065349615466521
+          ],
+          "n": 5,
+          "values": [
+            0.9677914452818032,
+            0.9949305598505156,
+            0.9975791344787998,
+            0.9581372593177648,
+            0.9974966901851149
+          ],
+          "ddof": 1
+        },
+        "fedavg": {
+          "mean": 0.9631590090391179,
+          "sd": 0.006090032149165541,
+          "sem": 0.0027235451741386574,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.9555972353715956,
+            0.9707207827066402
+          ],
+          "n": 5,
+          "values": [
+            0.9601835383403885,
+            0.9643779959947023,
+            0.961392438127836,
+            0.9568990688758726,
+            0.97294200385679
+          ],
+          "ddof": 1
+        },
+        "paired_difference": {
+          "mean": -0.020028008783681762,
+          "sd": 0.014997303558025653,
+          "sem": 0.006706998046988964,
+          "ci_95": [
+            -0.03864962068181547,
+            -0.0014063968855480558
+          ],
+          "t_statistic": -2.986136069127547,
+          "degrees_of_freedom": 4,
+          "t_p_two_sided_exact": 0.04049242027009212,
+          "t_p_one_sided_exact": 0.02024621013504606,
+          "n": 5,
+          "n_positive": 0,
+          "n_negative": 5,
+          "n_zero": 0,
+          "all_positive": false,
+          "values": [
+            -0.007607906941414666,
+            -0.030552563855813286,
+            -0.03618669635096372,
+            -0.0012381904418922174,
+            -0.024554686328324915
+          ],
+          "ddof": 1
+        }
+      },
+      "pr_auc": {
+        "local_only": {
+          "mean": 0.9743008678776972,
+          "sd": 0.028075215267594402,
+          "sem": 0.012555617964256206,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.9394408838381045,
+            1.0091608519172899
+          ],
+          "n": 5,
+          "values": [
+            0.9505809560531375,
+            0.9936533814744899,
+            0.9945553250491598,
+            0.9373808436768687,
+            0.99533383313483
+          ],
+          "ddof": 1
+        },
+        "fedavg": {
+          "mean": 0.9156045465798621,
+          "sd": 0.016118174866997185,
+          "sem": 0.007208266935166867,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.895591189130759,
+            0.9356179040289653
+          ],
+          "n": 5,
+          "values": [
+            0.9158854612870702,
+            0.9148972445423648,
+            0.9065462292900549,
+            0.8989977755830931,
+            0.9416960221967274
+          ],
+          "ddof": 1
+        },
+        "paired_difference": {
+          "mean": -0.058696321297835106,
+          "sd": 0.023853151819511913,
+          "sem": 0.010667453789210286,
+          "ci_95": [
+            -0.08831392115581171,
+            -0.0290787214398585
+          ],
+          "t_statistic": -5.502374086420149,
+          "degrees_of_freedom": 4,
+          "t_p_two_sided_exact": 0.00531983674506581,
+          "t_p_one_sided_exact": 0.002659918372532905,
+          "n": 5,
+          "n_positive": 0,
+          "n_negative": 5,
+          "n_zero": 0,
+          "all_positive": false,
+          "values": [
+            -0.03469549476606737,
+            -0.07875613693212513,
+            -0.08800909575910487,
+            -0.03838306809377556,
+            -0.053637810938102604
+          ],
+          "ddof": 1
+        }
+      }
+    },
+    "C": {
+      "support": {
+        "n": 55090,
+        "benign_n": 26122,
+        "attack_n": 28968
+      },
+      "f1": {
+        "local_only": {
+          "mean": 0.946153108761209,
+          "sd": 0.012505232681418657,
+          "sem": 0.0055925100700208175,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.9306258115515302,
+            0.9616804059708877
+          ],
+          "n": 5,
+          "values": [
+            0.9519192848691994,
+            0.951809802342967,
+            0.9238522015086035,
+            0.9502173378167801,
+            0.9529669172684949
+          ],
+          "ddof": 1
+        },
+        "fedavg": {
+          "mean": 0.9594886616366229,
+          "sd": 0.0026789347665491917,
+          "sem": 0.0011980560490583044,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.9561623247834624,
+            0.9628149984897835
+          ],
+          "n": 5,
+          "values": [
+            0.9594858714015967,
+            0.9639564681998203,
+            0.9589775850081118,
+            0.9580893784525818,
+            0.9569340051210043
+          ],
+          "ddof": 1
+        },
+        "paired_difference": {
+          "mean": 0.013335552875414014,
+          "sd": 0.012521074699424373,
+          "sem": 0.005599594835853128,
+          "ci_95": [
+            -0.0022114147976812753,
+            0.028882520548509302
+          ],
+          "t_statistic": 2.3815210325627554,
+          "degrees_of_freedom": 4,
+          "t_p_two_sided_exact": 0.07586366144291662,
+          "t_p_one_sided_exact": 0.03793183072145831,
+          "n": 5,
+          "n_positive": 5,
+          "n_negative": 0,
+          "n_zero": 0,
+          "all_positive": true,
+          "values": [
+            0.007566586532397279,
+            0.012146665856853311,
+            0.035125383499508334,
+            0.007872040635801714,
+            0.003967087852509432
+          ],
+          "ddof": 1
+        }
+      },
+      "precision": {
+        "local_only": {
+          "mean": 0.8981036034445159,
+          "sd": 0.02219422632546811,
+          "sem": 0.009925559754352414,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.8705458316481959,
+            0.9256613752408359
+          ],
+          "n": 5,
+          "values": [
+            0.9083354239839438,
+            0.9081360714845587,
+            0.8585316695811969,
+            0.9052411163546582,
+            0.9102737358182218
+          ],
+          "ddof": 1
+        },
+        "fedavg": {
+          "mean": 0.9222595351295353,
+          "sd": 0.004961668209898178,
+          "sem": 0.002218925479826404,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.9160988103422726,
+            0.928420259916798
+          ],
+          "n": 5,
+          "values": [
+            0.9222441571674203,
+            0.9305403842446829,
+            0.9213054265538521,
+            0.9196672382041023,
+            0.917540469477619
+          ],
+          "ddof": 1
+        },
+        "paired_difference": {
+          "mean": 0.02415593168501944,
+          "sd": 0.022244796500078257,
+          "sem": 0.009948175423964877,
+          "ci_95": [
+            -0.00346463127649688,
+            0.05177649464653576
+          ],
+          "t_statistic": 2.4281770933420086,
+          "degrees_of_freedom": 4,
+          "t_p_two_sided_exact": 0.07212282120727936,
+          "t_p_one_sided_exact": 0.03606141060363968,
+          "n": 5,
+          "n_positive": 5,
+          "n_negative": 0,
+          "n_zero": 0,
+          "all_positive": true,
+          "values": [
+            0.013908733183476407,
+            0.022404312760124223,
+            0.06277375697265519,
+            0.01442612184944414,
+            0.007266733659397229
+          ],
+          "ddof": 1
+        }
+      },
+      "recall": {
+        "local_only": {
+          "mean": 0.9998964374482188,
+          "sd": 2.4409927547203598e-05,
+          "sem": 1.091645146427839e-05,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.9998661285199847,
+            0.9999267463764528
+          ],
+          "n": 5,
+          "values": [
+            0.9998964374482188,
+            0.9998964374482188,
+            0.9999309582988125,
+            0.9998964374482188,
+            0.9998619165976249
+          ],
+          "ddof": 1
+        },
+        "fedavg": {
+          "mean": 0.9998619165976249,
+          "sd": 0.0,
+          "sem": 0.0,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.9998619165976249,
+            0.9998619165976249
+          ],
+          "n": 5,
+          "values": [
+            0.9998619165976249,
+            0.9998619165976249,
+            0.9998619165976249,
+            0.9998619165976249,
+            0.9998619165976249
+          ],
+          "ddof": 1
+        },
+        "paired_difference": {
+          "mean": -3.452085059383325e-05,
+          "sd": 2.4409927547203598e-05,
+          "sem": 1.091645146427839e-05,
+          "ci_95": [
+            -6.482977882795833e-05,
+            -4.2119223597081735e-06
+          ],
+          "t_statistic": -3.1622776601714304,
+          "degrees_of_freedom": 4,
+          "t_p_two_sided_exact": 0.03410942316730977,
+          "t_p_one_sided_exact": 0.017054711583654885,
+          "n": 5,
+          "n_positive": 0,
+          "n_negative": 4,
+          "n_zero": 1,
+          "all_positive": false,
+          "values": [
+            -3.452085059385546e-05,
+            -3.452085059385546e-05,
+            -6.904170118759989e-05,
+            -3.452085059385546e-05,
+            0.0
+          ],
+          "ddof": 1
+        }
+      },
+      "auc_roc": {
+        "local_only": {
+          "mean": 0.9630449117984207,
+          "sd": 0.005679012402407985,
+          "sem": 0.002539731555369729,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.955993486552998,
+            0.9700963370438433
+          ],
+          "n": 5,
+          "values": [
+            0.9651049076782258,
+            0.9642022023684205,
+            0.9533727160443866,
+            0.9683981045824935,
+            0.9641466283185769
+          ],
+          "ddof": 1
+        },
+        "fedavg": {
+          "mean": 0.9643381258719284,
+          "sd": 0.0033809065970856382,
+          "sem": 0.0015119873953321958,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.9601401758690375,
+            0.9685360758748192
+          ],
+          "n": 5,
+          "values": [
+            0.9659091065871714,
+            0.9675485694703294,
+            0.9614574339701578,
+            0.9667672871095099,
+            0.960008232222473
+          ],
+          "ddof": 1
+        },
+        "paired_difference": {
+          "mean": 0.0012932140735076648,
+          "sd": 0.004707213806595688,
+          "sem": 0.002105130011234701,
+          "ci_95": [
+            -0.004551563841989908,
+            0.007137991989005237
+          ],
+          "t_statistic": 0.6143155370955777,
+          "degrees_of_freedom": 4,
+          "t_p_two_sided_exact": 0.5722282188168785,
+          "t_p_one_sided_exact": 0.28611410940843923,
+          "n": 5,
+          "n_positive": 3,
+          "n_negative": 2,
+          "n_zero": 0,
+          "all_positive": false,
+          "values": [
+            0.0008041989089456747,
+            0.0033463671019089425,
+            0.008084717925771256,
+            -0.0016308174729836589,
+            -0.004138396096103891
+          ],
+          "ddof": 1
+        }
+      },
+      "pr_auc": {
+        "local_only": {
+          "mean": 0.9419541150035556,
+          "sd": 0.011354691387883285,
+          "sem": 0.005077972361367691,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.9278554034965066,
+            0.9560528265106046
+          ],
+          "n": 5,
+          "values": [
+            0.9416697485518299,
+            0.9464747128896059,
+            0.9230220151078093,
+            0.9530961706839458,
+            0.945507927784587
+          ],
+          "ddof": 1
+        },
+        "fedavg": {
+          "mean": 0.946010492023621,
+          "sd": 0.006296332991812051,
+          "sem": 0.0028158057157332745,
+          "t_crit": 2.7764451051977987,
+          "ci_95": [
+            0.9381925620269853,
+            0.9538284220202566
+          ],
+          "n": 5,
+          "values": [
+            0.9462257993337104,
+            0.9518356071874653,
+            0.9415901746503355,
+            0.9524027077519766,
+            0.937998171194617
+          ],
+          "ddof": 1
+        },
+        "paired_difference": {
+          "mean": 0.004056377020065338,
+          "sd": 0.009603120553115019,
+          "sem": 0.004294646070578112,
+          "ci_95": [
+            -0.00786747204114822,
+            0.015980226081278897
+          ],
+          "t_statistic": 0.944519514158544,
+          "degrees_of_freedom": 4,
+          "t_p_two_sided_exact": 0.39838547103090755,
+          "t_p_one_sided_exact": 0.19919273551545377,
+          "n": 5,
+          "n_positive": 3,
+          "n_negative": 2,
+          "n_zero": 0,
+          "all_positive": false,
+          "values": [
+            0.004556050781880483,
+            0.005360894297859353,
+            0.018568159542526108,
+            -0.0006934629319692576,
+            -0.007509756589969996
+          ],
+          "ddof": 1
+        }
+      }
+    }
+  },
+  "metric_decomposition": {
+    "test_flows_by_org": {
+      "A": 55091,
+      "B": 55091,
+      "C": 55090
+    },
+    "test_attack_flows_by_org": {
+      "A": 9377,
+      "B": 26170,
+      "C": 28968
+    },
+    "test_benign_flows_by_org": {
+      "A": 45714,
+      "B": 28921,
+      "C": 26122
+    },
+    "total_test_flows": 165272,
+    "total_test_attack_flows": 64515,
+    "attack_prevalence": 0.39035650321893606,
+    "org_attack_share": {
+      "A": 0.14534604355576222,
+      "B": 0.4056420987367279,
+      "C": 0.4490118577075099
+    },
+    "orgs_b_plus_c_attack_share": 0.8546539564442378,
+    "note": "Organization-mean F1 weights the three organizations equally. Pooled F1 is computed over the union of the organization test sets and therefore weights each organization by its number of test flows. Organizations B and C contain 85.47% of the attack-positive test flows, so pooled F1 is dominated by B and C."
+  },
+  "org_a_variance_investigation": {
+    "per_seed": {
+      "42": {
+        "seed": 42,
+        "local_only_f1": 0.12972003586729103,
+        "fedavg_f1": 0.6930425986287513,
+        "difference": 0.5633225627614602
+      },
+      "43": {
+        "seed": 43,
+        "local_only_f1": 0.10241615578795528,
+        "fedavg_f1": 0.5284658587052912,
+        "difference": 0.4260497029173359
+      },
+      "44": {
+        "seed": 44,
+        "local_only_f1": 0.06849049282110982,
+        "fedavg_f1": 0.1938360655737705,
+        "difference": 0.12534557275266067
+      },
+      "45": {
+        "seed": 45,
+        "local_only_f1": 0.008879603029511622,
+        "fedavg_f1": 0.5407470538102095,
+        "difference": 0.5318674507806979
+      },
+      "46": {
+        "seed": 46,
+        "local_only_f1": 0.07085060193408328,
+        "fedavg_f1": 0.5302812446080405,
+        "difference": 0.4594306426739572
+      }
+    },
+    "summary": {
+      "local_only": {
+        "mean": 0.0760713778879902,
+        "sd": 0.04519869122598879,
+        "min": 0.008879603029511622,
+        "max": 0.12972003586729103,
+        "range": 0.1208404328377794,
+        "cv": 0.5941615950816707
+      },
+      "fedavg": {
+        "mean": 0.4972745642652126,
+        "sd": 0.183270456504875,
+        "min": 0.1938360655737705,
+        "max": 0.6930425986287513,
+        "range": 0.49920653305498075,
+        "cv": 0.3685498307673966
+      },
+      "sd_ratio_fedavg_over_local": 4.054773524050545,
+      "all_five_seeds_improve": true,
+      "differences": [
+        0.5633225627614602,
+        0.4260497029173359,
+        0.12534557275266067,
+        0.5318674507806979,
+        0.4594306426739572
+      ],
+      "difference_min": 0.12534557275266067,
+      "difference_max": 0.5633225627614602
+    },
+    "support": {
+      "n": 55091,
+      "benign_n": 45714,
+      "attack_n": 9377
+    },
+    "descriptive_metrics": {
+      "local_only_precision": {
+        "mean": 0.4390264403335766,
+        "sd": 0.3493331723246976,
+        "sem": 0.15622654402273442,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.005272016879687147,
+          0.872780863787466
+        ],
+        "n": 5,
+        "values": [
+          0.9863636363636363,
+          0.33119533527696793,
+          0.3791621911922664,
+          0.024170616113744076,
+          0.47424042272126815
+        ],
+        "ddof": 1
+      },
+      "local_only_recall": {
+        "mean": 0.04227364828836515,
+        "sd": 0.024830587956435408,
+        "sem": 0.01110457651837543,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.01144240116862727,
+          0.07310489540810303
+        ],
+        "n": 5,
+        "values": [
+          0.06942518929295084,
+          0.060573744267889515,
+          0.03764530233550176,
+          0.005438839714194305,
+          0.038285165831289325
+        ],
+        "ddof": 1
+      },
+      "local_only_auc_roc": {
+        "mean": 0.3968296236278798,
+        "sd": 0.044327039564135626,
+        "sem": 0.01982365474134598,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.34179033445413864,
+          0.451868912801621
+        ],
+        "n": 5,
+        "values": [
+          0.4690828535511875,
+          0.38666743730041553,
+          0.4037024323262423,
+          0.35491451109321376,
+          0.36978088386834007
+        ],
+        "ddof": 1
+      },
+      "fedavg_precision": {
+        "mean": 0.37753413948844444,
+        "sd": 0.10094324406498596,
+        "sem": 0.04514319111973216,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.25219654747105535,
+          0.5028717315058335
+        ],
+        "n": 5,
+        "values": [
+          0.5341919833660621,
+          0.3655584181899971,
+          0.25166013962199896,
+          0.37322515212981744,
+          0.3630350041343466
+        ],
+        "ddof": 1
+      },
+      "fedavg_recall": {
+        "mean": 0.8123280366855071,
+        "sd": 0.36623268648347695,
+        "sem": 0.16378423651188456,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.35759009491352667,
+          1.2670659784574876
+        ],
+        "n": 5,
+        "values": [
+          0.986349578756532,
+          0.9532899648075077,
+          0.15761970779567025,
+          0.9811240268742668,
+          0.9832569051935587
+        ],
+        "ddof": 1
+      },
+      "fedavg_auc_roc": {
+        "mean": 0.8946258966467372,
+        "sd": 0.02444829329587146,
+        "sem": 0.010933609148684192,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.864269331043727,
+          0.9249824622497473
+        ],
+        "n": 5,
+        "values": [
+          0.8818884886013367,
+          0.8985672970536581,
+          0.8683822958240828,
+          0.8908092729341422,
+          0.9334821288204662
+        ],
+        "ddof": 1
+      }
+    },
+    "interpretation": "Organization A shows the largest seed-to-seed variability under FedAvg (sample SD 0.1833, range 0.1938-0.6930) and improves in all five paired seeds. The experiment does not identify the cause. Possible explanations -- for example, sensitivity of the shared global state to initialization or optimization trajectory, or interaction with Organization A's weaker local-only ranking performance (mean AUC-ROC 0.397) -- remain hypotheses only and were not tested here.",
+    "hypotheses_only": [
+      "Sensitivity of the shared global model to seed-specific initialization and optimization trajectory.",
+      "Interaction between federation and Organization A's weak local-only ranking performance (mean AUC-ROC below 0.5).",
+      "Interaction between the class-weighted objective and the organization-specific label distribution."
+    ]
+  },
+  "runtimes": {
+    "local_only_total_seconds": 718.9,
+    "fedavg_total_seconds": 746.7,
+    "combined_total_seconds": 1465.6,
+    "per_seed": {
+      "42": {
+        "local_only": 162.5,
+        "fedavg": 168.6
+      },
+      "43": {
+        "local_only": 139.2,
+        "fedavg": 144.6
+      },
+      "44": {
+        "local_only": 138.9,
+        "fedavg": 144.5
+      },
+      "45": {
+        "local_only": 139.2,
+        "fedavg": 145.4
+      },
+      "46": {
+        "local_only": 139.1,
+        "fedavg": 143.6
+      }
+    }
+  },
+  "memory": {
+    "device_total_bytes": 4292345856,
+    "device_total_mib": 4093.5,
+    "peak_allocated_bytes": 3896706560,
+    "peak_allocated_mib": 3716.18896484375,
+    "peak_reserved_bytes": 4143972352,
+    "peak_reserved_mib": 3952.0,
+    "allocated_headroom_mib": 377.31103515625,
+    "reserved_headroom_mib": 141.5,
+    "note": "Maximum across all ten runs (both arms, five seeds each)."
+  },
+  "interpretation": {
+    "organization_mean_f1_improves_under_fedavg": true,
+    "organization_mean_f1_all_seeds_positive": true,
+    "pooled_f1_decreases_under_fedavg": true,
+    "class_macro_f1_decreases_under_fedavg": true,
+    "improvement_concentrated_in_org_a": true,
+    "five_seeds_exploratory_only": true,
+    "universal_superiority_claimed": false,
+    "fairness_claimed": false,
+    "generalization_beyond_tested_partition_claimed": false
+  },
+  "ddof": {
+    "seed_level_sd": 1,
+    "note": "All SDs in this file and in the manuscript use the sample standard deviation (ddof=1). The 'aggregate.std' fields embedded in the frozen result JSONs are population SDs (ddof=0) and are not used for paper reporting."
+  },
+  "notes": [
+    "No experiments were run; this file is derived only from frozen artifacts.",
+    "Paired t-test and CI use full-precision per-seed values.",
+    "Wilcoxon p-value is exact two-sided by enumeration of all 2^5 sign assignments.",
+    "The exact Wilcoxon minimum two-sided p at n=5 is 0.0625."
+  ]
+}

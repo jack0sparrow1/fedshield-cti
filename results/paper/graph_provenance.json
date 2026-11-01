@@ -1,0 +1,235 @@
+{
+  "dataset": "NF-ToN-IoT-v3",
+  "graph_dir": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3",
+  "graph_stats_path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\graph_stats.json",
+  "graph_stats_sha256": "27d198436ba20baaa041ef074af1022a1bd156835138c32d2584a55e0f8baaa7",
+  "graphs": {
+    "A_train": {
+      "org": "A",
+      "split": "train",
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_a_train.pt",
+      "file_bytes": 53090998,
+      "file_sha256": "fbc4c504ed3af70765b465e0425389ef8a8e6bff86156fa93a84b5b53433fbee",
+      "graph_stats_sha256": "f20357f17256b517ad93fbc5aab37360287ecee716cacf3da0c3f779db831d76",
+      "recomputed_graph_sha256": "f20357f17256b517ad93fbc5aab37360287ecee716cacf3da0c3f779db831d76",
+      "match": true,
+      "rows": 192804,
+      "node_types": [
+        "flow_session",
+        "ip",
+        "service",
+        "mitre_technique"
+      ],
+      "edge_types": [
+        "ip|communicates_with|ip",
+        "ip|generates|flow_session",
+        "flow_session|uses|service",
+        "ip|rev_communicates_with|ip",
+        "flow_session|rev_generates|ip",
+        "service|rev_uses|flow_session"
+      ]
+    },
+    "A_val": {
+      "org": "A",
+      "split": "val",
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_a_val.pt",
+      "file_bytes": 7585166,
+      "file_sha256": "a329cfff9318f2173361bf1aaef577264b9c6658e103552b3e0c01f5cb14cbbc",
+      "graph_stats_sha256": "85aa209cd8d4f410b96c46b90488931c082633338e5baaf600f957a1b2bd6e0b",
+      "recomputed_graph_sha256": "85aa209cd8d4f410b96c46b90488931c082633338e5baaf600f957a1b2bd6e0b",
+      "match": true,
+      "rows": 27542,
+      "node_types": [
+        "flow_session",
+        "ip",
+        "service",
+        "mitre_technique"
+      ],
+      "edge_types": [
+        "ip|communicates_with|ip",
+        "ip|generates|flow_session",
+        "flow_session|uses|service",
+        "ip|rev_communicates_with|ip",
+        "flow_session|rev_generates|ip",
+        "service|rev_uses|flow_session"
+      ]
+    },
+    "A_test": {
+      "org": "A",
+      "split": "test",
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_a_test.pt",
+      "file_bytes": 15187170,
+      "file_sha256": "d8bfbadf826e10156b69ec049a99db77b9e9eea8dcc39d3b89ba84687b06faab",
+      "graph_stats_sha256": "0866b4572198a7b8d8a80d0b9f7dba82ec0081498daa6679a42819ade67d928e",
+      "recomputed_graph_sha256": "0866b4572198a7b8d8a80d0b9f7dba82ec0081498daa6679a42819ade67d928e",
+      "match": true,
+      "rows": 55091,
+      "node_types": [
+        "flow_session",
+        "ip",
+        "service",
+        "mitre_technique"
+      ],
+      "edge_types": [
+        "ip|communicates_with|ip",
+        "ip|generates|flow_session",
+        "flow_session|uses|service",
+        "ip|rev_communicates_with|ip",
+        "flow_session|rev_generates|ip",
+        "service|rev_uses|flow_session"
+      ]
+    },
+    "B_train": {
+      "org": "B",
+      "split": "train",
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_b_train.pt",
+      "file_bytes": 53079798,
+      "file_sha256": "21f1c140dab652dd599b3dc4b18e6597bc2e2e1a7ff11d7f17b4083010de25f3",
+      "graph_stats_sha256": "414a6d7210a2528445ab920c323701d35f7eb11f3fba6510d21cbae22c6f2473",
+      "recomputed_graph_sha256": "414a6d7210a2528445ab920c323701d35f7eb11f3fba6510d21cbae22c6f2473",
+      "match": true,
+      "rows": 192803,
+      "node_types": [
+        "flow_session",
+        "ip",
+        "service",
+        "mitre_technique"
+      ],
+      "edge_types": [
+        "ip|communicates_with|ip",
+        "ip|generates|flow_session",
+        "flow_session|uses|service",
+        "ip|rev_communicates_with|ip",
+        "flow_session|rev_generates|ip",
+        "service|rev_uses|flow_session"
+      ]
+    },
+    "B_val": {
+      "org": "B",
+      "split": "val",
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_b_val.pt",
+      "file_bytes": 7581774,
+      "file_sha256": "59319f26f35eb9bf91f99e7342a34eed1641953ef59886331cb7e08d212a2580",
+      "graph_stats_sha256": "7813b1f999cbc8e3afbadab2ad4c0cf460a2127bae9fd56760a2c1d94cc74e85",
+      "recomputed_graph_sha256": "7813b1f999cbc8e3afbadab2ad4c0cf460a2127bae9fd56760a2c1d94cc74e85",
+      "match": true,
+      "rows": 27542,
+      "node_types": [
+        "flow_session",
+        "ip",
+        "service",
+        "mitre_technique"
+      ],
+      "edge_types": [
+        "ip|communicates_with|ip",
+        "ip|generates|flow_session",
+        "flow_session|uses|service",
+        "ip|rev_communicates_with|ip",
+        "flow_session|rev_generates|ip",
+        "service|rev_uses|flow_session"
+      ]
+    },
+    "B_test": {
+      "org": "B",
+      "split": "test",
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_b_test.pt",
+      "file_bytes": 15179362,
+      "file_sha256": "3ca574c7289739da20de3b657140b200c04672052379ff53daa22b830779b658",
+      "graph_stats_sha256": "d2ce607168fe53af27d58cc9c655f7dc25eee0119c515ec63e562337d04f08b5",
+      "recomputed_graph_sha256": "d2ce607168fe53af27d58cc9c655f7dc25eee0119c515ec63e562337d04f08b5",
+      "match": true,
+      "rows": 55091,
+      "node_types": [
+        "flow_session",
+        "ip",
+        "service",
+        "mitre_technique"
+      ],
+      "edge_types": [
+        "ip|communicates_with|ip",
+        "ip|generates|flow_session",
+        "flow_session|uses|service",
+        "ip|rev_communicates_with|ip",
+        "flow_session|rev_generates|ip",
+        "service|rev_uses|flow_session"
+      ]
+    },
+    "C_train": {
+      "org": "C",
+      "split": "train",
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_c_train.pt",
+      "file_bytes": 53078134,
+      "file_sha256": "b8edaf27ab249479813cda1f95d378d96840c1be67f6ff174dd984333719eb2a",
+      "graph_stats_sha256": "1bff3fed4b410be50d535c4b7b654aac225934d1e7c1f732ff45e32147f92641",
+      "recomputed_graph_sha256": "1bff3fed4b410be50d535c4b7b654aac225934d1e7c1f732ff45e32147f92641",
+      "match": true,
+      "rows": 192804,
+      "node_types": [
+        "flow_session",
+        "ip",
+        "service",
+        "mitre_technique"
+      ],
+      "edge_types": [
+        "ip|communicates_with|ip",
+        "ip|generates|flow_session",
+        "flow_session|uses|service",
+        "ip|rev_communicates_with|ip",
+        "flow_session|rev_generates|ip",
+        "service|rev_uses|flow_session"
+      ]
+    },
+    "C_val": {
+      "org": "C",
+      "split": "val",
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_c_val.pt",
+      "file_bytes": 7582926,
+      "file_sha256": "8df14d7cc90d8ff6556287ba7d07441b7d4ad450e4f2385c88cfbd3b6dc002f5",
+      "graph_stats_sha256": "26c61cf5817e3a536d1333801b8135243332cc70db4105f98d38d90742f67949",
+      "recomputed_graph_sha256": "26c61cf5817e3a536d1333801b8135243332cc70db4105f98d38d90742f67949",
+      "match": true,
+      "rows": 27542,
+      "node_types": [
+        "flow_session",
+        "ip",
+        "service",
+        "mitre_technique"
+      ],
+      "edge_types": [
+        "ip|communicates_with|ip",
+        "ip|generates|flow_session",
+        "flow_session|uses|service",
+        "ip|rev_communicates_with|ip",
+        "flow_session|rev_generates|ip",
+        "service|rev_uses|flow_session"
+      ]
+    },
+    "C_test": {
+      "org": "C",
+      "split": "test",
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_c_test.pt",
+      "file_bytes": 15177314,
+      "file_sha256": "f051130ec854c044bca7f155e729af10c2bfa697b5d155febcc6085be1d6f554",
+      "graph_stats_sha256": "6a30b4a90f50376dca2626ddd0a362df9da3e79e91c09e64735fd15eee996ac9",
+      "recomputed_graph_sha256": "6a30b4a90f50376dca2626ddd0a362df9da3e79e91c09e64735fd15eee996ac9",
+      "match": true,
+      "rows": 55090,
+      "node_types": [
+        "flow_session",
+        "ip",
+        "service",
+        "mitre_technique"
+      ],
+      "edge_types": [
+        "ip|communicates_with|ip",
+        "ip|generates|flow_session",
+        "flow_session|uses|service",
+        "ip|rev_communicates_with|ip",
+        "flow_session|rev_generates|ip",
+        "service|rev_uses|flow_session"
+      ]
+    }
+  },
+  "all_graph_hashes_match": true,
+  "note": "Fingerprints were recomputed from the frozen .pt files using the graph/graph_builder.py graph_fingerprint definition and compared with the build-time graph_stats.json. Both campaign arms read this same graph directory; the campaign manifest records graph_dir."
+}

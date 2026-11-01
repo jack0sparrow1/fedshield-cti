@@ -1,8 +1,7 @@
-%% FedShield-CTI — ICDCN 2027 draft skeleton (Day 14)
-%% IEEE double-column (ACM ICPS venue uses IEEE-style; swap class if the CFP mandates acmart).
-%% This is a SKELETON: section bodies are stubs to be filled from paper/*.md.
-%% Numbers in tables are final (from RESULTS-v3.md); prose is placeholder.
-%% Build: pdflatex paper_draft.tex  (needs IEEEtran.cls; add refs.bib + \bibliography before submit)
+%% FedShield-CTI — consistency-corrected draft
+%% All numerical values below are regenerated from results/paper/comparison.json
+%% (full-precision JSON artifacts; sample SD, ddof=1).
+%% Build: pdflatex paper_draft.tex  (needs IEEEtran.cls)
 
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
@@ -10,7 +9,7 @@
 \usepackage[T1]{fontenc}
 
 \title{FedShield-CTI: Federated Intrusion Detection over Heterogeneous
-Cyber-Threat-Intelligence Graphs with Cryptographic Privacy and Verifiable Aggregation}
+Cyber-Threat-Intelligence Graphs}
 
 \author{\IEEEauthorblockN{M1, M2, M3, M4, M5}
 \IEEEauthorblockA{Affiliation \\ \{emails\}}}
@@ -19,102 +18,291 @@ Cyber-Threat-Intelligence Graphs with Cryptographic Privacy and Verifiable Aggre
 \maketitle
 
 \begin{abstract}
-%% From paper/abstract.md — tighten to venue limit.
-Organizations defending large networks each see only a fragment of the global threat landscape yet
-cannot pool raw telemetry. Existing federated intrusion detection systems discard relational CTI
-structure, leak graph topology, and assume an honest aggregator. We present FedShield-CTI, which
-builds a heterogeneous CTI graph, trains an edge-typed relational GAT across three non-IID
-organizations with FedProx and secure aggregation, corroborates indicators via Private Set
-Intersection (zero topology disclosure), and commits per-round hashes to an on-chain audit ledger
-for trustless verification. Federation lifts pooled F1 by $+0.19$; secure aggregation drops
-gradient-inversion success from $100\%$ to $0\%$; $20/20$ rounds are verified on-chain at
-$+0.0156\%$ communication overhead.
+Organizations defending large networks each see only a fragment of the global
+threat landscape yet cannot pool raw telemetry. We present FedShield-CTI, which
+builds a heterogeneous cyber-threat-intelligence (CTI) graph and trains a
+two-layer edge-typed relational GATv2 (lifted via \texttt{to\_hetero}) across
+three label-skewed organizations under a synthetic attack-family partition,
+using federated averaging (FedAvg). The frozen protocol uses a 3\% sample of
+NF-ToN-IoT-v3 (826{,}309 rows), class-conditional sequential temporal splits
+(train/val/test $=0.7/0.1/0.2$), nine split-isolated organization graphs, and
+five matched seeds (42--46). Under this protocol, federation improves the
+primary metric---organization-mean attack-positive F1---from
+$0.6619 \pm 0.0174$ (local-only) to $0.8020 \pm 0.0609$ (FedAvg); the paired
+difference is $+0.1401$ (95\% t-CI $[0.0727, 0.2074]$, $t=5.78$, df$=4$,
+two-sided $p=0.00446$; exact Wilcoxon $W=0$, two-sided $p=0.0625$, $n=5$).
+The gain is concentrated in Organization A (FedAvg $0.4973 \pm 0.1833$ vs.\
+local-only $0.0761 \pm 0.0452$). In contrast, pooled F1 decreases on average
+from $0.8803 \pm 0.0105$ to $0.8692 \pm 0.0199$, and conventional two-class
+class-macro F1 decreases on average from $0.9032 \pm 0.0091$ to
+$0.8835 \pm 0.0198$.
+Organization A also shows the largest seed-to-seed variability under FedAvg
+(sample SD $0.1833$ vs.\ $0.0452$ locally). Five seeds provide exploratory
+evidence, not definitive generalization. We make no claim of universal
+superiority, fairness, or performance beyond the tested synthetic partition and
+dataset sample. All runs execute on one CUDA GPU (NVIDIA RTX 3050 A Laptop GPU,
+4{,}094 MiB); secure aggregation, private set intersection, and on-chain audit
+are out of scope.
 \end{abstract}
 
 \begin{IEEEkeywords}
-federated learning, intrusion detection, graph neural networks, private set intersection,
-secure aggregation, blockchain audit, cyber-threat intelligence
+federated learning, intrusion detection, graph neural networks,
+cyber-threat intelligence, heterogeneous graph, GATv2
 \end{IEEEkeywords}
 
 \section{Introduction}
-%% From paper/problem_statement.md + paper/contributions.md.
 \label{sec:intro}
-% Motivation: fragmented threat visibility; three FL-IDS failures (structure, topology, trust).
-% Contributions C1--C4 + xAI (see contributions.md).
+
+Organizations defending large networks each observe only a fragment of the
+global threat landscape, yet privacy and regulatory constraints often prevent
+pooling raw telemetry. Federated learning offers a path to jointly train
+detection models without sharing raw data. However, evaluations of federated
+intrusion detection often report a single aggregate metric, discard relational
+cyber-threat-intelligence (CTI) structure, or assume homogeneous clients. These
+choices can hide substantial disagreement between metrics and between
+organizations.
+
+We present FedShield-CTI, a federated intrusion detection system over
+heterogeneous CTI graphs. Each organization is represented by a split-isolated
+heterogeneous graph; a two-layer edge-typed GATv2 is trained with federated
+averaging. The evaluation follows a frozen protocol: a 3\% sample of
+NF-ToN-IoT-v3 (826{,}309 rows), a synthetic attack-family partition,
+class-conditional sequential temporal splits (train/val/test
+$=0.7/0.1/0.2$), 90 local updates per organization, and five matched seeds
+(42--46).
+
+The results are deliberately reported from three perspectives. The primary
+metric, organization-mean attack-positive F1, improves under FedAvg
+($0.6619 \to 0.8020$). On average, pooled F1 decreases ($0.8803 \to 0.8692$),
+and conventional two-class class-macro F1 decreases ($0.9032 \to 0.8835$). The
+organization-mean gain is driven primarily by Organization A, which also has
+the largest seed-to-seed variance under FedAvg. We report these as exploratory
+findings from five seeds and make no claim that federation universally improves
+detection performance.
 
 \section{Related Work}
-%% From paper/related_work.md (gap table -> Table~\ref{tab:gap}). VERIFY citations.
 \label{sec:related}
 
+Prior work in federated intrusion detection commonly trains homogeneous models
+on tabular network features and discards graph structure. Some proposals add
+secure aggregation, differential privacy, private set intersection, or
+verifiable aggregation, but these mechanisms are frequently evaluated without
+reporting their effect on detection metrics. This paper isolates the detection
+effect of federation itself: secure aggregation, PSI, differential privacy,
+FedProx, and on-chain audit are excluded from the frozen protocol. No
+cryptographic-privacy or verifiability claim is made.
+
 \section{System Design}
-%% From paper/methodology.md. Subsections per contribution.
 \label{sec:method}
-\subsection{C1: Heterogeneous CTI Graph}
-\subsection{C2: PSI Cross-Org Corroboration}
-\subsection{C3: Federated Relational GAT (FedProx + SecAgg+)}
-\subsection{C4: Verifiable Aggregation Layer}
-\subsection{xAI: GNNExplainer Alerts}
+
+\subsection{Heterogeneous CTI graph}
+
+Each organization's data is represented as a heterogeneous graph. Model message
+passing uses three node types---\texttt{ip}, \texttt{flow\_session}, and
+\texttt{service}---and three forward edge types: \texttt{ip}
+$\xrightarrow{\text{communicates\_with}}$ \texttt{ip}, \texttt{ip}
+$\xrightarrow{\text{generates}}$ \texttt{flow\_session}, and
+\texttt{flow\_session} $\xrightarrow{\text{uses}}$ \texttt{service}, plus their
+three reverse relations (six directed edge types in total). A
+\texttt{mitre\_technique} node type is retained in the graph schema for
+documentation, but its \texttt{maps\_to} edges are excluded from message passing
+to avoid label leakage. Graphs are split-isolated: train, validation, and test
+graphs contain only their own flows, and all vocabulary and scalers are fit on
+training data only. Nine split-isolated graphs are used (three organizations
+$\times$ three splits).
+
+\subsection{Federated relational GATv2}
+
+A two-layer GATv2 is lifted to the heterogeneous graph via
+\texttt{to\_hetero(..., aggr='sum')}. Layer~1 uses four attention heads with 64
+output channels per head (concatenated); layer~2 uses one head with
+\texttt{concat=False} and 64 output channels. Dropout is $0.5$, and a linear
+head maps the \texttt{flow\_session} representation to two classes. The model
+has 256{,}130 parameters. Training uses a per-organization class-weighted
+cross-entropy computed from training labels only, full-batch updates, and Adam
+with learning rate $0.005$ and weight decay $5\times10^{-4}$. Every
+organization receives 90 local updates. Local-only training uses one persistent
+Adam optimizer per organization for 90 epochs. FedAvg uses 30 rounds of three
+local epochs with a fresh Adam optimizer per client per round. Both arms start
+from the same seed-specific initialization for a given seed.
 
 \section{Evaluation}
-%% From paper/evaluation.md. v3 primary, v2 comparison.
 \label{sec:eval}
 
-\begin{table}[t]
-\caption{Main comparison ladder, binary detection F1 (NF-ToN-IoT-v3).
-Pooled = one model over the union of all three org test sets.}
-\label{tab:main}
-\centering
-\begin{tabular}{lccccc}
-\toprule
-Setting & Org A & Org B & Org C & Macro & Pooled \\
-\midrule
-Local-only (lower bound) & 0.740 & 0.986 & 0.974 & 0.900 & 0.726 \\
-FedAvg (in-process)      & 0.713 & 0.956 & 0.972 & --    & \textbf{0.918} \\
-Centralized (pooled ref.)& 0.069 & 0.952 & 0.965 & 0.662 & 0.863 \\
-\textbf{FedShield-CTI} (prod.) & 0.52 & 0.90 & 0.91 & -- & \textbf{0.777}$^{\dagger}$ \\
-\bottomrule
-\end{tabular}
-\\[2pt]
-\footnotesize $^{\dagger}$Live Flower global-F1 (FedProx $\mu{=}0.1$, on-chain audit);
-different eval protocol from the pooled-union column. Federation uplift (FedAvg$-$mean-local,
-pooled) $=+0.192$. Centralized is a pooled reference, \emph{not} a clean upper bound: a single
-global threshold collapses the opposite-balance org (Org~A here).
-\end{table}
+\subsection{Frozen protocol}
 
-\begin{table}[t]
-\caption{Contribution vs.\ prior work (condensed gap table). $\checkmark$ = provided.}
-\label{tab:gap}
-\centering
-\footnotesize
-\begin{tabular}{lcc}
-\toprule
-Capability & Prior FL-IDS & FedShield-CTI \\
-\midrule
-Heterogeneous CTI graph            & $\times$ & $\checkmark$ (C1) \\
-Cryptographic topology privacy     & $\times$ & $\checkmark$ PSI (C2) \\
-Relational edge-typed GNN          & $\times$ & $\checkmark$ R-GAT (C3) \\
-No server decryption of updates    & $\times$ & $\checkmark$ SecAgg+ (C3) \\
-Trustless verifiable aggregation   & $\times$ & $\checkmark$ on-chain (C4) \\
-SOC-facing explainability          & $\times$ & $\checkmark$ xAI \\
-\bottomrule
-\end{tabular}
-\end{table}
+The protocol is version \texttt{paper-finalization-v1}.
 
-\subsection{Detection and federation uplift}
-% Table~\ref{tab:main}; GNN vs MLP +0.070 (v3) / -0.008 (v2); attack-typing +0.262.
-\subsection{Privacy (C2, C3)}
-% PSI intersections real, dF1~0 (corroboration); DLG 100%->0% under SecAgg+.
-\subsection{Verifiability (C4)}
-% 20/20 on-chain, tamper detected, +0.0156% comm overhead; integrity != Byzantine detection (0/20).
-\subsection{Explainability (xAI)}
-% Scanning explained by host fan-out + packet volume, not port entropy (Fig.~\ref{fig:xai}).
+\begin{itemize}
+\item \textbf{Dataset.} NF-ToN-IoT-v3, 3\% sample, 826{,}309 rows; 578{,}411
+  training, 82{,}626 validation, and 165{,}272 test flows across the three
+  organizations.
+\item \textbf{Synthetic partition.} Attack flows are assigned by family:
+  Organization A receives DoS and scanning; B receives DDoS, backdoor, and MITM;
+  C receives XSS, injection, password, and ransomware. Benign flows are
+  shuffled and distributed to balance organization sizes. This is a synthetic,
+  label-skewed (non-IID) construction, not an empirical cross-organization
+  deployment.
+\item \textbf{Split.} Class-conditional sequential temporal split within each
+  organization $\times$ attack category (including benign), with ratios
+  $0.7/0.1/0.2$. Rows are ordered by timestamp ascending with a stable source
+  row index tie-breaker. No global chronology across organizations is claimed.
+\item \textbf{Graphs.} Nine split-isolated organization graphs, with vocabulary
+  and scalers fit on training data only. SHA-256 fingerprints of all nine graphs
+  are recorded in \texttt{graph\_stats.json}; all nine were re-verified read-only
+  after the campaign.
+\item \textbf{Seeds.} 42, 43, 44, 45, and 46, with matched seed-specific
+  initialization across the two arms.
+\item \textbf{Budgets.} 90 local updates per organization: 90 epochs with one
+  persistent Adam for local-only; 30 rounds $\times$ 3 epochs with a fresh Adam
+  per client per round for FedAvg.
+\item \textbf{Metrics.} The primary metric is organization-mean F1: the
+  unweighted mean of the three per-organization attack-positive F1 values.
+  Secondary metrics are pooled F1 (attack-positive F1 over the union of the
+  three test sets), conventional two-class class-macro F1 (macro average over
+  benign and attack on the pooled predictions), and per-organization metrics.
+\item \textbf{Inference.} Offline batch detection on split-isolated test graphs;
+  test--test edges are permitted, but no test nodes, edges, or statistics enter
+  training. This is not causal streaming or strict inductive inference.
+\item \textbf{Device and runtime.} One NVIDIA GeForce RTX 3050 A Laptop GPU
+  (4{,}094 MiB), CUDA, PyTorch 2.14.0+cu130, PyG 2.8.0, Conda \texttt{base}.
+  All runs were sequential. Peak memory across the ten runs was 3{,}716 MiB
+  allocated and 3{,}952 MiB reserved, leaving about 142 MiB of reserved
+  headroom. Training and evaluation took 718.9 s for local-only and 746.7 s for
+  FedAvg.
+\item \textbf{Excluded.} Audit integrity, GNN-vs-MLP comparison,
+  FedProx/SecAgg+/DP/PSI, extra seeds, models, datasets, ablations, and
+  hyperparameter search.
+\end{itemize}
 
-% \begin{figure}[t]\centering\includegraphics[width=\columnwidth]{../eval/m2_aiml/fig1_f1_per_round}
-% \caption{Federated F1 per round.}\label{fig:f1round}\end{figure}
+\subsection{Results}
+
+All numbers are computed from the full-precision campaign JSON artifacts with
+sample standard deviations (ddof${=}1$). Table~\ref{tab:detection} summarizes
+the comparison.
+
+\input{tables/table1_detection.tex}
+
+\paragraph{Primary metric.}
+Organization-mean attack-positive F1 improves from $0.6619 \pm 0.0174$
+(local-only) to $0.8020 \pm 0.0609$ (FedAvg), a mean paired difference of
+$+0.1401 \pm 0.0542$ (95\% t-CI $[0.0727, 0.2074]$; $t=5.78$, df$=4$,
+two-sided $p=0.00446$). All five paired differences are positive:
+$+0.1850$, $+0.1416$, $+0.0490$, $+0.1773$, and $+0.1474$ for seeds 42--46.
+The exact two-sided Wilcoxon signed-rank test gives $W=0$ and $p=0.0625$ with
+$n=5$. This is the smallest attainable two-sided p-value for five nonzero
+paired observations, so the rank test is resolution-limited rather than
+evidence of no effect.
+
+\paragraph{Secondary metrics.}
+The direction reverses on average for the two pooled metrics. Pooled F1
+decreases from $0.8803 \pm 0.0105$ to $0.8692 \pm 0.0199$ (paired difference
+$-0.0111 \pm 0.0181$). Conventional two-class class-macro F1 decreases from
+$0.9032 \pm 0.0091$ to $0.8835 \pm 0.0198$ (paired difference
+$-0.0197 \pm 0.0191$). These mean decreases are not uniform across seeds: seed
+42 increases slightly on both metrics ($+0.0142$ pooled, $+0.0042$
+class-macro), while seeds 43--46 decrease. Thus, under this protocol, FedAvg
+improves the equal-organization mean, while the pooled and class-macro
+aggregates are lower on average without a uniform sign across seeds.
+
+\paragraph{Per-organization results.}
+Organization A improves from $0.0761 \pm 0.0452$ to $0.4973 \pm 0.1833$
+(paired difference $+0.4212 \pm 0.1743$). Organization B decreases slightly
+from $0.9636 \pm 0.0063$ to $0.9493 \pm 0.0035$ ($-0.0143 \pm 0.0049$), while
+Organization C increases slightly from $0.9462 \pm 0.0125$ to
+$0.9595 \pm 0.0027$ ($+0.0133 \pm 0.0125$). The large Organization A gain
+dominates the unweighted organization mean. Pooled F1 is computed over the
+union of the test sets; Organizations B and C contribute 55{,}138 of the
+64{,}515 attack-positive test flows (85.5\%), so pooled F1 is weighted toward
+them. This metric decomposition is arithmetic; it is not a causal explanation.
+
+\paragraph{Organization A variability.}
+Organization A has the largest seed-to-seed variability under FedAvg. Its
+per-seed FedAvg F1 values are $0.6930$, $0.5285$, $0.1938$, $0.5407$, and
+$0.5303$ for seeds 42--46 (sample SD $0.1833$, range $[0.1938, 0.6930]$), versus
+local-only values of $0.1297$, $0.1024$, $0.0685$, $0.0089$, and $0.0709$
+(sample SD $0.0452$). The FedAvg-to-local sample-SD ratio is $4.05$. All five
+paired differences are positive, but seed 44 is a low outlier
+($0.1938$ FedAvg versus $0.0685$ local-only). Descriptively, local-only
+Organization A has precision $0.439 \pm 0.349$, recall $0.042 \pm 0.025$, and
+AUC-ROC $0.397 \pm 0.044$; FedAvg has precision $0.378 \pm 0.101$, recall
+$0.812 \pm 0.366$, and AUC-ROC $0.895 \pm 0.024$. The experiment does not
+identify the cause of the variability. Possible explanations---such as
+sensitivity of the shared global state to initialization or optimization
+trajectory, interaction with Organization A's weak local-only ranking
+performance, or interaction with the class-weighted objective---remain
+hypotheses only and were not tested here.
+
+\subsection{Interpretation and scope}
+
+The supported conclusion is conditional on this protocol: FedAvg improves the
+unweighted organization-mean attack-positive F1, primarily because of
+Organization A, while pooled F1 and conventional class-macro F1 decrease on
+average. The five seeds are exploratory. The exact Wilcoxon test cannot reach $p<0.05$ at
+$n=5$ when all differences share a sign, so the rank-test result should be read
+alongside the paired t-test and confidence interval rather than as independent
+confirmation. No claim of universal superiority, fairness, or generalization
+beyond this dataset sample and synthetic partition is made.
+
+\section{Discussion}
+\label{sec:discussion}
+
+The three metrics answer different questions. Organization-mean F1 treats the
+three organizations equally and is therefore sensitive to a large relative
+improvement in one organization. Pooled F1 weights flows by their organization's
+test-set contribution and is dominated by Organizations B and C. Class-macro F1
+averages the benign and attack classes and therefore changes when the
+benign/attack decision balance changes. Reporting only one of these metrics
+would give an incomplete picture: in this experiment the sign of the conclusion
+depends on the chosen aggregation.
+
+The results also show that a positive mean paired difference does not imply
+uniform improvement. Organization B decreases slightly, and Organization A's
+FedAvg result is unstable across seeds even though all five paired differences
+are positive. The experiment was not designed to isolate the cause of that
+instability. Any explanation involving initialization, optimization, class
+weighting, or graph structure is a hypothesis for future work, not a finding of
+this paper.
+
+\section{Limitations}
+\label{sec:limitations}
+
+\begin{itemize}
+\item Five seeds only. The paired t-test is reported with its confidence
+  interval; its normality assumption cannot be checked with five observations.
+  The exact two-sided Wilcoxon test has a minimum attainable $p$-value of
+  $0.0625$ at $n=5$. The results are exploratory.
+\item One dataset (NF-ToN-IoT-v3), one 3\% sample, one synthetic attack-family
+  partition, and one temporal split protocol. The results do not establish
+  generalization to other datasets, partitions, prevalence levels, or
+  organizational deployments.
+\item Organization A has high FedAvg variance (sample SD $0.1833$), including a
+  low outlier at seed 44. No cause is established.
+\item Inference is offline and batch-wise on split-isolated graphs; test--test
+  edges are permitted. The results do not establish causal streaming or strict
+  inductive performance.
+\item No secure aggregation, differential privacy, private set intersection,
+  FedProx, or on-chain audit is included in the frozen protocol or evaluated in
+  this paper. No privacy, security, or verifiability guarantee is claimed.
+\item Hyperparameters and training budgets are fixed; no tuning or model
+  selection was performed. The final state is evaluated, with validation used
+  only as a diagnostic.
+\item No fairness guarantee is claimed. The synthetic partition is not a
+  measurement of fairness across real organizations.
+\end{itemize}
 
 \section{Conclusion}
-%% Summary + honest limitations (single-seed headline numbers; C4-v2 per-client commitment;
-%% centralized under extreme non-IID; larger client counts).
+\label{sec:conclusion}
+
+Under the frozen \texttt{paper-finalization-v1} protocol, FedAvg improves
+organization-mean attack-positive F1 from $0.6619$ to $0.8020$, driven
+primarily by Organization A. However, on average, pooled F1 decreases from
+$0.8803$ to $0.8692$, and conventional two-class class-macro F1 decreases from
+$0.9032$ to $0.8835$. Organization A shows high seed-to-seed variance under FedAvg. Five
+seeds provide exploratory evidence, not definitive generalization, and we make
+no claim that federation universally improves detection performance. The
+synthetic attack-family partition, class-conditional sequential temporal split,
+3\% sample, and offline batch inference must be documented in any reproduction.
 
 \bibliographystyle{IEEEtran}
 % \bibliography{refs}   % add refs.bib

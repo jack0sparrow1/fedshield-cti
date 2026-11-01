@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\caption{Main comparison: local-only vs.\ FedAvg over five matched seeds (42--46). Values are mean $\pm$ sample SD (ddof${=}1$); paired differences are FedAvg minus local-only. Organization-mean F1: paired difference $+0.1401$ (95\% t-CI $[0.0727, 0.2074]$, $t=5.78$, df$=4$, two-sided $p=0.0045$; exact Wilcoxon $W=0$, two-sided $p=0.0625$, $n=5$). All five seeds favor FedAvg on organization-mean F1; pooled and class-macro F1 decrease on average (four of the five seeds). Five seeds provide exploratory evidence only.}
+\label{tab:detection}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+Metric & Local-only & FedAvg & Paired diff & Direction \\
+\midrule
+Organization-mean F1 (primary) & $0.6619 \pm 0.0174$ & $0.8020 \pm 0.0609$ & $+0.1401 \pm 0.0542$ & FedAvg higher \\
+Pooled F1 & $0.8803 \pm 0.0105$ & $0.8692 \pm 0.0199$ & $-0.0111 \pm 0.0181$ & FedAvg lower \\
+Class-macro F1 & $0.9032 \pm 0.0091$ & $0.8835 \pm 0.0198$ & $-0.0197 \pm 0.0191$ & FedAvg lower \\
+\midrule
+Org A F1 & $0.0761 \pm 0.0452$ & $0.4973 \pm 0.1833$ & $+0.4212 \pm 0.1743$ & FedAvg higher \\
+Org B F1 & $0.9636 \pm 0.0063$ & $0.9493 \pm 0.0035$ & $-0.0143 \pm 0.0049$ & FedAvg lower \\
+Org C F1 & $0.9462 \pm 0.0125$ & $0.9595 \pm 0.0027$ & $+0.0133 \pm 0.0125$ & FedAvg higher \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+{\footnotesize All runs: CUDA, NVIDIA GeForce RTX 3050 A Laptop GPU (4{,}094 MiB), PyTorch 2.14.0+cu130, PyG 2.8.0. Protocol \texttt{paper-finalization-v1}: NF-ToN-IoT-v3, 826{,}309-row sample, synthetic attack-family partition, class-conditional sequential temporal split (0.7/0.1/0.2), nine split-isolated organization graphs, 90 local updates per organization (local-only: 90 epochs, one persistent Adam; FedAvg: 30 rounds $\times$ 3 epochs, fresh Adam per client-round), matched seed-specific initialization. Pooled F1 and class-macro F1 are computed over the union of the three organization test sets; class-macro F1 is the two-class macro average over benign and attack.}
+\end{table*}

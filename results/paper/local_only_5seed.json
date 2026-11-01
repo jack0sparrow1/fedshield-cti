@@ -1,0 +1,831 @@
+{
+  "experiment": "local_only_5seed",
+  "protocol": {
+    "protocol_version": "paper-finalization-v1",
+    "model": "HeteroGATv2 (to_hetero, 2 layers)",
+    "seed_list": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "local_only_epochs": 90,
+    "fedavg_rounds": 30,
+    "fedavg_local_epochs": 3,
+    "total_local_updates_per_org": 90,
+    "optimizer_state_lifecycle": {
+      "local_only": "one persistent Adam per organization for 90 epochs",
+      "fedavg": "fresh Adam per client per round (30 rounds x 3 epochs)"
+    },
+    "hyperparams": {
+      "hidden": 64,
+      "heads": 4,
+      "dropout": 0.5,
+      "lr": 0.005,
+      "weight_decay": 0.0005,
+      "loss": "per-organization class-weighted cross-entropy from train labels only",
+      "batch": "full-batch"
+    },
+    "selection": "none; final state evaluated; validation diagnostic only",
+    "primary_metric": "organization_mean_f1 (unweighted mean of per-org attack-positive F1)",
+    "secondary_metrics": [
+      "pooled_f1",
+      "class_macro_f1",
+      "per-org metrics"
+    ],
+    "inference": "offline batch detection on split-isolated test graphs; test-test edges permitted; no test nodes, edges, or statistics enter training; not causal streaming or strict inductive inference",
+    "split": {
+      "unit": "organization x Attack category (including Benign)",
+      "protocol": "class-conditional sequential temporal",
+      "ratios": {
+        "train": 0.7,
+        "val": 0.1,
+        "test": 0.2
+      },
+      "ordering": "timestamp ascending, stable source row index tie-breaker",
+      "global_chronology_claimed": false
+    },
+    "excluded": [
+      "audit integrity",
+      "GNN-vs-MLP comparison",
+      "FedProx/SecAgg+/DP/PSI",
+      "extra seeds, models, datasets, ablations, hyperparameter search"
+    ]
+  },
+  "dataset": "NF-ToN-IoT-v3",
+  "partition_mode": "attack_family",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "seeds_completed": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "device": {
+    "requested": "cuda",
+    "resolved": "cuda",
+    "type": "cuda",
+    "index": null
+  },
+  "environment": {
+    "python": "3.13.5",
+    "python_executable": "C:\\Users\\cherr\\miniconda3\\python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "conda_env": "base",
+    "torch": "2.14.0+cu130",
+    "torch_cuda_build": "13.0",
+    "cudnn": 92400,
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "requested_device": "cuda",
+    "resolved_device": "cuda",
+    "device_type": "cuda",
+    "device_index": null,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+      "capability": [
+        8,
+        9
+      ],
+      "total_memory_bytes": 4292345856,
+      "driver_version": "592.82"
+    },
+    "torch_geometric": "2.8.0",
+    "device_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+    "device_capability": [
+      8,
+      9
+    ],
+    "device_total_memory_bytes": 4292345856,
+    "driver_version": "592.82"
+  },
+  "model": "HeteroGATv2 (to_hetero, 2 layers)",
+  "parameter_count": 256130,
+  "initialization_hashes": {
+    "42": "433b4ec8f244aa81dd933f0df44452b2d4f737145c7f4507d251cb31065e9510",
+    "43": "8ac1c8b792e1b3494cfc1fdd3944054cde5d950195edc87ed3566b9f5bcca83c",
+    "44": "3e0bd2285ca03a4e336577c45455fd7d2aa7417885e2cfee9b3e3ab47f46efed",
+    "45": "35eb5197df088146a57c605fe2cbbf98e2768675a21d70bef30847917294ddb7",
+    "46": "446c5a2e5e562a2a60b8c404396aab196f5f484fa91d1d1015d590d4818ccb4a"
+  },
+  "per_seed": {
+    "42": {
+      "complete": true,
+      "seed": 42,
+      "device": "cuda",
+      "device_type": "cuda",
+      "initialization": {
+        "scheme": "one seed-specific state dict shared by all organizations",
+        "state_hash": "433b4ec8f244aa81dd933f0df44452b2d4f737145c7f4507d251cb31065e9510"
+      },
+      "parameter_count": 256130,
+      "orgs": {
+        "A": {
+          "f1": 0.12972003586729103,
+          "precision": 0.9863636363636363,
+          "recall": 0.06942518929295084,
+          "auc_roc": 0.4690828535511875,
+          "pr_auc": 0.3191094763335107,
+          "accuracy": 0.8414441560327458,
+          "balanced_accuracy": 0.5346141565312372,
+          "n": 55091,
+          "benign_n": 45714,
+          "attack_n": 9377,
+          "train": {
+            "epochs": 90,
+            "optimizer": "one persistent Adam optimizer for all epochs",
+            "optimizer_steps": 90,
+            "initial_loss": 1.219215750694275,
+            "final_loss": 0.5564171075820923,
+            "val": {
+              "f1": 0.2120518688024409,
+              "precision": 0.996415770609319,
+              "recall": 0.1186513017498933,
+              "auc_roc": 0.8903080463989055,
+              "pr_auc": 0.5806217670039092,
+              "accuracy": 0.8499745842712948,
+              "balanced_accuracy": 0.5592818986873372,
+              "n": 27542,
+              "benign_n": 22856,
+              "attack_n": 4686
+            },
+            "seconds": 58.3
+          }
+        },
+        "B": {
+          "f1": 0.9617508617175049,
+          "precision": 0.9336859527921704,
+          "recall": 0.9915552158960642,
+          "auc_roc": 0.9677914452818032,
+          "pr_auc": 0.9505809560531375,
+          "accuracy": 0.9625347152892487,
+          "balanced_accuracy": 0.9639149475974218,
+          "n": 55091,
+          "benign_n": 28921,
+          "attack_n": 26170,
+          "train": {
+            "epochs": 90,
+            "optimizer": "one persistent Adam optimizer for all epochs",
+            "optimizer_steps": 90,
+            "initial_loss": 0.8961897492408752,
+            "final_loss": 0.3172699809074402,
+            "val": {
+              "f1": 0.9831403931318468,
+              "precision": 0.9996050240935302,
+              "recall": 0.9672093556523733,
+              "auc_roc": 0.998293416217092,
+              "pr_auc": 0.997353595717154,
+              "accuracy": 0.9842422482027449,
+              "balanced_accuracy": 0.9834317751358208,
+              "n": 27542,
+              "benign_n": 14459,
+              "attack_n": 13083
+            },
+            "seconds": 51.4
+          }
+        },
+        "C": {
+          "f1": 0.9519192848691994,
+          "precision": 0.9083354239839438,
+          "recall": 0.9998964374482188,
+          "auc_roc": 0.9651049076782258,
+          "pr_auc": 0.9416697485518299,
+          "accuracy": 0.9468869123252859,
+          "balanced_accuracy": 0.9439992102255258,
+          "n": 55090,
+          "benign_n": 26122,
+          "attack_n": 28968,
+          "train": {
+            "epochs": 90,
+            "optimizer": "one persistent Adam optimizer for all epochs",
+            "optimizer_steps": 90,
+            "initial_loss": 0.9177758693695068,
+            "final_loss": 0.29257825016975403,
+            "val": {
+              "f1": 0.9544840315085198,
+              "precision": 0.9130462198120941,
+              "recall": 0.9998618975279657,
+              "auc_roc": 0.9998005603618834,
+              "pr_auc": 0.9998079095129832,
+              "accuracy": 0.9498583980829279,
+              "balanced_accuracy": 0.9471361555021145,
+              "n": 27542,
+              "benign_n": 13060,
+              "attack_n": 14482
+            },
+            "seconds": 51.6
+          }
+        }
+      },
+      "organization_mean_f1": 0.6811300608179985,
+      "pooled": {
+        "f1": 0.8900724840815346,
+        "precision": 0.920865097779251,
+        "recall": 0.8612725722700147,
+        "auc_roc": 0.9396868190168862,
+        "pr_auc": 0.9021685401586002,
+        "accuracy": 0.9169550801103635,
+        "balanced_accuracy": 0.9069406620096364,
+        "n": 165272,
+        "benign_n": 100757,
+        "attack_n": 64515
+      },
+      "pooled_f1": 0.8900724840815346,
+      "class_macro_f1": 0.911672766113518,
+      "peak_memory": {
+        "device": "cuda",
+        "device_type": "cuda",
+        "device_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+        "total_memory_bytes": 4292345856,
+        "allocated_bytes": 250592256,
+        "reserved_bytes": 3923771392,
+        "peak_allocated_bytes": 3875545600,
+        "peak_reserved_bytes": 3923771392
+      },
+      "seconds": 162.5
+    },
+    "43": {
+      "complete": true,
+      "seed": 43,
+      "device": "cuda",
+      "device_type": "cuda",
+      "initialization": {
+        "scheme": "one seed-specific state dict shared by all organizations",
+        "state_hash": "8ac1c8b792e1b3494cfc1fdd3944054cde5d950195edc87ed3566b9f5bcca83c"
+      },
+      "parameter_count": 256130,
+      "orgs": {
+        "A": {
+          "f1": 0.10241615578795528,
+          "precision": 0.33119533527696793,
+          "recall": 0.060573744267889515,
+          "auc_roc": 0.38666743730041553,
+          "pr_auc": 0.256727742036254,
+          "accuracy": 0.8192808262692636,
+          "balanced_accuracy": 0.5177414812252515,
+          "n": 55091,
+          "benign_n": 45714,
+          "attack_n": 9377,
+          "train": {
+            "epochs": 90,
+            "optimizer": "one persistent Adam optimizer for all epochs",
+            "optimizer_steps": 90,
+            "initial_loss": 4.292637825012207,
+            "final_loss": 0.5615905523300171,
+            "val": {
+              "f1": 0.23420216147488876,
+              "precision": 0.2897137464611513,
+              "recall": 0.19654289372599232,
+              "auc_roc": 0.917112376905657,
+              "pr_auc": 0.6270149264977118,
+              "accuracy": 0.7813158085832547,
+              "balanced_accuracy": 0.5488752270520056,
+              "n": 27542,
+              "benign_n": 22856,
+              "attack_n": 4686
+            },
+            "seconds": 47.0
+          }
+        },
+        "B": {
+          "f1": 0.9682619087321438,
+          "precision": 0.9398266374132288,
+          "recall": 0.9984715322888804,
+          "auc_roc": 0.9949305598505156,
+          "pr_auc": 0.9936533814744899,
+          "accuracy": 0.9689059919043038,
+          "balanced_accuracy": 0.9703121466292091,
+          "n": 55091,
+          "benign_n": 28921,
+          "attack_n": 26170,
+          "train": {
+            "epochs": 90,
+            "optimizer": "one persistent Adam optimizer for all epochs",
+            "optimizer_steps": 90,
+            "initial_loss": 1.9491968154907227,
+            "final_loss": 0.31950101256370544,
+            "val": {
+              "f1": 0.9831403931318468,
+              "precision": 0.9996050240935302,
+              "recall": 0.9672093556523733,
+              "auc_roc": 0.9982731114174681,
+              "pr_auc": 0.99733430405999,
+              "accuracy": 0.9842422482027449,
+              "balanced_accuracy": 0.9834317751358208,
+              "n": 27542,
+              "benign_n": 14459,
+              "attack_n": 13083
+            },
+            "seconds": 45.8
+          }
+        },
+        "C": {
+          "f1": 0.951809802342967,
+          "precision": 0.9081360714845587,
+          "recall": 0.9998964374482188,
+          "auc_roc": 0.9642022023684205,
+          "pr_auc": 0.9464747128896059,
+          "accuracy": 0.9467598475222363,
+          "balanced_accuracy": 0.9438652235476298,
+          "n": 55090,
+          "benign_n": 26122,
+          "attack_n": 28968,
+          "train": {
+            "epochs": 90,
+            "optimizer": "one persistent Adam optimizer for all epochs",
+            "optimizer_steps": 90,
+            "initial_loss": 0.8319419026374817,
+            "final_loss": 0.2936314344406128,
+            "val": {
+              "f1": 0.9544840315085198,
+              "precision": 0.9130462198120941,
+              "recall": 0.9998618975279657,
+              "auc_roc": 0.9992997538476766,
+              "pr_auc": 0.997927769503182,
+              "accuracy": 0.9498583980829279,
+              "balanced_accuracy": 0.9471361555021145,
+              "n": 27542,
+              "benign_n": 13060,
+              "attack_n": 14482
+            },
+            "seconds": 45.5
+          }
+        }
+      },
+      "organization_mean_f1": 0.6741626222876888,
+      "pooled": {
+        "f1": 0.8840448510259831,
+        "precision": 0.906371615130347,
+        "recall": 0.86279159885298,
+        "auc_roc": 0.9376932844823649,
+        "pr_auc": 0.9071578081262771,
+        "accuracy": 0.9116486761217871,
+        "balanced_accuracy": 0.9028618017886088,
+        "n": 165272,
+        "benign_n": 100757,
+        "attack_n": 64515
+      },
+      "pooled_f1": 0.8840448510259831,
+      "class_macro_f1": 0.9063409538783198,
+      "peak_memory": {
+        "device": "cuda",
+        "device_type": "cuda",
+        "device_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+        "total_memory_bytes": 4292345856,
+        "allocated_bytes": 256205824,
+        "reserved_bytes": 4131389440,
+        "peak_allocated_bytes": 3885060608,
+        "peak_reserved_bytes": 4131389440
+      },
+      "seconds": 139.2
+    },
+    "44": {
+      "complete": true,
+      "seed": 44,
+      "device": "cuda",
+      "device_type": "cuda",
+      "initialization": {
+        "scheme": "one seed-specific state dict shared by all organizations",
+        "state_hash": "3e0bd2285ca03a4e336577c45455fd7d2aa7417885e2cfee9b3e3ab47f46efed"
+      },
+      "parameter_count": 256130,
+      "orgs": {
+        "A": {
+          "f1": 0.06849049282110982,
+          "precision": 0.3791621911922664,
+          "recall": 0.03764530233550176,
+          "auc_roc": 0.4037024323262423,
+          "pr_auc": 0.24726730122900015,
+          "accuracy": 0.8257065582400029,
+          "balanced_accuracy": 0.5125007366557852,
+          "n": 55091,
+          "benign_n": 45714,
+          "attack_n": 9377,
+          "train": {
+            "epochs": 90,
+            "optimizer": "one persistent Adam optimizer for all epochs",
+            "optimizer_steps": 90,
+            "initial_loss": 0.7088695764541626,
+            "final_loss": 0.5595892071723938,
+            "val": {
+              "f1": 0.14949970570924073,
+              "precision": 0.927007299270073,
+              "recall": 0.08130601792573623,
+              "auc_roc": 0.920943513031392,
+              "pr_auc": 0.637961718455955,
+              "accuracy": 0.8426040229467722,
+              "balanced_accuracy": 0.5399967261487274,
+              "n": 27542,
+              "benign_n": 22856,
+              "attack_n": 4686
+            },
+            "seconds": 46.5
+          }
+        },
+        "B": {
+          "f1": 0.9627118644067797,
+          "precision": 0.9294912842404838,
+          "recall": 0.9983951089033244,
+          "auc_roc": 0.9975791344787998,
+          "pr_auc": 0.9945553250491598,
+          "accuracy": 0.9632607866983718,
+          "balanced_accuracy": 0.9649317960062419,
+          "n": 55091,
+          "benign_n": 28921,
+          "attack_n": 26170,
+          "train": {
+            "epochs": 90,
+            "optimizer": "one persistent Adam optimizer for all epochs",
+            "optimizer_steps": 90,
+            "initial_loss": 0.7800948023796082,
+            "final_loss": 0.3148133158683777,
+            "val": {
+              "f1": 0.9837325775517335,
+              "precision": 0.9996054915575193,
+              "recall": 0.968355881678514,
+              "auc_roc": 0.9984138652822906,
+              "pr_auc": 0.9974753615146047,
+              "accuracy": 0.9847868709607146,
+              "balanced_accuracy": 0.9840050381488912,
+              "n": 27542,
+              "benign_n": 14459,
+              "attack_n": 13083
+            },
+            "seconds": 45.8
+          }
+        },
+        "C": {
+          "f1": 0.9238522015086035,
+          "precision": 0.8585316695811969,
+          "recall": 0.9999309582988125,
+          "auc_roc": 0.9533727160443866,
+          "pr_auc": 0.9230220151078093,
+          "accuracy": 0.913323652205482,
+          "balanced_accuracy": 0.9086057057783015,
+          "n": 55090,
+          "benign_n": 26122,
+          "attack_n": 28968,
+          "train": {
+            "epochs": 90,
+            "optimizer": "one persistent Adam optimizer for all epochs",
+            "optimizer_steps": 90,
+            "initial_loss": 0.7434400320053101,
+            "final_loss": 0.29349151253700256,
+            "val": {
+              "f1": 0.9779488738054233,
+              "precision": 0.9569757451589452,
+              "recall": 0.9998618975279657,
+              "auc_roc": 0.9988312100166379,
+              "pr_auc": 0.9969968177382328,
+              "accuracy": 0.976290755936388,
+              "balanced_accuracy": 0.9750075184423902,
+              "n": 27542,
+              "benign_n": 13060,
+              "attack_n": 14482
+            },
+            "seconds": 45.6
+          }
+        }
+      },
+      "organization_mean_f1": 0.6516848529121643,
+      "pooled": {
+        "f1": 0.8711575474291999,
+        "precision": 0.8831952851226506,
+        "recall": 0.8594435402619546,
+        "auc_roc": 0.9314262149994048,
+        "pr_auc": 0.8928117272876082,
+        "accuracy": 0.9007635897187667,
+        "balanced_accuracy": 0.893332238882528,
+        "n": 165272,
+        "benign_n": 100757,
+        "attack_n": 64515
+      },
+      "pooled_f1": 0.8711575474291999,
+      "class_macro_f1": 0.8952317117364352,
+      "peak_memory": {
+        "device": "cuda",
+        "device_type": "cuda",
+        "device_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+        "total_memory_bytes": 4292345856,
+        "allocated_bytes": 257733632,
+        "reserved_bytes": 4133486592,
+        "peak_allocated_bytes": 3886588416,
+        "peak_reserved_bytes": 4133486592
+      },
+      "seconds": 138.9
+    },
+    "45": {
+      "complete": true,
+      "seed": 45,
+      "device": "cuda",
+      "device_type": "cuda",
+      "initialization": {
+        "scheme": "one seed-specific state dict shared by all organizations",
+        "state_hash": "35eb5197df088146a57c605fe2cbbf98e2768675a21d70bef30847917294ddb7"
+      },
+      "parameter_count": 256130,
+      "orgs": {
+        "A": {
+          "f1": 0.008879603029511622,
+          "precision": 0.024170616113744076,
+          "recall": 0.005438839714194305,
+          "auc_roc": 0.35491451109321376,
+          "pr_auc": 0.20324003980210398,
+          "accuracy": 0.7933419251783413,
+          "balanced_accuracy": 0.48019896660426437,
+          "n": 55091,
+          "benign_n": 45714,
+          "attack_n": 9377,
+          "train": {
+            "epochs": 90,
+            "optimizer": "one persistent Adam optimizer for all epochs",
+            "optimizer_steps": 90,
+            "initial_loss": 2.5535669326782227,
+            "final_loss": 0.5617552995681763,
+            "val": {
+              "f1": 0.16989164086687306,
+              "precision": 0.9107883817427386,
+              "recall": 0.09368331199317115,
+              "auc_roc": 0.911170445152646,
+              "pr_auc": 0.6054535850079232,
+              "accuracy": 0.8442378912206812,
+              "balanced_accuracy": 0.5459009839629839,
+              "n": 27542,
+              "benign_n": 22856,
+              "attack_n": 4686
+            },
+            "seconds": 46.8
+          }
+        },
+        "B": {
+          "f1": 0.954615215961412,
+          "precision": 0.9146418318044954,
+          "recall": 0.9982422621322125,
+          "auc_roc": 0.9581372593177648,
+          "pr_auc": 0.9373808436768687,
+          "accuracy": 0.9549109654934563,
+          "balanced_accuracy": 0.956971827791669,
+          "n": 55091,
+          "benign_n": 28921,
+          "attack_n": 26170,
+          "train": {
+            "epochs": 90,
+            "optimizer": "one persistent Adam optimizer for all epochs",
+            "optimizer_steps": 90,
+            "initial_loss": 2.5848562717437744,
+            "final_loss": 0.31365567445755005,
+            "val": {
+              "f1": 0.9667203234380264,
+              "precision": 0.9473220836390316,
+              "recall": 0.986929603301995,
+              "auc_roc": 0.998415815938646,
+              "pr_auc": 0.9974771026767919,
+              "accuracy": 0.9677220245443323,
+              "balanced_accuracy": 0.9686359753144597,
+              "n": 27542,
+              "benign_n": 14459,
+              "attack_n": 13083
+            },
+            "seconds": 45.8
+          }
+        },
+        "C": {
+          "f1": 0.9502173378167801,
+          "precision": 0.9052411163546582,
+          "recall": 0.9998964374482188,
+          "auc_roc": 0.9683981045824935,
+          "pr_auc": 0.9530961706839458,
+          "accuracy": 0.9449083318206571,
+          "balanced_accuracy": 0.9419128462411448,
+          "n": 55090,
+          "benign_n": 26122,
+          "attack_n": 28968,
+          "train": {
+            "epochs": 90,
+            "optimizer": "one persistent Adam optimizer for all epochs",
+            "optimizer_steps": 90,
+            "initial_loss": 0.7121838331222534,
+            "final_loss": 0.2957969903945923,
+            "val": {
+              "f1": 0.9544840315085198,
+              "precision": 0.9130462198120941,
+              "recall": 0.9998618975279657,
+              "auc_roc": 0.9997944324612292,
+              "pr_auc": 0.9998038094217231,
+              "accuracy": 0.9498583980829279,
+              "balanced_accuracy": 0.9471361555021145,
+              "n": 27542,
+              "benign_n": 13060,
+              "attack_n": 14482
+            },
+            "seconds": 45.8
+          }
+        }
+      },
+      "organization_mean_f1": 0.6379040522692345,
+      "pooled": {
+        "f1": 0.8670902000251604,
+        "precision": 0.8798608562447143,
+        "recall": 0.8546849569867473,
+        "auc_roc": 0.9269304629859122,
+        "pr_auc": 0.8907270239176246,
+        "accuracy": 0.8977201219807348,
+        "balanced_accuracy": 0.8899803101080506,
+        "n": 165272,
+        "benign_n": 100757,
+        "attack_n": 64515
+      },
+      "pooled_f1": 0.8670902000251604,
+      "class_macro_f1": 0.8919833376207627,
+      "peak_memory": {
+        "device": "cuda",
+        "device_type": "cuda",
+        "device_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+        "total_memory_bytes": 4292345856,
+        "allocated_bytes": 263347200,
+        "reserved_bytes": 4139778048,
+        "peak_allocated_bytes": 3892201984,
+        "peak_reserved_bytes": 4139778048
+      },
+      "seconds": 139.2
+    },
+    "46": {
+      "complete": true,
+      "seed": 46,
+      "device": "cuda",
+      "device_type": "cuda",
+      "initialization": {
+        "scheme": "one seed-specific state dict shared by all organizations",
+        "state_hash": "446c5a2e5e562a2a60b8c404396aab196f5f484fa91d1d1015d590d4818ccb4a"
+      },
+      "parameter_count": 256130,
+      "orgs": {
+        "A": {
+          "f1": 0.07085060193408328,
+          "precision": 0.47424042272126815,
+          "recall": 0.038285165831289325,
+          "auc_roc": 0.36978088386834007,
+          "pr_auc": 0.2375905348999739,
+          "accuracy": 0.8290827902924253,
+          "balanced_accuracy": 0.5147894307084434,
+          "n": 55091,
+          "benign_n": 45714,
+          "attack_n": 9377,
+          "train": {
+            "epochs": 90,
+            "optimizer": "one persistent Adam optimizer for all epochs",
+            "optimizer_steps": 90,
+            "initial_loss": 2.2540040016174316,
+            "final_loss": 0.5677146315574646,
+            "val": {
+              "f1": 0.20251716247139587,
+              "precision": 0.9516129032258065,
+              "recall": 0.11331626120358515,
+              "auc_roc": 0.9115828323959945,
+              "pr_auc": 0.6093051457509548,
+              "accuracy": 0.8481591750780626,
+              "balanced_accuracy": 0.5560674760690659,
+              "n": 27542,
+              "benign_n": 22856,
+              "attack_n": 4686
+            },
+            "seconds": 46.4
+          }
+        },
+        "B": {
+          "f1": 0.9707567527345785,
+          "precision": 0.9458420938157036,
+          "recall": 0.9970194879633167,
+          "auc_roc": 0.9974966901851149,
+          "pr_auc": 0.99533383313483,
+          "accuracy": 0.9714653936214627,
+          "balanced_accuracy": 0.9726807615813264,
+          "n": 55091,
+          "benign_n": 28921,
+          "attack_n": 26170,
+          "train": {
+            "epochs": 90,
+            "optimizer": "one persistent Adam optimizer for all epochs",
+            "optimizer_steps": 90,
+            "initial_loss": 0.7199289798736572,
+            "final_loss": 0.314585417509079,
+            "val": {
+              "f1": 0.9837325775517335,
+              "precision": 0.9996054915575193,
+              "recall": 0.968355881678514,
+              "auc_roc": 0.9984138652822906,
+              "pr_auc": 0.9974753615147063,
+              "accuracy": 0.9847868709607146,
+              "balanced_accuracy": 0.9840050381488912,
+              "n": 27542,
+              "benign_n": 14459,
+              "attack_n": 13083
+            },
+            "seconds": 45.9
+          }
+        },
+        "C": {
+          "f1": 0.9529669172684949,
+          "precision": 0.9102737358182218,
+          "recall": 0.9998619165976249,
+          "auc_roc": 0.9641466283185769,
+          "pr_auc": 0.945507927784587,
+          "accuracy": 0.9481031040116173,
+          "balanced_accuracy": 0.9452835346712188,
+          "n": 55090,
+          "benign_n": 26122,
+          "attack_n": 28968,
+          "train": {
+            "epochs": 90,
+            "optimizer": "one persistent Adam optimizer for all epochs",
+            "optimizer_steps": 90,
+            "initial_loss": 0.8472785353660583,
+            "final_loss": 0.29435309767723083,
+            "val": {
+              "f1": 0.9544840315085198,
+              "precision": 0.9130462198120941,
+              "recall": 0.9998618975279657,
+              "auc_roc": 0.999105463972491,
+              "pr_auc": 0.9982565878758791,
+              "accuracy": 0.9498583980829279,
+              "balanced_accuracy": 0.9471361555021145,
+              "n": 27542,
+              "benign_n": 13060,
+              "attack_n": 14482
+            },
+            "seconds": 45.9
+          }
+        }
+      },
+      "organization_mean_f1": 0.6648580906457189,
+      "pooled": {
+        "f1": 0.8889370132422179,
+        "precision": 0.9210963731258934,
+        "recall": 0.8589475315818027,
+        "auc_roc": 0.9365382319039477,
+        "pr_auc": 0.9062320720743322,
+        "accuracy": 0.9162169030446778,
+        "balanced_accuracy": 0.905917089827941,
+        "n": 165272,
+        "benign_n": 100757,
+        "attack_n": 64515
+      },
+      "pooled_f1": 0.8889370132422179,
+      "class_macro_f1": 0.910837570142703,
+      "peak_memory": {
+        "device": "cuda",
+        "device_type": "cuda",
+        "device_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+        "total_memory_bytes": 4292345856,
+        "allocated_bytes": 262317056,
+        "reserved_bytes": 4143972352,
+        "peak_allocated_bytes": 3896706560,
+        "peak_reserved_bytes": 4143972352
+      },
+      "seconds": 139.1
+    }
+  },
+  "aggregate": {
+    "organization_mean_f1": {
+      "mean": 0.6619,
+      "std": 0.0156,
+      "n": 5
+    },
+    "pooled_f1": {
+      "mean": 0.8803,
+      "std": 0.0094,
+      "n": 5
+    },
+    "class_macro_f1": {
+      "mean": 0.9032,
+      "std": 0.0081,
+      "n": 5
+    },
+    "per_org_f1": {
+      "A": {
+        "mean": 0.0761,
+        "std": 0.0404,
+        "n": 5
+      },
+      "B": {
+        "mean": 0.9636,
+        "std": 0.0056,
+        "n": 5
+      },
+      "C": {
+        "mean": 0.9462,
+        "std": 0.0112,
+        "n": 5
+      }
+    }
+  },
+  "total_seconds": 718.9
+}

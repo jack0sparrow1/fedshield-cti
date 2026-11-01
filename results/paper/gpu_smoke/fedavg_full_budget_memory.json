@@ -1,0 +1,88 @@
+{
+  "not_paper_results": true,
+  "purpose": "full-budget FedAvg CUDA memory validation (seed 42 smoke artifact)",
+  "device": {
+    "requested": "cuda",
+    "resolved": "cuda",
+    "type": "cuda",
+    "index": null
+  },
+  "environment": {
+    "python": "3.13.5",
+    "python_executable": "C:\\Users\\cherr\\miniconda3\\python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "conda_env": "base",
+    "torch": "2.14.0+cu130",
+    "torch_cuda_build": "13.0",
+    "cudnn": 92400,
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "requested_device": "cuda",
+    "resolved_device": "cuda",
+    "device_type": "cuda",
+    "device_index": null,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+      "capability": [
+        8,
+        9
+      ],
+      "total_memory_bytes": 4292345856,
+      "driver_version": "592.82"
+    },
+    "torch_geometric": "2.8.0",
+    "device_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+    "device_capability": [
+      8,
+      9
+    ],
+    "device_total_memory_bytes": 4292345856,
+    "driver_version": "592.82"
+  },
+  "initialization": {
+    "state_hash": "433b4ec8f244aa81dd933f0df44452b2d4f737145c7f4507d251cb31065e9510",
+    "parameter_count": 256130
+  },
+  "budget": {
+    "rounds": 30,
+    "local_epochs": 3,
+    "optimizer": "fresh Adam per client per round",
+    "optimizer_steps_per_org": 90
+  },
+  "train": {
+    "seconds": 124.198,
+    "peak_memory": {
+      "device": "cuda",
+      "device_type": "cuda",
+      "device_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+      "total_memory_bytes": 4292345856,
+      "allocated_bytes": 248561664,
+      "reserved_bytes": 3925868544,
+      "peak_allocated_bytes": 3876498944,
+      "peak_reserved_bytes": 3925868544
+    },
+    "final_round_loss": {
+      "A": 0.7096823453903198,
+      "B": 0.3231872618198395,
+      "C": 0.3004968762397766
+    },
+    "final_val_organization_mean_f1": 0.7208548659891596
+  },
+  "test_eval": {
+    "seconds": 0.531,
+    "peak_memory": {
+      "device": "cuda",
+      "device_type": "cuda",
+      "device_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+      "total_memory_bytes": 4292345856,
+      "allocated_bytes": 248561664,
+      "reserved_bytes": 3925868544,
+      "peak_allocated_bytes": 590040064,
+      "peak_reserved_bytes": 3925868544
+    },
+    "organization_mean_f1": 0.8664627683682475,
+    "pooled_f1": 0.9044745291171078
+  },
+  "all_three_orgs_completed": true,
+  "no_cuda_oom": true
+}
