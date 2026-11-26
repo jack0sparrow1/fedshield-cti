@@ -1,0 +1,18 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Theoretical false-positive rate vs. set size for $m=2^{17}$, $k=5$. The vertical lines mark the observed set sizes for Organizations A, B, and C. The FPR remains below $10^{-6}$ for all three.}}{7}{figure.caption.10}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces PSI intersection matrix. Diagonal: set sizes. Off-diagonal: pairwise intersections. Center: three-way intersection. Jaccard indices are shown in parentheses.}}{7}{figure.caption.11}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Per-organization F1 delta from the corroboration flag. The study used a separate model and training run (baseline $\approx 0.5937$), not the frozen GATv2 campaign.}}{8}{figure.caption.14}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces DLG attack metrics across nine trials. Raw gradient cosine is 1.0 by construction. Feature-level cosine is often negative. PSNR is frequently negative (worse than random). The Gaussian-noise SecAgg+ simulation (right group) reduces success to 0\%.}}{11}{figure.caption.17}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsfinish 
+\contentsfinish 

@@ -1,0 +1,249 @@
+\chapter{Relational Models and the MLP Control}
+
+\section{Problem Formulation}
+
+Let $G = (V, E)$ be a heterogeneous graph with node types $\mathcal{T}_V$ and relation types
+$\mathcal{T}_E$. Each node $v \in V$ has a type $\tau(v)$ and a feature vector
+$\mathbf{x}_v \in \mathbb{R}^{d_{\tau(v)}}$. Each edge $e = (u, r, v)$ has a relation type
+$r \in \mathcal{T}_E$. The task is to predict a binary label $y_v \in \{0,1\}$ for every node
+of type \texttt{flow\_session}. The model produces logits
+$\mathbf{z}_v \in \mathbb{R}^2$ and is trained with a class-weighted cross-entropy loss on the
+training flow nodes. Only flow nodes are labelled and only flow logits are used for the loss
+and the metrics.
+
+The model-visible schema contains three node types, \texttt{flow\_session}, \texttt{ip}, and
+\texttt{service}, and six directed edge types, namely the three forward relations and their
+reverses. The \texttt{mitre\_technique} nodes are removed before message passing. The feature
+dimensions are 46 for flow nodes, 2 for IP nodes, and 3 for service nodes. The heterogeneous
+metadata is derived from the training graph and reused for validation and test, which ensures
+that the same parameter shapes are used in every split.
+
+\section{The Earlier R-GAT Implementation}
+
+\subsection{Architecture}
+
+The project's first relational model is a relational graph attention network, referred to here
+as R-GAT. It is implemented in \texttt{model/model.py} as the class
+\texttt{FedShieldRGAT}. The class name is retained for backward compatibility with earlier
+scripts, and the class supports multiple message-passing backbones. The relevant configuration
+for the present discussion is the GAT backbone.
+
+R-GAT begins with a node-type projection. A separate linear layer maps each node type's raw
+feature dimension to a shared hidden dimension of 64. This projection is necessary because the
+flow, IP, and service features have different dimensions and different scales. The projected
+features are passed to a heterogeneous convolution layer built with \texttt{HeteroConv}. Each
+edge type has its own GATv2 convolution with four attention heads and a per-head width of 16,
+so the concatenated output has width 64. The layer uses ELU activation and dropout 0.3. A second
+heterogeneous convolution layer uses one head and a width of 32. A residual projection maps the
+first layer's 64-dimensional output to 32 dimensions and adds it to the second layer's output.
+A linear classifier maps the 32-dimensional flow representation to two logits.
+
+The R-GAT configuration has 87{,}874 trainable parameters. It was used in the privacy,
+gradient-inversion, and explainability paths of the project. Those paths required a model that
+could be trained and inspected quickly, and the smaller parameter count was an advantage. The
+model was not used in the frozen detection campaign.
+
+\subsection{Why the Two Models Must Not Be Conflated}
+
+R-GAT and the final heterogeneous GATv2 share a relational design and a GATv2 attention
+operator, but they are different models. R-GAT uses an explicit node-type projection, a
+two-stage hidden width schedule (64 then 32), a residual connection, dropout 0.3, and a
+per-edge \texttt{HeteroConv} wrapper. The final model uses a homogeneous two-layer GATv2 lifted
+with \texttt{to\_hetero}, a constant hidden width of 64, no explicit residual connection,
+dropout 0.5, and sum aggregation across incoming relation types. The parameter counts differ by
+a factor of about 2.9. A result obtained with one model cannot be attributed to the other, and
+the frozen campaign numbers in this report belong to the final model only.
+
+The distinction matters for the historical record as well. Earlier project documents describe
+R-GAT experiments and use the name R-GAT in contexts where the final campaign used
+heterogeneous GATv2. This report does not repeat that error. Where an earlier artifact is
+mentioned, it is labelled as R-GAT or as a separate component. Where the frozen campaign is
+discussed, the model is called heterogeneous GATv2 or HeteroGATv2.
+
+\section{The Final Heterogeneous GATv2}
+
+\subsection{Architecture}
+
+The final model is a two-layer GATv2 network lifted to the heterogeneous schema with
+\texttt{to\_hetero}. A single homogeneous \texttt{GAT} module defines the computation. The
+first layer is a \texttt{GATv2Conv} with four heads, an output width of 64 after concatenation,
+dropout 0.5, and no self-loops. The second layer is a \texttt{GATv2Conv} with one head, an
+output width of 64, \texttt{concat=False}, dropout 0.5, and no self-loops. ELU activation is
+applied after the first layer. A linear classifier maps the 64-dimensional flow representation
+to two logits.
+
+The \texttt{to\_hetero} transformation instantiates a copy of the homogeneous module for each
+edge type and combines the messages that arrive at a destination node type with sum
+aggregation. In practice, this means that the model learns relation-specific projections and
+attention parameters while sharing the same layer definition across relations. The flow node
+receives messages from its source IP through the reverse \texttt{rev\_generates} relation, from
+its service through the reverse \texttt{rev\_uses} relation, and, indirectly, from other IPs
+through the IP-to-IP relations. The representation of a flow therefore depends on its own
+features, its host's degree profile, its service, and the host's communication neighbourhood.
+
+The model has 256{,}130 trainable parameters. The increase relative to R-GAT comes from the
+constant 64-dimensional width in both layers, the four-head first layer, and the per-relation
+parameter copies created by \texttt{to\_hetero}. The parameter count is measured after the lazy
+modules are materialised with a schema-only forward pass. This materialisation step is
+important for reproducibility: it ensures that the seed-specific initial state has the same
+shapes and the same hash for both training arms, independent of the organization used to
+materialise the model.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.45cm,
+  box/.style={draw=navy,fill=lightgrey,rounded corners=2pt,align=center,
+    minimum height=0.95cm,text width=2.45cm,font=\scriptsize,inner sep=3pt},
+  smallbox/.style={draw=teal,fill=white,rounded corners=2pt,align=center,
+    minimum height=0.75cm,text width=1.75cm,font=\scriptsize,inner sep=2pt},
+  arrow/.style={-{Latex[length=2mm]},thick,color=slate}
+]
+\node[smallbox] (flow) {flow\_session\\46 features};
+\node[smallbox,below=0.18cm of flow] (ip) {ip\\2 features};
+\node[smallbox,below=0.18cm of ip] (svc) {service\\3 features};
+\node[box,right=0.7cm of ip] (proj) {type-specific linear\\projection (lazy)};
+\node[box,right=of proj] (l1) {GATv2 layer 1\\4 heads, width 64\\ELU, dropout 0.5};
+\node[box,right=of l1] (l2) {GATv2 layer 2\\1 head, width 64\\dropout 0.5};
+\node[box,right=of l2] (head) {Linear(64,2)\\flow logits};
+\draw[arrow] (flow.east) -- ++(0.35,0) |- (proj.west);
+\draw[arrow] (ip.east) -- (proj.west);
+\draw[arrow] (svc.east) -- ++(0.35,0) |- (proj.west);
+\draw[arrow] (proj) -- (l1);
+\draw[arrow] (l1) -- (l2);
+\draw[arrow] (l2) -- (head);
+\node[draw=slate,dashed,rounded corners=2pt,fit=(flow)(svc),inner sep=4pt,
+  label={[font=\scriptsize\color{slate}]below:three model node types}] {};
+\node[font=\scriptsize\color{slate},below=0.55cm of l1] {per-edge-type parameters, sum aggregation};
+\end{tikzpicture}
+\caption{The final heterogeneous GATv2. A homogeneous two-layer GATv2 is lifted with
+\texttt{to\_hetero}; only flow-session logits are used. MITRE nodes are excluded.}
+\label{fig:model}
+\end{figure}
+
+\subsection{Design Rationale}
+
+The constant-width design is simpler than the R-GAT schedule and makes the parameter count
+easier to reason about. The four-head first layer gives the model four independent attention
+subspaces, which is useful when a flow has several qualitatively different neighbours: its
+source host, its service, and the hosts reached through the IP-to-IP relation. The single-head
+second layer combines those subspaces into a 64-dimensional embedding. The absence of an
+explicit residual connection is compensated by the fact that the second layer receives the
+first layer's output and by the attention mechanism's own combination of self and neighbour
+information.
+
+Dropout 0.5 is aggressive. It was chosen before the frozen campaign and was not tuned on the
+test set. The high dropout reduces overfitting on the training graph, which is large but
+repetitive: many flows share the same host and service, so the effective number of independent
+neighbourhood patterns is smaller than the node count. The dropout is applied inside the
+attention layers and in the message-passing path, not only on the classifier. This is a
+deliberate regularization choice, and it is part of the frozen protocol.
+
+The model is trained full-batch. Each epoch processes the entire training graph in one forward
+and backward pass. Full-batch training avoids neighbourhood sampling and makes the comparison
+between the two arms deterministic given the seed. It also means that the memory cost scales
+with the graph size, which is why the 4 GiB device is a real constraint. The choice is
+appropriate for a graph of about 194{,}000 nodes and 1.16 million edges, but it would not scale
+to a production graph with millions of flows without sampling or partitioning.
+
+\subsection{Parameter Count and Initialisation}
+
+The parameter count is verified at runtime. The model is materialised on a schema-only dummy
+graph with one node per type and one edge per relation, then the parameters are counted. The
+count is 256{,}130. The same dummy forward pass is used to create the seed-specific initial
+state. The state is hashed with SHA-256 over parameter names, shapes, dtypes, and bytes, and
+the hash is stored in the campaign manifest. Both
+arms load the same state for a given seed. The analysis verifies that the local-only and FedAvg
+hashes match for all five seeds. This is a stronger control than setting the same seed in two
+separate processes, because it removes any dependence on the order in which lazy parameters are
+materialised.
+
+\section{The MLP Control}
+
+\subsection{Architecture}
+
+The MLP control is a feed-forward network that receives only the 46 flow features. It has no
+edges, no message passing, and no access to IP or service nodes. The architecture is:
+\begin{enumerate}
+  \item a linear projection from 46 to 64 dimensions, followed by ELU;
+  \item two 64-wide blocks, each consisting of a linear layer, ELU, and dropout 0.5;
+  \item a linear down-projection from 64 to a 32-dimensional bottleneck;
+  \item a residual linear projection from the 64-dimensional projection output to the
+  32-dimensional bottleneck, added to the down-projection before ELU;
+  \item a linear classifier from 32 to 2 logits.
+\end{enumerate}
+The model has 15{,}522 parameters, which is 6.06\% of the GATv2 count, or 16.5 times fewer. The
+architecture was fixed before the run and was not tuned. It is not parameter-matched to the
+GATv2, and the comparison is therefore capacity-confounded. The control answers a narrow
+question: does a simple model that sees the same flow features, trained with the same federated
+protocol and the same seeds, perform substantially worse? It does not answer whether graph
+structure is necessary, because a larger MLP or a different architecture might close the gap.
+
+\subsection{Role in the Evaluation}
+
+The MLP is trained with the same FedAvg protocol as the GATv2: 30 rounds, three local epochs,
+fresh Adam per client per round, class-weighted cross-entropy, and the same five seeds. It does
+not use the graph tensors, but it accepts the heterogeneous input dictionary and ignores the
+edge indices so that the frozen training helpers can call it without modification. The
+comparison is paired by seed. The primary metric is organization-mean $F_1$; pooled and
+class-macro $F_1$ are secondary and exploratory.
+
+The control is reported as a negative result. A non-significant difference between the MLP and
+the GATv2 is not evidence of equivalence, and a negative difference for the GATv2 is not
+evidence that graph structure is unnecessary. The correct interpretation is narrower: under
+this protocol, with this capacity gap, the data do not show a clear advantage for the graph
+model. That is a useful and honest finding, and it is preferable to presenting a
+capacity-confounded comparison as a victory for graph learning.
+
+\section{Model Comparison}
+
+Table~\ref{tab:models} compares the three models. The table is descriptive; it is not a
+controlled architecture search. The R-GAT column is included to document the lineage and to
+prevent the reader from attributing the frozen results to the earlier model. The MLP column
+documents the control. Only the GATv2 column is the model evaluated in the frozen campaign.
+
+\begin{table}[H]
+\centering
+\caption{Model configurations. Only the heterogeneous GATv2 is evaluated in the frozen
+campaign.}
+\label{tab:models}
+\small
+\begin{tabular}{@{}p{3.1cm}p{3.5cm}p{3.7cm}p{2.9cm}@{}}
+\toprule
+\textbf{Property} & \textbf{R-GAT} & \textbf{Hetero GATv2} & \textbf{MLP control} \\
+\midrule
+Message passing & per-edge \texttt{HeteroConv} & \texttt{to\_hetero} GATv2 & none \\
+Hidden widths & 64 then 32 & 64 then 64 & 64, 64, 32 \\
+Heads & 4 then 1 & 4 then 1 & not applicable \\
+Dropout & 0.3 & 0.5 & 0.5 \\
+Residual & 64$\to$32 projection & none & 64$\to$32 projection \\
+Parameters & 87{,}874 & 256{,}130 & 15{,}522 \\
+Frozen campaign & no & yes & control only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Computational Considerations}
+
+The GATv2 forward pass is sparse. For each edge type, the layer computes attention scores for
+the edges of that type, aggregates the transformed source features at the destination nodes,
+and combines the resulting messages. The cost per layer is linear in the number of edges and
+quadratic in the hidden width, with a small constant for the attention head dimension. The
+full-batch training step therefore scales with the 1.16 million directed edges of the training
+graph, not with the square of the node count. The dominant memory cost is the storage of node
+features and intermediate activations for the two layers, not the attention matrix, because
+attention is computed per edge.
+
+The local-only and FedAvg arms perform the same number of local optimizer updates per
+organization: 90. In the local-only arm, the 90 updates are 90 full-batch epochs with one
+persistent Adam optimizer. In the FedAvg arm, the 90 updates are 30 rounds of three local epochs,
+with a fresh Adam optimizer for each client in each round. The optimizer hyperparameters
+(learning rate 0.005, weight decay $5\times10^{-4}$) are identical, but the optimizer state
+lifecycle differs. This is inherent to the algorithms being compared: local-only training is a
+single long optimization run, while FedAvg repeatedly reinitialises the local optimizer after
+aggregation. The report describes this difference rather than hiding it, and it does not claim
+that the two arms are identical in every respect.
+
+The next chapter defines the training protocol and the statistical analysis in full. It also
+describes the separate Flower and FedProx path, which is implemented in the wider project but is
+not part of the frozen comparison.

@@ -1,0 +1,39 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Original vision}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Intended architecture}{1}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Component inventory}{1}{section.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Intended architecture. The design combined local heterogeneous graphs, a relational R-GAT, peer-to-peer PSI, FedProx aggregation, secure aggregation, differential privacy, on-chain audit with a signed-log fallback, and GNNExplainer alerts. This is a reconstruction from component specifications, not evidence that the composed system was evaluated.}}{2}{figure.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:intended}{{1}{2}{Intended architecture. The design combined local heterogeneous graphs, a relational R-GAT, peer-to-peer PSI, FedProx aggregation, secure aggregation, differential privacy, on-chain audit with a signed-log fallback, and GNNExplainer alerts. This is a reconstruction from component specifications, not evidence that the composed system was evaluated}{figure.caption.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Module-status map for the broader project. ``Retained'' components were exercised in the frozen campaign; the other categories describe work outside it. The map summarises the classification in Table~\ref {tab:inventory} and is not additional evidence.}}{2}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:status}{{2}{2}{Module-status map for the broader project. ``Retained'' components were exercised in the frozen campaign; the other categories describe work outside it. The map summarises the classification in Table~\ref {tab:inventory} and is not additional evidence}{figure.caption.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Why the final system differs}{2}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}The frozen protocol is deliberately narrow}{2}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Two runtime paths coexist}{2}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}The model lineage was substituted}{2}{subsection.4.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Component inventory for the broader FedShield-CTI project. ``Retained'' refers to the frozen campaign; the other categories describe work outside it. Evidence is component-level unless the row explicitly refers to the frozen campaign.}}{3}{table.caption.2}\protected@file@percent }
+\newlabel{tab:inventory}{{1}{3}{Component inventory for the broader FedShield-CTI project. ``Retained'' refers to the frozen campaign; the other categories describe work outside it. Evidence is component-level unless the row explicitly refers to the frozen campaign}{table.caption.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Security semantics differ materially}{3}{subsection.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Consequence}{3}{subsection.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Final experimental configuration}{4}{section.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Frozen experimental configuration (protocol \texttt  {paper-finalization-v1}).}}{4}{table.caption.4}\protected@file@percent }
+\newlabel{tab:config}{{2}{4}{Frozen experimental configuration (protocol \texttt {paper-finalization-v1})}{table.caption.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Actual frozen experimental architecture (protocol \texttt  {paper-finalization-v1}). The single-process runner loads nine split-isolated graphs and trains the two arms with the same seed-specific initialization and hetero GATv2. The dashed box lists capabilities excluded from this path: most exist elsewhere in the repository, while differential privacy is not implemented at all.}}{4}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:frozen}{{3}{4}{Actual frozen experimental architecture (protocol \texttt {paper-finalization-v1}). The single-process runner loads nine split-isolated graphs and trains the two arms with the same seed-specific initialization and hetero GATv2. The dashed box lists capabilities excluded from this path: most exist elsewhere in the repository, while differential privacy is not implemented at all}{figure.caption.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Quantitative results}{5}{section.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Five-seed frozen results (mean $\pm $ sample SD, $n=5$; paired differences are FedAvg minus local-only). Organization-mean F1 is the unweighted mean of the three per-organization attack-positive F1 values.}}{5}{table.caption.6}\protected@file@percent }
+\newlabel{tab:results}{{3}{5}{Five-seed frozen results (mean $\pm $ sample SD, $n=5$; paired differences are FedAvg minus local-only). Organization-mean F1 is the unweighted mean of the three per-organization attack-positive F1 values}{table.caption.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Non-graph control}{5}{subsection.6.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Five-seed FedAvg+MLP control against the frozen hetero-GATv2 reference. The MLP is not parameter-matched; capacity is a confound.}}{5}{table.caption.7}\protected@file@percent }
+\newlabel{tab:mlp}{{4}{5}{Five-seed FedAvg+MLP control against the frozen hetero-GATv2 reference. The MLP is not parameter-matched; capacity is a confound}{table.caption.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Planned versus delivered}{5}{section.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Planned-versus-delivered comparison. Component-level implementation is not the same as integrated evaluation; the final column states which claim the evidence supports.}}{6}{table.caption.8}\protected@file@percent }
+\newlabel{tab:delivery}{{5}{6}{Planned-versus-delivered comparison. Component-level implementation is not the same as integrated evaluation; the final column states which claim the evidence supports}{table.caption.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Technical assessment and limitations}{6}{section.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}What the evidence supports}{6}{subsection.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Limitations}{6}{subsection.8.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}Overall assessment}{7}{subsection.8.3}\protected@file@percent }
+\gdef \@abspage@last{7}

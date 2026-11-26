@@ -1,0 +1,81 @@
+\chapter{Conclusion}
+
+\section{Summary}
+
+This report documented three component-level artifacts from the FedShield-CTI project:
+private set intersection for IP corroboration, an on-chain audit mechanism for model-update
+integrity, and a gradient inversion study with a Gaussian-noise SecAgg+ simulation.
+
+The PSI protocol uses a Bloom filter of size $m=2^{17}$ bits (16 KiB) with $k=5$ hash
+functions and a public salt (\texttt{fedshield-psi-v1}). On the NF-ToN-IoT-v3 partition,
+the three organizations hold 1,262, 986, and 903 unique IPs. The exact pairwise intersections
+are $A \cap B = 496$, $A \cap C = 520$, $B \cap C = 460$, and the three-way intersection is
+426. The corroboration flag marks 52--58\% of test flows. The F1 impact of the flag is
++0.0005 overall in a supplementary study (baseline $\approx 0.5937$), with per-organization
+deltas of $+0.0042$, $-0.0027$, and $\approx 0$. The protocol's security limitations include
+the public salt (enabling offline dictionary attacks on the IPv4 space), semi-honest security
+only, bit-density leakage, and no forward secrecy.
+
+AuditChain is a Solidity contract deployed on a local Anvil chain. It records a Keccak-256
+commitment of the SHA-256 model hash per round, emits a \texttt{RoundCommitted} event, and
+provides a \texttt{verifyRound} view function. The 20-round benchmark achieves 20/20
+verified commitments, detects a tampered commitment, and mirrors rounds to an HMAC-SHA256
+signed log (20/20 verified). Native benchmark means: commit 21.97 ms, verify 11.27 ms;
+WSL-integrated means: commit 146.74 ms, verify 143.39 ms. Limitations include hash-only
+integrity, no access control on \texttt{commitRound}, no Byzantine detection, a centralized
+HMAC fallback, and a local Anvil deployment that is not production-ready.
+
+The gradient inversion study implements the DLG attack on the earlier R-GAT model
+(87,874 parameters). Nine trials (three organizations $\times$ three seeds) show raw gradient
+cosine of 1.0 by construction, feature-level cosine often negative (mean $-0.026$), mean PSNR
+$-0.21$ dB, and MSE 0.4402. A Gaussian-noise SecAgg+ simulation with three clients and
+$\sigma=1.0$ reduces the success rate to 0\%, mean raw cosine $\approx -0.003$, and MSE
+0.0696. This simulation is a proxy, not a genuine SecAgg+ protocol, and differential privacy
+is not implemented.
+
+The companion report documents the frozen detection campaign (local-only vs. FedAvg for a
+heterogeneous GATv2). This report addresses the privacy, audit, and security components
+separately. No integrated privacy or security guarantee is established.
+
+\section{Future Work}
+
+Several extensions follow from the limitations stated in this report:
+
+\begin{enumerate}
+  \item \textbf{PSI with OPRF.} Replacing the public-salt Bloom filter with an OPRF-based
+  PSI \cite{kolesnikov2016oprf} would provide malicious security and eliminate the
+  dictionary attack. The communication cost would increase, but the privacy guarantee would
+  be substantially stronger.
+  \item \textbf{AuditChain with access control and validity proofs.} Adding an \texttt{onlyAggregator}
+  modifier to \texttt{commitRound}, a role-based authorization scheme, and a zero-knowledge
+  proof of correct aggregation would move the contract from hash-only integrity to
+  aggregation validity. The gas cost would increase significantly.
+  \item \textbf{Genuine SecAgg+ implementation.} Implementing the SecAgg+ protocol
+  \cite{bell2020secagg} with dropout handling, pairwise masks, and formal differential
+  privacy accounting (RDP or moments accountant) would replace the Gaussian-noise simulation
+  with a cryptographic guarantee. This requires a threshold signature scheme or a trusted
+  execution environment for the mask generation.
+  \item \textbf{DLG on the final GATv2.} Evaluating the gradient inversion attack on the
+  heterogeneous GATv2 (256,130 parameters) with FedAvg deltas (not full-batch gradients)
+  would provide a more relevant risk assessment for the actual deployed model.
+  \item \textbf{Integrated evaluation.} Composing the PSI corroboration flag, the AuditChain
+  commitment, and a defended aggregation protocol into the federated training loop would
+  test whether the components work together and whether the combined system provides a
+  meaningful privacy and integrity guarantee. This would require a unified threat model and
+  a composed security proof.
+  \item \textbf{Multi-dataset and multi-partition evaluation.} Repeating the PSI and audit
+  benchmarks on additional datasets and partition strategies (Dirichlet, real organizational
+  boundaries) would test the robustness of the component results.
+\end{enumerate}
+
+\section{Final Statement}
+
+The FedShield-CTI project produced a reproducible detection experiment (Report 1) and a set
+of separately evidenced component implementations (this report). The detection experiment
+shows that FedAvg improves the equal-organization average of attack-positive F1 on a
+synthetic partition, driven by the weakest organization, while pooled and class-macro F1 do
+not improve. The privacy, audit, and security components demonstrate specific mechanisms
+(Bloom-filter PSI, on-chain audit, gradient inversion analysis) with explicit limitations.
+The gap between the component evidence and a composed-system guarantee remains. The
+strongest defensible statements are conditional on the specific protocols, models, datasets,
+and threat models evaluated in each report.

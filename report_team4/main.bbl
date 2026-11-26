@@ -1,0 +1,154 @@
+\begin{thebibliography}{10}
+
+\bibitem{buczak2016survey}
+A.~L. Buczak and E.~Guven, ``A survey of data mining and machine learning
+  methods for cyber security intrusion detection,'' {\em IEEE Communications
+  Surveys \& Tutorials}, vol.~18, no.~2, pp.~1153--1176, 2016.
+
+\bibitem{sarhan2022netflow}
+M.~Sarhan, S.~Layeghy, and M.~Portmann, ``Towards a standard feature set for
+  network intrusion detection system datasets,'' {\em Mobile Networks and
+  Applications}, vol.~27, no.~1, pp.~357--370, 2022.
+
+\bibitem{sharafaldin2018cicids}
+I.~Sharafaldin, A.~H. Lashkari, and A.~A. Ghorbani, ``Toward generating a new
+  intrusion detection dataset and intrusion traffic characterization,'' in {\em
+  Proceedings of the 4th International Conference on Information Systems
+  Security and Privacy}, pp.~108--116, 2018.
+
+\bibitem{sommer2010outside}
+R.~Sommer and V.~Paxson, ``Outside the closed world: On using machine learning
+  for network intrusion detection,'' in {\em IEEE Symposium on Security and
+  Privacy}, pp.~305--316, 2010.
+
+\bibitem{mcmahan2017fedavg}
+B.~McMahan, E.~Moore, D.~Ramage, S.~Hampson, and B.~Ag{\"u}era~y Arcas,
+  ``Communication-efficient learning of deep networks from decentralized
+  data,'' in {\em Proceedings of the 20th International Conference on
+  Artificial Intelligence and Statistics}, pp.~1273--1282, 2017.
+
+\bibitem{kipf2017gcn}
+T.~N. Kipf and M.~Welling, ``Semi-supervised classification with graph
+  convolutional networks,'' in {\em International Conference on Learning
+  Representations}, 2017.
+
+\bibitem{velickovic2018gat}
+P.~Veli{\v{c}}kovi{\'c}, G.~Cucurull, A.~Casanova, A.~Romero, P.~Li{\`o}, and
+  Y.~Bengio, ``Graph attention networks,'' in {\em International Conference on
+  Learning Representations}, 2018.
+
+\bibitem{hamilton2017sage}
+W.~L. Hamilton, R.~Ying, and J.~Leskovec, ``Inductive representation learning
+  on large graphs,'' in {\em Advances in Neural Information Processing
+  Systems}, vol.~30, pp.~1024--1034, 2017.
+
+\bibitem{mitre2024attack}
+{MITRE Corporation}, ``{MITRE ATT\&CK} enterprise matrix.''
+  \url{https://attack.mitre.org/}, 2024.
+\newblock Accessed November 2026.
+
+\bibitem{li2020fedprox}
+T.~Li, A.~K. Sahu, M.~Zaheer, M.~Sanjabi, A.~Talwalkar, and V.~Smith,
+  ``Federated optimization in heterogeneous networks,'' in {\em Proceedings of
+  Machine Learning and Systems}, vol.~2, pp.~429--450, 2020.
+
+\bibitem{hsu2019noniid}
+T.-M.~H. Hsu, H.~Qi, and M.~Brown, ``Measuring the effects of non-identical
+  data distribution for federated visual classification,'' {\em arXiv preprint
+  arXiv:1909.06335}, 2019.
+
+\bibitem{sarhan2021netflow}
+M.~Sarhan, S.~Layeghy, and M.~Portmann, ``{NetFlow} datasets for machine
+  learning-based network intrusion detection systems,'' in {\em Big Data
+  Technologies and Applications}, vol.~371 of {\em Lecture Notes of the
+  Institute for Computer Sciences, Social Informatics and Telecommunications
+  Engineering}, pp.~117--135, Springer, 2021.
+
+\bibitem{moustafa2021toniot}
+N.~Moustafa, ``A new distributed architecture for evaluating {AI}-based
+  security systems at the edge: Network {TON\_IoT} datasets,'' {\em Sustainable
+  Cities and Society}, vol.~72, p.~102994, 2021.
+
+\bibitem{he2009imbalanced}
+H.~He and E.~A. Garcia, ``Learning from imbalanced data,'' {\em IEEE
+  Transactions on Knowledge and Data Engineering}, vol.~21, no.~9,
+  pp.~1263--1284, 2009.
+
+\bibitem{davis2006pr}
+J.~Davis and M.~Goadrich, ``The relationship between precision-recall and {ROC}
+  curves,'' in {\em Proceedings of the 23rd International Conference on Machine
+  Learning}, pp.~233--240, 2006.
+
+\bibitem{saito2015precision}
+T.~Saito and M.~Rehmsmeier, ``The precision-recall plot is more informative
+  than the {ROC} plot when evaluating binary classifiers on imbalanced
+  datasets,'' {\em PLOS ONE}, vol.~10, no.~3, p.~e0118432, 2015.
+
+\bibitem{schlichtkrull2018rgcn}
+M.~Schlichtkrull, T.~N. Kipf, P.~Bloem, R.~van~den Berg, I.~Titov, and
+  M.~Welling, ``Modeling relational data with graph convolutional networks,''
+  in {\em The Semantic Web}, vol.~10843 of {\em Lecture Notes in Computer
+  Science}, pp.~593--607, 2018.
+
+\bibitem{hu2020hgt}
+Z.~Hu, Y.~Dong, K.~Wang, and Y.~Sun, ``Heterogeneous graph transformer,'' in
+  {\em Proceedings of The Web Conference}, pp.~2704--2710, 2020.
+
+\bibitem{fey2019pyg}
+M.~Fey and J.~E. Lenssen, ``Fast graph representation learning with {PyTorch}
+  geometric,'' in {\em ICLR Workshop on Representation Learning on Graphs and
+  Manifolds}, 2019.
+
+\bibitem{brody2022gatv2}
+S.~Brody, U.~Alon, and E.~Yahav, ``How attentive are graph attention
+  networks?,'' in {\em International Conference on Learning Representations},
+  2022.
+
+\bibitem{zhu2019dlg}
+L.~Zhu, Z.~Liu, and S.~Han, ``Deep leakage from gradients,'' in {\em Advances
+  in Neural Information Processing Systems}, vol.~32, pp.~14774--14784, 2019.
+
+\bibitem{kairouz2021advances}
+P.~Kairouz, H.~B. McMahan, B.~Avent, A.~Bellet, M.~Bennis, A.~N. Bhagoji,
+  K.~Bonawitz, Z.~Charles, G.~Cormode, R.~Cummings, {\em et~al.}, ``Advances
+  and open problems in federated learning,'' {\em Foundations and Trends in
+  Machine Learning}, vol.~14, no.~1--2, pp.~1--210, 2021.
+
+\bibitem{agrawal2022federated}
+S.~Agrawal, S.~Sarkar, O.~Aouedi, G.~Yenduri, K.~Piamrat, M.~Alazab,
+  S.~Bhattacharya, P.~K.~R. Maddikunta, and T.~R. Gadekallu, ``Federated
+  learning for intrusion detection system: Concepts, challenges and future
+  directions,'' {\em Computer Communications}, vol.~195, pp.~346--361, 2022.
+
+\bibitem{bonawitz2017secagg}
+K.~Bonawitz, V.~Ivanov, B.~Kreuter, A.~Marcedone, H.~B. McMahan, S.~Patel,
+  D.~Ramage, A.~Segal, and K.~Seth, ``Practical secure aggregation for
+  privacy-preserving machine learning,'' in {\em Proceedings of the ACM SIGSAC
+  Conference on Computer and Communications Security}, pp.~1175--1191, 2017.
+
+\bibitem{ying2019gnnexplainer}
+R.~Ying, D.~Bourgeois, J.~You, M.~Zitnik, and J.~Leskovec, ``{GNNExplainer}:
+  Generating explanations for graph neural networks,'' in {\em Advances in
+  Neural Information Processing Systems}, vol.~32, pp.~9240--9251, 2019.
+
+\bibitem{wilcoxon1945individual}
+F.~Wilcoxon, ``Individual comparisons by ranking methods,'' {\em Biometrics
+  Bulletin}, vol.~1, no.~6, pp.~80--83, 1945.
+
+\bibitem{demsar2006statistical}
+J.~Dem{\v{s}}ar, ``Statistical comparisons of classifiers over multiple data
+  sets,'' {\em Journal of Machine Learning Research}, vol.~7, pp.~1--30, 2006.
+
+\bibitem{datasetaudit}
+{FedShield-CTI Project}, ``Dataset audit report: Nf-ton-iot-v3 sample against
+  the full dataset.'' Project technical report,
+  results/paper/dataset\_audit\_report.md, 2026.
+\newblock Internal reproducibility artifact.
+
+\bibitem{beutel2020flower}
+D.~J. Beutel, T.~Topal, A.~Mathur, X.~Qiu, J.~Fernandez-Marques, Y.~Gao,
+  L.~Sani, K.~H. Li, T.~Parcollet, P.~P.~B. de~Gusm{\~a}o, and N.~D. Lane,
+  ``Flower: A friendly federated learning research framework,'' {\em arXiv
+  preprint arXiv:2007.14390}, 2020.
+
+\end{thebibliography}

@@ -28,9 +28,11 @@ The evaluated pipeline is deliberately narrow:
 
 It is not a deployment system. The frozen campaign does **not** evaluate PSI,
 secure aggregation, differential privacy, Byzantine defenses, on-chain auditing,
-explainability, FedProx, extra datasets/models, or hyperparameter search. Legacy
-code and historical notes for some of those directions remain in the tree, but they
-are not part of the `paper-finalization-v1` experiment.
+explainability, FedProx, extra datasets/models, or hyperparameter search. Those
+are separate system components, not missing work: PSI lives in `privacy/`,
+FedProx and SecAgg+ in `federated/`, the on-chain audit in `audit/`, and the
+privacy/gradient-inversion study in `eval/m5_privacy/`. They have their own
+artifacts and are not part of the `paper-finalization-v1` experiment.
 
 ---
 
@@ -380,13 +382,15 @@ not modified because source changes are outside the closeout scope.
 ## Scope and exclusions
 
 The frozen `paper-finalization-v1` campaign excludes, and this repository does not
-claim to evaluate:
+claim to evaluate, the following items. They are separate implemented components
+with their own artifacts, not removed work:
 
-- FedProx or any proximal federated optimizer;
-- PSI or cross-organization record linkage;
-- SecAgg+, secure aggregation, differential privacy, or gradient-inversion defenses;
+- FedProx or any proximal federated optimizer (`federated/`, `eval/m4_server/`);
+- PSI or cross-organization record linkage (`privacy/`, `eval/m5_privacy/`);
+- SecAgg+, secure aggregation, differential privacy, or gradient-inversion defenses
+  (`privacy/`, `eval/m5_privacy/`);
 - Byzantine-robust aggregation or label-flipping defenses;
-- on-chain audit, smart contracts, or verifiable aggregation;
+- on-chain audit, smart contracts, or verifiable aggregation (`audit/`, `eval/m3_audit/`);
 - explainability / GNNExplainer alerts;
 - Dirichlet partitions, additional datasets, additional models, or architecture
   ablations;

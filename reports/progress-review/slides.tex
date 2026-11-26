@@ -1,0 +1,637 @@
+\documentclass[20pt]{beamer}
+
+% ------------------------------------------------------------------
+% FedShield-CTI: project progress review
+% 16:9 classroom deck, 13.333 x 7.5 in
+% ------------------------------------------------------------------
+
+\usepackage{geometry}
+\geometry{paperwidth=13.333in,paperheight=7.5in}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\definecolor{navy}{HTML}{0B2545}
+\definecolor{navy2}{HTML}{13315C}
+\definecolor{teal}{HTML}{0F6B6B}
+\definecolor{charcoal}{HTML}{1F2937}
+\definecolor{slate}{HTML}{475569}
+\definecolor{linegray}{HTML}{CBD5E1}
+\definecolor{mist}{HTML}{F1F5F9}
+\definecolor{amber}{HTML}{A16207}
+\definecolor{rust}{HTML}{9A3412}
+\definecolor{green}{HTML}{166534}
+
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=charcoal,bg=white}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=navy,bg=white}
+\setbeamercolor{footline}{fg=slate,bg=white}
+\setbeamercolor{title}{fg=white,bg=navy}
+\setbeamerfont{frametitle}{size=\fontsize{36}{40}\selectfont,series=\bfseries}
+\setbeamerfont{footline}{size=\fontsize{18}{21}\selectfont}
+\setbeamersize{text margin left=0.6cm,text margin right=0.6cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+\setbeamertemplate{frametitle}{%
+  \vspace{0.10cm}%
+  {\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par}%
+  \vspace{0.02cm}%
+  {\color{teal}\rule{\textwidth}{2.6pt}}%
+  \vspace{0.02cm}%
+}
+
+\setbeamertemplate{footline}{%
+  \leavevmode
+  \hbox{%
+    \begin{beamercolorbox}[wd=.76\paperwidth,ht=2.8ex,dp=0.9ex,leftskip=.6cm]{footline}%
+      \usebeamerfont{footline}\color{slate}\textbf{\textcolor{navy}{FedShield-CTI}}\ \textcolor{slate}{Project Progress Review}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.24\paperwidth,ht=2.8ex,dp=0.9ex,rightskip=.6cm]{footline}%
+      \usebeamerfont{footline}\hfill\color{slate}\insertframenumber\,/\,\inserttotalframenumber%
+    \end{beamercolorbox}%
+  }%
+  \vspace{0.04cm}%
+}
+
+\setbeamertemplate{title page}{}
+\setbeamertemplate{itemize item}{}
+\setbeamertemplate{itemize subitem}{}
+
+\newcommand{\reviewdate}{November 2026}
+\newcommand{\point}[1]{%
+  \par\vspace{0.16cm}\noindent
+  \hangindent=0.95em\hangafter=1
+  \textcolor{teal}{\rule[0.55ex]{0.50em}{2.6pt}}\hspace{0.38em}#1\par
+}
+\newcommand{\lead}[1]{{\fontsize{24}{29}\selectfont\color{slate}#1\par}}
+\newcommand{\subhead}[1]{{\fontsize{26}{30}\selectfont\bfseries\color{teal}#1\par}}
+\newcommand{\bodytext}[1]{{\fontsize{22}{27}\selectfont #1\par}}
+\newcommand{\smalltext}[1]{{\fontsize{20}{24}\selectfont #1\par}}
+
+\begin{document}
+
+% ==================================================================
+% 1. TITLE
+% ==================================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[navy] (current page.south west) rectangle (current page.north east);
+  \fill[teal] ([xshift=0.72cm]current page.north west) rectangle ([xshift=1.02cm]current page.south west);
+  \begin{scope}[shift={($(current page.north east)+(-3.15,-1.20)$)}]
+    \node[fill=white,rounded corners=1.5mm,inner sep=3pt] at (0,0)
+      {\includegraphics[width=1.05cm]{figures/rgukt_logo.png}};
+  \end{scope}
+\end{tikzpicture}%
+\vspace*{0.34cm}
+\hspace*{0.90cm}%
+\begin{minipage}[t]{0.84\paperwidth}
+{\fontsize{20}{24}\selectfont\bfseries\color{white} PROJECT PROGRESS REVIEW\par}
+\vspace{0.30cm}
+{\fontsize{62}{66}\selectfont\bfseries\color{white} FedShield-CTI\par}
+\vspace{0.22cm}
+{\color{teal}\rule{11.2cm}{4pt}}\par
+\vspace{0.28cm}
+{\fontsize{30}{36}\selectfont\color{white} Heterogeneous Graph-Based Federated Cross-IDS\\[2pt]
+with Privacy and Verifiability\par}
+\vspace{0.75cm}
+{\fontsize{24}{29}\selectfont\color{white} Department of Computer Science and Engineering\\[4pt]
+Rajiv Gandhi University of Knowledge Technologies, Nuzvid\par}
+\vspace{0.42cm}
+{\fontsize{22}{26}\selectfont\color{white} \reviewdate\par}
+\end{minipage}
+\vfill
+\end{frame}
+
+% ==================================================================
+% 2. TEAM
+% ==================================================================
+\begin{frame}{Project team}
+\lead{Five members completed the summer internship. Two members joined for the later work.}
+\vspace{0.28cm}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.60\textwidth}
+\subhead{Summer internship team}
+\vspace{0.04cm}
+{\color{teal}\rule{\linewidth}{1.6pt}}
+\vspace{0.12cm}
+{\fontsize{20}{24}\selectfont\color{slate}Member\hfill Student ID\par}
+\vspace{0.08cm}
+
+{\fontsize{24}{30}\selectfont
+\textbf{Cherri Uday Kiran}\hfill N210665\par\vspace{0.18cm}
+\textbf{Baswa Harsha Vardhan}\hfill N210191\par\vspace{0.18cm}
+\textbf{Devannagari Nandeesh}\hfill N210030\par\vspace{0.18cm}
+\textbf{Gutti Bhanu Teja}\hfill N210025\par\vspace{0.18cm}
+\textbf{Reddyvari Umeshchandra Reddy}\hfill N210176\par}
+
+\column{0.36\textwidth}
+\subhead{Joined after the internship}
+\vspace{0.04cm}
+{\color{teal}\rule{\linewidth}{1.6pt}}
+\vspace{0.12cm}
+{\fontsize{20}{24}\selectfont\color{slate}Editable placeholders\par}
+\vspace{0.18cm}
+{\fontsize{24}{30}\selectfont
+\textbf{Additional member 1}\par
+{\fontsize{20}{25}\selectfont\color{slate}Student ID: \underline{\hspace{2.4cm}}}\par
+\vspace{0.40cm}
+\textbf{Additional member 2}\par
+{\fontsize{20}{25}\selectfont\color{slate}Student ID: \underline{\hspace{2.4cm}}}\par}
+\end{columns}
+
+\vfill
+{\fontsize{20}{24}\selectfont\color{slate}
+The two additional members joined after the internship. No internship work is attributed to them.\par}
+\end{frame}
+
+% ==================================================================
+% 3. ORIGINAL OBJECTIVE
+% ==================================================================
+\begin{frame}{Original project objective}
+{\fontsize{30}{36}\selectfont\bfseries\color{navy}
+Heterogeneous Graph-Based Federated Cross-IDS System with Privacy and Verifiability\par}
+\vspace{0.28cm}
+{\fontsize{24}{29}\selectfont\color{charcoal}
+The aim was one system in which organizations learn from one another without sharing raw
+telemetry or graph topology, while aggregation remains auditable and alerts remain explainable.\par}
+\vspace{0.35cm}
+
+\subhead{Intended capabilities}
+\vspace{0.06cm}
+{\color{teal}\rule{\linewidth}{1.6pt}}
+\vspace{0.16cm}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+{\fontsize{23}{28}\selectfont
+\point{\textbf{Heterogeneous CTI graph.} Typed nodes for hosts, flow sessions, services and MITRE techniques.}
+\point{\textbf{Relation-aware learning.} R-GAT over typed edges, including inverse relations.}
+\point{\textbf{Federated optimisation.} FedProx across organizations with non-IID attack mixes.}
+}
+
+\column{0.48\textwidth}
+{\fontsize{23}{28}\selectfont
+\point{\textbf{Private set intersection.} Shared host indicators without exposing raw topology.}
+\point{\textbf{Privacy layer.} Secure aggregation and differential privacy for model updates.}
+\point{\textbf{Verifiable aggregation.} Per-round AuditChain commitments, independently checked.}
+\point{\textbf{Explainable alerts.} GNNExplainer attributions for SOC analysts.}
+}
+\end{columns}
+
+\vfill
+{\fontsize{17}{20}\selectfont\color{slate}
+The frozen experiment evaluates a narrower part of this design.\par}
+\end{frame}
+
+% ==================================================================
+% 4. ORIGINAL INTENDED ARCHITECTURE
+% ==================================================================
+\begin{frame}{Original intended architecture}
+{\fontsize{22}{27}\selectfont\color{slate}
+This is the design the team set out to build, not the implementation that was evaluated end to end.\par}
+\vspace{0.06cm}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{18}{22}\selectfont]
+  % organizations
+  \foreach \x/\id in {3.0/A,13.5/B,24.0/C} {
+    \node[draw=navy,line width=1.2pt,rounded corners=3pt,fill=mist,
+          minimum width=8.8cm,minimum height=2.8cm] (org\id) at (\x,11.5) {};
+    \node[font=\fontsize{20}{24}\selectfont\bfseries,text=navy] at (\x,12.55)
+      {Organization \id};
+    \node[draw=slate,line width=0.7pt,rounded corners=2pt,fill=white,
+          minimum width=3.5cm,minimum height=0.7cm] at (\x-2.0,11.2)
+      {Local CTI graph};
+    \node[draw=slate,line width=0.7pt,rounded corners=2pt,fill=white,
+          minimum width=3.5cm,minimum height=0.7cm] at (\x+2.0,11.2)
+      {R-GAT};
+    \draw[-{Latex[length=2mm]},line width=1pt,draw=slate]
+      (\x-0.2,11.2) -- (\x+0.15,11.2);
+  }
+
+  % PSI bus
+  \node[draw=teal,line width=1.3pt,rounded corners=3pt,fill=white,
+        minimum width=26.0cm,minimum height=0.75cm] (psi) at (13.5,9.8)
+    {\textbf{Cross-organization PSI}: shared IP identities only, no raw topology};
+  \foreach \x in {3.0,13.5,24.0} {
+    \draw[-{Latex[length=2mm]},line width=1.3pt,draw=teal]
+      (\x,10.25) -- (\x,11.1);
+  }
+
+  % privacy layer (planned)
+  \node[draw=amber,line width=1.2pt,dashed,rounded corners=3pt,fill=white,
+        minimum width=21.0cm,minimum height=0.7cm] (priv) at (13.5,8.0)
+    {\textbf{Secure aggregation + differential privacy} \textcolor{amber}{(planned)}};
+  \foreach \x in {3.0,13.5,24.0} {
+    \draw[-{Latex[length=2mm]},line width=1pt,dashed,draw=amber]
+      (\x,8.4) -- (\x,8.65);
+  }
+
+  % server and audit
+  \node[draw=navy,line width=1.3pt,rounded corners=3pt,fill=navy,
+        minimum width=8.5cm,minimum height=1.1cm,text=white] (srv) at (10.5,6.2)
+    {\textbf{FedProx aggregation server}};
+  \node[draw=teal,line width=1.3pt,rounded corners=3pt,fill=white,
+        minimum width=7.0cm,minimum height=1.1cm] (aud) at (21.5,6.2)
+    {\textbf{AuditChain} \fontsize{16}{19}\selectfont per-round commitment};
+  \draw[-{Latex[length=2.2mm]},line width=1.2pt,dashed,draw=amber]
+    (13.5,7.65) -- (13.5,6.75);
+  \draw[-{Latex[length=2.2mm]},line width=1.3pt,draw=teal]
+    (14.8,6.2) -- (18.1,6.2);
+  \node[font=\fontsize{16}{19}\selectfont,text=teal] at (16.45,6.6) {commit / verify};
+
+  % outputs
+  \node[draw=navy,line width=1.2pt,rounded corners=3pt,fill=white,
+        minimum width=13.0cm,minimum height=0.9cm] (glob) at (13.5,4.2)
+    {\textbf{Global model} \(\rightarrow\) intrusion alerts};
+  \node[draw=navy,line width=1.2pt,rounded corners=3pt,fill=white,
+        minimum width=20.0cm,minimum height=0.9cm] (xai) at (13.5,2.5)
+    {\textbf{GNNExplainer} \(\rightarrow\) feature/edge attributions \(\rightarrow\) SOC dashboard};
+
+  \draw[-{Latex[length=2.2mm]},line width=1.3pt,draw=navy]
+    (10.5,5.65) -- (10.5,4.65);
+  \draw[-{Latex[length=2.2mm]},line width=1.3pt,draw=navy]
+    (13.5,3.75) -- (13.5,2.95);
+
+  % legend
+  \node[anchor=west,font=\fontsize{16}{19}\selectfont,text=slate] at (0.4,0.5)
+    {\textcolor{navy}{\rule{1cm}{2pt}} Solid: code and separate tests exist.};
+  \node[anchor=west,font=\fontsize{16}{19}\selectfont,text=slate] at (15.0,0.5)
+    {\textcolor{amber}{\rule{1cm}{2pt}} Dashed: planned, simulated or unimplemented.};
+\end{tikzpicture}
+\end{center}
+
+\vspace{-0.08cm}
+{\fontsize{19}{23}\selectfont\color{slate}
+Solid does not mean included in the frozen campaign. The frozen experiment used only the graph, GATv2 and FedAvg path.\par}
+\end{frame}
+
+% ==================================================================
+% 5. GRAPH LEARNING AND MODEL DEVELOPMENT
+% ==================================================================
+\begin{frame}{Graph learning and model development}
+{\fontsize{23}{28}\selectfont\color{slate}
+The internship built the graph pipeline and an R-GAT path. The frozen study later used a heterogeneous GATv2.\par}
+\vspace{0.20cm}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.50\textwidth}
+{\fontsize{22}{27}\selectfont
+\point{\textbf{Graph construction.} PyG \texttt{HeteroData} with typed nodes and edges. The prototype used IP, flow session, service and MITRE nodes; the frozen graph keeps IP, flow session and service.}
+\point{\textbf{Six edge types.} \texttt{communicates\_with}, \texttt{generates} and \texttt{uses}, each with a reverse relation. \texttt{maps\_to} was excluded to avoid label leakage; MITRE remained a feature.}
+\point{\textbf{R-GAT development.} \texttt{FedShieldRGAT} implemented separately for relation-aware attention and explanations. It is not the frozen model.}
+\point{\textbf{Final model.} Two-layer heterogeneous GATv2 via PyG \texttt{to\_hetero}; hidden 64; four heads to one; 256,130 parameters.}
+}
+
+\column{0.47\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{19}{23}\selectfont,
+  node/.style={draw=navy,line width=1.4pt,rounded corners=10pt,fill=mist,
+               minimum width=3.6cm,minimum height=1.15cm,align=center},
+  rel/.style={-{Latex[length=2.2mm]},line width=1.2pt,draw=teal},
+  rev/.style={-{Latex[length=2.2mm]},line width=1.0pt,draw=slate,dashed}
+]
+  \node[node] (ip) at (5.0,7.4) {IP};
+  \node[node] (flow) at (2.2,3.3) {flow\_session};
+  \node[node] (svc) at (7.8,3.3) {service};
+
+  % IP self relation
+  \draw[rel] (5.9,8.05) .. controls (8.5,9.4) and (8.5,6.8) .. (5.9,7.95);
+  \node[font=\fontsize{18}{21}\selectfont,text=teal,align=center] at (9.2,7.65)
+    {communicates\_with\\and reverse};
+
+  % IP to flow
+  \draw[rel] (4.1,6.85) -- (2.7,4.1);
+  \node[font=\fontsize{18}{21}\selectfont,text=teal,align=center,rotate=60] at (3.0,5.45)
+    {generates};
+  \draw[rev] (4.45,6.85) -- (2.95,4.05);
+  \node[font=\fontsize{18}{21}\selectfont,text=slate,align=center,rotate=58] at (4.05,5.35)
+    {rev\_generates};
+
+  % flow to service
+  \draw[rel] (3.25,3.15) -- (6.75,3.15);
+  \node[font=\fontsize{18}{21}\selectfont,text=teal] at (5.0,3.65) {uses};
+  \draw[rev] (6.75,2.75) -- (3.25,2.75);
+  \node[font=\fontsize{18}{21}\selectfont,text=slate] at (5.0,2.22) {rev\_uses};
+
+  \node[anchor=west,font=\fontsize{18}{22}\selectfont,text=slate] at (-0.4,0.85)
+    {Final graph: 3 node types, 6 edge types.};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% ==================================================================
+% 6. FEDERATED LEARNING AND SUPPORTING COMPONENTS
+% ==================================================================
+\begin{frame}{Federated learning and supporting components}
+{\fontsize{23}{28}\selectfont\color{slate}
+These components were built and tested separately. They were not part of the frozen detection campaign.\par}
+\vspace{0.28cm}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.47\textwidth}
+\subhead{Federated training}
+\vspace{0.05cm}
+{\color{teal}\rule{\linewidth}{1.6pt}}
+\vspace{0.16cm}
+{\fontsize{22}{27}\selectfont
+\point{\textbf{Flower server and client pipeline.} Local training, update collection and aggregation.}
+\point{\textbf{FedAvg and FedProx.} FedAvg path plus a separate FedProx implementation with regularisation.}
+\point{\textbf{FedProx sweeps.} $\mu = 0.001, 0.01, 0.1, 1.0$. There is no FedProx versus FedAvg result in the frozen campaign.}
+}
+
+\column{0.49\textwidth}
+\subhead{Privacy, audit and explainability}
+\vspace{0.05cm}
+{\color{teal}\rule{\linewidth}{1.6pt}}
+\vspace{0.16cm}
+{\fontsize{22}{27}\selectfont
+\point{\textbf{Bloom-filter PSI.} Real IP identities; $m = 2^{17}$ bits, $k = 5$ hashes; 23 tests. Pairwise intersections 496, 520 and 460; three-way 426.}
+\point{\textbf{AuditChain.} Solidity contract and Web3 integration; 20/20 local Anvil rounds committed and verified; tamper test detected; signed-log mirror verified.}
+\point{\textbf{Other outputs.} DLG gradient-inversion test with a Gaussian-noise proxy; GNNExplainer; communication-overhead analysis; dashboard and reproducibility tooling.}
+}
+\end{columns}
+
+\vfill
+{\color{teal}\rule{\linewidth}{1.6pt}}
+\vspace{0.01cm}
+{\fontsize{17}{20}\selectfont
+\textbf{\textcolor{teal}{Implemented separately:}} FedProx, PSI, AuditChain, GNNExplainer, dashboard.\par
+\vspace{0.02cm}
+\textbf{\textcolor{amber}{Analytical/simulation only:}} SecAgg+ overhead model, Gaussian-noise DLG proxy.\par
+\vspace{0.02cm}
+\textbf{\textcolor{rust}{Not implemented:}} differential privacy, DP clipping, $\varepsilon/\delta$ accounting.\par}
+\end{frame}
+
+% ==================================================================
+% 7. WORK AFTER THE INTERNSHIP
+% ==================================================================
+\begin{frame}{Work after the internship}
+{\fontsize{25}{30}\selectfont\color{charcoal}
+After the internship, we focused on evaluating the detection pipeline more rigorously and checking reproducibility. This phase added no new runtime or model features.\par}
+\vspace{0.24cm}
+{\color{teal}\rule{\linewidth}{1.6pt}}
+\vspace{0.18cm}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+{\fontsize{22}{27}\selectfont
+\textbf{\textcolor{teal}{1. Five-seed frozen evaluation.}}\par
+{\fontsize{20}{24}\selectfont GATv2 with FedAvg, 30 rounds $\times$ 3 local epochs; 24.4 min campaign.\par}
+\vspace{0.22cm}
+\textbf{\textcolor{teal}{2. FedAvg + MLP control.}}\par
+{\fontsize{20}{24}\selectfont Same data, split, seeds and protocol; 15,522 parameters.\par}
+\vspace{0.22cm}
+\textbf{\textcolor{teal}{3. Sample versus full-dataset audit.}}\par
+{\fontsize{20}{24}\selectfont 460 feature-class comparisons; maximum $|\mathrm{SMD}| = 0.098$.\par}
+\vspace{0.22cm}
+\textbf{\textcolor{teal}{4. Cross-split audit.}}\par
+{\fontsize{20}{24}\selectfont No train-test exact-row or composite-key overlap. Validation-test overlap remains, so validation is not independent.\par}
+}
+
+\column{0.48\textwidth}
+{\fontsize{22}{27}\selectfont
+\textbf{\textcolor{teal}{5. Graph provenance.}}\par
+{\fontsize{20}{24}\selectfont 9/9 graph hashes matched.\par}
+\vspace{0.22cm}
+\textbf{\textcolor{teal}{6. Initialization provenance.}}\par
+{\fontsize{20}{24}\selectfont 10/10 arm initialization hashes matched.\par}
+\vspace{0.22cm}
+\textbf{\textcolor{teal}{7. Implementation audit.}}\par
+{\fontsize{20}{24}\selectfont Separated retained, separately implemented, simulated and unimplemented components.\par}
+\vspace{0.22cm}
+\textbf{\textcolor{teal}{8. Documentation.}}\par
+{\fontsize{20}{24}\selectfont Seeds, protocol, hashes and run records consolidated for reproduction.\par}
+}
+\end{columns}
+\end{frame}
+
+% ==================================================================
+% 8. FINAL EXPERIMENTAL CONFIGURATION
+% ==================================================================
+\begin{frame}{Final experimental configuration}
+{\fontsize{22}{27}\selectfont\color{slate}
+Frozen before the five-seed campaign as protocol \texttt{paper-finalization-v1}.\par}
+\vspace{0.20cm}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+{\color{teal}\rule{\linewidth}{1.8pt}}
+\vspace{0.10cm}
+{\fontsize{24}{28}\selectfont\bfseries\color{navy}Data and task\par}
+\vspace{0.08cm}
+{\fontsize{21}{26}\selectfont
+NF-ToN-IoT-v3: 27,520,260 full records.\par
+Working sample: 826,309 records ($\approx$3\%).\par
+46 retained flow features.\par
+Binary task: benign or malicious.\par}
+\vspace{0.34cm}
+{\color{teal}\rule{\linewidth}{1.8pt}}
+\vspace{0.10cm}
+{\fontsize{24}{28}\selectfont\bfseries\color{navy}Federation\par}
+\vspace{0.08cm}
+{\fontsize{21}{26}\selectfont
+Local-only: 90 epochs.\par
+FedAvg: 30 rounds $\times$ 3 local epochs.\par
+Seeds 42--46; no early stopping.\par
+Split 70/10/20: 578,411 / 82,626 / 165,272.\par}
+
+\column{0.48\textwidth}
+{\color{teal}\rule{\linewidth}{1.8pt}}
+\vspace{0.10cm}
+{\fontsize{24}{28}\selectfont\bfseries\color{navy}Graph and model\par}
+\vspace{0.08cm}
+{\fontsize{21}{26}\selectfont
+Node types: IP, flow\_session, service.\par
+Six edge types: three forward and three reverse.\par
+Two-layer heterogeneous GATv2 via PyG \texttt{to\_hetero}.\par
+Hidden 64; four heads to one; 256,130 parameters.\par}
+\vspace{0.34cm}
+{\color{teal}\rule{\linewidth}{1.8pt}}
+\vspace{0.10cm}
+{\fontsize{24}{28}\selectfont\bfseries\color{navy}Synthetic organizations\par}
+\vspace{0.08cm}
+{\fontsize{21}{26}\selectfont
+A: DoS, Scanning.\par
+B: DDoS, Backdoor, MITM.\par
+C: XSS, Injection, Password, Ransomware.\par}
+\end{columns}
+
+\vfill
+{\fontsize{20}{24}\selectfont\color{charcoal}
+\textbf{Important:} these are three synthetic organizations made from one dataset, not three independently collected organizational datasets.\par}
+\vspace{0.10cm}
+{\fontsize{20}{24}\selectfont\color{rust}
+\textbf{Outside this campaign:} R-GAT, FedProx, PSI, AuditChain, SecAgg+ and differential privacy.\par}
+\end{frame}
+
+% ==================================================================
+% 9. MAIN DETECTION RESULTS
+% ==================================================================
+\begin{frame}{Main detection results}
+{\fontsize{22}{27}\selectfont\color{slate}
+Five seeds, mean $\pm$ sample standard deviation. FedAvg is compared with local-only training.\par}
+\vspace{0.10cm}
+
+{\fontsize{21}{25}\selectfont
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{6pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+\textbf{Metric} & \textbf{Local-only} & \textbf{FedAvg} & \textbf{Difference}\\
+\midrule
+Organization-Mean F1 & $0.6619 \pm 0.0174$ & $0.8020 \pm 0.0609$ & $+0.1401$\\
+Pooled F1 & $0.8803 \pm 0.0105$ & $0.8692 \pm 0.0199$ & $-0.0111$\\
+Class-Macro F1 & $0.9032 \pm 0.0091$ & $0.8835 \pm 0.0198$ & $-0.0197$\\
+\bottomrule
+\end{tabularx}}
+
+\vspace{0.24cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{18}{21}\selectfont]
+  % chart frame
+  \draw[linegray,line width=0.7pt] (0,0) -- (15.4,0);
+  \foreach \v in {0,0.2,0.4,0.6,0.8,1.0} {
+    \draw[linegray,line width=0.5pt] (\v*13.6,0) -- (\v*13.6,7.8);
+    \node[anchor=north,text=slate] at (\v*13.6,-0.15) {\v};
+  }
+  \node[anchor=north,text=slate] at (6.8,-1.00) {Attack-positive test F1};
+
+  % groups
+  \foreach \y/\org/\lo/\fa in {6.8/A/0.0761/0.4973, 4.0/B/0.9636/0.9493, 1.2/C/0.9462/0.9595} {
+    \node[anchor=east,text=charcoal] at (-0.25,\y) {Org \org};
+    \fill[slate!70] (0,\y+0.18) rectangle (\lo*13.6,\y+0.62);
+    \fill[teal] (0,\y-0.62) rectangle (\fa*13.6,\y-0.18);
+    \node[anchor=west,text=slate] at (\lo*13.6+0.18,\y+0.40) {\lo};
+    \node[anchor=west,text=teal] at (\fa*13.6+0.18,\y-0.40) {\fa};
+  }
+
+  % legend
+  \fill[slate!70] (0.0,8.45) rectangle (0.42,8.83);
+  \node[anchor=west,text=slate] at (0.55,8.64) {Local-only};
+  \fill[teal] (4.2,8.45) rectangle (4.62,8.83);
+  \node[anchor=west,text=teal] at (4.75,8.64) {FedAvg};
+\end{tikzpicture}
+
+\column{0.43\textwidth}
+{\fontsize{21}{26}\selectfont
+\textbf{All five paired seeds improved} Organization-Mean F1.\par
+\vspace{0.14cm}
+95\% paired $t$-interval: $[0.0727, 0.2074]$; $t(4)=5.78$; $p=0.00446$.\par
+\vspace{0.14cm}
+Exact Wilcoxon $p=0.0625$, the minimum attainable value at $n=5$.\par
+\vspace{0.14cm}
+Organizations B and C hold 85.5\% of attack-positive test flows, so pooled and class-macro F1 are dominated by them.\par}
+\end{columns}
+
+\vfill
+{\fontsize{19}{22}\selectfont\bfseries\color{navy}
+Equal-organization average improved; pooled and class-macro F1 decreased slightly.\par}
+\end{frame}
+
+% ==================================================================
+% 10. ADDITIONAL EVALUATION RESULTS
+% ==================================================================
+\begin{frame}{Additional evaluation results}
+{\fontsize{22}{27}\selectfont\color{slate}
+The non-graph control found no significant difference. Component evidence remains separate from the frozen campaign.\par}
+\vspace{0.14cm}
+
+\begin{columns}[T,onlytextwidth]
+\column{0.50\textwidth}
+{\fontsize{21}{25}\selectfont
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Model} & \textbf{Organization-Mean F1} & \textbf{Parameters}\\
+\midrule
+Hetero GATv2 & $0.8020 \pm 0.0609$ & 256,130\\
+FedAvg + MLP & $0.7830 \pm 0.0206$ & 15,522\\
+\bottomrule
+\end{tabular}}
+
+\column{0.46\textwidth}
+{\fontsize{21}{26}\selectfont
+Paired $t$-test: $p=0.4973$.\par
+Exact Wilcoxon: $p=0.4375$.\par
+\textbf{No significant difference was established.}\par
+This is not equivalence: the interval is wide and model capacity is not matched.\par}
+\end{columns}
+
+\vspace{0.24cm}
+{\fontsize{17}{21}\selectfont
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Component} & \textbf{Evidence}\\
+\midrule
+PSI & A$\cap$B = 496; A$\cap$C = 520; B$\cap$C = 460; three-way = 426; direct F1 uplift $\approx 0$.\\
+FedProx & Implemented separately; $\mu$ sweeps at 0.001, 0.01, 0.1 and 1.0; no FedProx versus FedAvg in the frozen campaign.\\
+AuditChain & 20/20 local Anvil rounds committed and verified; tamper test detected; signed-log mirror verified.\\
+Dataset audit & 460 feature-class comparisons; maximum $|\mathrm{SMD}| = 0.098$.\\
+Split audit & No train-test exact-row or composite-key overlap; validation-test overlap is documented.\\
+\bottomrule
+\end{tabularx}}
+\end{frame}
+
+% ==================================================================
+% 11. IMPLEMENTATION STATUS AND RESEARCH GAPS
+% ==================================================================
+\begin{frame}{Implementation status and research gaps}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\subhead{Current implementation}
+\vspace{0.05cm}
+{\color{teal}\rule{\linewidth}{1.6pt}}
+\vspace{0.18cm}
+
+{\fontsize{22}{27}\selectfont
+\textbf{\textcolor{green}{Included in the final detection experiment}}\par
+{\fontsize{20}{24}\selectfont Heterogeneous graph, GATv2, FedAvg, five seeds, provenance.\par}
+\vspace{0.24cm}
+\textbf{\textcolor{teal}{Implemented separately}}\par
+{\fontsize{20}{24}\selectfont R-GAT/FedShieldRGAT, FedProx, PSI, AuditChain, GNNExplainer.\par}
+\vspace{0.24cm}
+\textbf{\textcolor{amber}{Analytical or simulation only}}\par
+{\fontsize{20}{24}\selectfont SecAgg+ communication-overhead model, Gaussian-noise DLG proxy.\par}
+\vspace{0.24cm}
+\textbf{\textcolor{rust}{Not implemented}}\par
+{\fontsize{20}{24}\selectfont Genuine SecAgg+, differential privacy, DP-specific accounting.\par}
+}
+
+\column{0.42\textwidth}
+\subhead{Research gaps}
+\vspace{0.05cm}
+{\color{teal}\rule{\linewidth}{1.6pt}}
+\vspace{0.18cm}
+{\fontsize{22}{27}\selectfont
+\point{Multiple independently collected organizational datasets.}
+\point{A controlled R-GAT versus GATv2 comparison.}
+\point{A controlled FedProx versus FedAvg comparison.}
+\point{PSI and AuditChain evaluated inside one end-to-end campaign.}
+\point{Actual SecAgg+ and differential privacy with validated guarantees.}
+}
+\end{columns}
+
+\vfill
+{\fontsize{22}{26}\selectfont\bfseries\color{navy}
+The current results support the GATv2 and FedAvg configuration, not the full Cross-IDS architecture.\par}
+\end{frame}
+
+\end{document}

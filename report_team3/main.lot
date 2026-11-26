@@ -1,0 +1,26 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Bloom filter parameters for the PSI protocol.}}{4}{table.caption.6}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces IP set sizes and intersections. All counts are exact because the ground truth is known from the partition CSVs.}}{6}{table.caption.7}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Corroborated IP counts per organization (union of pairwise intersections).}}{6}{table.caption.8}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Bloom filter statistics: bit density and theoretical false-positive rate.}}{6}{table.caption.9}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Fraction of corroborated test flows by organization.}}{8}{table.caption.12}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces Per-organization F1 impact of the corroboration flag. The study used a separate training run with a baseline model (not the frozen GATv2 campaign).}}{8}{table.caption.13}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces AuditChain 20-round benchmark results.}}{10}{table.caption.15}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces DLG attack results on the R-GAT model. Nine trials: three organizations $\times $ three seeds. Raw gradient cosine is 1.0 by construction (the attack matches the gradient). Feature-level cosine is between the reconstructed and true input features.}}{11}{table.caption.16}%
+\contentsline {table}{\numberline {6.2}{\ignorespaces Gaussian-noise SecAgg+ simulation ($n=3$, $\sigma =1.0$). The noise is added to the aggregated gradient before the DLG attack.}}{12}{table.caption.18}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {7.1}{\ignorespaces Threat model summary for the three components.}}{14}{table.caption.19}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {C.1}{\ignorespaces Notation used in the report.}}{18}{table.caption.20}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {D.1}{\ignorespaces Division of responsibilities for this report.}}{19}{table.caption.21}%
+\contentsfinish 
+\contentsfinish 

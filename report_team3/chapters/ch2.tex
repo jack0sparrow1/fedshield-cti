@@ -1,0 +1,101 @@
+\chapter{Background and Related Work}
+
+\section{Private Set Intersection}
+
+Private set intersection (PSI) allows two or more parties to compute the intersection of their
+private sets without revealing the non-intersecting elements. The problem was introduced in the
+context of secure computation \cite{freedman2004psi} and has since been studied under various
+security models and efficiency trade-offs. Major approaches include public-key-based protocols
+\cite{freedman2004psi}, oblivious PRF (OPRF) constructions \cite{kolesnikov2016oprf}, and
+Bloom-filter-based protocols \cite{dong2021psi}.
+
+Bloom-filter PSI \cite{bloom1970space} represents each set as a bit array of size $m$. Each
+element is hashed by $k$ independent hash functions, and the corresponding bits are set to
+1. The intersection is approximated by the bitwise AND of the filters. The false-positive rate
+is approximately $(1 - e^{-kn/m})^k$, where $n$ is the set size. This approach is
+communication-efficient but provides only semi-honest security: a malicious party can insert
+arbitrary bits, and the filter leaks the approximate set cardinality through its bit density.
+OPRF-based PSI provides malicious security but requires more communication and computation.
+
+In federated intrusion detection, PSI has been proposed for correlating threat intelligence
+across organizations \cite{agrawal2022federated,chen2021privacy}. The identifiers are typically
+IP addresses, domain names, or file hashes. The IPv4 space ($2^{32}$ addresses) is small
+enough that a public salt enables offline dictionary attacks: an adversary can precompute the
+hash of every possible IPv4 address and test membership in the filter. This is a fundamental
+limitation of public-salt Bloom-filter PSI on low-entropy domains. Mitigations include using a
+secret salt shared via a key agreement, an OPRF, or a trusted execution environment, none of
+which are implemented in this project.
+
+\section{Blockchain-Based Audit}
+
+Blockchain and distributed ledger technologies have been applied to audit and accountability
+in federated learning \cite{liu2021blockfl,kim2021blockchain}. The typical pattern is to
+record a commitment (a hash of the aggregated model or the round parameters) in a smart
+contract, so that any party can later verify that the recorded round matches the executed
+round. The commitment provides integrity evidence: if the model hash is known independently,
+the on-chain record proves that the server committed to that hash at that time. It does not
+prove that the aggregation was computed correctly, that the updates were valid, or that the
+server did not collude with a subset of clients.
+
+Smart contract platforms such as Ethereum support deterministic execution and public
+verification. For development and testing, local chains such as Anvil (part of the Foundry
+toolkit) provide a fast, deterministic environment with the same EVM semantics. Production
+deployments would require a public or consortium chain with appropriate access control, gas
+economics, and finality guarantees.
+
+A common fallback for environments where a blockchain is not available is an HMAC-signed
+log. The server signs a canonical representation of each round's data with a shared secret,
+and the clients verify the signatures. This provides integrity against tampering with the log
+but inherits the centralization of the shared secret and does not provide the public
+verifiability of a blockchain.
+
+\section{Gradient Inversion and Secure Aggregation}
+
+The Deep Leakage from Gradients (DLG) attack \cite{zhu2019dlg} reconstructs input data from
+shared gradients by optimizing a dummy input to match the observed gradient. The attack
+formulates the problem as:
+
+\begin{equation}
+\min_{\mathbf{x}'} \|\nabla_{\theta} \ell(f(\mathbf{x}'), y') - \mathbf{g}\|^2,
+\end{equation}
+
+where $\mathbf{g}$ is the observed gradient, $f$ is the model, and $\ell$ is the loss. The
+attack is effective for small batch sizes and simple architectures. For graph neural networks,
+the gradient structure is more complex because the message passing couples the gradients of
+neighbouring nodes.
+
+Secure aggregation (SecAgg) \cite{bonawitz2017secagg} is a cryptographic protocol that allows
+a server to compute the sum of client updates without learning any individual update. The
+original SecAgg protocol handles dropout and uses pairwise masks. SecAgg+ \cite{bell2020secagg}
+improves efficiency and fault tolerance. In practice, differential privacy (DP) is often
+combined with secure aggregation: Gaussian noise is added to the aggregated update before the
+server sees it \cite{abadi2016dp}. The privacy guarantee depends on the noise scale, the
+clipping norm, and the composition across rounds.
+
+In this project, the SecAgg+ protocol is not implemented. The evaluation uses a Gaussian-noise
+simulation: the aggregated update is perturbed by $\mathcal{N}(0, \sigma^2 I)$ and the DLG
+attack is run on the noisy gradient. This is a proxy for a genuine SecAgg+ implementation
+with differential privacy, not a replacement. The simulation assumes that the noise is added
+after secure aggregation, which is the standard DP-SGD model \cite{abadi2016dp}, but without
+the cryptographic guarantee that the server learns nothing about individual updates.
+
+\section{Evaluation Methodology}
+
+Each component in this report is evaluated on its own terms:
+
+\begin{itemize}
+  \item \textbf{PSI:} intersection counts are exact because the protocol is implemented and
+  the ground truth is known from the partition CSVs. The false-positive rate is computed from
+  the Bloom filter parameters and the set sizes. The detection impact is measured by
+  retraining with the corroboration flag (a separate run from the frozen campaign).
+  \item \textbf{AuditChain:} the contract is deployed on a local Anvil chain. The benchmark
+  runs 20 rounds, records the commit and verify latencies, and includes a tamper test that
+  flips one bit of the commitment. The HMAC fallback is tested in parallel.
+  \item \textbf{Gradient inversion:} the DLG attack is implemented in PyTorch and run on the
+  R-GAT model for nine trials (three organizations, three seeds). The Gaussian-noise
+  simulation adds $\mathcal{N}(0, 1.0^2)$ to the aggregated gradient before the attack.
+\end{itemize}
+
+The metrics are component-specific and are not comparable to the detection metrics in the
+companion report. The report does not attempt to combine the components into a single
+end-to-end metric.

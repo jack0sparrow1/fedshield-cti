@@ -1,0 +1,541 @@
+{
+  "status": "pass",
+  "generated_at_utc": "2026-11-02T04:26:07.982086+00:00",
+  "git_commit": "6b0b88adc0d7a7072b10de36a50c241557001d7d",
+  "dataset": "NF-ToN-IoT-v3",
+  "graph_dir": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3",
+  "device": {
+    "requested": "cuda",
+    "resolved": "cuda",
+    "type": "cuda",
+    "index": null
+  },
+  "environment": {
+    "python": "3.13.5",
+    "python_executable": "C:\\Users\\cherr\\miniconda3\\python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "conda_env": "base",
+    "torch": "2.14.0+cu130",
+    "torch_cuda_build": "13.0",
+    "cudnn": 92400,
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "requested_device": "cuda",
+    "resolved_device": "cuda",
+    "device_type": "cuda",
+    "device_index": null,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+      "capability": [
+        8,
+        9
+      ],
+      "total_memory_bytes": 4292345856,
+      "driver_version": "592.82"
+    },
+    "torch_geometric": "2.8.0",
+    "device_name": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+    "device_capability": [
+      8,
+      9
+    ],
+    "device_total_memory_bytes": 4292345856,
+    "driver_version": "592.82"
+  },
+  "model": "MLP (46-64-64-32-2, residual, dropout 0.5)",
+  "parameter_count": 15522,
+  "initialization_hash": "7349f058ada03dfee29e5f535c9a7300af5e3c4a11b630ed00c7a7f5628262aa",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "data_load_seconds": 0.171,
+  "checks": {
+    "feature_dim_46": true,
+    "model_node_types": [
+      "flow_session",
+      "ip",
+      "service"
+    ],
+    "model_edge_types": [
+      [
+        "ip",
+        "communicates_with",
+        "ip"
+      ],
+      [
+        "ip",
+        "generates",
+        "flow_session"
+      ],
+      [
+        "flow_session",
+        "uses",
+        "service"
+      ],
+      [
+        "ip",
+        "rev_communicates_with",
+        "ip"
+      ],
+      [
+        "flow_session",
+        "rev_generates",
+        "ip"
+      ],
+      [
+        "service",
+        "rev_uses",
+        "flow_session"
+      ]
+    ],
+    "split_counts": {
+      "A_train": 192804,
+      "A_val": 27542,
+      "A_test": 55091,
+      "B_train": 192803,
+      "B_val": 27542,
+      "B_test": 55091,
+      "C_train": 192804,
+      "C_val": 27542,
+      "C_test": 55090
+    },
+    "total_rows": 826309,
+    "binary_coverage": {
+      "A_train": [
+        0,
+        1
+      ],
+      "A_val": [
+        0,
+        1
+      ],
+      "A_test": [
+        0,
+        1
+      ],
+      "B_train": [
+        0,
+        1
+      ],
+      "B_val": [
+        0,
+        1
+      ],
+      "B_test": [
+        0,
+        1
+      ],
+      "C_train": [
+        0,
+        1
+      ],
+      "C_val": [
+        0,
+        1
+      ],
+      "C_test": [
+        0,
+        1
+      ]
+    },
+    "graph_devices": {
+      "A_train": {
+        "expected_device": "cuda",
+        "node_tensor_devices": {
+          "flow_session": [
+            "cuda:0"
+          ],
+          "ip": [
+            "cuda:0"
+          ],
+          "service": [
+            "cuda:0"
+          ]
+        },
+        "edge_tensor_devices": {
+          "('ip', 'communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('ip', 'generates', 'flow_session')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'uses', 'service')": [
+            "cuda:0"
+          ],
+          "('ip', 'rev_communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'rev_generates', 'ip')": [
+            "cuda:0"
+          ],
+          "('service', 'rev_uses', 'flow_session')": [
+            "cuda:0"
+          ]
+        },
+        "all_tensors_on_device": true
+      },
+      "A_val": {
+        "expected_device": "cuda",
+        "node_tensor_devices": {
+          "flow_session": [
+            "cuda:0"
+          ],
+          "ip": [
+            "cuda:0"
+          ],
+          "service": [
+            "cuda:0"
+          ]
+        },
+        "edge_tensor_devices": {
+          "('ip', 'communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('ip', 'generates', 'flow_session')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'uses', 'service')": [
+            "cuda:0"
+          ],
+          "('ip', 'rev_communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'rev_generates', 'ip')": [
+            "cuda:0"
+          ],
+          "('service', 'rev_uses', 'flow_session')": [
+            "cuda:0"
+          ]
+        },
+        "all_tensors_on_device": true
+      },
+      "A_test": {
+        "expected_device": "cuda",
+        "node_tensor_devices": {
+          "flow_session": [
+            "cuda:0"
+          ],
+          "ip": [
+            "cuda:0"
+          ],
+          "service": [
+            "cuda:0"
+          ]
+        },
+        "edge_tensor_devices": {
+          "('ip', 'communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('ip', 'generates', 'flow_session')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'uses', 'service')": [
+            "cuda:0"
+          ],
+          "('ip', 'rev_communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'rev_generates', 'ip')": [
+            "cuda:0"
+          ],
+          "('service', 'rev_uses', 'flow_session')": [
+            "cuda:0"
+          ]
+        },
+        "all_tensors_on_device": true
+      },
+      "B_train": {
+        "expected_device": "cuda",
+        "node_tensor_devices": {
+          "flow_session": [
+            "cuda:0"
+          ],
+          "ip": [
+            "cuda:0"
+          ],
+          "service": [
+            "cuda:0"
+          ]
+        },
+        "edge_tensor_devices": {
+          "('ip', 'communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('ip', 'generates', 'flow_session')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'uses', 'service')": [
+            "cuda:0"
+          ],
+          "('ip', 'rev_communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'rev_generates', 'ip')": [
+            "cuda:0"
+          ],
+          "('service', 'rev_uses', 'flow_session')": [
+            "cuda:0"
+          ]
+        },
+        "all_tensors_on_device": true
+      },
+      "B_val": {
+        "expected_device": "cuda",
+        "node_tensor_devices": {
+          "flow_session": [
+            "cuda:0"
+          ],
+          "ip": [
+            "cuda:0"
+          ],
+          "service": [
+            "cuda:0"
+          ]
+        },
+        "edge_tensor_devices": {
+          "('ip', 'communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('ip', 'generates', 'flow_session')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'uses', 'service')": [
+            "cuda:0"
+          ],
+          "('ip', 'rev_communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'rev_generates', 'ip')": [
+            "cuda:0"
+          ],
+          "('service', 'rev_uses', 'flow_session')": [
+            "cuda:0"
+          ]
+        },
+        "all_tensors_on_device": true
+      },
+      "B_test": {
+        "expected_device": "cuda",
+        "node_tensor_devices": {
+          "flow_session": [
+            "cuda:0"
+          ],
+          "ip": [
+            "cuda:0"
+          ],
+          "service": [
+            "cuda:0"
+          ]
+        },
+        "edge_tensor_devices": {
+          "('ip', 'communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('ip', 'generates', 'flow_session')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'uses', 'service')": [
+            "cuda:0"
+          ],
+          "('ip', 'rev_communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'rev_generates', 'ip')": [
+            "cuda:0"
+          ],
+          "('service', 'rev_uses', 'flow_session')": [
+            "cuda:0"
+          ]
+        },
+        "all_tensors_on_device": true
+      },
+      "C_train": {
+        "expected_device": "cuda",
+        "node_tensor_devices": {
+          "flow_session": [
+            "cuda:0"
+          ],
+          "ip": [
+            "cuda:0"
+          ],
+          "service": [
+            "cuda:0"
+          ]
+        },
+        "edge_tensor_devices": {
+          "('ip', 'communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('ip', 'generates', 'flow_session')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'uses', 'service')": [
+            "cuda:0"
+          ],
+          "('ip', 'rev_communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'rev_generates', 'ip')": [
+            "cuda:0"
+          ],
+          "('service', 'rev_uses', 'flow_session')": [
+            "cuda:0"
+          ]
+        },
+        "all_tensors_on_device": true
+      },
+      "C_val": {
+        "expected_device": "cuda",
+        "node_tensor_devices": {
+          "flow_session": [
+            "cuda:0"
+          ],
+          "ip": [
+            "cuda:0"
+          ],
+          "service": [
+            "cuda:0"
+          ]
+        },
+        "edge_tensor_devices": {
+          "('ip', 'communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('ip', 'generates', 'flow_session')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'uses', 'service')": [
+            "cuda:0"
+          ],
+          "('ip', 'rev_communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'rev_generates', 'ip')": [
+            "cuda:0"
+          ],
+          "('service', 'rev_uses', 'flow_session')": [
+            "cuda:0"
+          ]
+        },
+        "all_tensors_on_device": true
+      },
+      "C_test": {
+        "expected_device": "cuda",
+        "node_tensor_devices": {
+          "flow_session": [
+            "cuda:0"
+          ],
+          "ip": [
+            "cuda:0"
+          ],
+          "service": [
+            "cuda:0"
+          ]
+        },
+        "edge_tensor_devices": {
+          "('ip', 'communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('ip', 'generates', 'flow_session')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'uses', 'service')": [
+            "cuda:0"
+          ],
+          "('ip', 'rev_communicates_with', 'ip')": [
+            "cuda:0"
+          ],
+          "('flow_session', 'rev_generates', 'ip')": [
+            "cuda:0"
+          ],
+          "('service', 'rev_uses', 'flow_session')": [
+            "cuda:0"
+          ]
+        },
+        "all_tensors_on_device": true
+      }
+    }
+  },
+  "provenance": {
+    "A_train": {
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_a_train.pt",
+      "file_sha256": "fbc4c504ed3af70765b465e0425389ef8a8e6bff86156fa93a84b5b53433fbee",
+      "expected_file_sha256": "fbc4c504ed3af70765b465e0425389ef8a8e6bff86156fa93a84b5b53433fbee",
+      "match": true
+    },
+    "A_val": {
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_a_val.pt",
+      "file_sha256": "a329cfff9318f2173361bf1aaef577264b9c6658e103552b3e0c01f5cb14cbbc",
+      "expected_file_sha256": "a329cfff9318f2173361bf1aaef577264b9c6658e103552b3e0c01f5cb14cbbc",
+      "match": true
+    },
+    "A_test": {
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_a_test.pt",
+      "file_sha256": "d8bfbadf826e10156b69ec049a99db77b9e9eea8dcc39d3b89ba84687b06faab",
+      "expected_file_sha256": "d8bfbadf826e10156b69ec049a99db77b9e9eea8dcc39d3b89ba84687b06faab",
+      "match": true
+    },
+    "B_train": {
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_b_train.pt",
+      "file_sha256": "21f1c140dab652dd599b3dc4b18e6597bc2e2e1a7ff11d7f17b4083010de25f3",
+      "expected_file_sha256": "21f1c140dab652dd599b3dc4b18e6597bc2e2e1a7ff11d7f17b4083010de25f3",
+      "match": true
+    },
+    "B_val": {
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_b_val.pt",
+      "file_sha256": "59319f26f35eb9bf91f99e7342a34eed1641953ef59886331cb7e08d212a2580",
+      "expected_file_sha256": "59319f26f35eb9bf91f99e7342a34eed1641953ef59886331cb7e08d212a2580",
+      "match": true
+    },
+    "B_test": {
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_b_test.pt",
+      "file_sha256": "3ca574c7289739da20de3b657140b200c04672052379ff53daa22b830779b658",
+      "expected_file_sha256": "3ca574c7289739da20de3b657140b200c04672052379ff53daa22b830779b658",
+      "match": true
+    },
+    "C_train": {
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_c_train.pt",
+      "file_sha256": "b8edaf27ab249479813cda1f95d378d96840c1be67f6ff174dd984333719eb2a",
+      "expected_file_sha256": "b8edaf27ab249479813cda1f95d378d96840c1be67f6ff174dd984333719eb2a",
+      "match": true
+    },
+    "C_val": {
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_c_val.pt",
+      "file_sha256": "8df14d7cc90d8ff6556287ba7d07441b7d4ad450e4f2385c88cfbd3b6dc002f5",
+      "expected_file_sha256": "8df14d7cc90d8ff6556287ba7d07441b7d4ad450e4f2385c88cfbd3b6dc002f5",
+      "match": true
+    },
+    "C_test": {
+      "path": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\data\\graphs\\NF-ToN-IoT-v3\\org_c_test.pt",
+      "file_sha256": "f051130ec854c044bca7f155e729af10c2bfa697b5d155febcc6085be1d6f554",
+      "expected_file_sha256": "f051130ec854c044bca7f155e729af10c2bfa697b5d155febcc6085be1d6f554",
+      "match": true
+    }
+  },
+  "wiring": {
+    "A": {
+      "loss": 0.6900717616081238,
+      "loss_finite": true,
+      "grads_finite": true
+    },
+    "B": {
+      "loss": 0.7360140085220337,
+      "loss_finite": true,
+      "grads_finite": true
+    },
+    "C": {
+      "loss": 0.746526300907135,
+      "loss_finite": true,
+      "grads_finite": true
+    }
+  },
+  "notes": [
+    "Preflight only; no evidence run was performed.",
+    "Graph files are read-only and must match the frozen provenance.",
+    "One forward/backward per organization checks shapes and finiteness only."
+  ]
+}

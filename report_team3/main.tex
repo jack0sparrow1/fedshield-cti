@@ -1,0 +1,162 @@
+\documentclass[10pt,a4paper,oneside]{report}
+
+% ---------------------------------------------------------------------------
+% Page geometry, fonts, and spacing
+% ---------------------------------------------------------------------------
+\usepackage[a4paper,left=0.3in,right=0.3in,top=0.3in,bottom=0.3in,headheight=12pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{listings}
+
+\graphicspath{{figures/}}
+
+% ---------------------------------------------------------------------------
+% Restrained department palette
+% ---------------------------------------------------------------------------
+\definecolor{navy}{HTML}{1F3864}
+\definecolor{teal}{HTML}{2A7F7F}
+\definecolor{slate}{HTML}{4A4A4A}
+\definecolor{lightgrey}{HTML}{F2F4F7}
+\definecolor{muted}{HTML}{6E6E6E}
+
+\spacing{0.95}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{0.3em}
+
+% ---------------------------------------------------------------------------
+% Chapter and section styling
+% ---------------------------------------------------------------------------
+\titleformat{\chapter}[block]
+  {\centering\normalfont\bfseries\Large\color{navy}}
+  {\chaptername-\thechapter:}
+  {0.35em}
+  {\MakeUppercase}
+  [\vspace{0.1em}{\color{teal}\rule{\textwidth}{0.4pt}}]
+\titlespacing*{\chapter}{0pt}{-16pt}{8pt}
+
+\titleformat{\section}
+  {\normalfont\bfseries\large\color{navy}}
+  {\thesection}{0.35em}{}
+\titlespacing*{\section}{0pt}{4pt}{1pt}
+
+\titleformat{\subsection}
+  {\normalfont\bfseries\normalsize\color{navy!85!black}}
+  {\thesubsection}{0.35em}{}
+\titlespacing*{\subsection}{0pt}{3pt}{0pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\bfseries\normalsize\color{slate}}
+  {\thesubsubsection}{0.35em}{}
+\titlespacing*{\subsubsection}{0pt}{2pt}{0pt}
+
+% ---------------------------------------------------------------------------
+% Running headers and footers
+% ---------------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slate}\textsc{FedShield-CTI}}
+\fancyhead[R]{\small\color{slate}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\color{slate}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{%
+  \hbox to\headwidth{\color{teal}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\color{slate}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+\renewcommand{\chaptermark}[1]{\markboth{\MakeUppercase{#1}}{}}
+
+% ---------------------------------------------------------------------------
+% Captions, lists, and tables
+% ---------------------------------------------------------------------------
+\captionsetup{
+  font=small,
+  labelfont={bf,color=navy},
+  labelsep=period,
+  justification=justified,
+  skip=1pt
+}
+\captionsetup[table]{position=top}
+\setlist[itemize]{leftmargin=0.9em,itemsep=0pt,topsep=0pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.1em,itemsep=0pt,topsep=0pt,parsep=0pt}
+\renewcommand{\arraystretch}{0.98}
+\setlength{\tabcolsep}{2.5pt}
+
+% ---------------------------------------------------------------------------
+% Names, placeholders, and cross-reference helpers
+% ---------------------------------------------------------------------------
+\newcommand{\PH}[1]{\textbf{[#1]}}
+\newcommand{\reporttitle}{Privacy, Audit, and Security Validation in Federated Cyber Threat Detection}
+\newcommand{\reportsubtitle}{Private Set Intersection, AuditChain, and Gradient Inversion Analysis}
+\newcommand{\shorttitle}{Privacy, Audit, and Security Validation}
+
+\hypersetup{
+  pdftitle={\reporttitle},
+  pdfauthor={Devannagari Nandeesh; Reddyvari Umeshchandra Reddy; Ravi Shankar},
+  pdfsubject={B.Tech project report, Department of Computer Science and Engineering, RGUKT Nuzvid}
+}
+
+\renewcommand{\contentsname}{TABLE OF CONTENTS}
+\renewcommand{\listfigurename}{LIST OF FIGURES}
+\renewcommand{\listtablename}{LIST OF TABLES}
+\renewcommand{\listalgorithmname}{LIST OF ALGORITHMS}
+\renewcommand{\bibname}{REFERENCES}
+\renewcommand{\appendixname}{APPENDIX}
+\renewcommand{\chaptername}{CHAPTER}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+
+\floatplacement{algorithm}{H}
+
+\begin{document}
+
+\input{frontmatter}
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{chapters/ch1}
+\input{chapters/ch2}
+\input{chapters/ch3}
+\input{chapters/ch4}
+\input{chapters/ch5}
+\input{chapters/ch6}
+\input{chapters/ch7}
+\input{chapters/ch8}
+
+\appendix
+\renewcommand{\chaptername}{APPENDIX}
+\input{chapters/appendix}
+
+\clearpage
+\addcontentsline{toc}{chapter}{REFERENCES}
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+\end{document}

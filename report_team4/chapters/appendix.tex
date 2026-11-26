@@ -1,0 +1,301 @@
+\chapter{Reproduction Guide}
+\label{app:repro}
+
+This appendix records the commands and artifacts needed to reproduce the frozen
+\texttt{paper-finalization-v1} campaign. The commands are taken from the project's
+reproducibility guide and assume a Bash-like shell at the repository root. On Windows, the
+same commands can be run from Git Bash or adapted to PowerShell. Reproduction overwrites the
+frozen result files, so the originals should be backed up before a full rerun.
+
+\section{Environment and Frozen State}
+
+The validated environment is Python 3.13.5, PyTorch 2.14.0+cu130, PyTorch Geometric 2.8.0,
+and CUDA 13.0 on an NVIDIA GeForce RTX 3050 A Laptop GPU with approximately 4 GiB of memory.
+The raw dataset is NF-ToN-IoT-v3 with 27{,}520{,}260 rows. Its SHA-256 is recorded in the
+preflight artifact:
+\begin{center}
+\texttt{\footnotesize 53EC8F468A43EDE9B1536FABC0390AF2FA33AB4312B23CE4D864F186A4651F78}
+\end{center}
+The frozen commit is \texttt{3972402} on the \texttt{paper-finalization} branch. The
+corresponding tag is \texttt{paper-finalization-v1}.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+  columns=fullflexible,keepspaces=true]
+git fetch --tags
+git checkout paper-finalization-v1
+git rev-parse HEAD
+# expected: 39724020876fe92732d0395f39dbe6efadee0b65
+\end{lstlisting}
+
+\section{Data Preparation}
+
+The raw CSV is expected at the following path, or under a directory named by the
+\texttt{FEDSHIELD\_DATA\_DIR} environment variable with the same layout:
+\begin{center}
+\texttt{\footnotesize data/NF-ToN-IoT-v3/NF-ToN-IoT-v3.csv}
+\end{center}
+The partition can be rebuilt from the raw file, or the split column can be recomputed from
+existing partition CSVs without resampling. The rebuild command is:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+  columns=fullflexible,keepspaces=true]
+python graph/org_partition.py \
+  --dataset NF-ToN-IoT-v3 \
+  --partition attack_family \
+  --data-dir data \
+  --output-dir data/partitions/NF-ToN-IoT-v3 \
+  --stats-path data/partition_stats-NF-ToN-IoT-v3-repro.json \
+  --seed 42 --frac 0.03 --min-class-rows 500
+\end{lstlisting}
+
+The expected totals are 826{,}309 rows, split into 578{,}411 training rows, 82{,}626
+validation rows, and 165{,}272 test rows. The three organizations contain 275{,}437,
+275{,}436, and 275{,}436 rows respectively. The split audit and the nine graph builds follow:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+  columns=fullflexible,keepspaces=true]
+python graph/verify_splits.py \
+  --dataset NF-ToN-IoT-v3 \
+  --partition-dir data/partitions/NF-ToN-IoT-v3 \
+  --json-out data/split_audit-repro.json
+
+python graph/graph_builder.py \
+  --dataset NF-ToN-IoT-v3 \
+  --data-dir data \
+  --format pyg \
+  --save \
+  --split-mode isolated \
+  --output-dir data/graphs/NF-ToN-IoT-v3
+\end{lstlisting}
+
+The builder writes nine \texttt{.pt} files and a \texttt{graph\_stats.json} file. All
+preprocessing statistics are fitted on the training split of each organization and applied
+unchanged to the validation and test splits. The label-derived \texttt{maps\_to} relation is
+not emitted into the trainable graph.
+
+\section{Protocol Tests and Fingerprints}
+
+The frozen protocol tests and the model smoke tests are run separately. A bare
+\texttt{pytest tests} also collects a legacy test module that imports names no longer exported
+by the current model package, so the test files are named explicitly.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+  columns=fullflexible,keepspaces=true]
+python -m pytest tests/test_temporal_split.py \
+  tests/test_split_graph_leakage.py \
+  tests/test_matched_initialization.py \
+  tests/test_metric_definitions.py -q
+# expected: 23 passed
+
+python -m pytest tests/test_model_smoke.py -q
+# expected: 7 passed
+
+python eval/paper/verify_graphs.py
+# expected: all_graph_hashes_match=True
+\end{lstlisting}
+
+\section{Campaign and Analysis}
+
+The full campaign runs both arms for seeds 42 to 46. It writes
+\texttt{local\_only\_5seed.json}, \texttt{fedavg\_5seed.json}, and
+\texttt{campaign\_manifest.json}. The analysis script reads only those frozen artifacts and
+writes \texttt{comparison.json} and the generated detection table.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+  columns=fullflexible,keepspaces=true]
+python eval/paper/run_campaign.py \
+  --mode full \
+  --dataset NF-ToN-IoT-v3 \
+  --partition attack_family \
+  --data-dir data \
+  --device cuda
+
+python eval/paper/analyze.py
+python eval/paper/verify_paper_numbers.py
+# expected: Checks: 134, failures: 0
+\end{lstlisting}
+
+The campaign takes about 12 minutes per arm on the validated GPU, or 1{,}465.6 seconds for
+the combined run. Peak allocated memory is 3{,}716 MiB. These values are machine-dependent and
+should be treated as descriptive rather than as an efficiency benchmark.
+
+\section{Frozen Artifacts}
+
+Table~\ref{tab:artifacts} lists the artifacts that support the numerical claims in this
+report. The hashes are recorded in \texttt{comparison.json} and were recomputed during the
+closeout check.
+
+\begin{table}[H]
+\centering
+\caption{Frozen artifacts used in this report. All files are under \texttt{results/paper/}.}
+\label{tab:artifacts}
+\footnotesize
+\begin{tabular}{@{}p{4.7cm}p{8.3cm}@{}}
+\toprule
+\textbf{File} & \textbf{Role} \\
+\midrule
+\texttt{preflight.json} & dataset hash, partition source, scope selection, coverage \\
+\texttt{split\_audit.json} & chronology and binary-coverage audit \\
+\texttt{local\_only\_5seed.json} & five local-only seed records \\
+\texttt{fedavg\_5seed.json} & five FedAvg seed records \\
+\texttt{campaign\_manifest.json} & commands, environment, attempt status \\
+\texttt{graph\_provenance.json} & nine graph fingerprints and file hashes \\
+\texttt{comparison.json} & paired statistics, per-organization metrics, checks \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The result-file hashes are recorded below. All three matched at closeout.
+
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize,breaklines=true,frame=single,
+  columns=fullflexible,keepspaces=true]
+local_only_5seed.json
+e8a0d9d9ebdb197809c684be4da1242518c774c7a5bbe014293daf15fa85ee7b
+fedavg_5seed.json
+78ecd0ece072998e790b669f9def63c69877a1fedc6c253800e22e2e3b8277ab
+campaign_manifest.json
+a471411fa17d72539bb5c5beb8410640402b474e0c9af83dae43d48d291a2024
+\end{lstlisting}
+
+\chapter{Verification Checklist}
+\label{app:checklist}
+
+The following checklist condenses the closeout checks. Each item was satisfied for the frozen
+campaign.
+
+\begin{enumerate}[label=$\square$,leftmargin=1.6em,itemsep=4pt]
+  \item The frozen tag is checked out and the recorded commit is \texttt{3972402}.
+  \item The environment reports Python 3.13.5, PyTorch 2.14.0+cu130, and PyG 2.8.0.
+  \item The raw dataset is present and its SHA-256 matches the recorded value.
+  \item The partition contains 826{,}309 rows with the expected organization counts.
+  \item The split audit reports \texttt{ok: true} and the expected per-split counts.
+  \item Nine split-isolated graph files are present and all nine fingerprints match.
+  \item The 23 protocol tests pass.
+  \item The 7 model and harness smoke tests pass.
+  \item Both arms complete for seeds 42, 43, 44, 45, and 46 on CUDA.
+  \item The local-only and FedAvg arms share the recorded initialization hashes.
+  \item \texttt{comparison.json} reports the paired statistics reproduced in Chapter 7.
+  \item \texttt{verify\_paper\_numbers.py} reports 134 checks and zero failures.
+  \item The frozen result files are not overwritten after analysis.
+  \item The MLP control artifact is present and its reported differences match Chapter 7.
+  \item The R-GAT, PSI, audit, secure-aggregation, and explainability artifacts are kept
+  outside the frozen detection claim.
+\end{enumerate}
+
+\chapter{Flow-Session Features}
+\label{app:features}
+
+Table~\ref{tab:features} lists the 46 numeric flow-session features in the fixed order used by
+the graph builder. The first 38 columns form the NetFlow v2 base, and the last eight are the
+inter-arrival-time columns available in NF-ToN-IoT-v3. All columns are cast to double
+precision, clipped at zero where negative, transformed with $\log(1+x)$, and standardised with
+training-split statistics.
+
+\begin{table}[H]
+\centering
+\caption{Flow-session feature columns in schema order.}
+\label{tab:features}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rl@{\hspace{1.2em}}rl@{}}
+\toprule
+\textbf{\#} & \textbf{Feature} & \textbf{\#} & \textbf{Feature} \\
+\midrule
+1  & \texttt{IN\_BYTES} & 24 & \texttt{RETRANSMITTED\_OUT\_PKTS} \\
+2  & \texttt{IN\_PKTS} & 25 & \texttt{NUM\_PKTS\_UP\_TO\_128\_BYTES} \\
+3  & \texttt{OUT\_BYTES} & 26 & \texttt{NUM\_PKTS\_128\_TO\_256\_BYTES} \\
+4  & \texttt{OUT\_PKTS} & 27 & \texttt{NUM\_PKTS\_256\_TO\_512\_BYTES} \\
+5  & \texttt{TCP\_FLAGS} & 28 & \texttt{NUM\_PKTS\_512\_TO\_1024\_BYTES} \\
+6  & \texttt{CLIENT\_TCP\_FLAGS} & 29 & \texttt{NUM\_PKTS\_1024\_TO\_1514\_BYTES} \\
+7  & \texttt{SERVER\_TCP\_FLAGS} & 30 & \texttt{MIN\_TTL} \\
+8  & \texttt{TCP\_WIN\_MAX\_IN} & 31 & \texttt{MAX\_TTL} \\
+9  & \texttt{TCP\_WIN\_MAX\_OUT} & 32 & \texttt{ICMP\_TYPE} \\
+10 & \texttt{FLOW\_DURATION\_MILLISECONDS} & 33 & \texttt{ICMP\_IPV4\_TYPE} \\
+11 & \texttt{DURATION\_IN} & 34 & \texttt{DNS\_QUERY\_ID} \\
+12 & \texttt{DURATION\_OUT} & 35 & \texttt{DNS\_QUERY\_TYPE} \\
+13 & \texttt{LONGEST\_FLOW\_PKT} & 36 & \texttt{DNS\_TTL\_ANSWER} \\
+14 & \texttt{SHORTEST\_FLOW\_PKT} & 37 & \texttt{FTP\_COMMAND\_RET\_CODE} \\
+15 & \texttt{MIN\_IP\_PKT\_LEN} & 38 & \texttt{L4\_SRC\_PORT} \\
+16 & \texttt{MAX\_IP\_PKT\_LEN} & 39 & \texttt{SRC\_TO\_DST\_IAT\_MIN} \\
+17 & \texttt{SRC\_TO\_DST\_SECOND\_BYTES} & 40 & \texttt{SRC\_TO\_DST\_IAT\_MAX} \\
+18 & \texttt{DST\_TO\_SRC\_SECOND\_BYTES} & 41 & \texttt{SRC\_TO\_DST\_IAT\_AVG} \\
+19 & \texttt{SRC\_TO\_DST\_AVG\_THROUGHPUT} & 42 & \texttt{SRC\_TO\_DST\_IAT\_STDDEV} \\
+20 & \texttt{DST\_TO\_SRC\_AVG\_THROUGHPUT} & 43 & \texttt{DST\_TO\_SRC\_IAT\_MIN} \\
+21 & \texttt{RETRANSMITTED\_IN\_BYTES} & 44 & \texttt{DST\_TO\_SRC\_IAT\_MAX} \\
+22 & \texttt{RETRANSMITTED\_IN\_PKTS} & 45 & \texttt{DST\_TO\_SRC\_IAT\_AVG} \\
+23 & \texttt{RETRANSMITTED\_OUT\_BYTES} & 46 & \texttt{DST\_TO\_SRC\_IAT\_STDDEV} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{Notation}
+\label{app:notation}
+
+Table~\ref{tab:notation} records the notation used in the technical chapters. The notation is
+local to this report and does not imply a particular library API.
+
+\begin{table}[H]
+\centering
+\caption{Notation used in the report.}
+\label{tab:notation}
+\small
+\begin{tabular}{@{}p{3.1cm}p{3.2cm}p{7.2cm}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Type} & \textbf{Meaning} \\
+\midrule
+$\mathcal{G}=(\mathcal{V},\mathcal{E})$ & graph & heterogeneous graph with typed nodes and edges \\
+$\mathcal{V}_f,\mathcal{V}_p,\mathcal{V}_s$ & sets & flow-session, IP, and service node sets \\
+$\mathbf{X}_f\in\mathbb{R}^{n_f\times 46}$ & matrix & flow-session feature matrix \\
+$\mathbf{h}_v^{(l)}$ & vector & hidden representation of node $v$ at layer $l$ \\
+$\mathcal{N}_r(v)$ & set & neighbours of $v$ under relation $r$ \\
+$\alpha_{ij}^{(r)}$ & scalar & attention weight from $j$ to $i$ under relation $r$ \\
+$K$ & integer & number of organizations (here $K=3$) \\
+$R$ & integer & number of federated rounds (here $R=30$) \\
+$E$ & integer & local epochs per round (here $E=3$) \\
+$\mathbf{w}_t$ & vector & global parameter vector after round $t$ \\
+$\mathbf{w}_k^{(t)}$ & vector & parameters of client $k$ after local training in round $t$ \\
+$n_k$ & integer & number of training examples at client $k$ \\
+$F_1$ & scalar & harmonic mean of precision and recall \\
+$\mu$ & scalar & FedProx proximal coefficient (separate path only) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{Division of Responsibilities}
+\label{app:division}
+
+Table~\ref{tab:division} records the division of work for this report. The first three authors
+carried out the internship work on the graph pipeline, the federated campaign, and the
+evaluation. The fourth author contributed to post-internship verification, literature
+cross-checking, and manuscript preparation, and is not presented as an original implementer of
+the frozen campaign.
+
+\begin{table}[H]
+\centering
+\caption{Division of responsibilities for this report.}
+\label{tab:division}
+\small
+\begin{tabular}{@{}p{4.5cm}p{8.4cm}@{}}
+\toprule
+\textbf{Author} & \textbf{Responsibility} \\
+\midrule
+CHERRI UDAY KIRAN (N210665) &
+Graph schema and builder, split-isolation controls, training harness, campaign orchestration,
+and primary drafting of Chapters 3--6. \\
+BASWA HARSHA VARDHAN (N210191) &
+Dataset audit and partition analysis, temporal split verification, R-GAT lineage, statistical
+checks, and primary drafting of Chapters 2 and 7. \\
+GUTTI BHANU TEJA (N210025) &
+Model implementation and smoke testing, MLP control, runtime and memory measurement, figure
+and table generation, and reproducibility checks. \\
+YASWANTH (N210369) &
+Post-internship verification of reported values against frozen artifacts, literature
+cross-checking, consistency review, and preparation of the final manuscript. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The companion report by DEVANNAGARI NANDEESH (N210030), REDDYVARI UMESHCHANDRA REDDY
+(N210176), and Ravi Shankar (N210675) documents the privacy, private set intersection, audit,
+and security-validation components. Those components are separate from the frozen detection
+campaign reported here, and the two reports should be read together for the full project scope.

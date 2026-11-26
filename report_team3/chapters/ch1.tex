@@ -1,0 +1,141 @@
+\chapter{Introduction}
+
+\section{Background and Motivation}
+
+Federated learning enables multiple organizations to train a shared model without exchanging
+raw data \cite{mcmahan2017fedavg}. In cyber threat detection, this is attractive because
+NetFlow records contain source and destination addresses, service ports, traffic volumes, and
+timestamps that reveal internal topology and the presence of compromised hosts. Pooling such
+records at a central server is often impractical due to regulatory constraints, contractual
+obligations, and institutional policy. Federated averaging changes the data-sharing surface:
+only model updates leave the organization boundary. This does not by itself provide a privacy
+guarantee, but it enables collaboration where direct data exchange would be unacceptable.
+
+Three additional concerns arise when federated learning is applied to intrusion detection.
+First, the model updates themselves can leak information about the training data. Gradient
+inversion attacks reconstruct input samples from shared gradients \cite{zhu2019dlg}, and
+membership inference can determine whether a particular record was used in training
+\cite{kairouz2021advances}. A production system needs a defended aggregation protocol, a
+privacy budget, and an operational threat model.
+
+Second, the coordinating server must be accountable for the aggregation it performs. A
+malicious or compromised server could drop updates, inject malicious updates, or substitute
+a different model. An audit mechanism that records a commitment to each round's aggregated
+model provides integrity evidence for the recorded rounds, although it does not verify the
+validity of the individual updates.
+
+Third, organizations may wish to correlate their observations without revealing their full
+datasets. Private set intersection (PSI) allows two parties to compute the intersection of
+their identifier sets without revealing the non-intersecting elements. In a federated
+intrusion detection consortium, PSI can identify IP addresses observed by multiple
+organizations, providing a corroboration signal that may improve detection for shared
+threats.
+
+The FedShield-CTI project addresses these three concerns as separate component-level
+artifacts. This report documents the PSI protocol, the AuditChain contract, the HMAC-signed
+audit log, and the gradient inversion analysis. The frozen detection campaign (local-only
+versus FedAvg for a heterogeneous GATv2) is documented in the companion report and is not
+evaluated here. The two reports should be read together for the full project scope.
+
+\section{Problem Statement}
+
+The companion report establishes a frozen detection campaign on a three-organization partition
+of NF-ToN-IoT-v3. This report addresses three component-level questions that are orthogonal
+to the detection comparison:
+
+\begin{enumerate}
+  \item \textbf{Private set intersection.} Can a Bloom-filter PSI protocol with a public
+  salt identify shared IP addresses across the three organizations, and does the resulting
+  corroboration flag improve detection? What are the security and privacy limitations of
+  this construction?
+  \item \textbf{Audit chain.} Can a Solidity smart contract on a local blockchain record
+  and verify round commitments for the federated training process? What are the performance
+  characteristics and the trust assumptions?
+  \item \textbf{Gradient inversion and secure aggregation.} Does the Deep Leakage from
+  Gradients attack reconstruct inputs from the model updates in this setting? Does a
+  Gaussian-noise simulation of SecAgg+ mitigate the risk?
+\end{enumerate}
+
+Each question is evaluated on its own terms. The PSI and audit components are implemented and
+tested; the secure aggregation component is an analytical and simulation exercise only.
+Differential privacy is not implemented.
+
+\section{Objectives}
+
+The objectives of the work reported here are:
+
+\begin{enumerate}
+  \item to implement and evaluate a Bloom-filter PSI protocol for cross-organization IP
+  corroboration on the NF-ToN-IoT-v3 partition, including intersection sizes, false-positive
+  rates, and the detection impact of the corroboration flag;
+  \item to implement and evaluate the AuditChain Solidity contract and the HMAC-SHA256
+  signed-log fallback, including round commitment, verification, tamper detection, and
+  latency measurements;
+  \item to implement the DLG gradient inversion attack on the earlier R-GAT model and
+  evaluate a Gaussian-noise SecAgg+ simulation as a mitigation proxy;
+  \item to state the limitations of each component honestly, including the public salt in
+  PSI, the hash-only integrity in AuditChain, and the simulation nature of the SecAgg+
+  experiment; and
+  \item to delineate the component-level evidence from the frozen detection campaign so
+  that no composed-system claim is implied.
+\end{enumerate}
+
+\section{Scope and Claim Boundaries}
+
+This report documents component-level work that is separate from the frozen detection
+campaign. The following boundaries are explicit:
+
+\begin{itemize}
+  \item The PSI protocol uses a Bloom filter with $m=2^{17}$ bits (16 KiB) and $k=5$ hash
+  functions. The salt is public (\texttt{fedshield-psi-v1}). The security model is semi-honest
+  only: no OPRF, no malicious security, and no protection against offline dictionary attacks
+  on the IPv4 space. The direct F1 uplift from the corroboration flag is approximately zero.
+  \item AuditChain commits a Keccak-256 hash of the aggregated model's SHA-256 digest to a
+  local Anvil chain. It provides integrity evidence for the recorded rounds, not validity
+  evidence for the updates. It has no access control on \texttt{commitRound}, no Byzantine
+  detection, and the HMAC fallback uses a centralized shared secret. The local Anvil
+  deployment is not production-ready.
+  \item The DLG attack is evaluated on the earlier R-GAT model (87,874 parameters), not on
+  the final heterogeneous GATv2 (256,130 parameters). The Gaussian-noise SecAgg+ simulation
+  is a proxy, not a protocol implementation. Differential privacy is not implemented.
+  \item The PSI F1 study used a separate older model and training run (baseline F1 $\approx
+  0.5937$), not the frozen GATv2 campaign. The audit and SecAgg+ experiments are not
+  connected to the frozen training path.
+  \item No integrated privacy or security guarantee is established. The components are
+  evaluated independently, and their combination is not tested.
+\end{itemize}
+
+\section{Contributions}
+
+The report makes the following contributions:
+
+\begin{itemize}
+  \item a Bloom-filter PSI implementation with SHA-256-hashed IP identifiers, public salt,
+  and a corroboration flag in the Flower client, evaluated on the three-organization
+  NF-ToN-IoT-v3 partition with exact intersection counts and false-positive rates;
+  \item an AuditChain Solidity contract with round commitment, verification, event emission,
+  and a tamper test, together with an HMAC-SHA256 signed-log fallback and latency
+  benchmarks on local Anvil and native execution;
+  \item a DLG gradient inversion implementation on the R-GAT model and a Gaussian-noise
+  SecAgg+ simulation, with per-trial metrics and an explicit statement that the simulation
+  is not a genuine protocol;
+  \item an honest limitations analysis for each component, including the public-salt
+  dictionary attack, hash-only integrity, lack of access control, and the proxy nature of
+  the SecAgg+ simulation; and
+  \item a clear separation between the component-level evidence in this report and the
+  frozen detection campaign in the companion report.
+\end{itemize}
+
+\section{Organization of the Report}
+
+Chapter 2 reviews the background on private set intersection, blockchain-based audit,
+gradient inversion, and secure aggregation. Chapter 3 describes the privacy threat model and
+the PSI design, including the Bloom filter parameters, the SHA-256 identity handling, and
+the corroboration flag. Chapter 4 presents the PSI evaluation: intersection sizes, false-
+positive rates, bit densities, and the F1 impact study. Chapter 5 describes the AuditChain
+contract, the signed-log fallback, the benchmark methodology, and the results. Chapter 6
+presents the DLG implementation, the per-trial metrics, the Gaussian-noise SecAgg+
+simulation, and the limitations. Chapter 7 discusses the security boundaries and the
+relationship between the components and the frozen detection campaign. Chapter 8 concludes
+with a summary and future work. The appendices record the reproduction commands and the
+division of responsibilities.

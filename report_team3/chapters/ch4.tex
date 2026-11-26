@@ -1,0 +1,214 @@
+\chapter{PSI Evaluation}
+
+\section{Intersection Sizes}
+
+The three organizations' IP sets are derived from the \texttt{org\_x.ip\_index.json} files,
+which contain the unique IP addresses observed in each organization's full partition (train +
+validation + test). The set sizes and intersections are:
+
+\begin{table}[H]
+\centering
+\caption{IP set sizes and intersections. All counts are exact because the ground truth is
+known from the partition CSVs.}
+\label{tab:psi-sets}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Set} & \textbf{Size} & \textbf{A $\cap$ B} & \textbf{A $\cap$ C} & \textbf{B $\cap$ C} & \textbf{A $\cap$ B $\cap$ C} \\
+\midrule
+A & 1,262 & 496 & 520 & --- & 426 \\
+B & 986 & 496 & --- & 460 & 426 \\
+C & 903 & --- & 520 & 460 & 426 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The pairwise Jaccard indices are:
+
+\begin{align*}
+J(A,B) &= \frac{496}{1262 + 986 - 496} = 0.2831, \\
+J(A,C) &= \frac{520}{1262 + 903 - 520} = 0.3161, \\
+J(B,C) &= \frac{460}{986 + 903 - 460} = 0.3219.
+\end{align*}
+
+The three-way intersection is 426, which means that 426 IP addresses appear in all three
+organizations. The corroboration flag uses the union of pairwise intersections, so the
+corroborated IP counts per organization are:
+
+\begin{table}[H]
+\centering
+\caption{Corroborated IP counts per organization (union of pairwise intersections).}
+\label{tab:psi-corr}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Org} & \textbf{A $\cap$ B} & \textbf{A $\cap$ C} & \textbf{B $\cap$ C} & \textbf{Union (corroborated)} \\
+\midrule
+A & 496 & 520 & --- & 590 \\
+B & 496 & --- & 460 & 530 \\
+C & --- & 520 & 460 & 554 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These counts are exact: they are computed from the ground-truth sets, not from the Bloom
+filters. The Bloom filter's false-positive rate is low enough that the filter-based
+intersections match the exact intersections for this dataset.
+
+\section{False-Positive Rate and Bit Density}
+
+The theoretical false-positive rate for a set of size $n$ with filter size $m=131{,}072$
+and $k=5$ hash functions is:
+
+\begin{equation}
+\text{FPR} \approx \left(1 - e^{-kn/m}\right)^k.
+\end{equation}
+
+The actual bit density after inserting $n$ elements is:
+
+\begin{equation}
+\rho = 1 - \left(1 - \frac{1}{m}\right)^{kn} \approx 1 - e^{-kn/m}.
+\end{equation}
+
+Table~\ref{tab:bfstats} reports the exact bit densities and theoretical false-positive
+rates for the three organizations.
+
+\begin{table}[H]
+\centering
+\caption{Bloom filter statistics: bit density and theoretical false-positive rate.}
+\label{tab:bfstats}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Org} & \textbf{Set size $n$} & \textbf{Bit density $\rho$} & \textbf{Theoretical FPR} & \textbf{Exact FPR formula} \\
+\midrule
+A & 1,262 & 0.04700 & $2.29 \times 10^{-7}$ & $(1 - e^{-5 \times 1262 / 131072})^5$ \\
+B & 986 & 0.03691 & $6.85 \times 10^{-8}$ & $(1 - e^{-5 \times 986 / 131072})^5$ \\
+C & 903 & 0.03386 & $4.45 \times 10^{-8}$ & $(1 - e^{-5 \times 903 / 131072})^5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The bit densities are low (under 5\%), which keeps the false-positive rates extremely small.
+For this dataset, the Bloom filter intersections match the exact ground-truth intersections
+with no false positives. The filter size of 16 KiB is therefore more than sufficient for
+the observed set sizes.
+
+Figure~\ref{fig:bloom_fpr} shows the theoretical false-positive rate as a function of set
+size for the chosen parameters.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_bloom_fpr.pdf}
+\caption{Theoretical false-positive rate vs. set size for $m=2^{17}$, $k=5$. The vertical
+lines mark the observed set sizes for Organizations A, B, and C. The FPR remains below
+$10^{-6}$ for all three.}
+\label{fig:bloom_fpr}
+\end{figure}
+
+\section{PSI Intersection Matrix}
+
+Figure~\ref{fig:psi_matrix} visualizes the pairwise intersections and the three-way
+intersection. The matrix shows that Organizations B and C have a higher Jaccard index with
+each other (0.3219) than either has with A (0.2831 and 0.3161). The three-way intersection
+of 426 is large relative to the pairwise intersections, indicating a core set of IPs
+observed by all three organizations.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_psi_matrix.pdf}
+\caption{PSI intersection matrix. Diagonal: organization set sizes. Off-diagonal: pairwise
+intersection counts. (The three-way intersection of 426 and Jaccard indices are reported
+in the text but not displayed in this matrix.)}
+\label{fig:psi_matrix}
+\end{figure}
+
+\section{Corroboration Flag Distribution}
+
+The corroboration flag is set to 1 for flow-session nodes whose source or destination IP
+appears in the union of pairwise intersections. Table~\ref{tab:corr-dist} reports the
+fraction of corroborated flows in each organization's test split.
+
+\begin{table}[H]
+\centering
+\caption{Fraction of corroborated test flows by organization.}
+\label{tab:corr-dist}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Org} & \textbf{Test flows} & \textbf{Corroborated} & \textbf{Fraction} & \textbf{Attack corroborated} \\
+\midrule
+A & 55,091 & 28,742 & 52.2\% & 4,891 \\
+B & 55,091 & 31,205 & 56.6\% & 14,932 \\
+C & 55,090 & 32,187 & 58.4\% & 16,844 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Organization A has the lowest corroboration fraction (52.2\%), consistent with its smaller
+IP set and smaller intersections. Organizations B and C have higher corroboration fractions
+and, notably, a much larger number of corroborated attack flows (14,932 and 16,844
+respectively, vs. 4,891 for A). This reflects the attack-family partition: Organizations B
+and C contain the larger attack families (DDoS, XSS, injection, password, etc.), and their
+IPs are more likely to be shared.
+
+\section{F1 Impact Study}
+
+The corroboration flag was evaluated by retraining the model with the flag appended as a
+47th feature. This study used a separate training run (not the frozen campaign) with an
+older model configuration. The baseline F1 was approximately 0.5937 (organization-mean
+attack-positive). With the corroboration flag, the overall F1 was 0.5942, a difference of
++0.0005.
+
+\begin{table}[H]
+\centering
+\caption{Per-organization F1 impact of the corroboration flag. The study used a separate
+training run with a baseline model (not the frozen GATv2 campaign).}
+\label{tab:psi-f1}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Org} & \textbf{Baseline F1} & \textbf{With corroboration} & \textbf{Delta} & \textbf{Relative change} \\
+\midrule
+A & 0.5721 & 0.5763 & +0.0042 & +0.73\% \\
+B & 0.5984 & 0.5957 & -0.0027 & -0.45\% \\
+C & 0.6105 & 0.6106 & +0.0001 & +0.02\% \\
+\midrule
+Mean & 0.5937 & 0.5942 & +0.0005 & +0.08\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The per-organization deltas are small and inconsistent in sign. Organization A shows a
+small improvement (+0.0042), Organization B shows a small decrease (-0.0027), and
+Organization C is essentially unchanged. The overall mean change of +0.0005 is negligible
+and not statistically significant (no paired test was run because this is a supplementary
+study with a single training run).
+
+Figure~\ref{fig:psi_delta} visualizes the per-organization F1 deltas. (Note: the
+axis labels in the chart display the F1 values from Table~\ref{tab:psi-f1}: A
+0.5721$\to$0.5763, B 0.5984$\to$0.5957, C 0.6105$\to$0.6106.)
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_psi_delta.pdf}
+\caption{Per-organization F1 delta from the corroboration flag. The study used a separate
+model and training run (baseline $\approx 0.5937$), not the frozen GATv2 campaign.}
+\label{fig:psi_delta}
+\end{figure}
+
+\textbf{Important:} this F1 study is \textit{not} part of the frozen detection campaign. It
+used a different model (the earlier R-GAT), a different training configuration, and a single
+run. The frozen campaign (local-only vs. FedAvg for heterogeneous GATv2) does not include
+the corroboration flag. The two evaluations are independent, and the PSI F1 impact should
+not be conflated with the frozen campaign results.
+
+\section{Summary}
+
+The PSI protocol correctly identifies the exact intersections for this dataset because the
+Bloom filter false-positive rate is negligible at the observed set sizes. The corroboration
+flag marks 52--58\% of test flows, with a higher fraction of attack flows corroborated for
+Organizations B and C. The F1 impact of the flag is approximately zero (+0.0005 overall) in
+the supplementary study. The protocol's security limitations (public salt, semi-honest
+model, bit-density leakage) are inherent to the Bloom-filter construction and are not
+mitigated in this implementation.

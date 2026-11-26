@@ -1,0 +1,186 @@
+\chapter{Privacy Threat Model and PSI Design}
+
+\section{Threat Model}
+
+The PSI protocol operates under the following threat model:
+
+\begin{itemize}
+  \item \textbf{Participants:} three organizations (A, B, C) that hold disjoint sets of IP
+  addresses observed in their local NetFlow records. Each organization knows its own set.
+  \item \textbf{Adversary:} semi-honest. The adversary follows the protocol but may attempt
+  to learn additional information from the messages it receives. The adversary does not
+  deviate from the protocol, does not drop messages, and does not inject malformed messages.
+  \item \textbf{Goal:} each organization learns the intersection of its IP set with the other
+  organizations' sets. No organization learns IP addresses that are not in the intersection.
+  \item \textbf{Trust assumptions:} there is no trusted third party. The salt is public and
+  known to all parties and to any external observer. The Bloom filters are exchanged through
+  the federated learning server, which is assumed to be honest-but-curious (it forwards
+  messages correctly but may inspect them).
+  \item \textbf{Out of scope:} malicious parties who insert arbitrary bits into the filter,
+  collusion between the server and a client to exclude a third party, and offline dictionary
+  attacks on the public salt (acknowledged as a limitation).
+\end{itemize}
+
+The threat model is deliberately narrow. It matches the component-level nature of the
+implementation and makes the security guarantees explicit. A production deployment would need
+a stronger threat model, including malicious security and protection against dictionary
+attacks.
+
+\section{Bloom Filter Parameters}
+
+The Bloom filter uses the following parameters, chosen to balance false-positive rate,
+communication cost, and memory footprint:
+
+\begin{table}[H]
+\centering
+\caption{Bloom filter parameters for the PSI protocol.}
+\label{tab:bfparams}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Parameter} & \textbf{Value} & \textbf{Description} \\
+\midrule
+$m$ & $2^{17} = 131{,}072$ & filter size in bits (16 KiB) \\
+$k$ & 5 & number of hash functions \\
+$salt$ & \texttt{fedshield-psi-v1} & public salt, 16 bytes \\
+hash & SHA-256 & cryptographic hash function \\
+encoding & \texttt{hash\_nodes} & see Algorithm~\ref{alg:psi} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The filter size $m=2^{17}$ gives 131,072 bits (16 KiB). With $k=5$, the theoretical
+false-positive rate for a set of size $n$ is approximately $(1 - e^{-5n/131072})^5$. For the
+observed set sizes ($n_A=1{,}262$, $n_B=986$, $n_C=903$), the rates are approximately
+$2.3 \times 10^{-7}$, $6.9 \times 10^{-8}$, and $4.5 \times 10^{-8}$ respectively. The bit
+densities are 3.39\%, 3.69\%, and 4.70\%.
+
+The choice of 16 KiB per filter is small enough to be transmitted in a single network packet
+and to fit comfortably in the Flower client's message payload. A larger filter would reduce
+the false-positive rate further but with diminishing returns. The five hash functions are
+derived from SHA-256 by using the first 160 bits of the hash output as five 32-bit integers
+modulo $m$.
+
+\section{Identity Handling}
+
+Each IP address is hashed independently. The hash function is:
+
+\begin{equation}
+h(\text{ip}) = \text{SHA-256}(\text{seed\_bytes} \parallel \text{salt} \parallel \text{ip}),
+\end{equation}
+
+where \texttt{seed\_bytes} is a 4-byte big-endian encoding of the hash index (0 to 4), and
+\texttt{salt} is the public salt \texttt{fedshield-psi-v1}. The IP address is encoded as a
+UTF-8 string (e.g., \texttt{"192.168.1.1"}). The resulting 256-bit digest is split into five
+32-bit integers, which are used as the $k=5$ positions in the Bloom filter.
+
+Only IP addresses from the \texttt{org\_x.ip\_index.json} files are used. These files contain
+the unique IP addresses observed in each organization's partition (train + validation + test).
+The MITRE technique nodes, service nodes, and flow-session nodes are excluded from the PSI
+because they are either label-derived or not shared across organizations in a meaningful way.
+
+The use of raw IP strings without pseudonymization is a deliberate choice for the component
+evaluation. In a production system, IPs would be pseudonymized or replaced with a
+cryptographic identifier derived from a shared secret. The public salt means that any
+observer who obtains a Bloom filter can test membership of any IPv4 address by computing the
+hash and checking the bits. This is a known limitation and is discussed in Section~\ref{sec:psi-limitations}.
+
+\section{Corroboration Flag}
+
+The PSI protocol produces a corroboration flag for each flow-session node in the local
+graph. A flow is marked as \texttt{corroborated=true} if either its source IP or its
+destination IP appears in the intersection with at least one other organization. The flag is
+a binary feature appended to the flow-session feature vector (making it 47 features in the
+PSI-augmented model). The flag is computed locally after the PSI exchange and does not
+require additional communication during training.
+
+The motivation is that attacks observed by multiple organizations may be more likely to be
+genuine threats, while organization-specific traffic may be benign or local anomalies. The
+flag provides a weak prior that the model can use or ignore. The F1 impact study in
+Chapter 4 evaluates whether this prior translates to a measurable detection improvement.
+
+\section{PSI Protocol Algorithm}
+
+Algorithm~\ref{alg:psi} summarises the PSI protocol as implemented in \texttt{privacy/psi.py}
+and \texttt{privacy/real\_identity.py}.
+
+\begin{algorithm}[H]
+\caption{Bloom-filter PSI with public salt and corroboration flag}
+\label{alg:psi}
+\begin{algorithmic}[1]
+\Require IP sets $S_A, S_B, S_C$; salt $s = \texttt{fedshield-psi-v1}$; filter size $m=131072$; hash count $k=5$
+\Ensure corroboration flags for each organization's flow nodes
+\State \textbf{Build filters:}
+\For{each organization $o \in \{A,B,C\}$}
+  \State $F_o \gets$ bit array of length $m$, all zeros
+  \For{each IP address $\text{ip} \in S_o$}
+    \For{$i = 0$ to $k-1$}
+      \State $h \gets \text{SHA-256}(\text{encode}(i) \parallel s \parallel \text{ip})$
+      \State $p \gets \text{lower\_32bits}(h) \bmod m$
+      \State $F_o[p] \gets 1$
+    \EndFor
+  \EndFor
+  \State send $F_o$ to server
+\EndFor
+\State \textbf{Compute intersections:}
+\For{each pair $(o_1, o_2)$}
+  \State $I_{o_1,o_2} \gets \{ \text{ip} \in S_{o_1} \mid \text{bits for ip are set in } F_{o_2} \}$
+\EndFor
+\State $I_{A,B,C} \gets I_{A,B} \cap I_{A,C} \cap I_{B,C}$ \Comment{three-way intersection}
+\State \textbf{Corroboration flags:}
+\For{each organization $o$}
+  \State $C_o \gets I_{o,o'} \cup I_{o,o''}$ \Comment{union of pairwise intersections}
+  \For{each flow node $v$ in $o$'s graph}
+    \State if $\text{src\_ip}(v) \in C_o$ or $\text{dst\_ip}(v) \in C_o$ then
+    \State \quad $v.\text{corroborated} \gets 1$
+    \State else
+    \State \quad $v.\text{corroborated} \gets 0$
+  \EndFor
+\EndFor
+\State \Return $\{C_A, C_B, C_C\}$ and corroboration flags
+\end{algorithmic}
+\end{algorithm}
+
+The server's role is to relay the three Bloom filters to all three clients. Each client
+receives the other two filters and computes the intersections locally. No raw IP addresses
+leave the organization. The intersection computation is exact because the Bloom filter has
+no false negatives: if an IP is in the filter, all its $k$ bits are set. False positives are
+possible (an IP not in the set may have all $k$ bits set by other IPs), but the probability
+is bounded by the false-positive rate formula. The corroboration flag uses the union of
+pairwise intersections, so a flow is corroborated if \textit{either} endpoint IP is shared
+with \textit{at least one} other organization.
+
+\section{Limitations of the PSI Design}
+\label{sec:psi-limitations}
+
+The PSI design has several limitations that must be stated explicitly:
+
+\begin{enumerate}
+  \item \textbf{Public salt and dictionary attacks.} The salt \texttt{fedshield-psi-v1} is
+  public. The IPv4 space has only $2^{32} \approx 4.3 \times 10^9$ addresses, which is
+  trivially enumerable. An adversary with a Bloom filter can compute the hash of every
+  IPv4 address and test membership, recovering the entire set. This is not a theoretical
+  weakness; it is a practical attack that takes minutes on modern hardware. The protocol
+  provides no protection against this.
+  \item \textbf{Semi-honest security only.} The protocol assumes that all parties follow
+  the protocol. A malicious party can insert arbitrary bits into its filter, causing
+  false intersections. A malicious server can drop or modify filters. There is no OPRF,
+  zero-knowledge proof, or cut-and-choose mechanism to detect or prevent this.
+  \item \textbf{Bit-density leakage.} The bit density of a Bloom filter reveals the
+  approximate cardinality of the set. For the observed densities (3.39\%, 3.69\%, 4.70\%),
+  an observer can estimate the set sizes to within a small factor. This is inherent to
+  Bloom filters and is not mitigated.
+  \item \textbf{No forward/backward secrecy.} If the salt is ever changed, all past
+  filters become unverifiable. If a filter is compromised, the entire set is exposed.
+  There is no key rotation or epoch-based re-keying.
+  \item \textbf{No access control.} Any participant in the federation receives the other
+  organizations' filters. There is no policy to restrict which organizations can
+  participate in PSI.
+\end{enumerate}
+
+These limitations mean that the PSI protocol is a component-level demonstration, not a
+production-ready privacy mechanism. The F1 impact study in Chapter 4 evaluates the detection
+utility of the corroboration flag under this construction; the security analysis above
+evaluates the privacy properties. The two evaluations are independent: a protocol can be
+useful for detection while being insecure, and a secure protocol may provide no detection
+benefit.

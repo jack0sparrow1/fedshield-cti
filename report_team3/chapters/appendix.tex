@@ -1,0 +1,202 @@
+\chapter{Reproduction Guide}
+\label{app:repro}
+
+This appendix records the commands and artifacts needed to reproduce the component-level
+evaluations documented in this report. The commands assume a Bash-like shell at the
+repository root. On Windows, the same commands can be run from Git Bash or adapted to
+PowerShell.
+
+\section{Environment}
+
+The validated environment for the component evaluations is Python 3.13.5, PyTorch 2.14.0+cu130,
+PyTorch Geometric 2.8.0, and CUDA 13.0 on an NVIDIA GeForce RTX 3050 A Laptop GPU. The
+Solidity contract is compiled with Solidity 0.8.24 and tested with Foundry (Anvil). The
+\texttt{requirements.txt} is a loose reference; the authoritative environment is recorded in the
+frozen campaign artifacts (see the companion report).
+
+\section{Private Set Intersection}
+
+The PSI implementation is in \texttt{privacy/psi.py} and \texttt{privacy/real\_identity.py}.
+The evaluation script is \texttt{privacy/test\_psi.py} and \texttt{privacy/test\_psi\_context.py}.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+  columns=fullflexible,keepspaces=true]
+# Run PSI tests (23 tests)
+python -m pytest privacy/test_psi.py privacy/test_psi_context.py -q
+# Expected: 23 passed
+
+# Run the PSI intersection and F1 study (separate training run)
+python privacy/psi_f1_study.py
+# Outputs: results/psi/psi_results.json
+\end{lstlisting}
+
+The PSI results are recorded in \texttt{summer-internship-submission/project/results/psi\_results.json}
+and \texttt{results/psi/psi\_results.json}. The key outputs are the intersection counts,
+the Bloom filter false-positive rates, and the corroboration flag F1 deltas.
+
+\section{AuditChain}
+
+The AuditChain contract is in \texttt{audit/src/AuditChain.sol}. The Python wrapper is in
+\texttt{audit/backend/audit\_client.py}. The signed-log fallback is in
+\texttt{audit/backend/signed\_log.py}. The benchmark is in \texttt{eval/m3\_audit/benchmark.py}.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+  columns=fullflexible,keepspaces=true]
+# Compile and test the contract (requires Foundry)
+cd audit
+forge build
+forge test
+# Expected: all tests pass
+
+# Run the 20-round benchmark (requires Anvil running)
+anvil &
+ANVIL_PID=$!
+sleep 2
+cd ..
+python eval/m3_audit/benchmark.py --rounds 20 --rpc-url http://localhost:8545
+kill $ANVIL_PID
+# Outputs: eval/m3_audit/audit_results_v2.json
+\end{lstlisting}
+
+The benchmark results are recorded in \texttt{eval/m3\_audit/audit\_results\_v2.json}. The key
+outputs are the commit/verify latencies, the tamper detection result, and the HMAC log
+verification counts.
+
+\section{Gradient Inversion and SecAgg+ Simulation}
+
+The DLG implementation is in \texttt{privacy/dlg.py}. The Gaussian-noise simulation is in
+\texttt{privacy/secagg\_sim.py}.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+  columns=fullflexible,keepspaces=true]
+# Run the DLG attack on R-GAT (9 trials)
+python privacy/dlg.py --trials 9 --model rgat
+# Outputs: results/privacy/dlg_results.json
+
+# Run the Gaussian-noise SecAgg+ simulation
+python privacy/secagg_sim.py --clients 3 --sigma 1.0 --trials 9
+# Outputs: results/privacy/secagg_sim_results.json
+\end{lstlisting}
+
+The DLG results are recorded in \texttt{results/privacy/dlg\_results.json}. The simulation
+results are in \texttt{results/privacy/secagg\_sim\_results.json}. The key outputs are the
+per-trial cosine similarities, PSNR, MSE, and success rates.
+
+\section{Figures}
+
+All figures in this report are generated from the JSON artifacts by
+\texttt{report\_team3/make\_figures.py}.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+  columns=fullflexible,keepspaces=true]
+cd report_team3
+python make_figures.py
+# Writes PDF figures to report_team3/figures/
+\end{lstlisting}
+
+The figures are:
+\begin{itemize}
+  \item \texttt{fig\_bloom\_fpr.pdf} -- theoretical FPR vs. set size
+  \item \texttt{fig\_psi\_matrix.pdf} -- PSI intersection matrix
+  \item \texttt{fig\_psi\_delta.pdf} -- corroboration flag F1 deltas
+  \item \texttt{fig\_dlg\_comparison.pdf} -- DLG and SecAgg+ simulation metrics
+\end{itemize}
+
+\chapter{Verification Checklist}
+\label{app:checklist}
+
+The following checklist condenses the component-level verification checks.
+
+\begin{enumerate}[label=$\square$,leftmargin=1.6em,itemsep=4pt]
+  \item The PSI tests pass (23/23).
+  \item The PSI intersection counts match the ground truth from the partition CSVs.
+  \item The Bloom filter false-positive rates match the theoretical formula for the observed
+  set sizes.
+  \item The corroboration flag F1 study runs and produces the reported deltas
+  (+0.0005 overall).
+  \item The AuditChain contract compiles and all Forge tests pass.
+  \item The 20-round benchmark completes with 20/20 commits and verifies on native Anvil.
+  \item The tamper test detects the flipped commitment.
+  \item The HMAC-SHA256 signed log verifies 20/20 rounds.
+  \item The native commit/verify latencies are approximately 22 ms / 11 ms.
+  \item The DLG attack runs 9 trials on the R-GAT model.
+  \item The raw gradient cosine is 1.0 for all trials (by construction).
+  \item The feature-level cosine, PSNR, and MSE are reported for all trials.
+  \item The Gaussian-noise SecAgg+ simulation runs 9 trials with $\sigma=1.0$.
+  \item The simulation success rate is 0\% (raw cosine $\approx 0$).
+  \item All component results are recorded in their respective JSON artifacts.
+  \item The figures are generated from the JSON artifacts and match the reported values.
+  \item The companion report (Report 1) is referenced for the frozen detection campaign;
+  no composed claim is made.
+\end{enumerate}
+
+\chapter{Notation}
+\label{app:notation}
+
+Table~\ref{tab:notation} records the notation used in the technical chapters.
+
+\begin{table}[H]
+\centering
+\caption{Notation used in the report.}
+\label{tab:notation}
+\small
+\begin{tabular}{@{}p{3.1cm}p{3.2cm}p{7.2cm}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Type} & \textbf{Meaning} \\
+\midrule
+$m$ & integer & Bloom filter size in bits ($2^{17} = 131{,}072$) \\
+$k$ & integer & Number of hash functions (5) \\
+$s$ & bytes & Public salt (\texttt{fedshield-psi-v1}) \\
+$S_o$ & set & IP set of organization $o$ \\
+$F_o$ & bit array & Bloom filter of organization $o$ \\
+$I_{o_1,o_2}$ & set & Intersection of $S_{o_1}$ and $S_{o_2}$ (via Bloom filter) \\
+$\rho$ & real & Bit density of a Bloom filter \\
+$\text{FPR}$ & real & False-positive rate of a Bloom filter \\
+$\mathbf{g}$ & vector & Observed gradient (or model delta) \\
+$\mathbf{x}', y'$ & tensor, label & Dummy input and label in DLG attack \\
+$\sigma$ & real & Gaussian noise standard deviation (1.0 in simulation) \\
+$n$ & integer & Number of clients in SecAgg+ simulation (3) \\
+$\text{commitmentHash}$ & bytes32 & Keccak-256(SHA-256(model)) on-chain commitment \\
+$K_{\text{HMAC}}$ & bytes & HMAC secret key (\texttt{fedshield-audit-secret}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{Division of Responsibilities}
+\label{app:division}
+
+Table~\ref{tab:division} records the division of work for this report. The first two authors
+carried out the internship work on the PSI, audit, and security validation components. The
+third author contributed to post-internship verification, literature cross-checking, and
+manuscript preparation, and is not presented as an original implementer of the component
+artifacts.
+
+\begin{table}[H]
+\centering
+\caption{Division of responsibilities for this report.}
+\label{tab:division}
+\small
+\begin{tabular}{@{}p{4.5cm}p{8.4cm}@{}}
+\toprule
+\textbf{Author} & \textbf{Responsibility} \\
+\midrule
+DEVANNAGARI NANDEESH (N210030) &
+PSI design and implementation, Bloom filter parameter selection, intersection evaluation,
+corroboration flag integration, and primary drafting of Chapters 3 and 4. \\
+REDDYVARI UMESHCHANDRA REDDY (N210176) &
+AuditChain contract design and implementation, HMAC-SHA256 signed-log fallback, Anvil
+benchmark methodology, tamper test, latency analysis, and primary drafting of Chapters 5 and 7. \\
+RAVI SHANKAR (N210675) &
+Post-internship technical contributions: DLG gradient inversion implementation on R-GAT,
+Gaussian-noise SecAgg+ simulation, security boundary analysis. Also contributed to
+post-internship verification of reported values, literature cross-checking, and preparation
+of the final manuscript. \\
+\bottomrule
+\end{tabular}
+</table>
+
+The companion report by CHERRI UDAY KIRAN (N210665), BASWA HARSHA VARDHAN (N210191),
+GUTTI BHANU TEJA (N210025), and YASWANTH (N210369) documents the frozen detection campaign
+(local-only vs. FedAvg for heterogeneous GATv2). Those components are separate from the
+privacy, audit, and security validation work reported here, and the two reports should be
+read together for the full project scope.

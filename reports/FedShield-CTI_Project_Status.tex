@@ -1,0 +1,206 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.55in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={FedShield-CTI: Project work and experimental findings},
+  pdfauthor={},
+  pdfsubject={Technical project status}
+}
+
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.5em}{}
+\titlespacing*{\section}{0pt}{7pt plus 1pt minus 1pt}{2pt}
+\linespread{1.0}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.4pt}
+\setlist[itemize]{leftmargin=1em,itemsep=0.8pt,topsep=0.8pt,parsep=0pt,partopsep=0pt}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.0}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries FedShield-CTI}\\[1pt]
+{\large\bfseries Project work and experimental findings}
+\end{center}
+\vspace{-2pt}
+\noindent\rule{\textwidth}{0.4pt}
+\vspace{2pt}
+
+\section{Work completed}
+
+We initially set out to build a heterogeneous graph-based federated Cross-IDS system with
+privacy protection and verifiable aggregation. The work covered graph construction and
+learning, federated training, cross-organization PSI, auditability, and security and
+explainability evaluation.
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.23\textwidth}@{}}
+\toprule
+Workstream & Work completed & Evidence / current use\\
+\midrule
+Graph learning & Network-flow heterographs with IP, \texttt{flow\_session} and service nodes and six edge types. Earlier R-GAT work; final study uses two-layer heterogeneous GATv2 via PyG \texttt{to\_hetero}. & Graph pipeline and model code; GATv2 used for final results.\\
+\addlinespace
+Federated training & Built the Flower server/client pipeline and implemented both FedAvg and a separate FedProx path. & FedProx tests and $\mu$ sweeps; final study uses FedAvg.\\
+\addlinespace
+PSI & Bloom-filter PSI with real-IP identity handling and client-side corroboration. & 23 PSI tests and intersection/result artifacts.\\
+\addlinespace
+On-chain audit & Solidity \texttt{AuditChain} contract, Web3 wrapper and HMAC signed-log fallback. & Local Anvil tests: 20 of 20 rounds committed and verified.\\
+\addlinespace
+Security and explainability & DLG gradient-inversion evaluation and GNNExplainer-based graph explanations. & Attack-evaluation and explanation artifacts.\\
+\addlinespace
+Additional work & Communication-overhead analysis, dashboards and reproducibility tooling. & Supporting code, tests and documentation.\\
+\addlinespace
+Privacy mechanisms & SecAgg+ has an analytical overhead model only; a Gaussian-noise proxy was used in the DLG evaluation. No key exchange, masking or mask cancellation was implemented. Differential privacy was not implemented. & No validated SecAgg+ protocol; no DP guarantee or $\varepsilon/\delta$ accounting.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The final five-seed detection study used the graph pipeline with FedAvg. FedProx, PSI and
+AuditChain were implemented and tested as separate parts of the wider system. DLG evaluation
+and GNNExplainer were developed and tested separately.
+
+\section{Experimental results}
+
+The final detection study used 826,309 records drawn from the 27,520,260 records in
+NF-ToN-IoT-v3 (about 3\%). It kept 46 flow features and divided the sample into three
+synthetic non-IID organizations. Local-only training (90 epochs) was compared with FedAvg
+(30 rounds $\times$ 3 local epochs) using the same two-layer heterogeneous GATv2, with five
+matched seeds.
+
+FedAvg raised Organization-Mean F1 by 0.1401, or 14.0 percentage points. Every paired seed
+improved on this metric. The 95\% paired t-interval was $[0.0727, 0.2074]$
+($t(4)=5.78$, $p=0.00446$). The exact two-sided Wilcoxon test gave $p=0.0625$, the smallest
+value possible with five seeds. Pooled and class-macro F1 fell slightly, so the result
+depends on which metric is used. With five seeds, it is encouraging but still preliminary.
+
+\textbf{Main detection results.}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric (mean $\pm$ SD) & Local-only & FedAvg & Change\\
+\midrule
+Organization-Mean F1 & $0.6619 \pm 0.0174$ & $0.8020 \pm 0.0609$ & $+0.1401$\\
+Pooled F1 & $0.8803 \pm 0.0105$ & $0.8692 \pm 0.0199$ & $-0.0111$\\
+Class-Macro F1 & $0.9032 \pm 0.0091$ & $0.8835 \pm 0.0198$ & $-0.0197$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Values are mean $\pm$ sample SD over five seeds. Organization-Mean F1 is the unweighted
+average of the three organizations' attack-positive F1 scores. It is the primary metric,
+not class-macro F1.
+
+\textbf{Additional evaluation.}
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Evaluation & Result\\
+\midrule
+Organization-wise F1 & Mean attack-positive F1 across five seeds (local-only $\rightarrow$ FedAvg): A 0.0761 $\rightarrow$ 0.4973; B 0.9636 $\rightarrow$ 0.9493; C 0.9462 $\rightarrow$ 0.9595. Largest gain: Organization A.\\
+\addlinespace[2pt]
+FedAvg + MLP control & Organization-Mean F1: MLP $0.7830 \pm 0.0206$ versus GATv2 $0.8020 \pm 0.0609$. The comparison found no statistically significant difference (paired t-test $p=0.4973$; Wilcoxon $p=0.4375$). This does not establish equivalence; parameter counts differ (15,522 versus 256,130).\\
+\addlinespace[2pt]
+PSI & A$\cap$B = 496; A$\cap$C = 520; B$\cap$C = 460; three-way = 426. Corroboration demonstrated; no measurable direct F1 gain.\\
+\addlinespace[2pt]
+FedProx and AuditChain & FedProx has $\mu$ sweeps at 0.001, 0.01, 0.1 and 1.0, but no FedProx-versus-FedAvg result is included in the final experiment. AuditChain passed local Anvil round-commit and verification tests for 20 of 20 rounds; this is component-level evidence, not proof of full cryptographic integrity.\\
+\addlinespace[2pt]
+Dataset checks & Sample-versus-full-dataset audit: no feature-class comparison exceeded $|\mathrm{SMD}| = 0.2$ across 460 comparisons. No train--test exact-duplicate or composite-flow-key overlap found under the audit definitions.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begingroup
+\linespread{1.05}\selectfont
+\setlength{\parskip}{3.2pt}
+\renewcommand{\arraystretch}{1.12}
+
+\section{What remains to be tested}
+
+The completed detection study compares local-only training with FedAvg across three
+synthetic organizations created from NF-ToN-IoT-v3. It evaluates the effect of federated
+training using a common GATv2 model and experimental dataset. It does not yet evaluate the
+complete Cross-IDS architecture. The original plan was broader, joining Cross-IDS learning,
+FedProx, PSI, privacy protection and verifiable aggregation. FedProx, PSI and AuditChain are
+implemented and have artifacts; a genuine SecAgg+ protocol and differential privacy are not.
+Although several components are implemented and connected to the broader pipeline, they
+have not yet been evaluated together in a single end-to-end experimental campaign.
+
+The final study uses heterogeneous GATv2 and FedAvg. Although R-GAT and FedProx were
+developed separately, neither was included in the final comparison. Consequently, the
+current results do not establish whether R-GAT outperforms GATv2 or whether FedProx performs
+better than FedAvg.
+
+\textbf{Original research objectives and evidence still needed.}
+
+\begin{center}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Original research objective & Evidence available now & Further evidence needed\\
+\midrule
+Cross-IDS across organizations & One NF-ToN-IoT-v3 dataset divided into three synthetic non-IID clients. & Evaluation on multiple independently collected datasets or domains, including feature and label harmonization.\\
+\addlinespace
+Relation-aware graph model (R-GAT) & R-GAT development exists; the final study runs heterogeneous GATv2. & A controlled R-GAT/GATv2 comparison on the same split, training budget and seeds.\\
+\addlinespace
+FedProx-based federation & FedProx is implemented with sweep artifacts; final results use FedAvg. & A controlled FedAvg/FedProx comparison; current results do not show either to be better.\\
+\addlinespace
+Privacy and cross-organization corroboration & PSI tested. SecAgg+ has analytical/simulation evidence only; DP not implemented. & Evidence of PSI's effect in the full workflow; a real SecAgg+ or DP implementation with validation.\\
+\addlinespace
+Verifiable aggregation & AuditChain is implemented and has separate local Anvil verification evidence. & Round-level verification inside the same end-to-end federated experiment.\\
+\addlinespace
+Strength of experimental evidence & Five-seed results, MLP control, dataset checks, reproducibility artifacts. & More datasets, baselines, ablations and external validation to support general claims.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The current experiments provide evidence for the GATv2 and FedAvg configuration. Further
+evaluation is needed to establish the effectiveness of the broader Cross-IDS design.
+
+\section{Where the project stands}
+
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.485\textwidth}>{\raggedright\arraybackslash}p{0.485\textwidth}@{}}
+\toprule
+\textbf{Work completed and available} & \textbf{Not yet demonstrated}\\
+\midrule
+\begin{itemize}
+\item Heterogeneous graph construction and graph-learning code, including R-GAT development and the final GATv2 study.
+\item Flower-based federated pipeline with FedAvg and FedProx implementations.
+\item PSI source, tests and intersection artifacts.
+\item AuditChain contract, Web3 integration and local verification evidence.
+\item DLG evaluation, GNNExplainer work, five-seed detection results, MLP control and reproducibility records.
+\end{itemize}
+&
+\begin{itemize}
+\item A multi-dataset evaluation representing independent IDS domains.
+\item Controlled R-GAT/GATv2 and FedAvg/FedProx comparisons.
+\item A comprehensive experimental evaluation of graph learning, federation, PSI and AuditChain together.
+\item A real SecAgg+ implementation and a validated differential-privacy mechanism.
+\item Broader baselines, ablations and external validation for stronger generalisation claims.
+\end{itemize}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+So far, we have built the heterogeneous graph pipeline and federated training
+infrastructure, and implemented FedProx, PSI and AuditChain. We also completed DLG and
+explainability work and a reproducible five-seed GATv2/FedAvg study. The remaining gap is
+to evaluate these components together across independently collected IDS datasets.
+
+\endgroup
+\end{document}

@@ -1,0 +1,337 @@
+\chapter{Limitations, Ethics, and Conclusion}
+
+\section{Limitations}
+
+The frozen campaign is a controlled experiment, not a deployment study. Its conclusions are
+bounded by the data, the partition, the model, the seed count, and the metrics. This section
+states those bounds explicitly so that the positive primary result is not read as a general
+claim about federated intrusion detection.
+
+\subsection{Synthetic Organizations}
+
+The three organizations are an attack-family partition of one public benchmark, not three
+independently collected real networks. Attack rows are assigned to an organization by family,
+and benign rows are allocated to make the organization sizes comparable. The partition is fixed
+before training, but it is still a construction. Its label skew is sharper and cleaner than the
+skew that arises between real enterprises, where attack families, service mixes, address
+spaces, and traffic volumes vary together. Absolute values such as $0.8020$ organization-mean
+$F_1$ are therefore conditional on this construction. They should not be transferred to a
+different consortium without re-running the protocol on that consortium's data.
+
+The partition also has a specific asymmetry. Organization A receives the two smallest attack
+families in the sample, while Organizations B and C receive families with many more positive
+rows. The benign allocation equalizes total organization size but does not equalize attack
+prevalence. This is deliberate: it creates the weak-participant setting that the experiment is
+designed to study. It also means that the organization-mean result is partly a statement about
+how federation behaves when one participant has few positive examples, not a general statement
+about arbitrary non-IID partitions.
+
+\subsection{Split and Inference Mode}
+
+The split is class-conditional sequential temporal within each organization and attack family.
+It is not globally chronological. Flows from the same wall-clock period can appear in more than
+one split when they belong to different attack families, and the validation and test periods
+overlap. The audit found no exact-duplicate or composite-flow-key overlap between training and test
+under its definitions, but 2{,}203 exact duplicate rows appear in more than one split in the
+full sample. The validation set is therefore not an independent model-selection set, and the
+temporal claim is weaker than a single global chronology would support.
+
+Inference is transductive within the test graph. Test nodes may exchange messages with other
+test nodes, which is reasonable for offline batch detection over a captured window. The
+campaign does not evaluate strict inductive inference on previously unseen nodes, and it does
+not evaluate streaming detection in which the graph grows one flow at a time. A deployment that
+requires either mode would need a different evaluation.
+
+\subsection{Sample and Model Breadth}
+
+The campaign uses a 3\% stratified sample of NF-ToN-IoT-v3, one graph schema, one architecture,
+one partition, and five seeds. It includes no hyperparameter search, no second dataset, no
+alternative graph schema, and no completed FedProx comparison. The exact Wilcoxon signed-rank
+test has a minimum attainable two-sided $p$-value of $0.0625$ when all five differences share a
+sign, so the rank test cannot reach the conventional $0.05$ threshold at this sample size. The
+paired $t$-test reaches $p=0.00446$, but it assumes approximately normal paired differences,
+an assumption that five observations cannot verify. Both tests are reported, and neither
+converts five seeds into a definitive population-level estimate.
+
+The model breadth is similarly narrow. The two-layer heterogeneous GATv2 was fixed before the
+campaign and was not tuned against the test set. That is good for validity, but it means that
+the result describes one particular configuration. A wider model, a deeper model, a different
+aggregation function, or a different neighbour sampler could produce a different result. The
+report does not claim that the chosen configuration is optimal, and it does not claim that the
+observed improvement would survive a tuning study.
+
+\subsection{Metric Dependence}
+
+Organization-mean $F_1$ weights each organization equally. Pooled $F_1$ weights flows, and
+class-macro $F_1$ weights the two classes equally. The three metrics answer different
+questions, and they move in different directions in this campaign. Organization-mean $F_1$
+rises by $0.1401$, while pooled $F_1$ falls by $0.0111$ and class-macro $F_1$ falls by
+$0.0197$. Neither decrease is statistically significant, but neither is zero. A report that
+presented only the primary metric would obscure the trade-off, and a report that presented only
+the pooled metric would obscure the improvement for the weakest participant.
+
+The decomposition in Chapter 7 explains the direction of the trade-off: Organizations B and C
+contribute 85.5\% of the attack-positive test flows, so the pooled metric is dominated by the
+two organizations whose local models are already strong. The campaign does not provide a
+per-class decomposition of the pooled predictions, so it cannot say which class drives the
+class-macro change. The safe statement is that the metric choice is a policy decision, not a
+statistical detail, and that no single number summarises the system.
+
+\subsection{The MLP Control}
+
+The MLP control is not parameter-matched. The MLP has 15{,}522 parameters and the GATv2 has
+256{,}130, a ratio of about 16.5. The MLP reaches $0.7830 \pm 0.0206$ organization-mean $F_1$
+against $0.8020 \pm 0.0609$ for the GATv2, and the paired difference is not statistically
+significant. This result does not establish equivalence, and it does not establish that graph
+structure is unnecessary. It establishes only that this particular GATv2 does not outperform
+this particular MLP by a detectable margin under this protocol. Capacity, architecture, and
+optimization are confounded, and a parameter-matched ablation would be required to separate
+them.
+
+\subsection{Security and Privacy}
+
+The frozen campaign trains on graphs that are held by the evaluation harness. It does not
+implement secure aggregation, differential privacy, or a threat model in which the server or a
+client is malicious. The wider project contains analytical and simulation work on secure
+aggregation and a separate private set intersection component, but those artifacts are not
+part of the frozen training path and are not evidence for the detection result. Federated
+averaging changes the data-sharing surface; it does not provide a privacy guarantee. Gradient
+inversion and membership inference remain relevant threats, and a production system would need
+a defended aggregation protocol, a privacy budget, and an operational threat model
+\cite{kairouz2021advances,zhu2019dlg}.
+
+The audit component is also separate. It commits a hash of the aggregated model to a local
+blockchain and mirrors the round record to an HMAC-signed log. It provides integrity evidence
+for the recorded rounds, not validity evidence for the updates, and it does not detect a
+Byzantine client that submits a well-formed but harmful update. The frozen campaign does not
+use the audit path, and the detection result should not be read as a verifiable-computation
+result.
+
+\subsection{Scope of the Original Vision}
+
+The original project vision combined heterogeneous graph learning, federated training, private
+set intersection, secure aggregation, on-chain audit, and explainability in one pipeline. The
+frozen campaign evaluates one slice of that vision: local-only training versus FedAvg for a
+heterogeneous GATv2 on a synthetic partition. The remaining components have separate evidence,
+separate limitations, and separate reports. No experiment in this report shows that the composed
+system improves detection, privacy, and verifiability at the same time. That composed claim
+remains untested.
+
+\section{Threats to Validity}
+
+\subsection{Internal Validity}
+
+The two arms share the same data, model definition, loss, and seed-specific initialization.
+The initialization hashes match across arms, the nine graph fingerprints match, and the
+campaign manifest records a single complete CUDA attempt. These controls reduce the risk that
+the observed difference is caused by different inputs or different starting points. They do not
+eliminate all confounds. The arms have different optimizer lifecycles: local-only training uses
+one persistent Adam state for 90 epochs, while FedAvg creates a fresh Adam state per client per
+round and performs 30 aggregation steps. The comparison therefore isolates the full training
+procedure associated with federation, not the aggregation operator alone. This is the intended
+comparison, but it should be described precisely.
+
+A second internal concern is the use of the test set. The model and hyperparameters were fixed
+before the campaign, and the test set was not used for tuning. The MLP control was added after
+the main comparison, but it was run under the same protocol and is reported as a supplementary
+control. The report does not select the best seed or the best organization, and it reports all
+five seeds. These practices reduce, but do not remove, the risk of selective reporting.
+
+\subsection{External Validity}
+
+The external validity of the result is limited by the single dataset, the single partition
+construction, and the single model family. NF-ToN-IoT-v3 is a public benchmark with a
+particular mix of attacks and a particular capture environment. A different network, a
+different attack mix, or a different labeling policy could change the magnitude and even the
+direction of the effect. The synthetic partition is also sharper than real non-IID data. The
+result should be treated as a controlled finding about this benchmark and this partition, not
+as a prediction about a specific enterprise consortium.
+
+\subsection{Construct Validity}
+
+Attack-positive $F_1$ measures the balance between precision and recall for the attack class.
+It does not measure the operational cost of false positives, the cost of missed detections, or
+the time to detect. A security operations centre may care more about a fixed false-positive
+budget than about $F_1$, and a different threshold could change the ranking of the two arms.
+The campaign reports a single threshold per run and does not provide a precision-recall curve or
+a cost-sensitive analysis. The metric is appropriate for the research question, but it is not a
+complete operational evaluation.
+
+The organization-mean metric is itself a construct. It gives each organization equal weight
+regardless of size, which is a normative choice. A consortium with unequal members might prefer
+a size-weighted metric, a worst-case metric, or a metric that reflects service-level objectives.
+The report uses the organization mean because the research question concerns the average
+participant, and it reports the pooled and class-macro metrics alongside it so that the choice
+is visible.
+
+\subsection{Statistical Validity}
+
+Five seeds provide limited power. The paired $t$ interval is wide, and the exact Wilcoxon test
+cannot reach $0.05$ at this sample size. The per-organization intervals, especially for
+Organization A, are very wide. The report therefore emphasizes the sign consistency and the
+effect size rather than treating the $p$-value as a definitive decision. A larger seed set would
+improve precision, but it would not address the deeper limitations of a single dataset and a
+synthetic partition. Statistical significance and practical significance are different
+questions, and this campaign speaks more clearly to the second than to the first.
+
+\section{Ethical Considerations}
+
+\subsection{Data and Privacy}
+
+The campaign uses a public benchmark of network flow records. It does not collect new data from
+human subjects, and it does not use payload content. Flow records still contain source and
+destination addresses, ports, timestamps, and volume statistics. In a real deployment, those
+fields can reveal internal topology, service usage, and the presence of compromised hosts. Even
+when addresses are pseudonymized, flow-level metadata can support re-identification and
+inference about user behaviour. Any operational use would require a data-protection assessment,
+a retention policy, and a lawful basis for processing.
+
+Federated learning is often described as privacy-preserving, but the description is too strong
+for the mechanism alone. Sharing model updates can leak information through gradient inversion,
+membership inference, and property inference \cite{zhu2019dlg,kairouz2021advances}. The
+project's secure-aggregation work is analytical and simulation-based, and differential privacy
+is not implemented. The report therefore does not claim that the campaign provides a privacy
+guarantee. It claims only that the training procedure avoids pooling raw graphs at a central
+server, which is a narrower architectural statement.
+
+\subsection{Responsible Detection and Dual Use}
+
+Intrusion detection systems are defensive, but the same models and data can support offensive
+or surveillance activities. A model that identifies attack traffic can also be used to
+fingerprint network defences, and a graph that maps hosts and services can be repurposed for
+targeting. The project reports aggregate detection metrics and does not release a deployable
+classifier, a raw graph, or an address-level dataset. The report describes the method at a level
+that supports reproducibility without exposing operational telemetry.
+
+There is also a risk of overclaiming. A detection system that performs well on a benchmark can
+create false confidence, and a federated system that is described as private can discourage
+the adoption of stronger protections. The report tries to avoid both failure modes by stating
+the synthetic nature of the partition, the absence of a privacy guarantee, and the limits of the
+audit component. These statements are part of the ethical position, not a disclaimer appended
+to it.
+
+\subsection{Fairness and Representation}
+
+The organization-mean metric gives each participant equal weight, which is a fairness-oriented
+choice. The result shows that federation helps the weakest participant in this partition, but
+it also shows that the strongest participant can be slightly harmed. A real consortium would
+need to decide whether equal weight, size weight, or a worst-case guarantee is the appropriate
+objective. The campaign does not resolve that decision, and it does not measure whether the
+benefit is distributed fairly across attack families or across subgroups of traffic. The
+per-organization results are a first step, not a fairness audit.
+
+The synthetic partition also raises a representation issue. Organization A's attack families
+are not a random sample of the benchmark's attacks, and the benign allocation is constructed.
+The result therefore does not represent the experience of a randomly chosen small organization.
+It represents a deliberately constructed weak participant. That construction is useful for
+studying federation, but it should not be presented as a realistic consortium.
+
+\subsection{Compute and Environmental Cost}
+
+The full campaign takes about 24.4 minutes on a 4 GiB laptop GPU, and the combined runtime is
+1{,}465.6 seconds. This is modest compared with large-scale federated learning studies, but it
+is not free. The report records the runtime and memory so that the cost is visible. A larger
+study would need to consider the energy cost of repeated training and the carbon intensity of
+the compute environment. The project does not claim to be carbon-neutral or energy-optimal.
+
+\subsection{Research Integrity}
+
+The report separates the frozen campaign from earlier exploratory work. The R-GAT model, the
+Flower/FedProx pipeline, the PSI component, the audit contract, the secure-aggregation
+simulation, and the GNNExplainer artifact are described in their own terms and are not used to
+inflate the detection result. The frozen numbers are taken from the recorded artifacts, and the
+verification script reports 134 checks with zero failures. Where the evidence is incomplete,
+the report says so. This is the main ethical safeguard of the work: the claims are kept
+proportionate to the evidence.
+
+\section{Conclusion}
+
+This report documented the graph-based detection layer of FedShield-CTI and a frozen five-seed
+comparison of local-only training and federated averaging. The pipeline constructs nine
+split-isolated heterogeneous graphs from a 3\% sample of NF-ToN-IoT-v3, with IP,
+flow-session, service, and MITRE technique entities. The trainable graph uses host, service,
+and address relations, excludes the label-derived technique relation, and fits all
+preprocessing statistics on training data only. A two-layer heterogeneous GATv2 with 256{,}130
+parameters classifies flow-session nodes.
+
+Under protocol \texttt{paper-finalization-v1}, FedAvg raises organization-mean attack-positive
+$F_1$ from $0.6619 \pm 0.0174$ to $0.8020 \pm 0.0609$, a paired difference of $+0.1401$ with a
+95\% confidence interval of $[0.0727, 0.2074]$ and $t(4)=5.78$, $p=0.00446$. All five paired
+differences are positive. The exact Wilcoxon test gives $W=0$ and $p=0.0625$, which is the
+minimum attainable value at this sample size. Pooled $F_1$ falls from $0.8803 \pm 0.0105$ to
+$0.8692 \pm 0.0199$, and class-macro $F_1$ falls from $0.9032 \pm 0.0091$ to
+$0.8835 \pm 0.0198$. Neither decrease is statistically significant, but the direction is
+consistent and the report does not hide it.
+
+The improvement is concentrated in Organization A, whose local-only $F_1$ is $0.0761$ and whose
+FedAvg $F_1$ is $0.4973$ with a standard deviation of $0.1833$. Organizations B and C, which
+contribute 85.5\% of the attack-positive test flows, show a small decrease and a small increase
+respectively. The metric decomposition explains why the organization mean and the pooled metric
+move in opposite directions. The MLP control reaches $0.7830 \pm 0.0206$ organization-mean
+$F_1$ with 6.06\% of the GATv2 parameter count, and the difference is not statistically
+significant. The control therefore does not establish graph superiority, and it also does not
+establish equivalence.
+
+The defensible conclusion is conditional. Under one synthetic three-organization partition of
+NF-ToN-IoT-v3, with a two-layer heterogeneous GATv2 and five matched seeds, FedAvg improves the
+equal-organization average of attack-positive $F_1$, driven by the weakest organization, while
+pooled and class-macro $F_1$ do not improve. The result is evidence for a fairness-oriented
+benefit of federation in this setting. It is not evidence that federation is universally
+better, that graph models outperform non-graph models, or that the composed FedShield-CTI
+architecture provides integrated privacy and verifiability. Those claims require separate
+experiments, and the companion report addresses some of the component-level questions without
+closing the composed-system gap.
+
+\section{Future Work}
+
+Several extensions follow directly from the limitations. The first is a larger seed set and a
+pre-registered analysis plan. More seeds would narrow the paired interval and give the rank test
+enough resolution to reach conventional significance when the effect is consistent. A
+pre-registered plan would also reduce the risk of metric selection after the fact.
+
+The second is a parameter-matched architecture study. The current MLP control confounds
+architecture with capacity. A matched-capacity MLP, a GATv2 with a reduced hidden width, and a
+graph ablation that removes one relation at a time would separate the contribution of graph
+structure from the contribution of parameter count. A relation-ablation study would also show
+which edges carry the useful signal, which is currently unknown.
+
+The third is a multi-dataset and multi-partition evaluation. Repeating the protocol on a second
+benchmark, on a Dirichlet partition, and on a partition derived from real organizational
+boundaries would test whether the organization-mean improvement is robust to the construction.
+The current partition is deliberately sharp, and a softer partition might reduce the effect or
+change its distribution across organizations.
+
+The fourth is a completed FedProx comparison under the same matched protocol. FedProx is
+implemented in the Flower pipeline with a four-value proximal-coefficient sweep, but the frozen
+campaign contains no FedProx-versus-FedAvg result \cite{li2020fedprox}. A matched comparison
+would show whether the proximal term helps the weak participant without harming the strong ones,
+and it would connect the frozen in-process result to the distributed runtime.
+
+The fifth is a privacy and security evaluation that is integrated with the detection
+experiment rather than reported beside it. That evaluation would need a threat model, a
+defended aggregation protocol, a privacy budget, and an audit path that covers the actual
+training rounds. The current audit commits a hash of the aggregated model and does not verify
+update validity. A production-oriented extension would need update validation, access control,
+and a Byzantine-robust aggregation rule.
+
+The sixth is an inference-mode study. The current evaluation is transductive within the test
+graph. A strict inductive evaluation would hold out unseen nodes and edges, and a streaming
+evaluation would add flows in temporal order and measure detection latency. Both modes are
+closer to deployment than the current batch protocol, and both would expose failure modes that
+the frozen campaign does not measure.
+
+Finally, the explainability artifact could be connected to the final model. The existing
+GNNExplainer work uses the earlier R-GAT implementation and is not part of the frozen GATv2
+evaluation \cite{ying2019gnnexplainer}. A careful extension would apply explanation methods to
+the final model, validate the explanations against domain knowledge, and report their
+stability. That work would need its own protocol and its own claim boundaries.
+
+\section{Summary}
+
+The report has presented a reproducible graph-based federated detection pipeline, a frozen
+five-seed comparison, a metric decomposition, a capacity-confounded control, and an explicit
+limitations analysis. The primary result is positive for the equal-organization metric and
+mixed for the pooled metrics. The result is conditional on a synthetic partition, a single
+dataset, a single architecture, and five seeds. The report does not claim more than that, and
+the companion report documents the privacy and audit components under their own evidence
+boundaries.

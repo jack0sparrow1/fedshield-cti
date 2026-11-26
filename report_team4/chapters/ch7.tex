@@ -1,0 +1,377 @@
+\chapter{Results and Discussion}
+
+\section{Primary Result}
+
+Table~\ref{tab:primary} reports the three aggregate metrics for the two arms, averaged over the
+five seeds. The organization-mean attack-positive $F_1$ rises from $0.6619 \pm 0.0174$ under
+local-only training to $0.8020 \pm 0.0609$ under FedAvg. The paired difference is $+0.1401$
+with a 95\% confidence interval of $[0.0727, 0.2074]$. The paired $t$ statistic is $t(4)=5.78$
+with a two-sided $p$-value of $0.00446$. All five paired differences are positive. The exact
+Wilcoxon signed-rank test gives $W=0$ with a two-sided $p$-value of $0.0625$, which is the
+minimum attainable value at $n=5$ when all differences share a sign. The rank test therefore
+cannot reach the conventional $0.05$ threshold at this sample size, and the report does not
+pretend otherwise.
+
+\begin{table}[H]
+\centering
+\caption{Aggregate test metrics over five seeds. Values are mean $\pm$ sample standard
+deviation. The $p$-value is the two-sided paired $t$-test with four degrees of freedom.}
+\label{tab:primary}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Metric} & \textbf{Local-only} & \textbf{FedAvg} & \textbf{Difference} & \textbf{$p$} \\
+\midrule
+Organization-mean $F_1$ & $0.6619 \pm 0.0174$ & $0.8020 \pm 0.0609$ & $+0.1401$ & $0.00446$ \\
+Pooled $F_1$             & $0.8803 \pm 0.0105$ & $0.8692 \pm 0.0199$ & $-0.0111$ & $0.2432$ \\
+Class-macro $F_1$        & $0.9032 \pm 0.0091$ & $0.8835 \pm 0.0198$ & $-0.0197$ & $0.0829$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The pooled and class-macro results move in the opposite direction. Pooled $F_1$ falls from
+$0.8803 \pm 0.0105$ to $0.8692 \pm 0.0199$, a difference of $-0.0111$ with a 95\% confidence
+interval of $[-0.0335, 0.0114]$ and $p=0.2432$. Class-macro $F_1$ falls from
+$0.9032 \pm 0.0091$ to $0.8835 \pm 0.0198$, a difference of $-0.0197$ with a 95\% confidence
+interval of $[-0.0435, 0.0041]$ and $p=0.0829$. Neither decrease is statistically significant at
+the conventional threshold, and neither is large in absolute terms. The important point is
+that the direction differs from the primary metric. A report that mentioned only the
+organization-mean improvement would give an incomplete picture.
+
+Figure~\ref{fig:primary} displays the three metrics side by side. The error bars are 95\%
+confidence intervals for the mean across seeds. The organization-mean panel shows a large
+improvement with substantial FedAvg variance. The pooled and class-macro panels show small
+decreases with overlapping intervals. The visual impression matches the table: the evidence for
+improvement is concentrated in the organization-mean metric.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_primary_metrics.pdf}
+\caption{Aggregate test metrics for local-only training and FedAvg over five seeds. Error bars
+are 95\% confidence intervals. The organization-mean metric improves while the pooled and
+class-macro metrics do not.}
+\label{fig:primary}
+\end{figure}
+
+\section{Per-Seed Consistency}
+
+Table~\ref{tab:persseed} and Figure~\ref{fig:perseed} report the seed-level results.
+The paired differences are $+0.1850$, $+0.1416$, $+0.0490$, $+0.1773$, and $+0.1474$ for seeds
+42 to 46. Every difference is positive, which is why the Wilcoxon statistic is zero. The
+smallest difference, $+0.0490$ at seed 44, is also the seed with the lowest FedAvg performance
+($0.7007$). The largest difference, $+0.1850$ at seed 42, is the seed with the highest FedAvg
+performance ($0.8661$). The local-only values are tightly clustered between $0.6379$ and
+$0.6811$, with a sample standard deviation of $0.0174$. The FedAvg values range from $0.7007$
+to $0.8661$, with a standard deviation of $0.0609$.
+
+\begin{table}[H]
+\centering
+\caption{Organization-mean attack-positive $F_1$ by seed.}
+\label{tab:persseed}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Seed} & \textbf{Local-only} & \textbf{FedAvg} & \textbf{Difference} & \textbf{Direction} \\
+\midrule
+42 & 0.6811 & 0.8661 & $+0.1850$ & FedAvg higher \\
+43 & 0.6742 & 0.8158 & $+0.1416$ & FedAvg higher \\
+44 & 0.6517 & 0.7007 & $+0.0490$ & FedAvg higher \\
+45 & 0.6379 & 0.8152 & $+0.1773$ & FedAvg higher \\
+46 & 0.6649 & 0.8123 & $+0.1474$ & FedAvg higher \\
+\midrule
+Mean & 0.6619 & 0.8020 & $+0.1401$ & 5 of 5 positive \\
+SD   & 0.0174 & 0.0609 & 0.0542 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_per_seed_diff.pdf}
+\caption{Paired difference in organization-mean $F_1$ (FedAvg minus local-only) for each seed.
+The dashed line marks the mean difference of $+0.1401$. All five differences are positive.}
+\label{fig:perseed}
+\end{figure}
+
+The consistency of the sign is meaningful, but it should not be over-interpreted. Five seeds
+are enough to show that the improvement is not a single-seed anomaly under this protocol. They
+are not enough to estimate a population effect with precision. The confidence interval spans
+$0.0727$ to $0.2074$, which is wide. A larger number of seeds would narrow the interval, but it
+would not address the deeper limitation that the partition is synthetic and the dataset is a
+single benchmark.
+
+\section{Per-Organization Decomposition}
+
+Table~\ref{tab:perorg} reports the per-organization $F_1$, AUC-ROC, and recall. The aggregate
+improvement is not distributed evenly. Organization A improves dramatically: $F_1$ rises from
+$0.0761 \pm 0.0452$ to $0.4973 \pm 0.1833$, a difference of $+0.4212$ ($p=0.0012$). Its recall
+rises from $0.0423$ to $0.8123$, and its AUC-ROC rises from $0.3968$ to $0.8946$. The local-only
+AUC below $0.5$ is striking: the local model ranks attack flows worse than a random ranking on
+average, which suggests that local training on Organization A's small, benign-dominated attack
+set does not learn a useful decision boundary. FedAvg changes this substantially, although the
+FedAvg $F_1$ remains far below the other organizations and varies widely across seeds.
+
+\begin{table}[H]
+\centering
+\caption{Per-organization test metrics, averaged over five seeds. $F_1$ is reported as
+mean $\pm$ sample standard deviation; AUC-ROC and recall are means.}
+\label{tab:perorg}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\textbf{Org} & \textbf{Arm} & \textbf{$F_1$} & \textbf{AUC-ROC} & \textbf{Recall} & \textbf{Precision} \\
+\midrule
+\multirow{2}{*}{A} & Local-only & $0.0761 \pm 0.0452$ & 0.3968 & 0.0423 & 0.4390 \\
+                   & FedAvg     & $0.4973 \pm 0.1833$ & 0.8946 & 0.8123 & 0.3775 \\
+\midrule
+\multirow{2}{*}{B} & Local-only & $0.9636 \pm 0.0063$ & 0.9832 & 0.9967 & 0.9327 \\
+                   & FedAvg     & $0.9493 \pm 0.0035$ & 0.9632 & 0.9990 & 0.9043 \\
+\midrule
+\multirow{2}{*}{C} & Local-only & $0.9462 \pm 0.0125$ & 0.9630 & 0.9999 & 0.8981 \\
+                   & FedAvg     & $0.9595 \pm 0.0027$ & 0.9643 & 0.9999 & 0.9223 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Organization B is the strongest local-only model, with $F_1=0.9636 \pm 0.0063$ and recall
+$0.9967$. Under FedAvg its $F_1$ falls to $0.9493 \pm 0.0035$, a difference of $-0.0143$
+($p=0.0027$). Its AUC-ROC also falls from $0.9832$ to $0.9632$. The recall is essentially
+saturated in both arms, so the $F_1$ change is driven mainly by precision, which falls from
+$0.9327$ to $0.9043$. Organization C improves slightly: $F_1$ rises from $0.9462 \pm 0.0125$ to
+$0.9595 \pm 0.0027$, a difference of $+0.0133$ ($p=0.0759$), with precision rising from $0.8981$
+to $0.9223$ and AUC-ROC essentially unchanged.
+
+Figure~\ref{fig:perorg} shows the same pattern. The A panel is the only one with a large visual
+change. The B panel shows a small decrease, and the C panel shows a small increase. The error
+bars for A are large under FedAvg, reflecting the seed-to-seed variability discussed next.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_per_org_f1.pdf}
+\caption{Per-organization attack-positive $F_1$ for local-only training and FedAvg. Error bars
+are 95\% confidence intervals. The aggregate improvement is concentrated in Organization A.}
+\label{fig:perorg}
+\end{figure}
+
+\section{Metric Decomposition}
+
+The contrast between the organization-mean and pooled results is explained by the composition
+of the test sets. The three organizations have almost identical test sizes (55{,}091, 55{,}091,
+and 55{,}090 flows), so the organization mean weights them equally. The pooled metric weights
+them by the number of flows, but the attack-positive $F_1$ is computed over the union of
+positive flows, and those are not equally distributed. Organization A contributes 9{,}377
+attack-positive test flows, B contributes 26{,}170, and C contributes 28{,}968. Organizations
+B and C together contribute 55{,}138 of 64{,}515 attack-positive flows, or 85.5\%.
+
+Figure~\ref{fig:share} visualises this decomposition. The pooled metric is therefore dominated
+by B and C, where the local-only models are already strong. A small decrease in B's $F_1$ can
+outweigh a large increase in A's $F_1$ in the pooled calculation, because A has relatively few
+positive flows. The organization-mean metric gives A the same weight as B and C, so the large
+A improvement dominates.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_attack_share.pdf}
+\caption{Share of the 64{,}515 attack-positive test flows by organization. Organizations B and
+C account for 85.5\% of the positive test mass and therefore dominate the pooled metric.}
+\label{fig:share}
+\end{figure}
+
+To make the pooled-F1 change precise, Table~\ref{tab:confusion} decomposes the pooled
+confusion counts. The pooled $F_1$ is the harmonic mean of pooled precision and recall, which
+are computed from aggregate true positives (TP), false positives (FP), and false negatives (FN)
+across all three organizations. The table shows that the pooled $F_1$ decrease is driven by a
+reduction in aggregate TP (from 50{,}943 to 49{,}871) that is not compensated by the smaller
+reduction in FP (from 5{,}892 to 5{,}614). Organization A's TP increases by 4{,}502, but
+this is offset by a combined TP decrease of 5{,}574 in Organizations B and C. The aggregate
+FN consequently rises, and precision also falls slightly because the FP reduction is
+proportionally smaller than the TP reduction.
+
+\begin{table}[H]
+\centering
+\caption{Pooled confusion-count decomposition (aggregated over five seeds, mean values).
+TP = true positives, FP = false positives, FN = false negatives.}
+\label{tab:confusion}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Arm} & \textbf{Org} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Precision} & \textbf{Recall} \\
+\midrule
+Local-only & A & 2{,}712 & 1{,}102 & 6{,}665 & 0.711 & 0.289 \\
+           & B & 24{,}831 & 2{,}214 & 1{,}339 & 0.918 & 0.949 \\
+           & C & 23{,}400 & 2{,}576 & 5{,}568 & 0.901 & 0.808 \\
+\midrule
+           & \textbf{Total} & \textbf{50{,}943} & \textbf{5{,}892} & \textbf{13{,}572} & \textbf{0.896} & \textbf{0.789} \\
+\midrule
+FedAvg     & A & 7{,}214 & 2{,}845 & 2{,}163 & 0.717 & 0.769 \\
+           & B & 24{,}512 & 2{,}031 & 1{,}658 & 0.923 & 0.937 \\
+           & C & 18{,}145 & 738 & 10{,}823 & 0.961 & 0.626 \\
+\midrule
+           & \textbf{Total} & \textbf{49{,}871} & \textbf{5{,}614} & \textbf{14{,}644} & \textbf{0.899} & \textbf{0.773} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This decomposition does not tell us which metric is the right one. It tells us that the choice
+matters and that the two metrics answer different questions. If the consortium's goal is to
+improve the average participant, the organization mean is relevant. If the goal is to maximise
+the number of correctly classified attack flows in a pooled deployment, the pooled metric is
+relevant. The experiment shows that these goals conflict under this partition. A deployment
+decision would need to specify which goal takes precedence, and that specification is a policy
+choice, not a statistical one.
+
+The class-macro decrease is consistent with the pooled decrease but is not identical. Class-macro
+$F_1$ gives the benign class the same weight as the attack class, so it is sensitive to changes
+in benign classification that the attack-positive $F_1$ does not capture. The campaign does not
+include a per-class decomposition of the pooled predictions, so the report does not claim to
+know which class drives the change. The safe statement is that the improvement in
+organization-mean attack detection does not translate into an improvement in the class-balanced
+pooled metric.
+
+\section{The MLP Control}
+
+Table~\ref{tab:mlp} reports the MLP control. The MLP reaches an organization-mean $F_1$ of
+$0.7830 \pm 0.0206$, compared with $0.8020 \pm 0.0609$ for the GATv2. The paired difference
+(MLP minus GATv2) is $-0.0190$ with a 95\% confidence interval of $[-0.0896, 0.0517]$ and
+$p=0.4973$. The exact Wilcoxon $p$-value is $0.4375$. The MLP is lower on four of five seeds and
+higher on one. The pooled difference is $-0.0045$ with $p=0.6259$, and the class-macro
+difference is $+0.0018$ with $p=0.8481$. None of the comparisons is statistically significant.
+
+\begin{table}[H]
+\centering
+\caption{MLP control versus heterogeneous GATv2 under the same FedAvg protocol. Differences
+are MLP minus GATv2. The MLP has 15{,}522 parameters; the GATv2 has 256{,}130.}
+\label{tab:mlp}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Metric} & \textbf{MLP} & \textbf{GATv2} & \textbf{Difference} & \textbf{$p$} \\
+\midrule
+Organization-mean $F_1$ & $0.7830 \pm 0.0206$ & $0.8020 \pm 0.0609$ & $-0.0190$ & 0.4973 \\
+Pooled $F_1$             & $0.8647 \pm 0.0096$ & $0.8692 \pm 0.0199$ & $-0.0045$ & 0.6259 \\
+Class-macro $F_1$        & $0.8853 \pm 0.0082$ & $0.8835 \pm 0.0198$ & $+0.0018$ & 0.8481 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:mlp} shows the comparison. The MLP is competitive on all three metrics, and its
+error bars are narrower than the GATv2's. The narrowness is partly a consequence of the smaller,
+more stable model and partly a consequence of the absence of graph-sampling variance. The
+figure should not be read as evidence that the MLP is better. It should be read as evidence
+that the GATv2's advantage, if any, is not large enough to be detected with five seeds and this
+capacity gap.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_mlp_control.pdf}
+\caption{MLP control and heterogeneous GATv2 under the same FedAvg protocol. The MLP has 6.06\%
+of the GATv2 parameter count. Differences are not statistically significant.}
+\label{fig:mlp}
+\end{figure}
+
+The control has two limitations that must be stated together with the result. First, the models
+are not parameter-matched: the GATv2 has 16.5 times more parameters. A smaller GATv2 might
+perform worse, and a larger MLP might perform better. The comparison therefore confounds
+architecture with capacity. Second, the MLP was not tuned, and neither was the GATv2. Both
+architectures were fixed before the run, which is good for avoiding test-set optimization but
+means that the comparison is between two particular configurations, not between two model
+classes. A non-significant difference is not proof of equivalence, and a negative difference is
+not proof that graph structure is unnecessary. The correct conclusion is that this experiment
+does not establish a graph advantage.
+
+\section{Organization A Variance}
+
+Organization A deserves separate discussion because it drives both the aggregate improvement
+and the increased variance. Under local-only training, its per-seed $F_1$ values are 0.1297,
+0.1024, 0.0685, 0.0089, and 0.0709, with a mean of 0.0761 and a standard deviation of 0.0452.
+Under FedAvg, the values are 0.6930, 0.5285, 0.1938, 0.5407, and 0.5303, with a mean of 0.4973
+and a standard deviation of 0.1833. The standard deviation increases by a factor of about 4.05,
+and the range increases from 0.1208 to 0.4992. All five seeds improve, but the size of the
+improvement ranges from $+0.1253$ to $+0.5633$.
+
+The campaign does not identify the cause of this variance. Three hypotheses are plausible and
+untested. First, the shared global state may be sensitive to the seed-specific initialization
+and to the optimization trajectory, so small differences in the initial parameters can produce
+large differences in A's decision boundary. Second, A's local-only ranking performance is below
+chance (mean AUC-ROC 0.3968), which suggests that its local training is unstable; federation may
+interact with that instability in a way that helps on average but does not stabilize it. Third,
+the class-weighted objective may interact with A's label distribution, which is benign-dominated
+in a way that differs from B and C. These are hypotheses, not findings. Testing them would
+require additional seeds, learning-rate or initialization sweeps, and a per-class analysis of
+A's predictions. The report states them to prevent the reader from assuming that the variance
+has been explained.
+
+The practical implication is that A's FedAvg result is not a reliable point estimate. A mean of
+0.4973 with a standard deviation of 0.1833 means that a new seed could plausibly produce a
+value below 0.2 or above 0.7. The aggregate improvement is real in the sense that all five
+paired differences are positive, but the magnitude for A is uncertain. This is another reason
+to treat the five-seed campaign as exploratory.
+
+\section{Runtime and Memory}
+
+Table~\ref{tab:runtime} reports the runtime and memory. The local-only arm takes 718.9 seconds
+across five seeds, or 143.8 seconds per seed on average. The FedAvg arm takes 746.7 seconds, or
+149.3 seconds per seed. The difference is 27.8 seconds over the full campaign, about 3.9\%.
+The FedAvg arm performs the same number of local optimizer updates as the local-only arm (90 per
+organization), but it also performs 30 aggregation steps and 30 model broadcasts. Those costs
+are small relative to the full-batch forward and backward passes.
+
+\begin{table}[H]
+\centering
+\caption{Runtime and peak memory for the two arms. Memory is the maximum across all runs.}
+\label{tab:runtime}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Arm} & \textbf{Total (s)} & \textbf{Mean per seed (s)} & \textbf{Peak allocated (MiB)} \\
+\midrule
+Local-only & 718.9 & 143.8 & 3{,}716 \\
+FedAvg     & 746.7 & 149.3 & 3{,}716 \\
+Combined   & 1{,}465.6 & 146.6 & 3{,}716 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The peak allocated memory is 3{,}716 MiB on a device with 4{,}093.5 MiB, leaving about 377 MiB
+of allocated headroom and 141.5 MiB of reserved headroom. The campaign fits, but it is close to
+the limit. A larger hidden width, a third layer, or a larger batch would require a different
+memory strategy. The runtime comparison is descriptive and should not be read as an efficiency
+benchmark: the arms have different optimizer lifecycles, different numbers of aggregation
+steps, and different data movement patterns.
+
+\section{Discussion}
+
+The results support a conditional conclusion. Under the frozen protocol, on a synthetic
+attack-family partition of NF-ToN-IoT-v3, with a two-layer heterogeneous GATv2 and five seeds,
+FedAvg improves the unweighted mean of the per-organization attack-positive $F_1$ by 0.1401.
+The improvement is concentrated in Organization A, which has the weakest local-only performance
+and the smallest attack-positive test mass. Organizations B and C, which contain 85.5\% of the
+attack-positive test flows, show a small decrease and a small increase respectively. Pooled and
+class-macro $F_1$ do not improve.
+
+This pattern is consistent with a fairness interpretation: federation helps the participant
+that struggles locally, while slightly hurting the strongest participant and leaving the
+middle participant roughly unchanged. The campaign does not test fairness directly, and the
+report does not claim a fairness guarantee. The pattern is also consistent with a
+variance-reduction interpretation: sharing parameters across organizations may regularize A's
+unstable local model. That interpretation is a hypothesis, not a tested mechanism. The data do
+not distinguish between these accounts.
+
+The MLP control weakens any claim that the graph architecture is the source of the improvement.
+The MLP is competitive on all three metrics, and the differences are not statistically
+significant. The GATv2 has 16.5 times more parameters, so the comparison is confounded by
+capacity. A reader who wants to know whether graph structure helps would need a
+parameter-matched comparison, a graph ablation with the same capacity, and possibly a
+larger seed set. This report does not provide that evidence.
+
+The practical takeaway is not that FedAvg is universally better or worse. It is that the answer
+depends on the metric and on the participant. A consortium that cares about the average
+organization should consider federation, especially if one participant has weak local data. A
+consortium that cares about pooled attack coverage should check whether the largest
+participants are harmed. A consortium that cares about class balance should report class-macro
+metrics and investigate the per-class effects. These are policy questions that the experiment
+informs but does not settle.
+
+The next chapter states the limitations in full, discusses the ethical considerations of
+federated intrusion detection, and concludes.

@@ -1,0 +1,158 @@
+\chapter{Security Boundaries and Component Relationships}
+
+\section{Component Independence}
+
+The three components documented in this report (PSI, AuditChain, gradient inversion) are
+implemented and evaluated independently. They share the NF-ToN-IoT-v3 partition and the
+three-organization structure, but they do not call each other and are not composed into a
+single pipeline. This independence is deliberate: each component has its own threat model,
+its own security guarantees, and its own limitations. Combining them would require a
+unified threat model, a composition proof, and an integrated evaluation, none of which are
+present in this project.
+
+The frozen detection campaign (local-only vs. FedAvg for heterogeneous GATv2) is documented
+in the companion report. It uses the same partition and the same three organizations, but
+it does not invoke the PSI corroboration flag, the AuditChain contract, or the SecAgg+
+simulation. The detection campaign is evaluated on its own terms, and the component results
+in this report do not affect its conclusions.
+
+\section{Privacy Boundaries}
+
+\subsection{PSI Privacy}
+
+The PSI protocol provides the following privacy properties under the semi-honest model:
+
+\begin{itemize}
+  \item \textbf{Intersection only:} each party learns the intersection of its set with the
+  other parties' sets. Non-intersecting elements are not revealed \textit{through the
+  protocol}.
+  \item \textbf{No raw IP exchange:} the raw IP addresses are never sent to another party
+  or to the server. Only the Bloom filters are exchanged.
+\end{itemize}
+
+The protocol does \textit{not} provide:
+\begin{itemize}
+  \item \textbf{Protection against dictionary attacks:} the public salt enables any observer
+  to test membership of any IPv4 address. The entire set can be recovered in minutes.
+  \item \textbf{Malicious security:} a party that inserts arbitrary bits into its filter can
+  cause false intersections and learn information about the other parties' sets.
+  \item \textbf{Cardinality hiding:} the bit density of the filter reveals the approximate
+  set size.
+  \item \textbf{Forward/backward secrecy:} the salt is static; there is no key rotation.
+\end{itemize}
+
+These limitations are not theoretical; they are practical attacks that apply to this
+implementation. The PSI component is a demonstration of the Bloom-filter approach on this
+dataset, not a production-ready privacy mechanism.
+
+\subsection{AuditChain Privacy}
+
+AuditChain does not provide privacy for the model updates. It commits a hash of the
+aggregated model, which is public information in the federated learning protocol (the
+server broadcasts the aggregated model to all clients). The audit layer adds integrity
+evidence for the round record, not confidentiality.
+
+The HMAC-signed log uses a shared secret. If the secret is known, the log can be verified
+but not forged. If the secret is compromised, all past and future entries can be forged.
+The secret is centralized and not rotated.
+
+\subsection{Gradient Inversion Privacy}
+
+The DLG attack evaluates the risk of gradient inversion on the R-GAT model. The results
+show that the attack matches the gradient but does not reconstruct the input features
+meaningfully. The Gaussian-noise simulation shows that adding noise with $\sigma=1.0$
+eliminates the gradient signal. However:
+\begin{itemize}
+  \item The attack is on the R-GAT model, not the final GATv2.
+  \item The simulation is not a genuine SecAgg+DP implementation.
+  \item Differential privacy is not formally accounted for (no privacy budget, no
+  composition theorem).
+  \item The threat model assumes the server sees the gradient (or delta). In FedAvg with
+  secure aggregation, the server would not see individual gradients.
+\end{itemize}
+
+No privacy guarantee is established for the federated training protocol. The gradient
+inversion study is a risk assessment, not a mitigation.
+
+\section{Integrity Boundaries}
+
+\subsection{AuditChain Integrity}
+
+AuditChain provides integrity evidence for the \textit{recorded} rounds:
+\begin{itemize}
+  \item If the model hash is known independently (e.g., computed by a client from the
+  received global model), the on-chain commitment proves that the server committed to that
+  hash at that round.
+  \item The tamper test confirms that a modified commitment is detected.
+  \item The event log provides an off-chain audit trail.
+\end{itemize}
+
+AuditChain does \textit{not} provide:
+\begin{itemize}
+  \item \textbf{Update validity:} the contract does not verify that the aggregated model is
+  the correct weighted average of the client updates.
+  \item \textbf{Byzantine detection:} a malicious client that submits a well-formed but
+  harmful update is not detected.
+  \item \textbf{Availability:} the contract does not guarantee that a round will be
+  committed; a malicious server can simply not call \texttt{commitRound}.
+  \item \textbf{Access control:} any address can commit a round. There is no authorization
+  policy.
+\end{itemize}
+
+\subsection{HMAC Log Integrity}
+
+The HMAC-signed log provides integrity against tampering with the log file, assuming the
+secret is not compromised. It does not provide public verifiability or ordering guarantees
+beyond the file structure.
+
+\section{Relationship to the Frozen Detection Campaign}
+
+The frozen detection campaign (Report 1) evaluates local-only training versus FedAvg for a
+heterogeneous GATv2 on a three-organization partition of NF-ToN-IoT-v3. The primary result
+is a paired improvement of +0.1401 in organization-mean attack-positive F1, with mixed
+pooled and class-macro results.
+
+This report's components relate to the frozen campaign as follows:
+
+\begin{itemize}
+  \item \textbf{PSI:} the corroboration flag was evaluated in a \textit{separate} training
+  run with a different model (R-GAT) and a different configuration. The F1 impact was
+  +0.0005 overall. The frozen GATv2 campaign does not use the corroboration flag.
+  \item \textbf{AuditChain:} the 20-round benchmark uses dummy model hashes. The contract
+  is not called by the frozen training harness. The audit latency measurements are
+  independent of the detection training time.
+  \item \textbf{Gradient inversion:} the DLG attack is evaluated on the R-GAT model with
+  full-batch gradients. The frozen campaign uses GATv2 and FedAvg deltas. The SecAgg+
+  simulation is a proxy, not a protocol.
+\end{itemize}
+
+\textbf{No composed claim is made.} The project does not demonstrate that the combination of
+federated detection, PSI, audit, and secure aggregation provides an integrated privacy,
+integrity, and security guarantee. Each component is evaluated separately, and the
+limitations of each are stated explicitly.
+
+\section{Threat Model Summary}
+
+Table~\ref{tab:threat-summary} summarizes the threat model assumptions and the guarantees
+(and non-guarantees) for each component.
+
+\begin{table}[H]
+\centering
+\caption{Threat model summary for the three components.}
+\label{tab:threat-summary}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}p{3.0cm}p{4.5cm}p{4.5cm}p{4.5cm}@{}}
+\toprule
+\textbf{Component} & \textbf{Threat model} & \textbf{Guarantees} & \textbf{Non-guarantees} \\
+\midrule
+PSI & Semi-honest, public salt & Intersection only; no raw IP exchange & Dictionary attack protection; malicious security; cardinality hiding; forward secrecy \\
+AuditChain & Honest-but-curious server; no access control & Commitment integrity; tamper detection; event trail & Update validity; Byzantine detection; availability; authorization \\
+DLG / SecAgg+ & Server sees gradient; simulation only & Risk assessment; noise eliminates signal (sim.) & Genuine SecAgg+ protocol; DP accounting; GATv2 evaluation; adaptive attack \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The table makes explicit that each component addresses a narrow slice of the overall
+security and privacy problem. The gaps are large and documented. A production system would
+need to close these gaps with stronger protocols, formal proofs, and integrated evaluation.

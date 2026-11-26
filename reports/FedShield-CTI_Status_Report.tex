@@ -1,0 +1,134 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.55in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={FedShield-CTI --- Project Status, Experimental Findings and Future Direction},
+  pdfauthor={FedShield-CTI Team},
+  pdfsubject={Decision-support memorandum for the project professor}
+}
+
+\definecolor{accent}{RGB}{20,55,95}
+\titleformat{\section}{\normalfont\large\bfseries\color{accent}}{\thesection}{0.5em}{}
+\titlespacing*{\section}{0pt}{5pt plus 1pt minus 1pt}{1.5pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries FedShield-CTI}\\[1pt]
+{\Large Project Status, Experimental Findings and Future Direction}\\[4pt]
+{\small Decision-support memorandum for the project professor}
+\end{center}
+\vspace{-3pt}
+
+{\small
+\renewcommand{\arraystretch}{1.0}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{0.145\textwidth}X@{}}
+Date & 6 November 2026\\
+Prepared for & [Professor Name]\\
+Team & [Member 1], [Member 2], [Member 3], [Member 4], [Member 5]\\
+Project & FedShield-CTI --- Federated Intrusion Detection over Heterogeneous CTI Graphs\\
+Program & Summer internship project; proposed continuation as major project\\
+\end{tabularx}
+}
+
+\vspace{0pt}
+\hrule
+\vspace{3pt}
+
+{\small\textit{Purpose.} This memorandum summarizes what the team planned, what was developed, what the frozen experiments established, what remains incomplete, and asks whether to close the summer internship project or continue it as the major project. It assesses the project as a whole, not individual contributions.}
+
+\section{Project overview and original objective}
+FedShield-CTI was originally conceived as an integrated federated intrusion-detection system for cyber-threat intelligence (CTI). The intended system combined (i) heterogeneous graph-based detection; (ii) federated learning and optimization, including FedProx; (iii) private set intersection (PSI) for cross-organization corroboration; (iv) secure aggregation and privacy protections; (v) on-chain audit and verifiable aggregation; and (vi) supporting explainability and security evaluation. Five team members worked across separate technical workstreams. The objective was to implement and evaluate these components together, not merely to produce isolated module demonstrations.
+
+\section{What was developed}
+Table~\ref{tab:status} summarizes the broader engineering project. Except where noted, these components are outside the frozen paper experiment described in Section~\ref{sec:evaluation}.
+
+\begin{table}[h!]
+\centering
+\small
+\renewcommand{\arraystretch}{1.02}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.145\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}X@{}}
+\toprule
+Workstream & Status & Evidence and boundary\\
+\midrule
+Graph learning and detection & Developed; used in frozen campaign & Heterogeneous graph construction and graph-based detection; earlier work included R-GAT. Final frozen campaign: two-layer heterogeneous GATv2 via PyG \texttt{to\_hetero} (256,130 parameters). R-GAT is not the final campaign model.\\
+FedProx & Implemented; outside frozen paper & Connected to the Flower federated training pipeline; tests and \(\mu\)-sweep artifacts exist.\\
+PSI & Implemented; outside frozen paper & Bloom-filter PSI over hashed host identifiers, with real-IP identity correction; connected to the broader runtime; tests and artifacts exist. Direct F1 uplift was approximately zero in the separate PSI study.\\
+On-chain audit & Implemented; outside frozen paper & Solidity \texttt{AuditChain}, Web3 integration, and HMAC signed-log fallback; connected to the broader pipeline. Local Anvil testing: 20/20 rounds committed and verified; tamper test detected. On-chain verification is distinct from the signed-log fallback.\\
+SecAgg / SecAgg+ & Partial; analytical/simulation only & Analytical communication-overhead model and Gaussian-noise simulation for DLG evaluation. No genuine SecAgg protocol in the training pipeline; this is not an implemented secure aggregation system.\\
+Differential privacy & Not implemented & No DP noise mechanism, DP-specific gradient clipping, or \(\varepsilon/\delta\) accounting.\\
+\bottomrule
+\end{tabularx}
+\caption{Component status in the broader FedShield-CTI project.}
+\label{tab:status}
+\end{table}
+
+Supporting explainability and Byzantine/FLTrust experiments exist separately, but are outside the frozen paper and are not presented as validated end-to-end results.
+
+\section{Final experimental evaluation}
+\label{sec:evaluation}
+\textbf{Design.} Frozen study: NF-ToN-IoT-v3, 27,520,260 raw records, 3\% stratified sample of 826,309 records, 46 flow features, binary benign/malicious labels. One dataset was partitioned into three synthetic organizations by attack family (A: dos/scanning; B: ddos/backdoor/mitm; C: xss/injection/password/ransomware); benign rows balance organization sizes. These are synthetic partitions of one dataset, not three independently collected real organizations. Model: two-layer heterogeneous GATv2 via PyG \texttt{to\_hetero} (256,130 parameters). Comparison: local-only vs FedAvg; five matched seeds (42--46); 90 local updates per organization.
+
+\textbf{Results.}
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric & Local-only & FedAvg & Paired difference\\
+\midrule
+Organization-mean F1 (primary) & \(0.6619 \pm 0.0174\) & \(0.8020 \pm 0.0609\) & \(+0.1401\)\\
+Pooled F1 (secondary) & 0.8803 & 0.8692 & \(-0.0111\)\\
+Class-macro F1 (secondary) & 0.9032 & 0.8835 & \(-0.0197\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Primary paired test: \(t(4)=5.78\), \(p\approx0.0045\); exact two-sided Wilcoxon \(p=0.0625\), the minimum attainable value at \(n=5\). Five-seed findings are exploratory and do not establish definitive superiority or fairness.
+
+\textbf{Separate non-graph control.} A FedAvg+MLP baseline (15,522 parameters; same data and protocol; no graph structure) reached \(0.7830 \pm 0.0206\) organization-mean F1 versus \(0.8020 \pm 0.0609\) for GATv2. Paired difference: \(-0.0190\) (95\% CI \(-0.0896\) to \(+0.0517\); \(p=0.497\)). No significant difference was established, but this is not evidence of equivalence. The 16.5-fold parameter asymmetry (15,522 versus 256,130) makes capacity a confound, and the comparison does not show that graph structure is unnecessary.
+
+\textbf{Interpretation.} Federation improved the organization-averaged primary metric in all five seeds, concentrated in Organization A (local-only 0.0761 versus FedAvg 0.4973). Pooled and class-macro F1 slightly decreased because Organizations B and C contain 85.5\% of attack-positive test flows and dominate those metrics. The findings are mixed and metric-dependent: evidence for federation under this synthetic partition, not universal superiority or generalization.
+
+\section{Current gaps and why the original plan is not complete}
+\begin{itemize}[leftmargin=1.15em,itemsep=0.5pt,topsep=1pt,parsep=0pt]
+\item The frozen experiment is narrower than the original vision: it evaluates only local-only versus FedAvg detection with the heterogeneous GATv2. FedProx, PSI, on-chain audit, secure aggregation, differential privacy, explainability, and multi-dataset behavior are not evaluated in it.
+\item FedProx, PSI, and on-chain audit are implemented with separate artifacts but are not integrated into the frozen detection campaign. Their evidence is component-level, not end-to-end. PSI's direct F1 effect was approximately zero in its separate study.
+\item SecAgg+ is not a real protocol implementation and differential privacy is absent. The experiment also uses one dataset split into three synthetic organizations, not independent real organizations. Multi-dataset/multi-domain work would require feature/label harmonization and new experiments; no performance improvement is claimed.
+\item Further integration, evaluation, ablations, and security/privacy validation are required before the original broader claims can be substantiated.
+\end{itemize}
+
+These gaps qualify the research claim, not the engineering effort. The project produced a heterogeneous graph and detection pipeline, a frozen five-seed reproducibility study, a Flower/FedProx integration, a Bloom-filter PSI implementation with identity correction, an audit contract with a signed-log fallback, and associated tests and artifacts. It is not a failure: it is an ambitious system whose implementation and evaluation scope evolved, and whose original end-to-end research objective remains to be demonstrated.
+
+\section{Two possible directions}
+\textbf{Option A --- Conclude as the summer internship project.} Consolidate the code, implementation evidence, documentation, and frozen findings; preserve all five members' contributions; pause the research paper rather than publish claims unsupported by the current evaluation; and begin a new, separately scoped major project. This closes the work responsibly and leaves a defensible component-level record, but the original integrated vision remains unfinished.
+
+\textbf{Option B --- Continue as the major project.} Carry FedShield-CTI forward with a revised scope and additional time; complete the intended integrations; investigate multi-dataset/multi-domain organization modeling; conduct appropriate ablations and security/privacy validation; and reconsider the paper after the necessary research and evaluation. This offers a path to the original vision, but requires substantial data harmonization, engineering, and experimental work, with no guarantee of improved performance or publishable outcomes.
+
+Both options preserve the team's work. The trade-off is between closing responsibly with a strong component-level record and allocating more time to complete the original vision.
+
+\section{Decision requested}
+We ask the professor to advise on:
+\begin{enumerate}[leftmargin=1.25em,itemsep=0pt,topsep=1pt,parsep=0pt]
+\item whether to close FedShield-CTI as the summer internship project or continue it as the major project;
+\item whether the paper should be paused until the broader system and its evaluation are sufficiently complete;
+\item which direction is academically and practically appropriate.
+\end{enumerate}
+We can provide the repository, artifacts, or a short demonstration to support the decision.
+
+\vspace{1pt}
+\hrule
+\vspace{2pt}
+{\small Respectfully submitted by the five-member FedShield-CTI team.}
+
+\end{document}

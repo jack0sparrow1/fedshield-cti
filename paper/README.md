@@ -15,8 +15,15 @@ self-contained and uses:
 
 The final experiment is protocol `paper-finalization-v1`: five matched GPU seeds
 (42–46), local-only vs FedAvg, three organizations, nine split-isolated graphs.
-It does **not** include FedProx, secure aggregation, PSI, differential privacy,
-on-chain audit, extra seeds/models/datasets, or hyperparameter tuning.
+The frozen campaign does **not** evaluate FedProx, secure aggregation, PSI,
+differential privacy, or on-chain audit, and adds no extra seeds, models,
+datasets, or hyperparameter tuning. Those excluded layers are separate
+implemented system components with their own artifacts, not removed work: PSI
+and the privacy/gradient-inversion study are in `privacy/` and `eval/m5_privacy/`,
+FedProx and SecAgg+ in `federated/` and `eval/m4_server/`, and the on-chain audit in
+`audit/` and `eval/m3_audit/`. The manuscript credits them as broader-system work
+and claims no privacy, security, or verifiability result from the detection
+experiment.
 
 All paper numbers use sample standard deviations (ddof=1). The `aggregate.std`
 fields embedded in the frozen result JSONs are population SDs (ddof=0) and are
@@ -35,7 +42,9 @@ pdflatex paper_draft.tex   # resolve the table reference
 The files below are historical drafts from earlier phases. They describe
 different experiments and claims (single-seed or CPU results,
 FedProx/SecAgg/PSI/on-chain features, and different numbers) and are **not**
-part of the final manuscript. Do not copy numbers or claims from them.
+part of the final manuscript. Do not copy numbers or claims from them. The
+underlying system components are not withdrawn; they remain implemented and
+are evaluated separately, outside the frozen detection protocol.
 
 | File | Status |
 |---|---|

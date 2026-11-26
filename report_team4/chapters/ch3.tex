@@ -1,0 +1,265 @@
+\chapter{Dataset, Partition, and System Architecture}
+
+\section{The NF-ToN-IoT-v3 Dataset}
+
+The experiments use NF-ToN-IoT-v3, the NetFlow representation of the ToN-IoT capture
+\cite{moustafa2021toniot,sarhan2021netflow,nftoniotv3}. The full dataset contains 27{,}520{,}260 flow
+records and 55 columns. Of these, 46 are numeric flow features used as model inputs (packet and
+byte counts, TCP flags, flow duration, inter-arrival-time statistics, protocol and port
+information). The remaining 9 columns are the binary \texttt{Label} column (benign/malicious),
+the categorical \texttt{Attack} column (family name), \texttt{IPV4\_SRC\_ADDR},
+\texttt{IPV4\_DST\_ADDR} (identifier columns used for partitioning), \texttt{FLOW\_START\_MILLISECONDS},
+\texttt{FLOW\_END\_MILLISECONDS} (timestamp columns used for temporal splitting), and
+\texttt{L4\_SRC\_PORT}, \texttt{L4\_DST\_PORT}, \texttt{PROTOCOL} (service-identity columns
+used to construct the service node type). Identifier and timestamp columns are retained for
+partitioning and split construction but are not model inputs.
+
+A 3\% stratified sample is used for the frozen campaign. The sample contains 826{,}309 rows.
+Stratification is performed on the attack label so that the family proportions of the full
+dataset are preserved, with a minimum of 500 rows for rare families. Table~\ref{tab:classes}
+reports the class composition of the sample and the corresponding full-dataset counts. The
+sampling fractions are close to 3.00\% for every family, and the rare classes \texttt{mitm}
+and \texttt{ransomware} are raised to the 500-row floor. A distribution audit compared all 46
+features across all ten classes and found no standardised mean difference above 0.2, which
+supports the use of the sample as a faithful reduced representation for the present
+experiments \cite{datasetaudit}.
+
+\begin{table}[H]
+\centering
+\caption{Class composition of the full NF-ToN-IoT-v3 dataset and the 3\% stratified sample.}
+\label{tab:classes}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Attack family} & \textbf{Full dataset} & \textbf{3\% sample} & \textbf{Sample share} \\
+\midrule
+Benign       & 16{,}792{,}214 & 503{,}767 & 60.97\% \\
+DDoS         & 4{,}141{,}256  & 124{,}237 & 15.04\% \\
+XSS          & 2{,}834{,}435  & 85{,}033  & 10.29\% \\
+Password     & 1{,}594{,}777  & 47{,}844  & 5.79\% \\
+Scanning     & 1{,}358{,}977  & 40{,}769  & 4.93\% \\
+Injection    & 381{,}777      & 11{,}453  & 1.39\% \\
+DoS          & 203{,}456      & 6{,}104   & 0.74\% \\
+Backdoor     & 203{,}384      & 6{,}102   & 0.74\% \\
+MITM         & 6{,}013        & 500       & 0.06\% \\
+Ransomware   & 3{,}971        & 500       & 0.06\% \\
+\midrule
+Total        & 27{,}520{,}260 & 826{,}309 & 100.00\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The sample is imbalanced in the binary sense: 503{,}767 rows are benign and 322{,}542 are
+malicious, so attacks account for 39.0\% of the sample. This is less extreme than many
+operational captures, where malicious traffic is a small fraction of the whole, but it is
+sufficient to make accuracy uninformative and to require class-sensitive metrics. The sample
+is also imbalanced across attack families, with DDoS alone contributing 38.5\% of the attack
+rows. The partition described next turns this family imbalance into a deliberate
+non-IID structure.
+
+\section{Synthetic Attack-Family Partition}
+
+The three organizations are constructed by assigning each attack family to exactly one
+organization and distributing benign rows so that the total organization sizes are
+approximately equal. The assignment is summarised in Table~\ref{tab:partition}. Organization
+A receives DoS and scanning traffic, Organization B receives DDoS, backdoor, and MITM traffic,
+and Organization C receives XSS, injection, password, and ransomware traffic. Benign rows are
+shuffled with a fixed seed and allocated to each organization until its target size is
+reached; any remaining benign rows are assigned to the smallest organization in turn. The
+resulting sizes are 275{,}437 rows for A and 275{,}436 rows for B and C, a difference of one
+row.
+
+\begin{table}[H]
+\centering
+\caption{Attack-family partition and binary composition of the three synthetic organizations.}
+\label{tab:partition}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Org} & \textbf{Attack families} & \textbf{Total} & \textbf{Attack} & \textbf{Benign} & \textbf{Attack share} \\
+\midrule
+A & DoS, scanning & 275{,}437 & 46{,}873 & 228{,}564 & 17.02\% \\
+B & DDoS, backdoor, MITM & 275{,}436 & 130{,}839 & 144{,}597 & 47.50\% \\
+C & XSS, injection, password, ransomware & 275{,}436 & 144{,}830 & 130{,}606 & 52.58\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This construction is a controlled simulation of threat specialization, not a sample of real
+organizations. Real organizations differ in size, service mix, detection stack, and data
+collection policy, and their attack distributions overlap to a degree that this partition
+deliberately removes. The partition is nevertheless useful for the question at hand because
+it creates a strong, reproducible form of label skew. Organization A has relatively few attack
+examples and a benign-dominated test set, while Organizations B and C are attack-heavy. A
+model that performs well on average but fails on A is therefore visible in the per-organization
+breakdown.
+
+The benign allocation uses attack counts computed over the full sample. Because the split is
+class-conditional and proportional, this is algebraically equivalent to using train-only
+attack counts scaled by the inverse training fraction, up to integer rounding. The partition
+is fixed before training and does not use validation or test features. This detail matters for
+the leakage argument: the allocation uses aggregate label counts, not individual test labels or
+test features, and the resulting partition is identical for both training arms.
+
+\section{Class-Conditional Sequential Temporal Split}
+
+Each organization is divided into training, validation, and test sets with proportions
+70/10/20. The split unit is the pair (organization, attack family), including benign traffic.
+Within each unit, rows are sorted by timestamp ascending, with the stable source row index as a
+tie-breaker, and the first 70\% becomes training data, the next 10\% validation data, and the
+last 20\% test data. This protocol is called a class-conditional sequential temporal split.
+
+The protocol has two intended properties. First, within each organization and family, the test
+period follows the training and validation periods, so the evaluation is temporally forward
+for that unit. Second, every organization and family contributes to every split, which avoids
+empty cells that would make per-class or per-organization metrics undefined. The protocol does
+not claim a single global chronology. Attack families occupy different time windows in
+NF-ToN-IoT-v3, and a global cutoff would leave some organization-family cells without a
+training or test partition. The audit therefore records
+\texttt{global\_chronology\_claimed = false} and reports that timestamp overlap across
+organizations is present. This is a deliberate trade-off, not an oversight.
+
+Table~\ref{tab:splits} gives the resulting split sizes and binary composition. The three test
+sets are almost exactly equal in size, which is useful for the organization-mean metric. Their
+attack prevalence differs sharply: 17.0\% for A, 47.5\% for B, and 52.6\% for C. Organizations
+B and C contain 55{,}138 of the 64{,}515 attack-positive test flows, or 85.5\%. This single
+fact explains much of the difference between the organization-mean and pooled results in
+Chapter 7.
+
+\begin{table}[H]
+\centering
+\caption{Split sizes and binary composition for each organization.}
+\label{tab:splits}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Org} & \textbf{Split} & \textbf{Total} & \textbf{Benign} & \textbf{Attack} & \textbf{Attack share} \\
+\midrule
+\multirow{3}{*}{A} & Train & 192{,}804 & 159{,}994 & 32{,}810 & 17.02\% \\
+                   & Val   & 27{,}542  & 22{,}856  & 4{,}686  & 17.01\% \\
+                   & Test  & 55{,}091  & 45{,}714  & 9{,}377  & 17.02\% \\
+\midrule
+\multirow{3}{*}{B} & Train & 192{,}803 & 101{,}217 & 91{,}586 & 47.50\% \\
+                   & Val   & 27{,}542  & 14{,}459  & 13{,}083 & 47.50\% \\
+                   & Test  & 55{,}091  & 28{,}921  & 26{,}170 & 47.50\% \\
+\midrule
+\multirow{3}{*}{C} & Train & 192{,}804 & 91{,}424  & 101{,}380 & 52.58\% \\
+                   & Val   & 27{,}542  & 13{,}060  & 14{,}482  & 52.58\% \\
+                   & Test  & 55{,}090  & 26{,}122  & 28{,}968  & 52.58\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The split audit checks three properties for every organization-family cell: the training
+timestamp maximum precedes the validation minimum, the validation maximum precedes the test
+minimum, and the split is reproducible from the timestamps and the stable tie-breaker. All
+checks pass. The audit also reports 2{,}203 exact duplicate rows and 2{,}287 composite keys
+that appear in more than one split. These duplicates arise because the split is not globally
+chronological and because NetFlow records can repeat. The count is small relative to 826{,}309
+rows (0.27\% for exact duplicates), but it is a known limitation. A stricter deduplication
+policy would remove the duplicates at the cost of changing the frozen partition, so the
+limitation is documented rather than repaired post hoc.
+
+\section{System Architecture}
+
+Figure~\ref{fig:pipeline} shows the end-to-end pipeline. The raw dataset is sampled once,
+partitioned into organizations, and split. Each organization-split pair is then passed through
+an independent graph builder, producing nine \texttt{HeteroData} objects. The training graphs
+are consumed by either the local-only trainer or the FedAvg trainer. The validation graphs are
+used only for diagnostics, and the test graphs are used only for final evaluation. The two
+training arms share the same graph files, the same model definition, the same seed-specific
+initialisation, and the same loss and optimizer hyperparameters.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.42cm and 0.42cm,
+  stage/.style={draw=navy,fill=lightgrey,rounded corners=2pt,align=center,
+    minimum height=1.05cm,text width=2.35cm,font=\scriptsize\bfseries,inner sep=3pt},
+  data/.style={draw=teal,fill=white,rounded corners=2pt,align=center,
+    minimum height=1.05cm,text width=2.35cm,font=\scriptsize,inner sep=3pt},
+  arrow/.style={-{Latex[length=2mm]},thick,color=slate}
+]
+\node[data] (raw) {NF-ToN-IoT-v3\\27.5M rows};
+\node[stage,right=of raw] (sample) {3\% stratified\\sample\\826,309 rows};
+\node[stage,right=of sample] (part) {Attack-family\\partition\\A / B / C};
+\node[stage,right=of part] (split) {Class-conditional\\temporal split\\70 / 10 / 20};
+\node[stage,right=of split] (graph) {Split-isolated\\graph builder\\9 graphs};
+\draw[arrow] (raw) -- (sample);
+\draw[arrow] (sample) -- (part);
+\draw[arrow] (part) -- (split);
+\draw[arrow] (split) -- (graph);
+
+\node[stage,below=0.75cm of graph] (eval) {Final evaluation\\test graphs\\five seeds};
+\node[stage,left=of eval] (fed) {FedAvg\\30 rounds $\times$ 3 epochs};
+\node[stage,left=of fed] (local) {Local-only\\90 full-batch\\epochs};
+\node[data,left=of local] (init) {Shared seed-specific\\initialisation\\and hyperparameters};
+\draw[arrow] (graph) -- (eval);
+\draw[arrow] (graph.south) |- ++(0,-0.35) -| (fed.north);
+\draw[arrow] (graph.south) |- ++(0,-0.35) -| (local.north);
+\draw[arrow] (init) -- (local);
+\draw[arrow] (init.south) |- ++(0,-0.35) -| (fed.south);
+\draw[arrow] (local.north) -- ++(0,0.55) -| (eval.south west);
+\draw[arrow] (fed.north) -- (eval.south);
+\end{tikzpicture}
+\caption{End-to-end experimental pipeline. The two training arms consume the same nine
+split-isolated graphs and the same seed-specific initialisation.}
+\label{fig:pipeline}
+\end{figure}
+
+The pipeline is implemented in Python. The graph builder uses pandas and NetworkX for
+inspection, and PyTorch Geometric for the trainable representation \cite{fey2019pyg}. The
+models are implemented in PyTorch. The frozen campaign is executed by a Python harness that
+calls the local-only and FedAvg trainers in process. A separate Flower-based pipeline exists
+for the broader project \cite{beutel2020flower}, but it is not the executor of the frozen
+campaign. This distinction is important: the campaign measures the FedAvg algorithm under
+controlled conditions, not the behaviour of a distributed deployment.
+
+\section{Computational Environment and Provenance}
+
+All ten runs (two arms, five seeds) were executed on a single machine with an NVIDIA GeForce
+RTX 3050 A Laptop GPU with 4{,}292{,}345{,}856 bytes of memory. The recorded software stack is
+Python 3.13.5, PyTorch 2.14.0 with CUDA 13.0, and PyTorch Geometric 2.8.0. The combined
+runtime for the ten runs was 1{,}465.6 seconds: 718.9 seconds for local-only and 746.7 seconds
+for FedAvg. The peak allocated memory across all runs was 3{,}716 MiB, leaving approximately
+377 MiB of allocated headroom. These figures are descriptive. They are not a controlled
+efficiency benchmark, because the arms perform different numbers of optimizer steps and
+different amounts of data movement.
+
+The campaign manifest records the dataset name, partition mode, protocol version, seed list,
+model description, hyperparameters, graph directory, and graph fingerprints. The analysis
+compares the manifest against both result files and verifies that the seed lists, parameter
+counts, initialisation hashes, and graph hashes match. All checks pass. Table~\ref{tab:env}
+summarises the environment.
+
+\begin{table}[H]
+\centering
+\caption{Recorded computational environment and campaign cost.}
+\label{tab:env}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Item} & \textbf{Value} \\
+\midrule
+Operating environment & Conda \texttt{base}, Python 3.13.5 \\
+Deep-learning stack & PyTorch 2.14.0+cu130, PyTorch Geometric 2.8.0 \\
+Accelerator & NVIDIA GeForce RTX 3050 A Laptop GPU, 4{,}093.5 MiB \\
+CUDA build and driver & CUDA 13.0, driver 592.82 \\
+Local-only runtime & 718.9 s across five seeds \\
+FedAvg runtime & 746.7 s across five seeds \\
+Combined runtime & 1{,}465.6 s \\
+Peak allocated memory & 3{,}716 MiB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Summary}
+
+The dataset and partition define the experimental setting. NF-ToN-IoT-v3 provides a
+standardised NetFlow representation with ten attack families. The 3\% sample preserves the
+family proportions and the feature distributions closely enough for the present comparison.
+The attack-family partition creates a strong, reproducible label skew across three
+organizations of equal size. The class-conditional temporal split gives each organization and
+family a forward-in-time test period while avoiding empty cells. The next chapter describes how
+each organization-split pair is converted into a heterogeneous graph and how the graph is
+protected against label and test leakage.

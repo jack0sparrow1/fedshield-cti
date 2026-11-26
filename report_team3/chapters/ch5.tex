@@ -1,0 +1,211 @@
+\chapter{AuditChain and Signed-Log Fallback}
+
+\section{AuditChain Contract}
+
+The AuditChain contract is a Solidity smart contract that records a commitment to the
+aggregated model for each federated training round. It is deployed on a local Anvil chain
+(an EVM-compatible development chain from the Foundry toolkit) and provides the following
+interface:
+
+\begin{lstlisting}[language=Java,basicstyle=\ttfamily\small,frame=single,breaklines=true,columns=fullflexible,keepspaces=true]
+contract AuditChain {
+    struct RoundCommit {
+        uint256 roundId;
+        bytes32 commitmentHash;
+        uint256 timestamp;
+        bool exists;
+    }
+
+    mapping(uint256 => RoundCommit) public rounds;
+    event RoundCommitted(uint256 indexed roundId, bytes32 commitmentHash, uint256 timestamp);
+
+    function commitRound(uint256 roundId, bytes32 commitmentHash) external {
+        require(!rounds[roundId].exists, "Round already committed");
+        rounds[roundId] = RoundCommit(roundId, commitmentHash, block.timestamp, true);
+        emit RoundCommitted(roundId, commitmentHash, block.timestamp);
+    }
+
+    function verifyRound(uint256 roundId, bytes32 commitmentHash) external view returns (bool) {
+        if (!rounds[roundId].exists) return false;
+        return rounds[roundId].commitmentHash == commitmentHash;
+    }
+
+    function getRound(uint256 roundId) external view returns (uint256, bytes32, uint256, bool) {
+        RoundCommit storage r = rounds[roundId];
+        return (r.roundId, r.commitmentHash, r.timestamp, r.exists);
+    }
+}
+\end{lstlisting}
+
+The commitment hash is constructed as follows: the aggregated model (a PyTorch state dict)
+is serialized to a canonical string representation, hashed with SHA-256 to produce a 32-byte
+digest, and that digest is encoded as a hex string. The hex string is then hashed with
+Keccak-256 (the Ethereum hash function) to produce the \texttt{bytes32} commitment stored
+on-chain. This two-step hashing (SHA-256 then Keccak-256) separates the model-hashing
+domain from the on-chain domain.
+
+The contract has the following properties:
+\begin{itemize}
+  \item \textbf{One commit per round:} the \texttt{commitRound} function reverts if a round
+  ID is reused. This prevents overwriting a previous commitment.
+  \item \textbf{No access control:} any caller can invoke \texttt{commitRound}. In a
+  production deployment, this would be restricted to the aggregator's address.
+  \item \textbf{View verification:} \texttt{verifyRound} is a view function that reads the
+  stored commitment and compares it to the provided hash. It costs no gas to call.
+  \item \textbf{Event emission:} \texttt{RoundCommitted} provides an off-chain audit trail
+  that can be indexed by block explorers or log processors.
+  \item \textbf{Hash-only integrity:} the contract stores a hash of the aggregated model.
+  It does not verify that the model was correctly aggregated, that the updates were valid,
+  or that no Byzantine client participated. It only proves that \textit{if} the model hash
+  is known independently, the on-chain record commits to that hash.
+\end{itemize}
+
+\section{HMAC-SHA256 Signed-Log Fallback}
+
+For environments where a blockchain is not available or not desired, the project implements
+an HMAC-SHA256 signed log. The server signs a canonical JSON representation of each round's
+data:
+
+\begin{lstlisting}[language=Python,basicstyle=\ttfamily\small,frame=single,breaklines=true,columns=fullflexible,keepspaces=true]
+def sign_round(round_data: dict, secret: bytes) -> str:
+    canonical = json.dumps(round_data, sort_keys=True, separators=(',', ':')).encode()
+    return hmac.new(secret, canonical, hashlib.sha256).hexdigest()
+
+def verify_round(round_data: dict, secret: bytes, signature: str) -> bool:
+    expected = sign_round(round_data, secret)
+    return hmac.compare_digest(expected, signature)
+\end{lstlisting}
+
+The secret key is loaded from an environment variable (e.g.,
+\texttt{os.environ["FEDSHIELD\_AUDIT\_SECRET"]}). The example literal
+\texttt{b"fedshield-audit-secret"} (22 bytes) is shown for illustration only; the real key is
+generated at deployment time and stored outside the source code. The round data includes
+the round ID, the model hash (SHA-256 of the serialized state dict), the timestamp, and
+the list of participating clients. The signed log is written to a local file and can be
+verified by any party that possesses the secret key.
+
+The HMAC fallback provides integrity against tampering with the log file but has the
+following limitations:
+\begin{itemize}
+  \item \textbf{Centralized secret:} the same secret is shared between the server and the
+  verifiers. If the secret is compromised, all past and future signatures can be forged.
+  \item \textbf{No public verifiability:} unlike the blockchain, the HMAC log cannot be
+  verified by a third party without the secret.
+  \item \textbf{No ordering guarantee:} the log file can be reordered or truncated without
+  detection unless additional structure (e.g., a hash chain) is added.
+  \item \textbf{No access control:} the secret is a symmetric key; there is no distinction
+  between the signer and the verifier roles.
+\end{itemize}
+
+The signed log is a fallback, not a replacement for the blockchain audit. In the benchmark,
+both mechanisms are run in parallel for the same rounds.
+
+\section{Benchmark Methodology}
+
+The audit benchmark runs 20 federated rounds using \textit{simulated} model hashes (a dummy
+hash is used in place of the actual aggregated model). For each round:
+\begin{enumerate}
+  \item The server aggregates the client updates (simulated: a dummy model hash is used).
+  \item The model hash is computed as \texttt{SHA-256(str(state\_dict).encode())}.
+  \item The commitment is \texttt{Keccak-256(model\_hash.hex().encode())}.
+  \item \texttt{commitRound} is called on the Anvil chain.
+  \item \texttt{verifyRound} is called to confirm the commitment.
+  \item The round data is signed with HMAC-SHA256 and appended to the signed log.
+  \item The HMAC signature is verified.
+\end{enumerate}
+
+After the 20 rounds, a tamper test is performed: the commitment for round 10 is flipped
+(one bit inverted) and \texttt{verifyRound} is called with the tampered hash. The test
+expects \texttt{verifyRound} to return \texttt{false}.
+
+Latencies are measured in three configurations:
+\begin{itemize}
+  \item \textbf{WSL-integrated:} the Python client calls the Anvil RPC over the WSL boundary.
+  This is the configuration used in the integrated Flower pipeline.
+  \item \textbf{Native:} a Foundry script runs the same 20 commits and verifies directly
+  against the Anvil process, avoiding the WSL boundary.
+  \item \textbf{C4 comparison:} latency figures from the C4 audit study \cite{c4audit2023}
+  are provided for context (blockchain commit 25.18 ms, verify 11.27 ms; signed log commit
+  0.12 ms, verify 0.96 ms). These are not reproduced in this project.
+\end{itemize}
+
+\section{Results}
+
+\subsection{Round Commitment and Verification}
+
+All 20 rounds are committed and verified successfully on both the WSL-integrated and native
+configurations. These results are from a component-level benchmark using simulated model
+hashes; the actual global model weights from the frozen detection campaign were not
+committed in this evaluation.
+
+\begin{table}[H]
+\centering
+\caption{AuditChain 20-round component-level benchmark results (simulated model-hash inputs).}
+\label{tab:audit-rounds}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Metric} & \textbf{WSL-integrated} & \textbf{Native} \\
+\midrule
+Rounds committed & 20 / 20 & 20 / 20 \\
+Rounds verified & 20 / 20 & 20 / 20 \\
+Tamper detected & yes & yes \\
+HMAC log verified & 20 / 20 & 20 / 20 \\
+Mean commit latency & 146.74 ms & 21.97 ms \\
+Mean verify latency & 143.39 ms & 11.27 ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The native benchmark shows that the contract logic itself is fast (commit $\approx$ 22 ms,
+verify $\approx$ 11 ms). The WSL-integrated latency is dominated by the WSL RPC boundary
+($\approx$ 125 ms overhead per call). The C4 comparison \cite{c4audit2023} reports similar
+native latencies (commit 25.18 ms, verify 11.27 ms) and much lower signed-log latencies
+(commit 0.12 ms, verify 0.96 ms), confirming that the HMAC fallback is orders of magnitude
+faster than the blockchain for this workload.
+
+\subsection{Tamper Detection}
+
+The tamper test flips one bit of the commitment hash for round 10 and calls
+\texttt{verifyRound}. The function returns \texttt{false}, as expected. The HMAC log
+verification for round 10 also returns \texttt{false} when the tampered data is provided.
+This confirms that both mechanisms detect a modified commitment.
+
+\subsection{Event Emission}
+
+The \texttt{RoundCommitted} event is emitted for each of the 20 rounds. The events can be
+queried from the Anvil chain using \texttt{cast logs} or the Foundry event API. The event
+provides an off-chain audit trail that is independent of the contract's storage.
+
+\section{Limitations}
+
+The AuditChain implementation has the following limitations:
+
+\begin{enumerate}
+  \item \textbf{Hash-only integrity.} The contract commits to a hash of the aggregated
+  model. It does not verify that the aggregation was computed correctly, that the client
+  updates were valid, or that no Byzantine client participated. A malicious server could
+  commit to a hash of an arbitrary model, and the contract would accept it.
+  \item \textbf{No access control.} The \texttt{commitRound} function has no \texttt{onlyOwner}
+  or role-based restriction. Any address can commit a round. In a production deployment,
+  this would be restricted to the designated aggregator.
+  \item \textbf{No Byzantine detection.} The contract does not detect a client that submits
+  a well-formed but harmful update (e.g., a model poisoned with a backdoor). This is a
+  property of the aggregation protocol, not the audit layer, but the audit layer does not
+  provide any mitigation.
+  \item \textbf{Centralized HMAC fallback.} The signed log uses a shared secret. If the
+  secret is compromised, the entire log can be forged. The secret is stored in the
+  configuration file and is not rotated.
+  \item \textbf{Local Anvil only.} The benchmark runs on a local Anvil chain. Anvil is a
+  development chain with instant finality, no gas costs, and no consensus overhead. A
+  production deployment on a public or consortium chain would have different latency,
+  cost, and finality characteristics.
+  \item \textbf{No update validity proof.} The commitment is to the \textit{output} of the
+  aggregation (the global model), not to the \textit{inputs} (the client updates). A
+  validity proof would require a zero-knowledge proof of correct aggregation or a
+  threshold signature scheme, neither of which is implemented.
+\end{enumerate}
+
+These limitations mean that AuditChain provides integrity evidence for the recorded rounds,
+not a guarantee of correct aggregation or update validity. The component is evaluated
+independently and is not connected to the frozen detection campaign.

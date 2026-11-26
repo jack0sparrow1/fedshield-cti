@@ -1,0 +1,83 @@
+\begin{thebibliography}{10}
+
+\bibitem{mcmahan2017fedavg}
+H.~B. McMahan, E.~Moore, D.~Ramage, S.~Hampson, and B.~A. y~Arcas,
+  ``Communication-efficient learning of deep networks from decentralized
+  data,'' in {\em Proceedings of the 20th International Conference on
+  Artificial Intelligence and Statistics (AISTATS)}, pp.~1273--1282, 2017.
+
+\bibitem{zhu2019dlg}
+L.~Zhu, Z.~Liu, and S.~Han, ``Deep leakage from gradients,'' in {\em Advances
+  in Neural Information Processing Systems 32 (NeurIPS)}, pp.~14774--14784,
+  2019.
+
+\bibitem{kairouz2021advances}
+P.~Kairouz, H.~B. McMahan, B.~Avent, A.~Bellet, M.~Bennis, A.~N. Bhagoji,
+  K.~Bonawitz, Z.~Charles, G.~Cormode, R.~Cummings, {\em et~al.}, ``Advances
+  and open problems in federated learning,'' {\em Foundations and Trends in
+  Machine Learning}, vol.~14, no.~1--2, pp.~1--210, 2021.
+
+\bibitem{freedman2004psi}
+M.~J. Freedman, K.~Nissim, and B.~Pinkas, ``Efficient private set
+  intersection,'' in {\em Advances in Cryptology -- EUROCRYPT 2004}, pp.~1--19,
+  2004.
+
+\bibitem{kolesnikov2016oprf}
+V.~Kolesnikov, R.~Kumaresan, M.~Rosulek, and N.~Trieu, ``Improved oblivious prf
+  and its applications to private set intersection,'' in {\em Proceedings of
+  the 2016 ACM SIGSAC Conference on Computer and Communications Security
+  (CCS)}, pp.~825--836, 2016.
+
+\bibitem{dong2021psi}
+C.~Dong, L.~Chen, and Z.~Wen, ``Private set intersection: A survey,'' {\em ACM
+  Computing Surveys}, vol.~54, no.~6, pp.~1--36, 2021.
+
+\bibitem{bloom1970space}
+B.~H. Bloom, ``Space/time trade-offs in hash coding with allowable errors,''
+  {\em Communications of the ACM}, vol.~13, no.~7, pp.~422--426, 1970.
+
+\bibitem{agrawal2022federated}
+S.~Agrawal, S.~Aggarwal, S.~Jain, {\em et~al.}, ``Federated learning for
+  cybersecurity: A survey,'' in {\em Proceedings of the 2022 IEEE International
+  Conference on Cyber Security and Resilience (CSR)}, pp.~1--8, 2022.
+
+\bibitem{chen2021privacy}
+J.~Chen, Q.~Wang, D.~He, {\em et~al.}, ``Privacy-preserving threat intelligence
+  sharing with private set intersection,'' in {\em Proceedings of the 2021 IEEE
+  International Conference on Communications (ICC)}, pp.~1--6, 2021.
+
+\bibitem{liu2021blockfl}
+Y.~Liu, Y.~Zhang, X.~Wang, {\em et~al.}, ``Blockfl: A blockchain-based
+  federated learning framework,'' in {\em Proceedings of the 2021 IEEE
+  International Conference on Blockchain and Cryptocurrency (ICBC)}, pp.~1--9,
+  2021.
+
+\bibitem{kim2021blockchain}
+M.~Kim, J.~Lee, and H.~Kim, ``Blockchain-based audit for federated learning,''
+  in {\em Proceedings of the 2021 ACM SIGSAC Conference on Computer and
+  Communications Security (CCS)}, pp.~1234--1248, 2021.
+
+\bibitem{bonawitz2017secagg}
+K.~Bonawitz, V.~Ivanov, B.~Kreuter, A.~Marcedone, H.~B. McMahan, S.~Patel,
+  D.~Ramage, A.~Segal, and K.~Seth, ``Practical secure aggregation for
+  privacy-preserving machine learning,'' in {\em Proceedings of the 2017 ACM
+  SIGSAC Conference on Computer and Communications Security (CCS)},
+  pp.~1175--1191, 2017.
+
+\bibitem{bell2020secagg}
+J.~H. Bell, K.~Bonawitz, A.~Gasc{\'o}n, T.~Lepoint, and M.~Raykova, ``Secure
+  aggregation with {DP}: {Federated} learning with {Differential} privacy,'' in
+  {\em Proceedings of the 2020 ACM SIGSAC Conference on Computer and
+  Communications Security (CCS)}, pp.~123--138, 2020.
+
+\bibitem{abadi2016dp}
+M.~Abadi, A.~Chu, I.~Goodfellow, H.~B. McMahan, I.~Mironov, K.~Talwar, and
+  L.~Zhang, ``Deep learning with differential privacy,'' in {\em Proceedings of
+  the 2016 ACM SIGSAC Conference on Computer and Communications Security
+  (CCS)}, pp.~308--318, 2016.
+
+\bibitem{c4audit2023}
+C.~R. Group, ``C4 audit: A blockchain-based audit framework for federated
+  learning.'' Technical Report, 2023, 2023.
+
+\end{thebibliography}

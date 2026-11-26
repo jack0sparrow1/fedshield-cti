@@ -1,0 +1,741 @@
+{
+  "comparison": "fedavg_mlp_5seed vs fedavg_5seed (hetero-GATv2)",
+  "paired_by": "seed",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "primary_metric": "organization_mean_f1",
+  "secondary_metric_role": "exploratory",
+  "parameter_counts": {
+    "mlp": 15522,
+    "hetero_gatv2": 256130,
+    "mlp_percent_of_gat": 6.06,
+    "ratio_gat_over_mlp": 16.501,
+    "parameter_matched": false,
+    "note": "The MLP is not parameter-matched to hetero-GATv2. Capacity is a confound, especially if the MLP performs worse."
+  },
+  "comparisons": {
+    "organization_mean_f1": {
+      "metric": "organization_mean_f1",
+      "role": "primary",
+      "mlp": {
+        "mean": 0.783045259263658,
+        "sd": 0.020625437019640824,
+        "sem": 0.009223975848311508,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.7574353966691508,
+          0.8086551218581651
+        ],
+        "n": 5,
+        "values": [
+          0.7936487971345318,
+          0.791444543761926,
+          0.7728305279656644,
+          0.8048780664339956,
+          0.7524243610221723
+        ],
+        "ddof": 1
+      },
+      "hetero_gatv2": {
+        "mean": 0.8020147122796161,
+        "sd": 0.060938993281055134,
+        "sem": 0.027252746291368445,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.7263489582357487,
+          0.8776804663234834
+        ],
+        "n": 5,
+        "values": [
+          0.8661488535396341,
+          0.8157613785736167,
+          0.700662784110178,
+          0.815237653496954,
+          0.8122628916776976
+        ],
+        "ddof": 1
+      },
+      "paired_difference_mlp_minus_gat": {
+        "mean": -0.018969453015958072,
+        "sd": 0.056886993117269836,
+        "sem": 0.025440636729155603,
+        "ci_95": [
+          -0.08960398433573749,
+          0.05166507830382134
+        ],
+        "t_statistic": -0.7456359374142003,
+        "degrees_of_freedom": 4,
+        "t_p_two_sided_exact": 0.49731922137421425,
+        "t_p_one_sided_exact": 0.24865961068710712,
+        "n": 5,
+        "n_positive": 1,
+        "n_negative": 4,
+        "n_zero": 0,
+        "all_positive": false,
+        "values": [
+          -0.07250005640510226,
+          -0.02431683481169078,
+          0.07216774385548641,
+          -0.010359587062958364,
+          -0.05983853065552536
+        ],
+        "ddof": 1,
+        "cohens_dz": -0.3334585285049861,
+        "cohens_dz_note": "mean paired difference / sample SD of paired differences; descriptive only"
+      },
+      "wilcoxon_signed_rank": {
+        "statistic": 4.0,
+        "w_plus": 4.0,
+        "w_minus": 11.0,
+        "p_two_sided_exact": 0.4375,
+        "p_two_sided_scipy_exact": 0.4375,
+        "n": 5,
+        "method": "exact_enumeration_of_all_sign_assignments",
+        "min_attainable_two_sided_p": 0.0625,
+        "note": "n=5: the exact two-sided test has only 32 sign assignments and its minimum attainable two-sided p-value is 2/32 = 0.0625. A non-significant exact result at n=5 therefore reflects the resolution of the test, not necessarily the absence of an effect."
+      },
+      "direction": {
+        "mlp_higher": 1,
+        "mlp_lower": 4,
+        "equal": 0
+      },
+      "per_seed": {
+        "42": {
+          "mlp": 0.7936487971345318,
+          "hetero_gatv2": 0.8661488535396341,
+          "difference_mlp_minus_gat": -0.07250005640510226
+        },
+        "43": {
+          "mlp": 0.791444543761926,
+          "hetero_gatv2": 0.8157613785736167,
+          "difference_mlp_minus_gat": -0.02431683481169078
+        },
+        "44": {
+          "mlp": 0.7728305279656644,
+          "hetero_gatv2": 0.700662784110178,
+          "difference_mlp_minus_gat": 0.07216774385548641
+        },
+        "45": {
+          "mlp": 0.8048780664339956,
+          "hetero_gatv2": 0.815237653496954,
+          "difference_mlp_minus_gat": -0.010359587062958364
+        },
+        "46": {
+          "mlp": 0.7524243610221723,
+          "hetero_gatv2": 0.8122628916776976,
+          "difference_mlp_minus_gat": -0.05983853065552536
+        }
+      }
+    },
+    "pooled_f1": {
+      "metric": "pooled_f1",
+      "role": "secondary_exploratory",
+      "mlp": {
+        "mean": 0.8646717131104649,
+        "sd": 0.009644065501804036,
+        "sem": 0.004312957208298889,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.8526970241805558,
+          0.8766464020403739
+        ],
+        "n": 5,
+        "values": [
+          0.8700227173502838,
+          0.8684706992099989,
+          0.8565265243231345,
+          0.875617402620449,
+          0.852721222048458
+        ],
+        "ddof": 1
+      },
+      "hetero_gatv2": {
+        "mean": 0.8692090504479187,
+        "sd": 0.01993126709652611,
+        "sem": 0.008913533621107448,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.844461113655579,
+          0.8939569872402585
+        ],
+        "n": 5,
+        "values": [
+          0.9042635386668539,
+          0.8615092791271769,
+          0.8655901229279338,
+          0.8590915163660655,
+          0.8555907951515636
+        ],
+        "ddof": 1
+      },
+      "paired_difference_mlp_minus_gat": {
+        "mean": -0.004537337337453917,
+        "sd": 0.019244780132475797,
+        "sem": 0.008606527317650658,
+        "ci_95": [
+          -0.02843288798129623,
+          0.019358213306388393
+        ],
+        "t_statistic": -0.5271972271729782,
+        "degrees_of_freedom": 4,
+        "t_p_two_sided_exact": 0.6259423847920984,
+        "t_p_one_sided_exact": 0.3129711923960492,
+        "n": 5,
+        "n_positive": 2,
+        "n_negative": 3,
+        "n_zero": 0,
+        "all_positive": false,
+        "values": [
+          -0.034240821316570136,
+          0.0069614200828219674,
+          -0.009063598604799328,
+          0.01652588625438345,
+          -0.0028695731031055383
+        ],
+        "ddof": 1,
+        "cohens_dz": -0.23576976750163572,
+        "cohens_dz_note": "mean paired difference / sample SD of paired differences; descriptive only"
+      },
+      "wilcoxon_signed_rank": {
+        "statistic": 6.0,
+        "w_plus": 6.0,
+        "w_minus": 9.0,
+        "p_two_sided_exact": 0.8125,
+        "p_two_sided_scipy_exact": 0.8125,
+        "n": 5,
+        "method": "exact_enumeration_of_all_sign_assignments",
+        "min_attainable_two_sided_p": 0.0625,
+        "note": "n=5: the exact two-sided test has only 32 sign assignments and its minimum attainable two-sided p-value is 2/32 = 0.0625. A non-significant exact result at n=5 therefore reflects the resolution of the test, not necessarily the absence of an effect."
+      },
+      "direction": {
+        "mlp_higher": 2,
+        "mlp_lower": 3,
+        "equal": 0
+      },
+      "per_seed": {
+        "42": {
+          "mlp": 0.8700227173502838,
+          "hetero_gatv2": 0.9042635386668539,
+          "difference_mlp_minus_gat": -0.034240821316570136
+        },
+        "43": {
+          "mlp": 0.8684706992099989,
+          "hetero_gatv2": 0.8615092791271769,
+          "difference_mlp_minus_gat": 0.0069614200828219674
+        },
+        "44": {
+          "mlp": 0.8565265243231345,
+          "hetero_gatv2": 0.8655901229279338,
+          "difference_mlp_minus_gat": -0.009063598604799328
+        },
+        "45": {
+          "mlp": 0.875617402620449,
+          "hetero_gatv2": 0.8590915163660655,
+          "difference_mlp_minus_gat": 0.01652588625438345
+        },
+        "46": {
+          "mlp": 0.852721222048458,
+          "hetero_gatv2": 0.8555907951515636,
+          "difference_mlp_minus_gat": -0.0028695731031055383
+        }
+      }
+    },
+    "class_macro_f1": {
+      "metric": "class_macro_f1",
+      "role": "secondary_exploratory",
+      "mlp": {
+        "mean": 0.885349452399962,
+        "sd": 0.008225059256320565,
+        "sem": 0.00367835832321933,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.8751366924382961,
+          0.8955622123616279
+        ],
+        "n": 5,
+        "values": [
+          0.8900662446811295,
+          0.8884355466816951,
+          0.8779322522467135,
+          0.8947416250173417,
+          0.8755715933729303
+        ],
+        "ddof": 1
+      },
+      "hetero_gatv2": {
+        "mean": 0.8835267993659414,
+        "sd": 0.019828911636864722,
+        "sem": 0.008867758867973228,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.8589059536628827,
+          0.908147645069
+        ],
+        "n": 5,
+        "values": [
+          0.9159152888419669,
+          0.8741532001292455,
+          0.8888273309905838,
+          0.8712247743516643,
+          0.8675134025162464
+        ],
+        "ddof": 1
+      },
+      "paired_difference_mlp_minus_gat": {
+        "mean": 0.001822653034020627,
+        "sd": 0.01995136356624979,
+        "sem": 0.008922521035589432,
+        "ci_95": [
+          -0.022950236821266044,
+          0.026595542889307298
+        ],
+        "t_statistic": 0.20427556592476226,
+        "degrees_of_freedom": 4,
+        "t_p_two_sided_exact": 0.8481107904927339,
+        "t_p_one_sided_exact": 0.42405539524636693,
+        "n": 5,
+        "n_positive": 3,
+        "n_negative": 2,
+        "n_zero": 0,
+        "all_positive": false,
+        "values": [
+          -0.025849044160837442,
+          0.014282346552449643,
+          -0.010895078743870301,
+          0.023516850665677325,
+          0.008058190856683911
+        ],
+        "ddof": 1,
+        "cohens_dz": 0.09135481031000163,
+        "cohens_dz_note": "mean paired difference / sample SD of paired differences; descriptive only"
+      },
+      "wilcoxon_signed_rank": {
+        "statistic": 7.0,
+        "w_plus": 8.0,
+        "w_minus": 7.0,
+        "p_two_sided_exact": 1.0,
+        "p_two_sided_scipy_exact": 1.0,
+        "n": 5,
+        "method": "exact_enumeration_of_all_sign_assignments",
+        "min_attainable_two_sided_p": 0.0625,
+        "note": "n=5: the exact two-sided test has only 32 sign assignments and its minimum attainable two-sided p-value is 2/32 = 0.0625. A non-significant exact result at n=5 therefore reflects the resolution of the test, not necessarily the absence of an effect."
+      },
+      "direction": {
+        "mlp_higher": 3,
+        "mlp_lower": 2,
+        "equal": 0
+      },
+      "per_seed": {
+        "42": {
+          "mlp": 0.8900662446811295,
+          "hetero_gatv2": 0.9159152888419669,
+          "difference_mlp_minus_gat": -0.025849044160837442
+        },
+        "43": {
+          "mlp": 0.8884355466816951,
+          "hetero_gatv2": 0.8741532001292455,
+          "difference_mlp_minus_gat": 0.014282346552449643
+        },
+        "44": {
+          "mlp": 0.8779322522467135,
+          "hetero_gatv2": 0.8888273309905838,
+          "difference_mlp_minus_gat": -0.010895078743870301
+        },
+        "45": {
+          "mlp": 0.8947416250173417,
+          "hetero_gatv2": 0.8712247743516643,
+          "difference_mlp_minus_gat": 0.023516850665677325
+        },
+        "46": {
+          "mlp": 0.8755715933729303,
+          "hetero_gatv2": 0.8675134025162464,
+          "difference_mlp_minus_gat": 0.008058190856683911
+        }
+      }
+    },
+    "per_org_f1_A": {
+      "metric": "per_org_f1_A",
+      "role": "secondary_exploratory",
+      "mlp": {
+        "mean": 0.48466531880035346,
+        "sd": 0.05804124351909165,
+        "sem": 0.025956833201461606,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.41259759631171966,
+          0.5567330412889873
+        ],
+        "n": 5,
+        "values": [
+          0.5125446275737272,
+          0.5106925642534824,
+          0.4574083634486319,
+          0.5452405473002795,
+          0.3974404914256463
+        ],
+        "ddof": 1
+      },
+      "hetero_gatv2": {
+        "mean": 0.4972745642652126,
+        "sd": 0.183270456504875,
+        "sem": 0.0819610398024638,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.26971423648874004,
+          0.7248348920416852
+        ],
+        "n": 5,
+        "values": [
+          0.6930425986287513,
+          0.5284658587052912,
+          0.1938360655737705,
+          0.5407470538102095,
+          0.5302812446080405
+        ],
+        "ddof": 1
+      },
+      "paired_difference_mlp_minus_gat": {
+        "mean": -0.012609245464859132,
+        "sd": 0.17265402948637731,
+        "sem": 0.07721322930415855,
+        "ci_95": [
+          -0.2269875380229054,
+          0.2017690470931871
+        ],
+        "t_statistic": -0.16330421067080045,
+        "degrees_of_freedom": 4,
+        "t_p_two_sided_exact": 0.8781975871736123,
+        "t_p_one_sided_exact": 0.43909879358680615,
+        "n": 5,
+        "n_positive": 2,
+        "n_negative": 3,
+        "n_zero": 0,
+        "all_positive": false,
+        "values": [
+          -0.18049797105502408,
+          -0.017773294451808752,
+          0.26357229787486136,
+          0.00449349349007,
+          -0.1328407531823942
+        ],
+        "ddof": 1,
+        "cohens_dz": -0.07303186321437127,
+        "cohens_dz_note": "mean paired difference / sample SD of paired differences; descriptive only"
+      },
+      "wilcoxon_signed_rank": {
+        "statistic": 6.0,
+        "w_plus": 6.0,
+        "w_minus": 9.0,
+        "p_two_sided_exact": 0.8125,
+        "p_two_sided_scipy_exact": 0.8125,
+        "n": 5,
+        "method": "exact_enumeration_of_all_sign_assignments",
+        "min_attainable_two_sided_p": 0.0625,
+        "note": "n=5: the exact two-sided test has only 32 sign assignments and its minimum attainable two-sided p-value is 2/32 = 0.0625. A non-significant exact result at n=5 therefore reflects the resolution of the test, not necessarily the absence of an effect."
+      },
+      "direction": {
+        "mlp_higher": 2,
+        "mlp_lower": 3,
+        "equal": 0
+      },
+      "per_seed": {
+        "42": {
+          "mlp": 0.5125446275737272,
+          "hetero_gatv2": 0.6930425986287513,
+          "difference_mlp_minus_gat": -0.18049797105502408
+        },
+        "43": {
+          "mlp": 0.5106925642534824,
+          "hetero_gatv2": 0.5284658587052912,
+          "difference_mlp_minus_gat": -0.017773294451808752
+        },
+        "44": {
+          "mlp": 0.4574083634486319,
+          "hetero_gatv2": 0.1938360655737705,
+          "difference_mlp_minus_gat": 0.26357229787486136
+        },
+        "45": {
+          "mlp": 0.5452405473002795,
+          "hetero_gatv2": 0.5407470538102095,
+          "difference_mlp_minus_gat": 0.00449349349007
+        },
+        "46": {
+          "mlp": 0.3974404914256463,
+          "hetero_gatv2": 0.5302812446080405,
+          "difference_mlp_minus_gat": -0.1328407531823942
+        }
+      }
+    },
+    "per_org_f1_B": {
+      "metric": "per_org_f1_B",
+      "role": "secondary_exploratory",
+      "mlp": {
+        "mean": 0.9365357323398305,
+        "sd": 0.005465999364713545,
+        "sem": 0.0024444692288940304,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.929748797714461,
+          0.9433226669652
+        ],
+        "n": 5,
+        "values": [
+          0.9421353194477813,
+          0.9337072921978582,
+          0.9316817915690867,
+          0.9427936122902769,
+          0.9323606461941494
+        ],
+        "ddof": 1
+      },
+      "hetero_gatv2": {
+        "mean": 0.9492809109370127,
+        "sd": 0.003476092744967116,
+        "sem": 0.0015545559347680622,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.9449647717211698,
+          0.9535970501528557
+        ],
+        "n": 5,
+        "values": [
+          0.9459180905885544,
+          0.954861808815739,
+          0.9491747017486517,
+          0.9468765282280704,
+          0.9495734253040479
+        ],
+        "ddof": 1
+      },
+      "paired_difference_mlp_minus_gat": {
+        "mean": -0.012745178597182183,
+        "sd": 0.008194158243237715,
+        "sem": 0.003664538970053957,
+        "ci_95": [
+          -0.022919569883395073,
+          -0.0025707873109692917
+        ],
+        "t_statistic": -3.47797600225671,
+        "degrees_of_freedom": 4,
+        "t_p_two_sided_exact": 0.025398668024220545,
+        "t_p_one_sided_exact": 0.012699334012110272,
+        "n": 5,
+        "n_positive": 0,
+        "n_negative": 5,
+        "n_zero": 0,
+        "all_positive": false,
+        "values": [
+          -0.003782771140773078,
+          -0.021154516617880814,
+          -0.017492910179565002,
+          -0.00408291593779353,
+          -0.01721277910989849
+        ],
+        "ddof": 1,
+        "cohens_dz": -1.555398153031793,
+        "cohens_dz_note": "mean paired difference / sample SD of paired differences; descriptive only"
+      },
+      "wilcoxon_signed_rank": {
+        "statistic": 0.0,
+        "w_plus": 0.0,
+        "w_minus": 15.0,
+        "p_two_sided_exact": 0.0625,
+        "p_two_sided_scipy_exact": 0.0625,
+        "n": 5,
+        "method": "exact_enumeration_of_all_sign_assignments",
+        "min_attainable_two_sided_p": 0.0625,
+        "note": "n=5: the exact two-sided test has only 32 sign assignments and its minimum attainable two-sided p-value is 2/32 = 0.0625. A non-significant exact result at n=5 therefore reflects the resolution of the test, not necessarily the absence of an effect."
+      },
+      "direction": {
+        "mlp_higher": 0,
+        "mlp_lower": 5,
+        "equal": 0
+      },
+      "per_seed": {
+        "42": {
+          "mlp": 0.9421353194477813,
+          "hetero_gatv2": 0.9459180905885544,
+          "difference_mlp_minus_gat": -0.003782771140773078
+        },
+        "43": {
+          "mlp": 0.9337072921978582,
+          "hetero_gatv2": 0.954861808815739,
+          "difference_mlp_minus_gat": -0.021154516617880814
+        },
+        "44": {
+          "mlp": 0.9316817915690867,
+          "hetero_gatv2": 0.9491747017486517,
+          "difference_mlp_minus_gat": -0.017492910179565002
+        },
+        "45": {
+          "mlp": 0.9427936122902769,
+          "hetero_gatv2": 0.9468765282280704,
+          "difference_mlp_minus_gat": -0.00408291593779353
+        },
+        "46": {
+          "mlp": 0.9323606461941494,
+          "hetero_gatv2": 0.9495734253040479,
+          "difference_mlp_minus_gat": -0.01721277910989849
+        }
+      }
+    },
+    "per_org_f1_C": {
+      "metric": "per_org_f1_C",
+      "role": "secondary_exploratory",
+      "mlp": {
+        "mean": 0.9279347266507901,
+        "sd": 0.001652734889855956,
+        "sem": 0.000739125512500709,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.9258825852394807,
+          0.9299868680620995
+        ],
+        "n": 5,
+        "values": [
+          0.9262664443820874,
+          0.9299337748344371,
+          0.9294014288792746,
+          0.9266000397114302,
+          0.9274719454467212
+        ],
+        "ddof": 1
+      },
+      "hetero_gatv2": {
+        "mean": 0.9594886616366229,
+        "sd": 0.0026789347665491917,
+        "sem": 0.0011980560490583044,
+        "t_crit": 2.7764451051977987,
+        "ci_95": [
+          0.9561623247834624,
+          0.9628149984897835
+        ],
+        "n": 5,
+        "values": [
+          0.9594858714015967,
+          0.9639564681998203,
+          0.9589775850081118,
+          0.9580893784525818,
+          0.9569340051210043
+        ],
+        "ddof": 1
+      },
+      "paired_difference_mlp_minus_gat": {
+        "mean": -0.0315539349858329,
+        "sd": 0.0020712529934750097,
+        "sem": 0.00092629249840201,
+        "ci_95": [
+          -0.0341257352590026,
+          -0.0289821347126632
+        ],
+        "t_statistic": -34.06476360357884,
+        "degrees_of_freedom": 4,
+        "t_p_two_sided_exact": 4.4303575482221705e-06,
+        "t_p_one_sided_exact": 2.2151787741110853e-06,
+        "n": 5,
+        "n_positive": 0,
+        "n_negative": 5,
+        "n_zero": 0,
+        "all_positive": false,
+        "values": [
+          -0.03321942701950931,
+          -0.034022693365383216,
+          -0.02957615612883724,
+          -0.03148933874115156,
+          -0.02946205967428317
+        ],
+        "ddof": 1,
+        "cohens_dz": -15.234225411012597,
+        "cohens_dz_note": "mean paired difference / sample SD of paired differences; descriptive only"
+      },
+      "wilcoxon_signed_rank": {
+        "statistic": 0.0,
+        "w_plus": 0.0,
+        "w_minus": 15.0,
+        "p_two_sided_exact": 0.0625,
+        "p_two_sided_scipy_exact": 0.0625,
+        "n": 5,
+        "method": "exact_enumeration_of_all_sign_assignments",
+        "min_attainable_two_sided_p": 0.0625,
+        "note": "n=5: the exact two-sided test has only 32 sign assignments and its minimum attainable two-sided p-value is 2/32 = 0.0625. A non-significant exact result at n=5 therefore reflects the resolution of the test, not necessarily the absence of an effect."
+      },
+      "direction": {
+        "mlp_higher": 0,
+        "mlp_lower": 5,
+        "equal": 0
+      },
+      "per_seed": {
+        "42": {
+          "mlp": 0.9262664443820874,
+          "hetero_gatv2": 0.9594858714015967,
+          "difference_mlp_minus_gat": -0.03321942701950931
+        },
+        "43": {
+          "mlp": 0.9299337748344371,
+          "hetero_gatv2": 0.9639564681998203,
+          "difference_mlp_minus_gat": -0.034022693365383216
+        },
+        "44": {
+          "mlp": 0.9294014288792746,
+          "hetero_gatv2": 0.9589775850081118,
+          "difference_mlp_minus_gat": -0.02957615612883724
+        },
+        "45": {
+          "mlp": 0.9266000397114302,
+          "hetero_gatv2": 0.9580893784525818,
+          "difference_mlp_minus_gat": -0.03148933874115156
+        },
+        "46": {
+          "mlp": 0.9274719454467212,
+          "hetero_gatv2": 0.9569340051210043,
+          "difference_mlp_minus_gat": -0.02946205967428317
+        }
+      }
+    }
+  },
+  "runtime": {
+    "mlp_per_seed_seconds": {
+      "42": 16.037,
+      "43": 11.31,
+      "44": 11.586,
+      "45": 11.353,
+      "46": 11.148
+    },
+    "mlp_total_seconds": 61.434,
+    "mlp_data_load_seconds": 0.453,
+    "mlp_wall_clock_seconds": 62.421,
+    "hetero_gatv2_per_seed_seconds": {
+      "42": 168.6,
+      "43": 144.6,
+      "44": 144.5,
+      "45": 145.4,
+      "46": 143.6
+    },
+    "hetero_gatv2_total_seconds": 746.7,
+    "note": "Descriptive only. The MLP and hetero-GATv2 perform different operations; runtime is not a controlled efficiency benchmark."
+  },
+  "provenance": {
+    "mlp_result": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\results\\competitive\\fedavg_mlp_5seed.json",
+    "hetero_gatv2_result": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\results\\paper\\fedavg_5seed.json",
+    "preflight": "C:\\Users\\cherr\\Documents\\PROJECTS\\fedshield-cti\\results\\competitive\\preflight.json",
+    "preflight_status": "pass",
+    "mlp_git_commit": "6b0b88adc0d7a7072b10de36a50c241557001d7d",
+    "statistics_helpers": "eval/paper/analyze.py (read-only import)",
+    "ddof": 1,
+    "t_critical_df4": 2.7764451051977987
+  },
+  "notes": [
+    "n=5 paired seeds; exploratory.",
+    "The exact two-sided Wilcoxon has a minimum attainable p of 0.0625 at n=5.",
+    "A nonsignificant comparison is not proof of equivalence.",
+    "A nonsignificant comparison does not prove that graph structure is unnecessary.",
+    "Pooled F1, class-macro F1, and per-organization tests are exploratory; they are not corrected for multiplicity and are not integration gates.",
+    "The MLP has 15,522 parameters vs 256,130 for hetero-GATv2; the models are not parameter-matched. If the MLP performs worse, model capacity is a confound.",
+    "The MLP uses no graph structure or edge tensors."
+  ]
+}

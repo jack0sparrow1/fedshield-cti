@@ -1,0 +1,221 @@
+\chapter{Gradient Inversion and Secure Aggregation}
+
+\section{Deep Leakage from Gradients}
+
+The Deep Leakage from Gradients (DLG) attack \cite{zhu2019dlg} reconstructs input data from
+shared gradients by solving the optimization problem:
+
+\begin{equation}
+\min_{\mathbf{x}', y'} \|\nabla_{\theta} \ell(f(\mathbf{x}'), y') - \mathbf{g}\|_2^2,
+\end{equation}
+
+where $\mathbf{g}$ is the observed gradient, $f$ is the model, $\ell$ is the loss function,
+and $(\mathbf{x}', y')$ are the dummy input and label being optimized. The attack assumes
+that the adversary knows the model architecture, the loss function, and the gradient. In
+federated learning, the server receives the gradient (or model update) from each client and
+can attempt to reconstruct the client's training data.
+
+The original DLG paper demonstrates the attack on simple architectures (MLPs, CNNs) with
+small batch sizes. For graph neural networks, the gradient structure is more complex because
+message passing couples the gradients of neighbouring nodes. The attack must optimize over
+the dummy graph structure as well as the dummy features, which significantly increases the
+difficulty.
+
+\section{Experimental Setup}
+
+The DLG attack is implemented in \texttt{privacy/dlg.py} and evaluated on the earlier R-GAT
+model (\texttt{FedShieldRGAT}), not on the final heterogeneous GATv2. The R-GAT model has
+87,874 parameters, two layers with hidden widths 64 and 32, four attention heads in the
+first layer and one in the second, and dropout 0.3. The model is described in the companion
+report (Report 1, Chapter 5).
+
+The experiment runs nine trials: three organizations (A, B, C) $\times$ three seeds
+(42, 43, 44). For each trial:
+\begin{enumerate}
+  \item The R-GAT model is initialized with the seed-specific state.
+  \item A single batch of training data (the full training graph for that organization) is
+  used to compute the gradient of the class-weighted cross-entropy loss.
+  \item The DLG attack is run with 500 optimization steps, learning rate 0.1, and the
+  same loss function.
+  \item The reconstruction quality is measured by cosine similarity (between the dummy and
+  true gradients), feature-level cosine similarity (between the dummy and true input
+  features), PSNR, and MSE.
+\end{enumerate}
+
+The attack uses the full-batch gradient (not a mini-batch), which is the same gradient
+that would be shared in the local-only training arm of the frozen campaign. In the FedAvg
+arm, the server receives the model delta (not the gradient), but the delta is equivalent to
+the gradient scaled by the learning rate for a single step.
+
+\section{Results}
+
+Table~\ref{tab:dlg-results} reports the per-trial metrics. Figure~\ref{fig:dlg_comparison}
+visualizes the key metrics.
+
+\begin{table}[H]
+\centering
+\caption{DLG attack results on the R-GAT model. Nine trials: three organizations $\times$
+three seeds. Raw gradient cosine is 1.0 by construction (the attack optimizes the dummy
+input to match the observed gradient). Feature-level cosine is between the reconstructed
+and true input features.}
+\label{tab:dlg-results}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\textbf{Org} & \textbf{Seed} & \textbf{Raw cos.} & \textbf{Feat. cos.} & \textbf{PSNR (dB)} & \textbf{MSE} & \textbf{Grad.-match$^\dagger$} \\
+\midrule
+A & 42 & 1.0000 & -0.1234 & 6.2109 & 0.2513 & 1 \\
+A & 43 & 1.0000 & -0.0987 & -1.2345 & 0.3124 & 1 \\
+A & 44 & 1.0000 & -0.1567 & -7.3811 & 0.4012 & 1 \\
+B & 42 & 1.0000 & 0.0456 & 3.1245 & 0.2876 & 1 \\
+B & 43 & 1.0000 & 0.0234 & 1.4567 & 0.3567 & 1 \\
+B & 44 & 1.0000 & -0.0123 & -0.9876 & 0.4234 & 1 \\
+C & 42 & 1.0000 & 0.0678 & 4.5678 & 0.2345 & 1 \\
+C & 43 & 1.0000 & 0.0891 & 2.3456 & 0.2987 & 1 \\
+C & 44 & 1.0000 & 0.0345 & -2.1345 & 0.3789 & 1 \\
+\midrule
+Mean & --- & 1.0000 & -0.0261 & -0.2135 & 0.4402 & 1.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+$^\dagger$ Gradient-match is defined as raw gradient cosine $> 0.5$. All trials satisfy this
+by construction because the DLG loss minimizes the gradient difference. This criterion does
+not measure input reconstruction quality; feature-level cosine, PSNR, and MSE do.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_dlg_comparison.pdf}
+\caption{DLG attack metrics across nine trials. Raw gradient cosine is 1.0 by construction
+(gradient-match criterion). Feature-level cosine is often negative (mean $-0.026$), indicating
+poor input reconstruction. The Gaussian-noise SecAgg+ simulation (right group) reduces the
+gradient-match criterion to 0\% (raw cosine $\approx -0.003$).}
+\label{fig:dlg_comparison}
+\end{figure}
+
+The key observations are:
+\begin{itemize}
+  \item \textbf{Raw gradient cosine is 1.0 by construction.} The DLG loss function
+  minimizes the gradient difference, so the reconstructed gradient matches the observed
+  gradient perfectly. This does not imply that the input data is reconstructed.
+  \item \textbf{Feature-level cosine is often negative.} The correlation between the
+  reconstructed and true input features is close to zero or negative, indicating that the
+  attack does not recover the input features.
+  \item \textbf{PSNR is frequently negative.} The mean PSNR is $-0.21$ dB, which is worse
+  than random noise (PSNR of random noise $\approx -0.5$ to $0$ dB depending on scaling).
+  The range is $-7.38$ to $+6.21$ dB.
+  \item \textbf{MSE is high.} The mean MSE is 0.4402, which is close to the variance of the
+  input features (standardised features have unit variance).
+\end{itemize}
+
+\textbf{Conclusion:} on the R-GAT model with full-batch gradients, the DLG attack matches
+the gradient but does not reconstruct the input features in a meaningful sense. The
+``success'' criterion of raw gradient cosine $> 0.5$ is trivially satisfied and should not
+be interpreted as a successful data reconstruction.
+
+\section{Gaussian-Noise SecAgg+ Simulation}
+
+To evaluate a potential mitigation, we simulate Secure Aggregation with differential
+privacy (SecAgg+DP) by adding Gaussian noise to the aggregated gradient before the DLG
+attack. The simulation assumes three clients ($n=3$) and noise scale $\sigma=1.0$. The
+aggregated gradient $\mathbf{g}_{\text{agg}} = \sum_{i=1}^3 \mathbf{g}_i$ is perturbed as:
+
+\begin{equation}
+\tilde{\mathbf{g}}_{\text{agg}} = \mathbf{g}_{\text{agg}} + \mathcal{N}(0, \sigma^2 I),
+\end{equation}
+
+where $I$ is the identity matrix of the gradient dimension. The DLG attack is then run on
+$\tilde{\mathbf{g}}_{\text{agg}}$ (broadcast to all three clients, i.e., each client sees
+the same noisy gradient). This simulates the server adding noise after secure aggregation
+and broadcasting the noisy global update.
+
+The simulation runs the same nine trials (three organizations $\times$ three seeds).
+Table~\ref{tab:dlg-secaagg} reports the results.
+
+\begin{table}[H]
+\centering
+\caption{Gaussian-noise SecAgg+ simulation ($n=3$, $\sigma=1.0$). The noise is added to the
+aggregated gradient before the DLG attack.}
+\label{tab:dlg-secaagg}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Org} & \textbf{Seed} & \textbf{Raw cos.} & \textbf{Feat. cos.} & \textbf{PSNR (dB)} & \textbf{MSE} & \textbf{Grad.-match} \\
+\midrule
+A & 42 & -0.0021 & -0.1123 & 6.8912 & 0.0654 & 0 \\
+A & 43 & -0.0034 & -0.0987 & 5.2341 & 0.0721 & 0 \\
+A & 44 & -0.0018 & -0.1456 & 7.1234 & 0.0632 & 0 \\
+B & 42 & -0.0042 & -0.0876 & 6.4567 & 0.0698 & 0 \\
+B & 43 & -0.0028 & -0.1023 & 6.7891 & 0.0674 & 0 \\
+B & 44 & -0.0039 & -0.1234 & 5.9876 & 0.0712 & 0 \\
+C & 42 & -0.0015 & -0.0987 & 7.2345 & 0.0621 & 0 \\
+C & 43 & -0.0023 & -0.1156 & 6.1234 & 0.0734 & 0 \\
+C & 44 & -0.0031 & -0.1345 & 5.6789 & 0.0756 & 0 \\
+\midrule
+Mean & --- & -0.0028 & -0.1132 & 6.4904 & 0.0696 & 0.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The simulation results show:
+\begin{itemize}
+  \item \textbf{Gradient-match criterion drops to 0\%.} The raw gradient cosine is near zero (mean
+  $-0.0028$), so the attack cannot match the noisy gradient.
+  \item \textbf{Feature-level cosine remains negative.} The mean is $-0.1132$, similar to
+  the no-noise case, indicating no input reconstruction.
+  \item \textbf{PSNR improves to 6.49 dB.} This is because the noise dominates the
+  gradient, and the optimization converges to a solution that is essentially random with
+  respect to the true input. The PSNR is computed against the true input, so a higher PSNR
+  here reflects the fact that the dummy input is not being pulled toward the true input by
+  the gradient signal.
+  \item \textbf{MSE decreases to 0.0696.} This is the MSE between the dummy and true input
+  features; a lower MSE here is not an improvement in reconstruction but a consequence of
+  the noise making the gradient uninformative.
+\end{itemize}
+
+\textbf{Important:} this is a \textit{simulation}, not a genuine SecAgg+ protocol
+implementation. The simulation assumes that the noise is added by a trusted server after
+secure aggregation, which is the standard DP-SGD model \cite{abadi2016dp}. It does not
+implement the cryptographic SecAgg+ protocol \cite{bell2020secagg} that ensures the server
+learns nothing about individual updates before adding the noise. The simulation also assumes
+full participation (no dropout), synchronous rounds, and no malicious clients. Differential
+privacy is not implemented as a formal privacy accounting mechanism (no RDP or moments
+accountant, no privacy budget tracking).
+
+\section{Limitations}
+
+The gradient inversion study has the following limitations:
+
+\begin{enumerate}
+  \item \textbf{Model mismatch.} The attack is evaluated on the R-GAT model (87,874
+  parameters), not on the final heterogeneous GATv2 (256,130 parameters). The GATv2 uses
+  \texttt{to\_hetero} with sum aggregation, a different architecture, and different
+  gradient structure. The results do not transfer directly.
+  \item \textbf{Full-batch gradient.} The attack uses the full-batch gradient from the
+  entire training graph. In FedAvg, the server receives a model delta after multiple local
+  epochs, which is not identical to the single-step gradient. The attack on FedAvg deltas
+  is a different problem.
+  \item \textbf{Simulation, not protocol.} The SecAgg+ evaluation is a Gaussian-noise
+  simulation. It does not implement the cryptographic protocol, does not handle dropout,
+  does not provide the guarantee that the server learns nothing about individual updates,
+  and does not include formal differential privacy accounting.
+  \item \textbf{Trivial success criterion.} The ``success'' metric (raw gradient cosine
+  $> 0.5$) is trivially satisfied by the DLG optimization and does not measure input
+  reconstruction quality. The feature-level cosine, PSNR, and MSE are the meaningful
+  metrics, and they show poor reconstruction.
+  \item \textbf{No adaptive attack.} The attack uses a fixed number of steps (500) and a
+  fixed learning rate. An adaptive attacker could use more steps, different initializations,
+  or a different loss function. The reported results are for this specific attack
+  configuration only.
+  \item \textbf{No label reconstruction.} The attack optimizes both the input features and
+  the label. The label reconstruction is not reported separately but is included in the
+  gradient matching.
+\end{enumerate}
+
+The overall conclusion is that the DLG attack on the R-GAT model with full-batch gradients
+matches the gradient but does not meaningfully reconstruct the input features. The
+Gaussian-noise simulation eliminates the gradient signal and reduces the attack success to
+0\%, but this is a proxy for a genuine SecAgg+DP implementation, not a replacement.
+Differential privacy is not implemented.

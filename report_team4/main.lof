@@ -1,0 +1,22 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces End-to-end experimental pipeline. The two training arms consume the same nine split-isolated graphs and the same seed-specific initialisation.}}{6}{figure.caption.9}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces The final heterogeneous GATv2. A homogeneous two-layer GATv2 is lifted with \texttt {to\_hetero}; only flow-session logits are used. MITRE nodes are excluded.}}{11}{figure.caption.13}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {7.1}{\ignorespaces Aggregate test metrics for local-only training and FedAvg over five seeds. Error bars are 95\% confidence intervals. The organization-mean metric improves while the pooled and class-macro metrics do not.}}{17}{figure.caption.17}%
+\contentsline {figure}{\numberline {7.2}{\ignorespaces Paired difference in organization-mean $F_1$ (FedAvg minus local-only) for each seed. The dashed line marks the mean difference of $+0.1401$. All five differences are positive.}}{18}{figure.caption.19}%
+\contentsline {figure}{\numberline {7.3}{\ignorespaces Per-organization attack-positive $F_1$ for local-only training and FedAvg. Error bars are 95\% confidence intervals. The aggregate improvement is concentrated in Organization A.}}{19}{figure.caption.21}%
+\contentsline {figure}{\numberline {7.4}{\ignorespaces Share of the 64{,}515 attack-positive test flows by organization. Organizations B and C account for 85.5\% of the positive test mass and therefore dominate the pooled metric.}}{19}{figure.caption.22}%
+\contentsline {figure}{\numberline {7.5}{\ignorespaces MLP control and heterogeneous GATv2 under the same FedAvg protocol. The MLP has 6.06\% of the GATv2 parameter count. Differences are not statistically significant.}}{20}{figure.caption.24}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsfinish 
+\contentsfinish 

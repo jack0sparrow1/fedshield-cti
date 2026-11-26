@@ -1,0 +1,648 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={FedShield-CTI: Original Vision, Implementation and Experimental Findings},
+  pdfsubject={Technical status report}
+}
+
+\definecolor{accent}{RGB}{20,55,95}
+\definecolor{retained}{RGB}{224,236,248}
+\definecolor{separate}{RGB}{226,242,230}
+\definecolor{simulated}{RGB}{250,240,214}
+\definecolor{absent}{RGB}{248,226,226}
+
+\titleformat{\section}{\normalfont\large\bfseries\color{accent}}{\thesection}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{accent}}{\thesubsection}{0.45em}{}
+\titlespacing*{\section}{0pt}{7pt plus 1pt minus 1pt}{2pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{1pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+\captionsetup{font=small,labelfont=bf,skip=2pt}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.80}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.02}
+
+\begin{document}
+\suppressfloats
+
+\begin{center}
+{\LARGE\bfseries FedShield-CTI}\\[2pt]
+{\Large Original Vision, Implementation and Experimental Findings}\\[2pt]
+{\normalsize Technical status report}
+\end{center}
+\vspace{-2pt}
+
+FedShield-CTI was proposed as an integrated federated intrusion-detection system for
+cyber-threat intelligence (CTI). This report separates the system that was intended from
+the components that were actually built and from the narrower experiment that was frozen
+and evaluated. It reports the final five-seed results, identifies which components were
+retained, separately implemented, simulated, or left unimplemented, and states the limits
+of the evidence. The unit of assessment is the project as a whole, not individual
+contributions.
+
+\section{Original vision}
+
+Organizations defending large networks see only a fragment of the threat landscape, but
+regulatory, competitive, and legal constraints prevent them from pooling raw telemetry.
+The original vision was a system in which organizations could learn from one another
+without disclosing raw flows or graph topology, while still producing detection decisions
+that could be audited and explained. The intended system combined six capabilities:
+
+\begin{enumerate}[leftmargin=1.2em,itemsep=0.5pt,topsep=1pt,parsep=0pt]
+\item a heterogeneous CTI graph over hosts, flow sessions, services, and MITRE techniques;
+\item a relational graph model that uses typed edges and attention to detect malicious flows;
+\item federated optimisation, including FedProx, across organizations with different attack mixes;
+\item private set intersection (PSI) for cross-organization host corroboration without sharing raw topology;
+\item secure aggregation and privacy protections, including differential privacy, so that individual updates are not exposed;
+\item per-round on-chain audit commitments and explainable alerts for accountability.
+\end{enumerate}
+
+The objective was to implement and evaluate these capabilities \emph{together}. A set of
+isolated module demonstrations was not the goal: PSI was to feed federated training,
+secure aggregation was to protect the update channel, the audit layer was to commit each
+aggregation round, and explanations were to accompany alerts. The research question was
+therefore broader than whether one model detects attacks; it concerned whether the
+composed architecture could deliver detection, privacy, verifiability, and
+explainability in one workflow.
+
+\section{Intended architecture}
+
+Figure~\ref{fig:intended} reconstructs the intended architecture from the project's
+component specifications. Each organization builds a local CTI graph from its own
+telemetry. A local relational model---referred to in the original design as R-GAT---trains
+on that graph. PSI exchanges Bloom-filter representations of host identities between
+organizations, allowing each organization to identify shared indicators without
+disclosing raw node identifiers or edges. Local updates are masked before transmission;
+a FedProx server aggregates them. After aggregation, the server commits a hash of the
+round to an on-chain audit contract, with an HMAC-signed append-only log as a fallback.
+The global model is redistributed, alerts are generated, and GNNExplainer attributes each
+alert to edges and features for a dashboard.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=2.2pt, minimum height=6.5mm},
+  org/.style={draw, dashed, rounded corners=4pt, inner sep=2pt},
+  arr/.style={-{Latex[length=1.4mm]}, thick},
+  dasharr/.style={-{Latex[length=1.4mm]}, thick, dashed}
+]
+\node[box, fill=black!6, minimum width=4.4cm] (data) at (0,5.55) {Raw telemetry: NF-ToN-IoT-v2/v3};
+\foreach \x/\id in {-3.5/A,0/B,3.5/C} {
+  \node[org, fill=blue!4, minimum width=3.05cm, minimum height=2.45cm] (o\id) at (\x,3.5) {};
+  \node[box, fill=white, minimum width=2.65cm] (g\id) at (\x,4.15) {CTI graph builder};
+  \node[box, fill=white, minimum width=2.65cm] (m\id) at (\x,3.3)
+    {local R-GAT training\\[-1pt]{\tiny\textcolor{red!60!black}{DP noise (intended)}}};
+  \node[font=\bfseries] at (\x,2.62) {Organization \id};
+  \draw[arr] (g\id) -- (m\id);
+}
+\draw[arr] (data.south) -- ++(0,-0.18) -| (gA.north);
+\draw[arr] (data.south) -- (gB.north);
+\draw[arr] (data.south) -- ++(0,-0.18) -| (gC.north);
+\draw[dasharr, green!45!black] (gA.east) -- node[above=2pt, inner sep=0pt, font=\tiny, text=green!40!black] {PSI} (gB.west);
+\draw[dasharr, green!45!black] (gB.east) -- node[above=2pt, inner sep=0pt, font=\tiny, text=green!40!black] {PSI} (gC.west);
+\node[draw, dashed, rounded corners=3pt, fill=orange!8, minimum width=9.3cm,
+      minimum height=0.38cm, align=center, font=\tiny] (secagg) at (0,1.8)
+  {SecAgg+ pairwise masking of updates (intended; no server-side decryption)};
+\foreach \id in {A,B,C} {
+  \draw[arr] (o\id.south) -- (o\id.south |- secagg.north);
+}
+\node[box, fill=blue!10, minimum width=4.6cm] (server) at (0,0.95) {FedProx aggregation server};
+\draw[arr] (secagg.south) -- (server.north);
+\node[box, fill=purple!8, minimum width=3.0cm] (audit) at (5.3,0.95)
+  {On-chain AuditChain\\ per-round commitment};
+\draw[arr] (server.east) -- (audit.west);
+\node[box, fill=black!5, minimum width=3.0cm] (signed) at (5.3,0.0) {HMAC signed-log fallback};
+\draw[dasharr] (audit.south) -- (signed.north);
+\node[box, fill=black!5, minimum width=4.6cm] (global) at (0,-0.25) {Global model $\rightarrow$ alerts};
+\node[box, fill=black!5, minimum width=4.6cm] (xai) at (0,-1.2) {GNNExplainer $\rightarrow$ dashboard};
+\draw[arr] (server.south) -- (global.north);
+\draw[arr] (global.south) -- (xai.north);
+\end{tikzpicture}
+\caption{Intended architecture. The design combined local heterogeneous graphs, a relational
+R-GAT, peer-to-peer PSI, FedProx aggregation, secure aggregation, differential privacy,
+on-chain audit with a signed-log fallback, and GNNExplainer alerts. This is a reconstruction
+from component specifications, not evidence that the composed system was evaluated.}
+\label{fig:intended}
+\end{figure}
+
+Two features of this design matter for the assessment. First, the privacy and audit layers
+were part of the intended end-to-end loop, not peripheral utilities: PSI was to influence
+local training, secure aggregation was to protect the update channel, and the audit
+commitment was to cover every aggregation round. Second, the intended detector was the
+R-GAT lineage. The final frozen campaign uses neither the complete loop nor the R-GAT.
+
+\section{Component inventory}
+
+Table~\ref{tab:inventory} separates four questions that are often conflated: what was
+intended, what was actually implemented, whether the implementation was connected to a
+runtime path, and what evidence exists for it. The status column uses four categories.
+\emph{Retained} means the component was exercised in the frozen campaign.
+\emph{Separately implemented} means code and artifacts exist outside the frozen campaign.
+\emph{Simulated/analytical} means no protocol was executed, only a model or noise proxy.
+\emph{Unimplemented} means no implementation exists. A component can be implemented and
+still not be part of the final experiment; that distinction is the point of the table.
+
+\begin{table}[htb]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.0}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.238\textwidth}>{\raggedright\arraybackslash}p{0.145\textwidth}>{\raggedright\arraybackslash}p{0.188\textwidth}>{\raggedright\arraybackslash}p{0.122\textwidth}@{}}
+\toprule
+Component & Original objective & Actual implementation & Runtime integration & Validation evidence & Current status\\
+\midrule
+Heterogeneous CTI graph &
+Typed graph over hosts, flows, services, and MITRE techniques; topology as model input. &
+PyG \texttt{HeteroData}; 4 node types; 3 forward + 3 reverse edge types; \texttt{maps\_to} excluded as a label leak; MITRE feature-only. &
+Frozen runner: 9 split-isolated graphs; train-only preprocessing. &
+9/9 graph hashes match; split/duplicate audit; maximum sample--full SMD 0.098. &
+Retained.\\
+\addlinespace
+Relational detection model &
+R-GAT with relation-aware attention; explainable alerts. &
+2-layer hetero GATv2 (\texttt{to\_hetero}, \texttt{aggr=sum}); hidden 64; 4$\rightarrow$1 heads; dropout 0.5; 256,130 parameters. Production \texttt{FedShieldRGAT} is not used in the frozen campaign. &
+Frozen campaign; shared seed-specific initialization. &
+Five-seed artifacts; 10/10 arm initialization hashes match. &
+GATv2 retained; R-GAT not in campaign.\\
+\addlinespace
+Federated optimisation &
+FedProx aggregation for non-IID organizations. &
+FedAvg in the frozen runner. FedProx in Flower server/client; $\mu$ forwarded into local training; four-value sweep $\{0.001, 0.01, 0.1, 1.0\}$. &
+FedAvg frozen; FedProx in broader pipeline. &
+Five-seed paired results; FedProx sweep artifacts. No FedProx-versus-FedAvg frozen result. &
+FedAvg retained; FedProx separate.\\
+\addlinespace
+Private set intersection &
+Cross-organization host corroboration without raw topology. &
+Bloom-filter PSI ($m=2^{17}$, $k=5$) over real IP identities from the sidecar; corroboration flag in the Flower client. &
+Broader Flower client; not the frozen runner. &
+A$\cap$B 496, A$\cap$C 520, B$\cap$C 460, all three 426; separate F1 study $+0.0005$. &
+Separate; no detection gain.\\
+\addlinespace
+Secure aggregation &
+SecAgg+ pairwise masking; server cannot observe individual updates. &
+Analytical overhead model; \texttt{simulate\_secagg()} adds Gaussian noise for DLG. No key exchange, masking, or cancellation. &
+Not in the training path. &
+Analytical model and DLG simulation artifact only. &
+Simulated.\\
+\addlinespace
+Differential privacy &
+DP noise, DP-specific clipping, and $\varepsilon/\delta$ accounting. &
+None. &
+None. &
+None. &
+Unimplemented.\\
+\addlinespace
+Verifiable aggregation and audit &
+Per-round on-chain commitment, independently verifiable. &
+Solidity \texttt{AuditChain} (\texttt{commitRound}, \texttt{verifyRound}, \texttt{getRound}); Web3; HMAC-SHA256 signed-log fallback. &
+Server hook after aggregation; excluded from frozen campaign. &
+Local Anvil 20/20 rounds committed and verified; tamper test detected; fallback 20/20. No update-validity guarantee. &
+Separate; fallback exists.\\
+\addlinespace
+Explainability &
+GNNExplainer attributions for alerts. &
+GNNExplainer top-3 feature and edge attributions on the production R-GAT, not the frozen GATv2. &
+Separate evaluation path. &
+Artifact for five flagged Organization~A nodes. &
+Separate; not frozen.\\
+\addlinespace
+Runtime and dashboard &
+One orchestrator and a dashboard for the integrated system. &
+Orchestrator \texttt{main.py}; \texttt{run\_pipeline.py}; Flower server/client; PSI and audit hooks; web dashboard. &
+Broader demonstration pipeline; not the frozen runner. &
+Integration code and a 20-round run; no frozen end-to-end evaluation. &
+Supporting.\\
+\bottomrule
+\end{tabularx}
+\caption{Component inventory for the broader FedShield-CTI project. ``Retained'' refers to
+the frozen campaign; the other categories describe work outside it. Evidence is
+component-level unless the row explicitly refers to the frozen campaign.}
+\label{tab:inventory}
+\end{table}
+
+The inventory also distinguishes the supporting evaluations from the frozen detection
+result. The DLG gradient-inversion evaluation, the analytical communication-overhead
+study, the GNNExplainer artifact, the web dashboard, the Flower server/client integration,
+and the graph-construction and reproducibility tooling are real project outputs. They are
+not part of the five-seed detection comparison and are not presented as if they were.
+The communication-overhead model, for example, was computed for the production R-GAT with
+87,874 parameters, not for the 256,130-parameter frozen GATv2; its bytes-per-round figures
+should not be read as measurements of the frozen model.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  cat/.style={draw, rounded corners=2pt, align=center, font=\scriptsize\bfseries,
+              minimum height=6.5mm, minimum width=2.7cm},
+  chip/.style={draw, rounded corners=2pt, align=center, inner sep=2pt,
+               minimum height=6.5mm, text width=2.45cm}
+]
+\node[cat, fill=retained] at (-6.6,0) {Retained};
+\node[chip] at (-3.9,0) {Heterogeneous CTI graph};
+\node[chip] at (-1.33,0) {Hetero GATv2};
+\node[chip] at (1.24,0) {FedAvg};
+\node[chip] at (3.81,0) {Five-seed evaluation};
+\node[chip] at (6.38,0) {Reproducibility tooling};
+
+\node[cat, fill=separate] at (-6.6,-0.85) {Separately\\implemented};
+\node[chip] at (-3.9,-0.85) {FedProx (Flower)};
+\node[chip] at (-1.33,-0.85) {Bloom-filter PSI};
+\node[chip] at (1.24,-0.85) {AuditChain + HMAC};
+\node[chip] at (3.81,-0.85) {GNNExplainer};
+\node[chip] at (6.38,-0.85) {Dashboard + pipeline};
+
+\node[cat, fill=simulated] at (-6.6,-1.7) {Simulated /\\analytical};
+\node[chip] at (-3.9,-1.7) {SecAgg+ overhead model};
+\node[chip] at (-1.33,-1.7) {DLG noise simulation};
+
+\node[cat, fill=absent] at (-6.6,-2.45) {Unimplemented};
+\node[chip] at (-3.9,-2.45) {Differential privacy};
+\node[chip] at (-1.33,-2.45) {DP clipping and $\varepsilon/\delta$ accounting};
+\end{tikzpicture}
+\caption{Module-status map for the broader project. ``Retained'' components were exercised
+in the frozen campaign; the other categories describe work outside it. The map summarises
+the classification in Table~\ref{tab:inventory} and is not additional evidence.}
+\label{fig:status}
+\end{figure}
+
+Figure~\ref{fig:status} condenses the same classification into a status map. It makes the
+shape of the delivery visible: three retained components and the reproducibility tooling
+formed the frozen study; FedProx, PSI, audit, explainability, and the integration path were
+implemented outside it; secure aggregation was modelled rather than implemented; and
+differential privacy was not implemented at all.
+
+\section{Why the final system differs}
+
+\subsection{The frozen protocol is deliberately narrow}
+
+The primary documented reason for the divergence is the scope of the frozen protocol.
+\texttt{paper/PROTOCOL.md} defines exactly two arms---local-only and FedAvg---and states
+that audit integrity, GNN-versus-MLP claims, FedProx, SecAgg+, differential privacy, PSI,
+Byzantine defences, additional datasets, additional models, additional seeds, ablations,
+and hyperparameter search are out of scope. The protocol fixes the data, model,
+initialisation, loss, and number of local updates so that the two arms differ only in the
+federated algorithm and its natural optimizer-state lifecycle. This is a documented scope
+decision. The protocol records the exclusions; it does not provide a single consolidated
+retrospective rationale for each one, and this report does not invent one.
+
+\subsection{Two runtime paths coexist}
+
+The repository contains two distinct runtime paths. The broader pipeline
+(\texttt{main.py} $\rightarrow$ \texttt{scripts/run\_pipeline.py}) composes graph
+construction, PSI, Flower training with FedProx, the audit hook, and evaluation; its
+documentation reports a 20-round integrated run. The frozen campaign
+(\texttt{eval/paper/run\_campaign.py}) runs in process, loads the nine split-isolated
+graphs, and trains the hetero GATv2 with FedAvg. It does not call PSI, audit, FedProx,
+SecAgg, or differential privacy. These are not two descriptions of the same run. They are
+different execution paths with different models, aggregation rules, and security hooks.
+The component inventory therefore records runtime integration separately from
+implementation.
+
+\subsection{The model lineage was substituted}
+
+The production \texttt{FedShieldRGAT} class in \texttt{model/model.py} belongs to the R-GAT
+lineage. The frozen protocol states explicitly that this class is not the evaluated model;
+the evaluated model is the two-layer heterogeneous GATv2 defined in
+\texttt{eval/m1\_cyber/baseline\_eval.py} and lifted with PyG \texttt{to\_hetero}. Earlier
+R-GAT development exists, but the frozen campaign does not instantiate
+\texttt{FedShieldRGAT}. No frozen R-GAT result exists. The protocol does not record a
+performance-based reason for the substitution, and none is asserted here.
+
+\subsection{Security semantics differ materially}
+
+Three distinctions are essential. First, SecAgg+ is not implemented as a protocol. The
+project contains an analytical communication-overhead model and a Gaussian-noise
+simulation used in the DLG evaluation; it does not contain pairwise key exchange, mask
+generation, or server-side mask cancellation. Second, differential privacy is absent: there
+is no DP noise mechanism, no DP-specific clipping, and no $\varepsilon/\delta$ accounting.
+The existence of PSI and of a noise simulation does not constitute an implemented DP
+guarantee. Third, the audit layer is real but limited. The Solidity contract and Web3
+wrapper commit and verify a hash of the aggregated model; the signed-log fallback provides
+a local mirror when the chain is unavailable. A verified round means that the commitment
+matched the on-chain record. It does not mean that the update was valid, that a malicious
+client was detected, or that the fallback provides the same trust properties as the chain.
+
+\subsection{Consequence}
+
+The final system is a narrower experimental slice of the broader engineering project. It
+can answer whether FedAvg changes detection under the frozen partition and model. It cannot
+answer whether the integrated architecture improves detection, privacy, or verifiability,
+because the integrated architecture was not the unit of evaluation.
+
+\section{Final experimental configuration}
+
+Table~\ref{tab:config} summarises the frozen configuration. The experiment uses one
+dataset, one model, one synthetic three-organization partition, and five matched seeds.
+The three organizations are not three independently collected real organizations; they
+are a controlled construction from a single dataset.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.0}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Item & Frozen value\\
+\midrule
+Dataset & NF-ToN-IoT-v3; 27,520,260 full records\\
+Sample & 826,309 records (approximately 3\% stratified; rare-class floor 500)\\
+Task & Binary benign/malicious; 46 NetFlow features per flow session\\
+Organizations & Three synthetic attack-family partitions: A = DoS/Scanning; B = DDoS/Backdoor/MITM; C = XSS/Injection/Password/Ransomware. Benign rows balance sizes: A 275,437; B 275,436; C 275,436\\
+Split & Class-conditional sequential temporal 70/10/20 per organization and attack category; train 578,411; validation 82,626; test 165,272\\
+Graphs & Nine split-isolated PyG \texttt{HeteroData} graphs; message passing over \texttt{ip}, \texttt{flow\_session}, \texttt{service}; three forward and three reverse edge types; MITRE schema-only; train-only preprocessing\\
+Model & Two-layer heterogeneous GATv2 via \texttt{to\_hetero(..., aggr="sum")}; hidden 64; heads 4 then 1 (\texttt{concat=False}); dropout 0.5; ELU; \texttt{Linear(64,2)} classifier; 256,130 parameters\\
+Training & Local-only: 90 full-batch epochs, one persistent Adam per organization. FedAvg: 30 rounds $\times$ 3 local epochs, fresh Adam per client per round. Adam lr 0.005, weight decay $5\times10^{-4}$; class-weighted cross-entropy; no early stopping or model selection\\
+Seeds & 42, 43, 44, 45, 46; identical seed-specific initial state across arms\\
+Metrics & Organization-mean F1 (primary); pooled F1 and class-macro F1 (secondary); per-organization F1, precision, recall, ROC-AUC, PR-AUC, support\\
+Environment & NVIDIA GeForce RTX 3050 A Laptop GPU, 4~GB; PyTorch 2.14.0+cu130; PyTorch Geometric 2.8.0; CUDA\\
+Runtime & 718.9~s local-only plus 746.7~s FedAvg; 1,465.6~s total (approximately 24.4~min)\\
+\bottomrule
+\end{tabularx}
+\caption{Frozen experimental configuration (protocol \texttt{paper-finalization-v1}).}
+\label{tab:config}
+\end{table}
+
+Figure~\ref{fig:frozen} shows the path the frozen campaign actually executes. The
+campaign runner is a single in-process script. It loads the nine split-isolated graphs,
+trains the two arms from the same seed-specific initialization and the same hetero GATv2,
+and evaluates each organization on its own test split. No PSI, secure-aggregation,
+differential-privacy, audit, FedProx, or R-GAT step is called on this path.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=2.4pt, minimum height=6.5mm},
+  arr/.style={-{Latex[length=1.4mm]}, thick},
+  cont/.style={draw, rounded corners=3pt, fill=blue!3, inner sep=4pt},
+  excl/.style={draw, dashed, rounded corners=2pt, fill=red!4, align=center}
+]
+\node[box, fill=black!6, minimum width=7.9cm] (data) at (0,6.4)
+  {NF-ToN-IoT-v3 (27,520,260 records) $\rightarrow$ 3\% stratified sample (826,309)\\
+   class-conditional sequential temporal 70/10/20 split};
+\node[box, fill=white, minimum width=2.9cm] (orgA) at (-3.3,4.95) {Org A graphs\\train/val/test};
+\node[box, fill=white, minimum width=2.9cm] (orgB) at (0,4.95) {Org B graphs\\train/val/test};
+\node[box, fill=white, minimum width=2.9cm] (orgC) at (3.3,4.95) {Org C graphs\\train/val/test};
+\draw[arr] (data.south) -- ++(0,-0.2) -| (orgA.north);
+\draw[arr] (data.south) -- (orgB.north);
+\draw[arr] (data.south) -- ++(0,-0.2) -| (orgC.north);
+
+\node[cont, minimum width=9.4cm, minimum height=2.3cm] (camp) at (0,2.55) {};
+\node[font=\scriptsize\bfseries] at (0,3.45) {\texttt{eval/paper/run\_campaign.py} (single process)};
+\node[box, fill=white, minimum width=3.8cm, minimum height=1.0cm] (local) at (-2.45,2.62)
+  {\textbf{Local-only}\\90 epochs; persistent Adam};
+\node[box, fill=white, minimum width=3.8cm, minimum height=1.0cm] (fed) at (2.45,2.62)
+  {\textbf{FedAvg}\\30 rounds $\times$ 3 local epochs; fresh Adam};
+\node[font=\tiny, align=center] at (0,1.78) {Both arms: shared seed-specific initialization and hetero GATv2};
+\foreach \id in {A,B,C} {
+  \draw[arr] (org\id.south) -- (org\id.south |- camp.north);
+}
+
+\node[box, fill=black!5, minimum width=7.6cm] (eval) at (0,0.55)
+  {Per-organization test evaluation: attack-positive F1 for A, B, C};
+\node[box, fill=black!5, minimum width=8.6cm] (metrics) at (0,-0.45)
+  {Primary: organization-mean F1 \quad Secondary: pooled F1, class-macro F1};
+\draw[arr] (camp.south) -- (eval.north);
+\draw[arr] (eval.south) -- (metrics.north);
+
+\node[excl, minimum width=3.3cm, minimum height=2.3cm] (excl) at (7.4,2.55)
+  {\textbf{Not instantiated in this path}\\[2pt]
+   PSI $\cdot$ SecAgg+ $\cdot$ differential privacy\\
+   FedProx $\cdot$ on-chain audit $\cdot$ R-GAT};
+\end{tikzpicture}
+\caption{Actual frozen experimental architecture (protocol \texttt{paper-finalization-v1}).
+The single-process runner loads nine split-isolated graphs and trains the two arms with the
+same seed-specific initialization and hetero GATv2. The dashed box lists capabilities
+excluded from this path: most exist elsewhere in the repository, while differential privacy
+is not implemented at all.}
+\label{fig:frozen}
+\end{figure}
+
+The split requires care. Within each organization and attack category, rows are sorted by
+their flow start timestamp and cut 70/10/20. This is a class-conditional sequential
+temporal split, not a globally chronological split: different attack categories and
+organizations occupy different time windows, and the test split is not later than every
+training row globally. Validation--test overlap exists, so validation is diagnostic only
+and not an independent model-selection set. Under the audit's definitions, no train--test
+exact-duplicate or composite-flow-key overlap was found; the audit distinguishes exact
+duplicate vectors from composite flow keys. The sample preserves attack-family proportions
+and has a maximum standardized mean difference of 0.098 against the full data, below the
+audit's 0.2 flagging threshold. These properties bound the result: it is an offline batch
+evaluation on split-isolated graphs, with test--test edges permitted, not causal streaming
+or strict inductive inference.
+
+The primary metric is the \emph{organization-mean F1}: the unweighted mean of the three
+organizations' attack-positive test F1 values. Each organization contributes equally
+regardless of test-set size. It is not conventional macro-F1. Pooled F1 concatenates all
+organization test predictions; class-macro F1 is the conventional two-class macro average
+over those pooled predictions. The distinction matters because Organization~A has 9,377
+attack-positive test flows, while Organizations~B and~C have 26,170 and 28,968,
+respectively.
+
+\section{Quantitative results}
+
+Table~\ref{tab:results} reports the five-seed means and sample standard deviations. The
+paired difference is FedAvg minus local-only.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric & Local-only & FedAvg & Paired difference\\
+\midrule
+Organization-mean F1 (primary) & $0.6619 \pm 0.0174$ & $0.8020 \pm 0.0609$ & $+0.1401$\\
+Pooled F1 & $0.8803 \pm 0.0105$ & $0.8692 \pm 0.0199$ & $-0.0111$\\
+Class-macro F1 & $0.9032 \pm 0.0091$ & $0.8835 \pm 0.0198$ & $-0.0197$\\
+Organization A F1 & $0.0761 \pm 0.0452$ & $0.4973 \pm 0.1833$ & $+0.4212$\\
+Organization B F1 & $0.9636 \pm 0.0063$ & $0.9493 \pm 0.0035$ & $-0.0143$\\
+Organization C F1 & $0.9462 \pm 0.0125$ & $0.9595 \pm 0.0027$ & $+0.0133$\\
+\bottomrule
+\end{tabular}
+\caption{Five-seed frozen results (mean $\pm$ sample SD, $n=5$; paired differences are
+FedAvg minus local-only). Organization-mean F1 is the unweighted mean of the three
+per-organization attack-positive F1 values.}
+\label{tab:results}
+\end{table}
+
+The primary result is positive. The paired mean difference in organization-mean F1 is
+$+0.1401$, with a 95\% paired $t$ confidence interval of $[0.0727, 0.2074]$; the paired
+$t$-test gives $t(4)=5.78$, $p=0.00446$. All five paired differences are positive. The
+exact two-sided Wilcoxon signed-rank test gives $W=0$, $p=0.0625$. At $n=5$ the exact
+two-sided test has only 32 sign assignments, so $0.0625$ is its minimum attainable
+$p$-value; the Wilcoxon result is a resolution limit, not evidence that the effect is
+absent.
+
+The gain is concentrated in Organization~A, whose local-only F1 is $0.0761$ and whose
+FedAvg F1 is $0.4973$. Organization~B declines slightly ($0.9636$ to $0.9493$), while
+Organization~C improves slightly ($0.9462$ to $0.9595$). Because organization-mean F1
+weights the three organizations equally, the recovery of the weakest organization dominates
+the primary metric. Pooled F1 and class-macro F1 move slightly in the opposite direction:
+$0.8803$ to $0.8692$ and $0.9032$ to $0.8835$. Their paired 95\% intervals include zero
+($[-0.0335, 0.0114]$ and $[-0.0435, 0.0041]$), and the differences are small. These metrics
+are dominated by Organizations~B and~C, which together contain 85.5\% of the
+attack-positive test flows. The result is therefore mixed and metric-dependent: a clear
+improvement in the equal-organization average, a small decrease in pooled and class-macro
+performance, and no claim of universal superiority or fairness.
+
+\subsection{Non-graph control}
+
+A separate FedAvg+MLP control uses the same data, split, seed list, and training protocol
+but replaces the graph model with a non-graph MLP. Table~\ref{tab:mlp} reports the
+comparison.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric & Hetero GATv2 & FedAvg+MLP & MLP minus GATv2\\
+\midrule
+Organization-mean F1 & $0.8020 \pm 0.0609$ & $0.7830 \pm 0.0206$ & $-0.0190$\\
+Pooled F1 & $0.8692 \pm 0.0199$ & $0.8647 \pm 0.0096$ & $-0.0045$\\
+Class-macro F1 & $0.8835 \pm 0.0198$ & $0.8853 \pm 0.0082$ & $+0.0018$\\
+Parameters & 256,130 & 15,522 & 16.5$\times$ fewer\\
+\bottomrule
+\end{tabular}
+\caption{Five-seed FedAvg+MLP control against the frozen hetero-GATv2 reference. The MLP is
+not parameter-matched; capacity is a confound.}
+\label{tab:mlp}
+\end{table}
+
+The primary MLP-minus-GATv2 difference is $-0.0190$, with a 95\% paired confidence interval
+of $[-0.0896, 0.0517]$; the paired $t$-test gives $p=0.4973$ and the exact Wilcoxon test
+gives $p=0.4375$. No significant difference is established. This is not equivalence: the
+interval is wide, and the MLP has 15,522 parameters, 6.06\% of the GATv2 count and 16.5
+times fewer. Capacity is therefore a confound, especially if the MLP is worse. The control
+does not show that graph structure is unnecessary, and it does not show that graph structure
+helps; it is inconclusive under a parameter-mismatched comparison.
+
+\section{Planned versus delivered}
+
+Table~\ref{tab:delivery} compares the original capabilities with what the project can
+actually evidence. ``Delivered'' here means that code and artifacts exist and have been
+exercised at least at component level; it does not mean that the capability was evaluated
+inside the frozen campaign.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.03}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}@{}}
+\toprule
+Capability & Planned in the original vision & Delivered and evidenced & Evidential status\\
+\midrule
+Integrated system & One federated CTI system combining graph learning, privacy, audit, and explainability. & A frozen detection experiment plus separately implemented modules on distinct runtime paths. & Partial; the integrated architecture was not evaluated as a whole.\\
+Graph detector & R-GAT with relation-aware attention and explainable alerts. & Hetero GATv2 evaluated; production R-GAT code exists but is not instantiated by the frozen campaign. & Substituted; no frozen R-GAT result.\\
+Federated optimisation & FedProx for non-IID organizations. & FedAvg evaluated in the frozen campaign; FedProx implemented and connected in the Flower pipeline, with a four-value $\mu$ sweep. & Partial; no FedProx-versus-FedAvg frozen comparison.\\
+PSI & Cross-organization host corroboration without raw topology. & Bloom-filter PSI over real IP identities; intersections 496/520/460 and 426 shared by all three; separate F1 study $+0.0005$. & Implemented; no detection benefit shown; excluded from the frozen campaign.\\
+Secure aggregation and differential privacy & SecAgg+ masking and DP guarantees. & Analytical communication-overhead model and Gaussian-noise DLG simulation; no protocol; no DP mechanism or accounting. & Not delivered as a protocol or a privacy guarantee.\\
+Verifiable audit & Per-round on-chain commitment, independently verifiable. & \texttt{AuditChain} contract, Web3 wrapper, server audit hook, HMAC fallback; local Anvil 20/20 verified, tamper test detected. & Separately validated; excluded from the frozen campaign; does not establish update validity.\\
+Explainability & GNNExplainer attributions for alerts. & GNNExplainer on the production R-GAT; artifact for five flagged Organization~A nodes. & Separately demonstrated; not on the frozen GATv2.\\
+Reproducibility & A reproducible evaluation of the frozen scope. & Five matched seeds; identical initialization hashes across arms; 9/9 graph hashes matched; 24.4~min campaign on one GPU. & Delivered for the frozen scope.\\
+Organization realism & Cross-organization CTI collaboration. & One dataset partitioned into three synthetic organizations by attack family. & Not delivered: the organizations are not real independent organizations.\\
+\bottomrule
+\end{tabularx}
+\caption{Planned-versus-delivered comparison. Component-level implementation is not the same
+as integrated evaluation; the final column states which claim the evidence supports.}
+\label{tab:delivery}
+\end{table}
+
+The table makes the central gap explicit. The project delivered substantial component
+engineering: a working graph pipeline, a frozen five-seed detection study, a Flower/FedProx
+integration, a Bloom-filter PSI implementation with identity correction, an audit contract
+with a signed-log fallback, and supporting explainability and evaluation tooling. It did not
+deliver an evaluation of the integrated architecture. The frozen campaign is one controlled
+comparison, not a validation of the original system-level claim.
+
+\section{Technical assessment and limitations}
+
+\subsection{What the evidence supports}
+
+Under protocol \texttt{paper-finalization-v1}, on a 3\% sample of NF-ToN-IoT-v3 partitioned
+by attack family, FedAvg improved the unweighted mean of the three organizations'
+attack-positive F1 by $0.1401$ over local-only. The effect is consistent in sign across all
+five seeds, with a paired $t$ interval that excludes zero. It is concentrated in
+Organization~A; Organizations~B and~C show small and opposite movements. Pooled and
+class-macro F1 do not improve. The experiment is reproducible within its scope: the arms
+share seed-specific initialization hashes, all nine graph hashes match, and the full
+campaign completes in approximately 24.4 minutes on a 4~GB laptop GPU.
+
+The component evidence is also real but separate. PSI finds the documented intersections
+and applies a corroboration flag in the Flower client; its direct F1 effect is approximately
+zero. FedProx is implemented and connected to the Flower stack, with sweep artifacts, but
+no FedProx-versus-FedAvg result exists in the frozen campaign. The audit contract committed
+and verified 20/20 rounds on a local Anvil chain, detected a tampered commitment, and
+mirrored the rounds to a signed log. SecAgg is an analytical and simulation exercise, not a
+protocol. Differential privacy is unimplemented.
+
+\subsection{Limitations}
+
+\begin{enumerate}[leftmargin=1.2em,itemsep=0.8pt,topsep=1pt,parsep=0pt]
+\item \textbf{Synthetic organizations.} The three organizations are an attack-family
+partition of one dataset, with benign rows allocated to balance sizes. They are not three
+independently collected real organizations. The partition is fixed before training, but
+the benign allocation uses full-sample attack counts; under the 70/10/20 split this is
+algebraically equivalent to train-only counts up to integer rounding. Absolute results are
+conditional on this construction.
+\item \textbf{Split and inference.} The split is class-conditional sequential temporal, not
+globally chronological. Validation--test overlap exists, so validation is not an independent
+selection set. Under the audit's definitions there is no train--test exact-duplicate or
+composite-flow-key overlap, but the evaluation is offline batch detection with test--test
+edges permitted; it is not causal streaming or strict inductive inference.
+\item \textbf{Sample and model breadth.} The campaign uses a 3\% sample, one architecture,
+one partition, and five seeds. It includes no hyperparameter search, no additional model
+family in the frozen comparison, and no multi-dataset evaluation. The exact Wilcoxon test
+has a minimum attainable two-sided $p$-value of $0.0625$ at $n=5$.
+\item \textbf{Metric dependence.} Organization-mean F1 weights each organization equally;
+pooled and class-macro F1 are dominated by the larger attack populations in Organizations~B
+and~C. The positive primary result and the slightly negative secondary results are both
+correct descriptions of the same predictions. No single metric summarises the system.
+\item \textbf{MLP control.} The MLP is not parameter-matched to the GATv2. The comparison
+establishes neither superiority nor equivalence, and capacity remains a confound.
+\item \textbf{Security and privacy.} Differential privacy is absent; SecAgg+ is not a
+protocol implementation; PSI's direct detection effect is approximately zero; the audit
+commits a hash of the aggregated model and does not verify update validity or protect
+against malicious behaviour. No integrated privacy or security guarantee is established.
+\item \textbf{Scope of the original claim.} The complete original architecture was not
+evaluated. No result in this report shows that the composed system improves detection,
+privacy, or verifiability, and no multi-dataset performance improvement is claimed.
+\end{enumerate}
+
+\subsection{Overall assessment}
+
+The project is neither a failed effort nor a completed realisation of its original vision.
+It produced a reproducible, narrowly scoped detection experiment with a positive primary
+result and mixed secondary results, together with a set of separately evidenced component
+implementations. The strongest defensible statement is conditional: under one synthetic
+three-organization partition of NF-ToN-IoT-v3, with a two-layer heterogeneous GATv2 and five
+matched seeds, FedAvg raised the equal-organization average of attack-positive F1, driven
+by the weakest organization, while pooled and class-macro F1 did not improve. The broader
+claims of the original architecture---integrated privacy, secure aggregation, verifiable
+aggregation, and explainability during federated detection---remain outside the frozen
+evidence and are supported, where at all, only by separate component-level work.
+
+\end{document}

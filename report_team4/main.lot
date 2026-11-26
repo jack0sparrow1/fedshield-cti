@@ -1,0 +1,32 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Class composition of the full NF-ToN-IoT-v3 dataset and the 3\% stratified sample.}}{5}{table.caption.6}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Attack-family partition and binary composition of the three synthetic organizations.}}{5}{table.caption.7}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Split sizes and binary composition for each organization.}}{6}{table.caption.8}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces Recorded computational environment and campaign cost.}}{6}{table.caption.10}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Heterogeneous graph schema. The \texttt {maps\_to} relation is excluded from the trainable graph because it is label-derived.}}{8}{table.caption.11}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Structural statistics of the nine split-isolated graphs. ``IP-IP'' counts unique directed address pairs in one direction; the total includes both directions and all flow relations.}}{9}{table.caption.12}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Model configurations. Only the heterogeneous GATv2 is evaluated in the frozen campaign.}}{12}{table.caption.14}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces Frozen training hyperparameters for both arms.}}{16}{table.caption.15}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {7.1}{\ignorespaces Aggregate test metrics over five seeds. Values are mean $\pm $ sample standard deviation. The $p$-value is the two-sided paired $t$-test with four degrees of freedom.}}{17}{table.caption.16}%
+\contentsline {table}{\numberline {7.2}{\ignorespaces Organization-mean attack-positive $F_1$ by seed.}}{18}{table.caption.18}%
+\contentsline {table}{\numberline {7.3}{\ignorespaces Per-organization test metrics, averaged over five seeds. $F_1$ is reported as mean $\pm $ sample standard deviation; AUC-ROC and recall are means.}}{18}{table.caption.20}%
+\contentsline {table}{\numberline {7.4}{\ignorespaces MLP control versus heterogeneous GATv2 under the same FedAvg protocol. Differences are MLP minus GATv2. The MLP has 15{,}522 parameters; the GATv2 has 256{,}130.}}{20}{table.caption.23}%
+\contentsline {table}{\numberline {7.5}{\ignorespaces Runtime and peak memory for the two arms. Memory is the maximum across all runs.}}{21}{table.caption.25}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{\ignorespaces Frozen artifacts used in this report. All files are under \texttt {results/paper/}.}}{26}{table.caption.26}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {C.1}{\ignorespaces Flow-session feature columns in schema order.}}{28}{table.caption.27}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {D.1}{\ignorespaces Notation used in the report.}}{29}{table.caption.28}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {E.1}{\ignorespaces Division of responsibilities for this report.}}{30}{table.caption.29}%
+\contentsfinish 
+\contentsfinish 

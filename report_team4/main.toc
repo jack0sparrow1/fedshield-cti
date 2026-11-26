@@ -1,0 +1,110 @@
+\contentsline {chapter}{LIST OF FIGURES}{v}{chapter*.1}%
+\contentsline {chapter}{LIST OF TABLES}{vi}{chapter*.2}%
+\contentsline {chapter}{LIST OF ALGORITHMS}{vii}{chapter*.3}%
+\contentsline {chapter}{ABSTRACT}{viii}{chapter*.5}%
+\contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Background and Motivation}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Problem Statement}{1}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Objectives}{1}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Scope and Claim Boundaries}{1}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Contributions}{2}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Organization of the Report}{2}{section.1.6}%
+\contentsline {chapter}{\numberline {2}Background and Related Work}{3}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Intrusion Detection from Flow Telemetry}{3}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Graph Representation Learning}{3}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Homogeneous Graph Neural Networks}{3}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Heterogeneous Graphs and Relational Models}{3}{subsection.2.2.2}%
+\contentsline {section}{\numberline {2.3}Federated Learning and Non-IID Data}{3}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Privacy, Audit, and Explainability: Scope Boundaries}{4}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Evaluation Methodology}{4}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Metrics for Imbalanced Binary Detection}{4}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Paired Comparisons with Few Seeds}{4}{subsection.2.5.2}%
+\contentsline {subsection}{\numberline {2.5.3}Reproducibility and Provenance}{4}{subsection.2.5.3}%
+\contentsline {section}{\numberline {2.6}Positioning of This Work}{4}{section.2.6}%
+\contentsline {chapter}{\numberline {3}Dataset, Partition, and System Architecture}{5}{chapter.3}%
+\contentsline {section}{\numberline {3.1}The NF-ToN-IoT-v3 Dataset}{5}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Synthetic Attack-Family Partition}{5}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Class-Conditional Sequential Temporal Split}{5}{section.3.3}%
+\contentsline {section}{\numberline {3.4}System Architecture}{6}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Computational Environment and Provenance}{6}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Summary}{7}{section.3.6}%
+\contentsline {chapter}{\numberline {4}Heterogeneous CTI Graph Construction}{8}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Design Requirements}{8}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Node Types and Features}{8}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Flow-Session Nodes}{8}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}IP Nodes}{8}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Service Nodes}{8}{subsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.2.4}MITRE Technique Nodes}{8}{subsection.4.2.4}%
+\contentsline {section}{\numberline {4.3}Edge Types and Reverse Relations}{9}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Split Isolation and Leakage Controls}{9}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Graph Fingerprints and Structural Statistics}{9}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Construction Algorithm}{9}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Discussion}{10}{section.4.7}%
+\contentsline {chapter}{\numberline {5}Relational Models and the MLP Control}{11}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Problem Formulation}{11}{section.5.1}%
+\contentsline {section}{\numberline {5.2}The Earlier R-GAT Implementation}{11}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Architecture}{11}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Why the Two Models Must Not Be Conflated}{11}{subsection.5.2.2}%
+\contentsline {section}{\numberline {5.3}The Final Heterogeneous GATv2}{11}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Architecture}{11}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Design Rationale}{12}{subsection.5.3.2}%
+\contentsline {subsection}{\numberline {5.3.3}Parameter Count and Initialisation}{12}{subsection.5.3.3}%
+\contentsline {section}{\numberline {5.4}The MLP Control}{12}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Architecture}{12}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}Role in the Evaluation}{12}{subsection.5.4.2}%
+\contentsline {section}{\numberline {5.5}Model Comparison}{12}{section.5.5}%
+\contentsline {section}{\numberline {5.6}Computational Considerations}{12}{section.5.6}%
+\contentsline {chapter}{\numberline {6}Federated Training Protocol and Statistical Analysis}{14}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Protocol Overview}{14}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Matched Initialisation and Data}{14}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Local-Only Training}{14}{section.6.3}%
+\contentsline {section}{\numberline {6.4}FedAvg Training}{14}{section.6.4}%
+\contentsline {section}{\numberline {6.5}The Separate Flower and FedProx Path}{15}{section.6.5}%
+\contentsline {section}{\numberline {6.6}Metric Definitions}{15}{section.6.6}%
+\contentsline {section}{\numberline {6.7}Paired Statistical Analysis}{15}{section.6.7}%
+\contentsline {section}{\numberline {6.8}Hyperparameters and Reproducibility Controls}{15}{section.6.8}%
+\contentsline {section}{\numberline {6.9}Summary}{16}{section.6.9}%
+\contentsline {chapter}{\numberline {7}Results and Discussion}{17}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Primary Result}{17}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Per-Seed Consistency}{17}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Per-Organization Decomposition}{18}{section.7.3}%
+\contentsline {section}{\numberline {7.4}Metric Decomposition}{19}{section.7.4}%
+\contentsline {section}{\numberline {7.5}The MLP Control}{20}{section.7.5}%
+\contentsline {section}{\numberline {7.6}Organization A Variance}{20}{section.7.6}%
+\contentsline {section}{\numberline {7.7}Runtime and Memory}{21}{section.7.7}%
+\contentsline {section}{\numberline {7.8}Discussion}{21}{section.7.8}%
+\contentsline {chapter}{\numberline {8}Limitations, Ethics, and Conclusion}{22}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Limitations}{22}{section.8.1}%
+\contentsline {subsection}{\numberline {8.1.1}Synthetic Organizations}{22}{subsection.8.1.1}%
+\contentsline {subsection}{\numberline {8.1.2}Split and Inference Mode}{22}{subsection.8.1.2}%
+\contentsline {subsection}{\numberline {8.1.3}Sample and Model Breadth}{22}{subsection.8.1.3}%
+\contentsline {subsection}{\numberline {8.1.4}Metric Dependence}{22}{subsection.8.1.4}%
+\contentsline {subsection}{\numberline {8.1.5}The MLP Control}{22}{subsection.8.1.5}%
+\contentsline {subsection}{\numberline {8.1.6}Security and Privacy}{22}{subsection.8.1.6}%
+\contentsline {subsection}{\numberline {8.1.7}Scope of the Original Vision}{23}{subsection.8.1.7}%
+\contentsline {section}{\numberline {8.2}Threats to Validity}{23}{section.8.2}%
+\contentsline {subsection}{\numberline {8.2.1}Internal Validity}{23}{subsection.8.2.1}%
+\contentsline {subsection}{\numberline {8.2.2}External Validity}{23}{subsection.8.2.2}%
+\contentsline {subsection}{\numberline {8.2.3}Construct Validity}{23}{subsection.8.2.3}%
+\contentsline {subsection}{\numberline {8.2.4}Statistical Validity}{23}{subsection.8.2.4}%
+\contentsline {section}{\numberline {8.3}Ethical Considerations}{23}{section.8.3}%
+\contentsline {subsection}{\numberline {8.3.1}Data and Privacy}{23}{subsection.8.3.1}%
+\contentsline {subsection}{\numberline {8.3.2}Responsible Detection and Dual Use}{23}{subsection.8.3.2}%
+\contentsline {subsection}{\numberline {8.3.3}Fairness and Representation}{23}{subsection.8.3.3}%
+\contentsline {subsection}{\numberline {8.3.4}Compute and Environmental Cost}{24}{subsection.8.3.4}%
+\contentsline {subsection}{\numberline {8.3.5}Research Integrity}{24}{subsection.8.3.5}%
+\contentsline {section}{\numberline {8.4}Conclusion}{24}{section.8.4}%
+\contentsline {section}{\numberline {8.5}Future Work}{24}{section.8.5}%
+\contentsline {section}{\numberline {8.6}Summary}{24}{section.8.6}%
+\contentsline {chapter}{\numberline {A}Reproduction Guide}{25}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Environment and Frozen State}{25}{section.A.1}%
+\contentsline {section}{\numberline {A.2}Data Preparation}{25}{section.A.2}%
+\contentsline {section}{\numberline {A.3}Protocol Tests and Fingerprints}{25}{section.A.3}%
+\contentsline {section}{\numberline {A.4}Campaign and Analysis}{25}{section.A.4}%
+\contentsline {section}{\numberline {A.5}Frozen Artifacts}{26}{section.A.5}%
+\contentsline {chapter}{\numberline {B}Verification Checklist}{27}{appendix.B}%
+\contentsline {chapter}{\numberline {C}Flow-Session Features}{28}{appendix.C}%
+\contentsline {chapter}{\numberline {D}Notation}{29}{appendix.D}%
+\contentsline {chapter}{\numberline {E}Division of Responsibilities}{30}{appendix.E}%
+\contentsline {chapter}{REFERENCES}{31}{table.caption.29}%
+\contentsfinish 

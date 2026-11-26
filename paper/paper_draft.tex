@@ -41,8 +41,9 @@ Organization A also shows the largest seed-to-seed variability under FedAvg
 evidence, not definitive generalization. We make no claim of universal
 superiority, fairness, or performance beyond the tested synthetic partition and
 dataset sample. All runs execute on one CUDA GPU (NVIDIA RTX 3050 A Laptop GPU,
-4{,}094 MiB); secure aggregation, private set intersection, and on-chain audit
-are out of scope.
+4{,}094 MiB). The broader FedShield-CTI system also includes PSI, FedProx,
+SecAgg+, an on-chain audit ledger, and a separate privacy analysis; those
+layers are evaluated separately and are out of scope for this detection paper.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -69,7 +70,11 @@ averaging. The evaluation follows a frozen protocol: a 3\% sample of
 NF-ToN-IoT-v3 (826{,}309 rows), a synthetic attack-family partition,
 class-conditional sequential temporal splits (train/val/test
 $=0.7/0.1/0.2$), 90 local updates per organization, and five matched seeds
-(42--46).
+(42--46). The broader FedShield-CTI system also implements PSI for
+cross-organization corroboration, FedProx, SecAgg+, and an on-chain audit
+ledger, together with a separate differential-privacy and gradient-inversion
+analysis; this paper isolates the detection effect of federation and does not
+evaluate those layers.
 
 The results are deliberately reported from three perspectives. The primary
 metric, organization-mean attack-positive F1, improves under FedAvg
@@ -88,9 +93,10 @@ on tabular network features and discards graph structure. Some proposals add
 secure aggregation, differential privacy, private set intersection, or
 verifiable aggregation, but these mechanisms are frequently evaluated without
 reporting their effect on detection metrics. This paper isolates the detection
-effect of federation itself: secure aggregation, PSI, differential privacy,
-FedProx, and on-chain audit are excluded from the frozen protocol. No
-cryptographic-privacy or verifiability claim is made.
+effect of federation itself. The system's PSI, FedProx, SecAgg+, on-chain audit,
+and differential-privacy components are implemented and evaluated separately,
+outside the frozen detection protocol studied here; no cryptographic-privacy
+or verifiability claim is made by this paper's detection results.
 
 \section{System Design}
 \label{sec:method}
@@ -170,9 +176,10 @@ The protocol is version \texttt{paper-finalization-v1}.
   allocated and 3{,}952 MiB reserved, leaving about 142 MiB of reserved
   headroom. Training and evaluation took 718.9 s for local-only and 746.7 s for
   FedAvg.
-\item \textbf{Excluded.} Audit integrity, GNN-vs-MLP comparison,
-  FedProx/SecAgg+/DP/PSI, extra seeds, models, datasets, ablations, and
-  hyperparameter search.
+\item \textbf{Excluded from this protocol.} On-chain audit integrity,
+  GNN-vs-MLP comparison, FedProx, SecAgg+, DP, PSI, extra seeds, models,
+  datasets, ablations, and hyperparameter search. The excluded system layers
+  are implemented and evaluated separately.
 \end{itemize}
 
 \subsection{Results}
@@ -281,9 +288,15 @@ this paper.
 \item Inference is offline and batch-wise on split-isolated graphs; test--test
   edges are permitted. The results do not establish causal streaming or strict
   inductive performance.
-\item No secure aggregation, differential privacy, private set intersection,
-  FedProx, or on-chain audit is included in the frozen protocol or evaluated in
-  this paper. No privacy, security, or verifiability guarantee is claimed.
+\item \textbf{Scope of the frozen claims.} This paper evaluates only the
+  detection effect of federation (local-only vs.\ FedAvg) under
+  \texttt{paper-finalization-v1}. The broader FedShield-CTI system also
+  implements PSI for cross-organization corroboration, FedProx, SecAgg+,
+  and an on-chain audit ledger, and includes separate differential-privacy and
+  gradient-inversion work. Those components have their own evaluation
+  artifacts and are \emph{not} part of the frozen detection protocol; no
+  privacy, security, or verifiability guarantee is claimed by the detection
+  results in this paper.
 \item Hyperparameters and training budgets are fixed; no tuning or model
   selection was performed. The final state is evaluated, with validation used
   only as a diagnostic.

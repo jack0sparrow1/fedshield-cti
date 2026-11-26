@@ -1,0 +1,248 @@
+\chapter{Federated Training Protocol and Statistical Analysis}
+
+\section{Protocol Overview}
+
+The frozen campaign compares two training arms under protocol version
+\texttt{paper-\allowbreak finalization-v1}. The local-only arm trains one independent model per organization
+for 90 full-batch epochs. The FedAvg arm trains a shared global model for 30 rounds, with three
+local epochs per client per round. Both arms use the same five seeds (42, 43, 44, 45, 46), the
+same nine split-isolated graphs, the same model definition, the same class-weighted
+cross-entropy loss, and the same Adam hyperparameters. For a given seed, both arms start from
+the same initial state, which is materialised on a schema-only dummy graph and hashed before
+training.
+
+The comparison is executed in process by the evaluation harness. It is not a Flower
+deployment, and it does not exercise network communication, client sampling, straggler
+handling, or fault tolerance. The purpose is to isolate the aggregation mechanism, not to
+measure deployment behaviour. A separate Flower pipeline exists in the wider project and is
+described in Section~\ref{sec:flower-fedprox}; it is not the executor of the frozen campaign.
+
+\section{Matched Initialisation and Data}
+
+For each seed, the harness creates a model on the dummy graph, runs a no-dropout forward pass to
+materialise the lazy parameters, and records a SHA-256 hash of the resulting state. The same
+state is loaded into the local-only model and into the FedAvg global model. The analysis
+verifies that the two hashes match for every seed. This removes a common source of accidental
+difference: two processes that set the same random seed can still diverge if they materialise
+lazy modules in a different order or on a different device.
+
+The data are also matched. Both arms read the same graph directory and the same nine files. The
+analysis recomputes the SHA-256 fingerprint of each graph and compares it with the build-time
+record. All nine match. The training code uses the training graph, the validation graph is
+evaluated only as a diagnostic, and the test graph is evaluated once at the end. No early
+stopping is used, and the final state is evaluated. This is important because early stopping on
+validation would introduce a selection step that differs between arms and would complicate the
+paired comparison.
+
+The class weights are computed from the training labels of each organization. For binary
+cross-entropy, the weight of class $c$ is proportional to the inverse frequency of $c$ in the
+organization's training set, normalised so that the expected loss is on a comparable scale.
+The weights are not shared across organizations. This is consistent with the federated
+setting: each client computes its own loss from its own labels, and only parameters are
+aggregated.
+
+\section{Local-Only Training}
+
+The local-only arm trains one model per organization. Each model sees only its organization's
+training graph. The optimizer is Adam with learning rate 0.005 and weight decay
+$5\times10^{-4}$, and it persists across all 90 epochs. Each epoch performs one full-batch
+forward pass, one backward pass, and one optimizer step. The training loss is the
+class-weighted cross-entropy over the training flow nodes. The validation graph is evaluated at
+fixed intervals for diagnostics, but it does not affect the final state.
+
+The local-only arm is the natural baseline for the federation question. It represents an
+organization that trains a model on its own data and does not collaborate. If FedAvg does not
+improve on this baseline, the consortium has no detection rationale for sharing parameters,
+whatever other benefits it may obtain.
+
+\section{FedAvg Training}
+
+Algorithm~\ref{alg:fedavg} defines the FedAvg arm. At the start of each round, the server
+broadcasts the global state. Each client loads the state, constructs a fresh Adam optimizer,
+and performs three full-batch epochs on its local training graph. The client returns its state.
+The server averages the floating-point tensors with weights proportional to the number of
+training flow nodes in each organization. Non-floating-point buffers are copied from the first
+client, because averaging integer buffers such as batch counters is not meaningful. The
+averaged state becomes the global state for the next round.
+
+\begin{algorithm}[H]
+\caption{In-process FedAvg with matched initialisation}
+\label{alg:fedavg}
+\begin{algorithmic}[1]
+\Require training graphs $\{G_o\}_{o\in\{A,B,C\}}$, shared initial state $\theta_0$,
+         rounds $R=30$, local epochs $E=3$
+\Ensure final global state $\theta_R$
+\State $\theta \gets \theta_0$
+\State $n_o \gets$ number of training flow nodes in $G_o$;\quad
+       $w_o \gets n_o / \sum_{o'} n_{o'}$
+\For{$r = 1$ to $R$}
+  \For{each organization $o$}
+    \State load $\theta$ into the client model
+    \State create a fresh Adam optimizer with learning rate 0.005 and weight decay 0.0005
+    \For{$e = 1$ to $E$}
+      \State compute class-weighted cross-entropy on the training nodes of $G_o$
+      \State update the client parameters with one full-batch Adam step
+    \EndFor
+    \State $\theta_o \gets$ client state
+  \EndFor
+  \State $\theta \gets \sum_{o} w_o \theta_o$ for floating-point tensors;
+         copy non-floating-point buffers from the first client
+\EndFor
+\State \Return $\theta$
+\end{algorithmic}
+\end{algorithm}
+
+The weights are proportional to the number of training nodes, which are almost identical across
+organizations (192{,}804, 192{,}803, and 192{,}804). The aggregation is therefore close to
+uniform, but the implementation uses the exact counts rather than assuming equality. The
+server does not sample clients; all three participate in every round. This removes client
+sampling variance from the comparison and makes the five seeds the only source of run-to-run
+variation.
+
+The fresh optimizer per client per round is part of the FedAvg protocol used here. It means that
+the local optimizer state does not persist across rounds. A client that has accumulated momentum
+in one round starts the next round with no momentum. This is a deliberate protocol choice, and
+it differs from the persistent optimizer used in the local-only arm. The number of local
+optimizer updates is the same in both arms (90 per organization), but the optimizer trajectory
+is not. The report states this explicitly and does not describe the arms as identical beyond
+the listed controls.
+
+\section{The Separate Flower and FedProx Path}
+\label{sec:flower-fedprox}
+
+The wider project includes a Flower-based federated pipeline \cite{beutel2020flower}. The
+server implements a FedProx strategy with a proximal term
+\begin{equation}
+\ell_o(\theta) = \ell_o^{\mathrm{CE}}(\theta)
++ \frac{\mu}{2}\lVert \theta - \theta^{r}\rVert_2^2,
+\label{eq:fedprox}
+\end{equation}
+where $\theta^{r}$ is the global state broadcast at the beginning of round $r$ and $\mu$ is the
+proximal coefficient \cite{li2020fedprox}. The implementation supports a four-value sweep of
+$\mu \in \{0.001, 0.01, 0.1, 1.0\}$. The server also contains audit hooks that commit a
+commitment after aggregation. Those hooks are component-level integrations and are not part of
+the frozen detection campaign.
+
+The frozen campaign does not contain a completed FedAvg-versus-FedProx comparison. The FedProx
+path has been implemented and exercised in the broader pipeline, but its results are not used as
+evidence in this report. A completed comparison would require the same five seeds, the same
+graphs, the same model, and the same evaluation protocol as the frozen campaign, with $\mu$ as
+the only variable. It would also require a pre-specified decision rule for selecting $\mu$, or a
+full sweep reported without selection. Those conditions are not met here. The report therefore
+treats FedProx as separate work and makes no claim about its relative performance.
+
+\section{Metric Definitions}
+
+Let $P_o$ be the set of attack-positive test flows in organization $o$, and let
+$\hat{P}_o$ be the set predicted positive. The per-organization attack-positive $F_1$ is
+\begin{equation}
+F_{1,o} = \frac{2\,|P_o \cap \hat{P}_o|}
+{2\,|P_o \cap \hat{P}_o| + |\hat{P}_o \setminus P_o| + |P_o \setminus \hat{P}_o|}.
+\label{eq:orgf1}
+\end{equation}
+The organization-mean $F_1$ is the unweighted mean
+\begin{equation}
+\bar{F}_1 = \frac{1}{3}\sum_{o \in \{A,B,C\}} F_{1,o}.
+\label{eq:orgmean}
+\end{equation}
+The pooled $F_1$ is computed over the union of the three test sets:
+\begin{equation}
+F_1^{\mathrm{pool}} =
+\frac{2\sum_o |P_o \cap \hat{P}_o|}
+{2\sum_o |P_o \cap \hat{P}_o| + \sum_o |\hat{P}_o \setminus P_o|
++ \sum_o |P_o \setminus \hat{P}_o|}.
+\label{eq:pooled}
+\end{equation}
+The class-macro $F_1$ is the unweighted mean of the benign and attack $F_1$ values computed on
+the pooled predictions. It gives the benign class the same weight as the attack class, which
+changes the interpretation relative to the attack-positive $F_1$.
+
+These three metrics answer different questions. The organization mean asks whether the average
+participating organization benefits. The pooled $F_1$ asks whether the combined deployment
+benefits, weighting each flow equally. The class-macro $F_1$ asks whether both classes are
+handled well, weighting each class equally. Reporting all three prevents a single aggregate
+from standing in for the others.
+
+Precision, recall, AUC-ROC, and AUC-PR are also reported as secondary diagnostics. Precision is
+$TP/(TP+FP)$, recall is $TP/(TP+FN)$, and the areas are computed from the predicted attack
+probability. These metrics are not used to select models or seeds. They are descriptive and
+are reported with the same paired structure as the primary metric.
+
+\section{Paired Statistical Analysis}
+
+For each seed $i$, define the paired difference
+$d_i = \bar{F}_{1,i}^{\mathrm{FedAvg}} - \bar{F}_{1,i}^{\mathrm{local}}$.
+The analysis reports the mean $\bar{d}$, the sample standard deviation $s_d$, the standard
+error $s_d/\sqrt{5}$, and a 95\% confidence interval
+\begin{equation}
+\bar{d} \pm t_{0.975,4}\,\frac{s_d}{\sqrt{5}},
+\label{eq:ci}
+\end{equation}
+where $t_{0.975,4}=2.776$. The paired $t$ statistic is
+$t = \bar{d}/(s_d/\sqrt{5})$ with four degrees of freedom. The two-sided $p$-value is computed
+from the exact $t$ distribution rather than a normal approximation.
+
+The Wilcoxon signed-rank test is reported alongside the $t$-test. With five pairs, the exact
+two-sided test enumerates all $2^5$ sign assignments. If all differences are positive, the
+smallest possible two-sided $p$-value is $2/32=0.0625$. This is a property of the test at
+$n=5$, not a property of the data. The report states the minimum attainable $p$-value whenever
+it reports the Wilcoxon result, so that a non-significant rank test is not misread as evidence
+of no effect.
+
+The same procedure is applied to the secondary metrics and to the per-organization metrics.
+Those tests are exploratory and are not adjusted for multiplicity. They are correlated with the
+primary test and with each other, so a nominal $p$-value below 0.05 in a secondary metric should
+not be treated as a confirmatory finding. The primary metric and its confidence interval are
+the pre-specified focus of the campaign.
+
+\section{Hyperparameters and Reproducibility Controls}
+
+Table~\ref{tab:hyper} lists the frozen hyperparameters. The table is deliberately explicit
+because small differences in optimizer lifecycle, loss weighting, or evaluation timing can
+change the comparison. The campaign manifest records the same values and the analysis verifies
+that both result files agree with the manifest.
+
+\begin{table}[H]
+\centering
+\caption{Frozen training hyperparameters for both arms.}
+\label{tab:hyper}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Component} & \textbf{Setting} \\
+\midrule
+Graph & nine split-isolated HeteroData objects \\
+Model & two-layer heterogeneous GATv2, 256{,}130 parameters \\
+Hidden width & 64 \\
+Attention heads & 4 (layer 1), 1 (layer 2) \\
+Dropout & 0.5 \\
+Aggregation & sum over incoming relation types \\
+Loss & per-organization class-weighted cross-entropy \\
+Batch & full-batch \\
+Optimizer & Adam, learning rate 0.005, weight decay $5\times10^{-4}$ \\
+Local-only schedule & 90 epochs, one persistent optimizer \\
+FedAvg schedule & 30 rounds $\times$ 3 local epochs, fresh optimizer per client-round \\
+Model selection & none; final state evaluated \\
+Seeds & 42, 43, 44, 45, 46 \\
+Validation use & diagnostic only \\
+Test use & final evaluation only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Reproducibility is supported by five artifacts. The campaign manifest records the protocol and
+environment. The graph provenance file records the graph directory and per-graph fingerprints.
+The two result files record per-seed metrics and runtimes. The analysis file derives the paired
+statistics from the result files and records the SHA-256 of each input. The initialisation hash
+file within the manifest records the shared state for each seed. An auditor can recompute the
+primary statistics from the result files and can verify that the two arms used the same graphs
+and initial states.
+
+\section{Summary}
+
+The protocol isolates the aggregation mechanism as far as the algorithms allow. Data, model,
+loss, seeds, and initialisation are matched. The optimizer lifecycle differs because local-only
+training and FedAvg define it differently, and the report says so. The primary metric is the
+organization-mean $F_1$, with pooled and class-macro $F_1$ as secondary metrics. The analysis is
+paired by seed, reports confidence intervals, and treats the five-seed Wilcoxon test with the
+caution that its resolution requires. The next chapter reports the results.
